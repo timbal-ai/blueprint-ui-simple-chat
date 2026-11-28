@@ -52,7 +52,7 @@ export interface BoardProps<Card> extends BlockStateProps {
   getCardLabel: (card: Card) => string;
   /** What a card shows: usually a `BoardCard`. */
   renderCard: (card: Card) => ReactNode;
-  /** A card was dropped somewhere new. The page updates `cards` (and saves). Leave out for a read-only board. */
+  /** A card was dropped somewhere new. The page updates `cards` (and saves): `moveCard` from `@/blocks/board/move-card` applies the move to an array in state. Leave out for a read-only board. */
   onMove?: (move: BoardMove) => void;
   /** Makes a card open its record: a click, or Enter. */
   onCardOpen?: (card: Card) => void;
@@ -84,7 +84,7 @@ const SKELETON_CARDS = [3, 2, 4, 1];
  *   getColumnId={(deal) => deal.stage}
  *   getCardLabel={(deal) => deal.name}
  *   renderCard={(deal) => <BoardCard title={deal.name} meta={deal.company} />}
- *   onMove={moveDeal}
+ *   onMove={(move) => setDeals((all) => moveCard(all, move, (deal) => deal.id, (deal) => deal.stage, (deal, stage) => ({ ...deal, stage })))}
  *   onCardOpen={(deal) => setOpenId(deal.id)}
  * />
  */
@@ -359,27 +359,4 @@ function SortableCard({
       {children}
     </div>
   );
-}
-
-/**
- * What a page does with `onMove` when its cards are in state: take the card
- * out and put it at its new place among its new column's cards.
- * `withColumn` returns the card as it is in that column.
- *
- * @example
- * onMove={(move) => setDeals((deals) => moveCard(deals, move, (deal) => deal.id, (deal) => deal.stage, (deal, stage) => ({ ...deal, stage })))}
- */
-export function moveCard<Card>(
-  cards: Card[],
-  move: BoardMove,
-  getCardId: (card: Card) => string,
-  getColumnId: (card: Card) => string,
-  withColumn: (card: Card, columnId: string) => Card,
-): Card[] {
-  const moving = cards.find((card) => getCardId(card) === move.cardId);
-  if (!moving) return cards;
-  const rest = cards.filter((card) => card !== moving);
-  const before = rest.filter((card) => getColumnId(card) === move.toColumnId)[move.toIndex];
-  const at = before ? rest.indexOf(before) : rest.length;
-  return [...rest.slice(0, at), withColumn(moving, move.toColumnId), ...rest.slice(at)];
 }

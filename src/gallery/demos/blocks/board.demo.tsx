@@ -1,6 +1,7 @@
 import { useState } from "react";
 
-import { Board, moveCard, type BoardColumn } from "@/blocks/board/board";
+import { Board, type BoardColumn } from "@/blocks/board/board";
+import { moveCard } from "@/blocks/board/move-card";
 import { BoardCard } from "@/blocks/board/board-card";
 import type { Demo } from "@/gallery/demo";
 import { Avatar } from "@/ui/avatar";

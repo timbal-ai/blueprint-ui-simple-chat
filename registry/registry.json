@@ -1,0 +1,2243 @@
+{
+  "version": 1,
+  "layers": [
+    {
+      "id": "primitives",
+      "title": "Primitives (layer 1, fixed)",
+      "items": [
+        {
+          "name": "Alert",
+          "path": "src/ui/alert.tsx",
+          "importFrom": "@/ui/alert",
+          "job": "A notice that belongs to a region of the page (timbal-platform `packages/chat/src/ui/alert.tsx`): a soft tinted banner in the 5px frame, one line or two. It stays until its cause is gone or it is dismissed. The result of an action the reader just took is a toast instead.",
+          "props": []
+        },
+        {
+          "name": "Avatar",
+          "path": "src/ui/avatar.tsx",
+          "importFrom": "@/ui/avatar",
+          "job": "A person: initials on the primary button face (the platform's `PersonaAvatar`). 24px in a rail row, 28px beside a name, 32px on its own.",
+          "props": []
+        },
+        {
+          "name": "Badge",
+          "path": "src/ui/badge.tsx",
+          "importFrom": "@/ui/badge",
+          "job": "A status or a count beside the thing it describes (timbal-platform `packages/chat/src/ui/badge.tsx`): 22px, an 8px cut, caption type at 500 on the tone's tint. `dot` adds the tone's 6px status dot. Sentence case, one or two words.",
+          "props": []
+        },
+        {
+          "name": "Button",
+          "path": "src/ui/button.tsx",
+          "importFrom": "@/ui/button",
+          "job": "A button. `variant` is `default` (paper), `primary` (the one action a view is for), `danger`, `ghost` (tertiary, and every icon button) or `link`; `size` is `xs` 24, `sm` 28, `md` 32 or `lg` 36px. `iconOnly` makes a square for one glyph (give it an `aria-label`), `round` a capsule, `asChild` puts the face on a link. It is the platform's button (timbal-platform `src/design/button.css`, `packages/chat/src/ui/button.tsx`): a face with a top-light gradient inside it, a 1px edge, an inset highlight rim and a whisper of a drop. Hover changes colour only: nothing lifts, nothing grows. Heights are 24 / 28 / 32 / 36 and every control on a row uses the same step. The corner is the control cut (`rounded-lg`, 10px from `--radius`). The pressed and open states are one rule in `styles/theme.css`, so a menu trigger or a toggle reads the same in every variant.",
+          "props": []
+        },
+        {
+          "name": "Calendar",
+          "path": "src/ui/calendar.tsx",
+          "importFrom": "@/ui/calendar",
+          "job": "One month to pick a day from: the month and its arrows, then a grid of 32px days. Today wears a hairline ring, the chosen day is ink. It is the body of `DatePicker`; use it on its own when the month should stay on screen. Keyboard is the grid pattern: arrows move by a day or a week, Page Up and Page Down by a month, Home and End to the ends of the week, Enter picks.",
+          "avoid": "Showing events or bookings. That is the `Schedule` block.",
+          "example": "<Calendar value={day} onChange={setDay} min={new Date()} />",
+          "props": [
+            {
+              "name": "value",
+              "type": "Date | null",
+              "optional": true
+            },
+            {
+              "name": "onChange",
+              "type": "(date: Date) => void",
+              "optional": false
+            },
+            {
+              "name": "min",
+              "type": "Date",
+              "optional": true,
+              "doc": "Days before this one cannot be picked."
+            },
+            {
+              "name": "max",
+              "type": "Date",
+              "optional": true,
+              "doc": "Days after this one cannot be picked."
+            },
+            {
+              "name": "weekStart",
+              "type": "WeekStart",
+              "optional": true,
+              "doc": "1 starts the week on Monday (the default), 0 on Sunday.",
+              "default": "1"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "ChartContainer",
+          "path": "src/ui/chart.tsx",
+          "importFrom": "@/ui/chart",
+          "job": "The frame of a chart: sizes the plot to its box and sets what every chart shares (caption-size ticks in the tertiary ink, no focus outlines on the SVG layers). Give it a height (`h-64`) or let it keep 16:9. Colours, axes and the grid come from `blocks/charts/chart-parts.ts`, the tooltip from `blocks/charts/series-tooltip.tsx`.",
+          "props": []
+        },
+        {
+          "name": "Checkbox",
+          "path": "src/ui/checkbox.tsx",
+          "importFrom": "@/ui/checkbox",
+          "job": "A tick box (timbal-platform `packages/chat/src/ui/checkbox.tsx`): an 18px paper box with a 4px cut that fills with ink when ticked. `checked` may be `\"indeterminate\"` for a select-all over a partial selection. With `label` it renders the whole row (box, label, optional description) and the row is the click target. Without it, name it with `aria-label` or put it in a `Field`.",
+          "props": []
+        },
+        {
+          "name": "DatePicker",
+          "path": "src/ui/date-picker.tsx",
+          "importFrom": "@/ui/date-picker",
+          "job": "Pick one day: a field that shows the chosen date and opens a month to choose from. It stands in for the browser's date input everywhere, and takes its label and error from the `Field` around it.",
+          "avoid": "A range or a time of day: use two pickers, or a `Select` of slots.",
+          "example": "<Field label=\"Start date\">\n  <DatePicker value={start} onChange={setStart} min={new Date()} />\n</Field>",
+          "props": [
+            {
+              "name": "value",
+              "type": "Date | null",
+              "optional": false
+            },
+            {
+              "name": "onChange",
+              "type": "(date: Date) => void",
+              "optional": false
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "optional": true,
+              "doc": "Shown while no day is chosen.",
+              "default": "\"Pick a date\""
+            },
+            {
+              "name": "size",
+              "type": "keyof typeof triggerSize",
+              "optional": true,
+              "default": "\"md\""
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "optional": true
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "optional": true
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "optional": true
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "extends": [
+            "Pick<CalendarProps, \"min\" | \"max\" | \"weekStart\">"
+          ]
+        },
+        {
+          "name": "Dialog",
+          "path": "src/ui/dialog.tsx",
+          "importFrom": "@/ui/dialog",
+          "job": "A centred modal (timbal-platform `packages/chat/src/ui/dialog.tsx`): a blurred, tinted page behind a 16px panel in a 5px translucent frame. For a question the reader must answer or a short form; a record or anything long goes in a `Sheet`. `DialogContent` draws the header itself from `title` and `description`, so the dialog is always named. Focus moves in on open, is trapped, and returns to the trigger on close. Escape and a press outside close it.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "DialogTrigger",
+          "path": "src/ui/dialog.tsx",
+          "importFrom": "@/ui/dialog",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "DialogClose",
+          "path": "src/ui/dialog.tsx",
+          "importFrom": "@/ui/dialog",
+          "job": "Wrap a button with `asChild` to make it close the dialog (Cancel).",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "DialogContent",
+          "path": "src/ui/dialog.tsx",
+          "importFrom": "@/ui/dialog",
+          "props": []
+        },
+        {
+          "name": "DropdownMenu",
+          "path": "src/ui/dropdown-menu.tsx",
+          "importFrom": "@/ui/dropdown-menu",
+          "job": "The platform's menu (timbal-platform `src/design/tokens.css`, the `--timbal-menu-*` family). A 12px panel with 4px of padding whose edge and lift are one shadow, so it takes no border. Rows are 28px with an 8px cut, set in the secondary ink at 400: a list of options is quiet, the tick on the chosen row is ink. Section labels are sentence case, never caps. It grows out of its trigger on the dropdown recipe (transitions.css).",
+          "props": []
+        },
+        {
+          "name": "DropdownMenuTrigger",
+          "path": "src/ui/dropdown-menu.tsx",
+          "importFrom": "@/ui/dropdown-menu",
+          "props": []
+        },
+        {
+          "name": "DropdownMenuContent",
+          "path": "src/ui/dropdown-menu.tsx",
+          "importFrom": "@/ui/dropdown-menu",
+          "props": []
+        },
+        {
+          "name": "DropdownMenuItem",
+          "path": "src/ui/dropdown-menu.tsx",
+          "importFrom": "@/ui/dropdown-menu",
+          "props": []
+        },
+        {
+          "name": "DropdownMenuRadioGroup",
+          "path": "src/ui/dropdown-menu.tsx",
+          "importFrom": "@/ui/dropdown-menu",
+          "props": []
+        },
+        {
+          "name": "DropdownMenuRadioItem",
+          "path": "src/ui/dropdown-menu.tsx",
+          "importFrom": "@/ui/dropdown-menu",
+          "job": "A choice row. The chosen one carries a tick at its end; the label stays grey.",
+          "props": []
+        },
+        {
+          "name": "DropdownMenuCheckboxItem",
+          "path": "src/ui/dropdown-menu.tsx",
+          "importFrom": "@/ui/dropdown-menu",
+          "job": "A row that can be ticked on its own: several of a group may be on. The menu stays open.",
+          "props": []
+        },
+        {
+          "name": "DropdownMenuLabel",
+          "path": "src/ui/dropdown-menu.tsx",
+          "importFrom": "@/ui/dropdown-menu",
+          "job": "A section label or the header of an account menu: caption, tertiary ink.",
+          "props": []
+        },
+        {
+          "name": "DropdownMenuSeparator",
+          "path": "src/ui/dropdown-menu.tsx",
+          "importFrom": "@/ui/dropdown-menu",
+          "props": []
+        },
+        {
+          "name": "Field",
+          "path": "src/ui/field.tsx",
+          "importFrom": "@/ui/field",
+          "job": "A labelled control: the label, an optional hint and the error that replaces it. The control inside (`Input`, `Textarea`, `SelectTrigger`, `Checkbox`, `Switch`) takes its id, description and invalid state from here, so nothing is wired by hand. `stacked` puts the label above a field. `inline` puts the copy on the left and the control on the right: a switch or a checkbox in a settings row.",
+          "props": []
+        },
+        {
+          "name": "icons",
+          "path": "src/ui/icons.tsx",
+          "importFrom": "@/ui/icons",
+          "job": "Every icon in the app: one outline set at a 1.5 stroke. Import the glyph by name and size it with a class (`size-3.5` beside a label, `size-4` on its own). Never import an icon from anywhere else.",
+          "names": [
+            "Archive",
+            "ArrowDown",
+            "ArrowLeft",
+            "ArrowRight",
+            "ArrowUp",
+            "ArrowUpRight",
+            "AtSign",
+            "AudioLines",
+            "Award",
+            "Bell",
+            "Bolt",
+            "BookOpen",
+            "Bookmark",
+            "Box",
+            "Briefcase",
+            "Bug",
+            "Building",
+            "Calendar",
+            "CalendarDays",
+            "Camera",
+            "Cart",
+            "ChartBar",
+            "Check",
+            "ChevronDown",
+            "ChevronLeft",
+            "ChevronRight",
+            "ChevronUp",
+            "ChevronsUpDown",
+            "ClipboardCheck",
+            "Clock",
+            "Cloud",
+            "Computer",
+            "Copy",
+            "CreditCard",
+            "Download",
+            "Expand",
+            "ExternalLink",
+            "Eye",
+            "EyeOff",
+            "Factory",
+            "File",
+            "FileText",
+            "Filters",
+            "Fingerprint",
+            "Flag",
+            "Flame",
+            "Folder",
+            "FolderOpen",
+            "Funnel",
+            "Gauge",
+            "Gift",
+            "Globe",
+            "GraduationCap",
+            "GripVertical",
+            "Handshake",
+            "Headset",
+            "Heart",
+            "History",
+            "Home",
+            "Image",
+            "Inbox",
+            "Info",
+            "Keyboard",
+            "Languages",
+            "Laptop",
+            "Layers",
+            "LayoutGrid",
+            "Leaf",
+            "LifeRing",
+            "Lightbulb",
+            "Link",
+            "List",
+            "ListChecks",
+            "Loader",
+            "Locate",
+            "Lock",
+            "LockOpen",
+            "LogOut",
+            "Mail",
+            "Map",
+            "MapPin",
+            "Megaphone",
+            "MessageSquare",
+            "Mic",
+            "MicOff",
+            "Minus",
+            "Moon",
+            "MoreHorizontal",
+            "NewChat",
+            "Nodes",
+            "OrderedList",
+            "PanelLeft",
+            "Paperclip",
+            "Pause",
+            "Pencil",
+            "Phone",
+            "Pin",
+            "Play",
+            "Plug",
+            "Plus",
+            "Printer",
+            "Receipt",
+            "Refresh",
+            "Rocket",
+            "Route",
+            "Scale",
+            "Search",
+            "Send",
+            "Settings",
+            "ShieldCheck",
+            "Shop",
+            "Signal",
+            "Sitemap",
+            "Sliders",
+            "Sparkle",
+            "Square",
+            "Star",
+            "Stopwatch",
+            "Sun",
+            "Tag",
+            "Tags",
+            "Target",
+            "Tasks",
+            "ThumbsUp",
+            "Ticket",
+            "TimbalMark",
+            "Trash",
+            "TriangleAlert",
+            "Upload",
+            "User",
+            "UserSearch",
+            "Users",
+            "Video",
+            "Volume",
+            "Wallet",
+            "Wand",
+            "X"
+          ],
+          "props": []
+        },
+        {
+          "name": "Input",
+          "path": "src/ui/input.tsx",
+          "importFrom": "@/ui/input",
+          "job": "A single-line text field. `className` sizes the field's box (its width); the text inside always reads at the body size.",
+          "props": [
+            {
+              "name": "leading",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "A glyph inside the field, before the text."
+            },
+            {
+              "name": "trailing",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "A control or a unit inside the field, after the text."
+            },
+            {
+              "name": "invalid",
+              "type": "boolean",
+              "optional": true
+            }
+          ],
+          "extends": [
+            "Omit<ComponentProps<\"input\">, \"size\">",
+            "VariantProps<typeof fieldShell>"
+          ]
+        },
+        {
+          "name": "Kbd",
+          "path": "src/ui/kbd.tsx",
+          "importFrom": "@/ui/kbd",
+          "job": "A key cap, for a shortcut hint beside the action it triggers: 20px, caption type.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "Popover",
+          "path": "src/ui/popover.tsx",
+          "importFrom": "@/ui/popover",
+          "job": "A small panel anchored to its trigger (timbal-platform `packages/chat/src/ui/floating-panel.tsx`): a 16px card with a hairline and the overlay elevation. For a few controls or a short explanation that belongs to one thing on the page: a filter's options, how a number is computed. It grows out of its trigger on the dropdown recipe.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "PopoverTrigger",
+          "path": "src/ui/popover.tsx",
+          "importFrom": "@/ui/popover",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "PopoverContent",
+          "path": "src/ui/popover.tsx",
+          "importFrom": "@/ui/popover",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SearchInput",
+          "path": "src/ui/search-input.tsx",
+          "importFrom": "@/ui/search-input",
+          "job": "A search field: `Input` with the search glyph and a clear control once something is typed. Clearing returns focus to the field. 28px by default, the height of the toolbar it usually sits in.",
+          "props": [
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "onValueChange",
+              "type": "(value: string) => void",
+              "optional": false
+            },
+            {
+              "name": "clearLabel",
+              "type": "string",
+              "optional": true,
+              "doc": "Accessible name of the clear control, which shows only while there is text.",
+              "default": "\"Clear search\""
+            }
+          ],
+          "extends": [
+            "Omit<InputProps, \"leading\" | \"trailing\" | \"type\" | \"value\" | \"onChange\" | \"invalid\" | \"ref\">"
+          ]
+        },
+        {
+          "name": "SegmentedControl",
+          "path": "src/ui/segmented-control.tsx",
+          "importFrom": "@/ui/segmented-control",
+          "job": "One-of-N choice (a time range, a metric, a view mode): the platform's segmented control. A soft grey track at the control cut, and a thumb that is a paper button face sitting 1px inside it and sliding between segments on the tabs recipe. A radio group: arrow keys, Home and End move the selection, and the focus halo surrounds the whole track rather than hugging the thumb.",
+          "props": []
+        },
+        {
+          "name": "Select",
+          "path": "src/ui/select.tsx",
+          "importFrom": "@/ui/select",
+          "job": "Pick one value from a short list (the platform's `SelectMenu`): a field face with the up/down chevron, and the choices in the shared menu panel, a tick on the current one. The panel is as wide as the field. It stands in for the browser's `<select>` everywhere. Keyboard is the listbox pattern: Enter, Space or an arrow opens it, arrows and type-ahead move, Enter picks, Escape closes and focus returns to the field.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SelectGroup",
+          "path": "src/ui/select.tsx",
+          "importFrom": "@/ui/select",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SelectValue",
+          "path": "src/ui/select.tsx",
+          "importFrom": "@/ui/select",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SelectTrigger",
+          "path": "src/ui/select.tsx",
+          "importFrom": "@/ui/select",
+          "props": []
+        },
+        {
+          "name": "SelectContent",
+          "path": "src/ui/select.tsx",
+          "importFrom": "@/ui/select",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SelectLabel",
+          "path": "src/ui/select.tsx",
+          "importFrom": "@/ui/select",
+          "job": "A section label inside the list: caption, tertiary ink, sentence case.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SelectItem",
+          "path": "src/ui/select.tsx",
+          "importFrom": "@/ui/select",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SelectSeparator",
+          "path": "src/ui/select.tsx",
+          "importFrom": "@/ui/select",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "Separator",
+          "path": "src/ui/separator.tsx",
+          "importFrom": "@/ui/separator",
+          "job": "A hairline between two groups. Decorative by default, so it is not announced.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "Sheet",
+          "path": "src/ui/sheet.tsx",
+          "importFrom": "@/ui/sheet",
+          "job": "A panel docked to an edge (timbal-platform `packages/chat/src/ui/drawer.tsx`): the dialog's chrome, with the frame's corners only where it leaves the edge. It travels its own extent on the sheet recipe. For a record, a longer form, or detail that should not take the reader off the page. `SheetContent` draws the header from `title` and `description`, scrolls its children and pins `footer`. On a phone a side sheet is the whole screen.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SheetTrigger",
+          "path": "src/ui/sheet.tsx",
+          "importFrom": "@/ui/sheet",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SheetClose",
+          "path": "src/ui/sheet.tsx",
+          "importFrom": "@/ui/sheet",
+          "job": "Wrap a button with `asChild` to make it close the sheet.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "SheetContent",
+          "path": "src/ui/sheet.tsx",
+          "importFrom": "@/ui/sheet",
+          "props": []
+        },
+        {
+          "name": "Skeleton",
+          "path": "src/ui/skeleton.tsx",
+          "importFrom": "@/ui/skeleton",
+          "job": "A loading placeholder: a quiet block that pulses on the skeleton recipe (transitions.css). Size it to the content it stands in for.",
+          "props": []
+        },
+        {
+          "name": "EmptyState",
+          "path": "src/ui/state.tsx",
+          "importFrom": "@/ui/state",
+          "job": "What a region says when there is nothing to show (timbal-platform `packages/chat/src/ui/empty-state.tsx`): a title, one line of help, and at most one way out. Centred in the space the content would take.",
+          "props": []
+        },
+        {
+          "name": "ErrorState",
+          "path": "src/ui/state.tsx",
+          "importFrom": "@/ui/state",
+          "job": "What a region says when its data could not be loaded or saved: the message, and \"Try again\" when the caller can retry. Announced as an alert.",
+          "props": []
+        },
+        {
+          "name": "Surface",
+          "path": "src/ui/surface.tsx",
+          "importFrom": "@/ui/surface",
+          "job": "The frame a region of the page sits in: the table's frame (12px, one firm edge, the card fill), with an optional header row. One frame per region: never put a `Surface` inside a `Surface`, and never wrap a table in one, since a table draws this frame itself.",
+          "props": []
+        },
+        {
+          "name": "Switch",
+          "path": "src/ui/switch.tsx",
+          "importFrom": "@/ui/switch",
+          "job": "An on/off switch (the platform's `TimbalSwitch` / `.tc-switch`): a 28x16 recessed track that turns ink when on, and a 12px thumb that glides on the toggle recipe. One size. Name it with a `Field` (usually `layout=\"inline\"`) or `aria-label`.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "Table",
+          "path": "src/ui/table.tsx",
+          "importFrom": "@/ui/table",
+          "job": "The platform's table (timbal-platform `src/design/table.js`): one 12px frame with a firm edge, a sunken 40px head band of sentence-case labels in the secondary ink, and 48px rows parted by hairlines. Cells are inset 16px and the row's hover and selected fills paint to the frame's edge. It scrolls sideways inside its own frame, never the page.",
+          "props": []
+        },
+        {
+          "name": "TableHeader",
+          "path": "src/ui/table.tsx",
+          "importFrom": "@/ui/table",
+          "props": []
+        },
+        {
+          "name": "TableBody",
+          "path": "src/ui/table.tsx",
+          "importFrom": "@/ui/table",
+          "props": []
+        },
+        {
+          "name": "TableRow",
+          "path": "src/ui/table.tsx",
+          "importFrom": "@/ui/table",
+          "props": []
+        },
+        {
+          "name": "TableHead",
+          "path": "src/ui/table.tsx",
+          "importFrom": "@/ui/table",
+          "props": []
+        },
+        {
+          "name": "TableCell",
+          "path": "src/ui/table.tsx",
+          "importFrom": "@/ui/table",
+          "props": []
+        },
+        {
+          "name": "Tabs",
+          "path": "src/ui/tabs.tsx",
+          "importFrom": "@/ui/tabs",
+          "job": "Underline tabs (the platform's `TimbalUnderlineTabs`): the quiet strip for a sheet or a record, where choosing a tab replaces the view below it. Every tab is the same size and weight, selected or not; only the colour and the 2px rule move, and the rule slides on the tabs recipe. To switch between views of a page (a range, a mode) use `SegmentedControl` instead. Keyboard is the tabs pattern: arrows move and wrap, Home and End jump.",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "TabsList",
+          "path": "src/ui/tabs.tsx",
+          "importFrom": "@/ui/tabs",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "TabsTrigger",
+          "path": "src/ui/tabs.tsx",
+          "importFrom": "@/ui/tabs",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "TabsContent",
+          "path": "src/ui/tabs.tsx",
+          "importFrom": "@/ui/tabs",
+          "props": [],
+          "extends": [
+            "ComponentProps"
+          ]
+        },
+        {
+          "name": "Textarea",
+          "path": "src/ui/textarea.tsx",
+          "importFrom": "@/ui/textarea",
+          "job": "A multi-line field: the same paper as `Input`, but it grows. Three rows by default and resizable downwards. `className` sizes the box.",
+          "props": []
+        },
+        {
+          "name": "Toaster",
+          "path": "src/ui/toast.tsx",
+          "importFrom": "@/ui/toast",
+          "job": "Where toasts appear (the platform's inverted pill, bottom centre). Mount it once, in the app root; show one with `toast()` from `@/ui/toast-store`. A toast is announced politely (an error at once), stays 5.5s, pauses while hovered or focused, and can be swiped down or dismissed.",
+          "props": []
+        },
+        {
+          "name": "TooltipProvider",
+          "path": "src/ui/tooltip.tsx",
+          "importFrom": "@/ui/tooltip",
+          "job": "The platform's tooltip: a short label on a surface that inverts the page (ink in light, paper in dark), 24px tall with an 8px cut and no arrow. It waits 350ms on hover, shows at once on keyboard focus, and opens and closes on the tooltip recipe (transitions.css).",
+          "props": []
+        },
+        {
+          "name": "Tooltip",
+          "path": "src/ui/tooltip.tsx",
+          "importFrom": "@/ui/tooltip",
+          "props": []
+        },
+        {
+          "name": "TooltipTrigger",
+          "path": "src/ui/tooltip.tsx",
+          "importFrom": "@/ui/tooltip",
+          "props": []
+        },
+        {
+          "name": "TooltipContent",
+          "path": "src/ui/tooltip.tsx",
+          "importFrom": "@/ui/tooltip",
+          "props": []
+        }
+      ]
+    },
+    {
+      "id": "blocks",
+      "title": "Blocks (layer 2, the main resource)",
+      "items": [
+        {
+          "name": "ActionList",
+          "path": "src/blocks/action-list/action-list.tsx",
+          "importFrom": "@/blocks/action-list/action-list",
+          "job": "Clear what needs attention: groups of rows, each a thing and its one verb. The count sits in the group's header; an empty group disappears. The page removes a row once its action is done.",
+          "avoid": "Browsing or comparing records: that is `DataTable`. History that needs no action: that is `ActivityFeed`.",
+          "example": "<ActionList\n  groups={[{\n    id: \"expenses\",\n    title: \"Expenses to approve\",\n    items: expenses.map((expense) => ({\n      id: expense.id,\n      title: expense.title,\n      meta: `${expense.owner} · ${formatRelative(expense.submittedAt)}`,\n      trailing: formatUsd(expense.amount),\n      action: { label: \"Approve\", onAction: () => approve(expense.id) },\n    })),\n  }]}\n  empty={{ title: \"Nothing needs you right now\" }}\n/>",
+          "props": [
+            {
+              "name": "groups",
+              "type": "ActionListGroup[]",
+              "optional": false,
+              "doc": "A group with no items is not drawn."
+            },
+            {
+              "name": "initialCount",
+              "type": "number",
+              "optional": true,
+              "doc": "Rows a group shows before \"Show N more\".",
+              "default": "5"
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "ActivityFeed",
+          "path": "src/blocks/activity-feed/activity-feed.tsx",
+          "importFrom": "@/blocks/activity-feed/activity-feed",
+          "job": "What happened to something, newest first: a thin rail of events grouped by day, each with who, what and when. The audit trail of a record, the log of a run, the history of an account.",
+          "avoid": "A conversation with an agent: that is `ChatThread`. Things waiting for an action: that is `ActionList`.",
+          "example": "<ActivityFeed\n  items={events.data ?? []}\n  loading={events.isLoading}\n  error={events.blockError}\n  empty={{ title: \"No activity yet\" }}\n/>",
+          "props": [
+            {
+              "name": "items",
+              "type": "ActivityItem[]",
+              "optional": false,
+              "doc": "Newest first."
+            },
+            {
+              "name": "hasMore",
+              "type": "boolean",
+              "optional": true,
+              "doc": "There is more history than what is shown."
+            },
+            {
+              "name": "onLoadMore",
+              "type": "() => void",
+              "optional": true,
+              "doc": "Called by \"Show earlier\"."
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "optional": true,
+              "doc": "\"Now\", for the day headers and the relative times. Defaults to the current time.",
+              "default": "new Date()"
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "AssistantPanel",
+          "path": "src/blocks/assistant-panel/assistant-panel.tsx",
+          "importFrom": "@/blocks/assistant-panel/assistant-panel",
+          "job": "Ask the agent about what is on screen without leaving it: a button that opens a conversation in a side sheet (the whole screen on a phone). The conversation is kept while the page stays mounted, so closing the sheet to look at the page does not lose it. Focus lands in the composer and returns to the button.",
+          "avoid": "A product whose main job is the conversation: that is the chat template at `/chat`. More than one per screen.",
+          "example": "<AssistantPanel\n  workforceId={workforceId}\n  title=\"Ask about this order\"\n  suggestions={[{ title: \"Why is it late?\", prompt: `Why is order ${order.number} late? ${JSON.stringify(order)}` }]}\n/>",
+          "props": [
+            {
+              "name": "workforceId",
+              "type": "string",
+              "optional": false,
+              "doc": "The agent the panel talks to."
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": true,
+              "doc": "The sheet's title: who is answering, or about what.",
+              "default": "\"Assistant\""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": true,
+              "doc": "The trigger's label.",
+              "default": "\"Ask\""
+            },
+            {
+              "name": "trigger",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Your own trigger (one element), in place of the default button."
+            },
+            {
+              "name": "welcome",
+              "type": "{ title?: string; description?: string }",
+              "optional": true,
+              "doc": "The empty thread's line: what to ask about."
+            },
+            {
+              "name": "suggestions",
+              "type": "ThreadSuggestion[]",
+              "optional": true,
+              "doc": "Starter prompts. Put what the agent should know about the screen in each one's `prompt`."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "optional": true,
+              "doc": "Pass both to control the panel from the page."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "(open: boolean) => void",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "BoardCard",
+          "path": "src/blocks/board/board-card.tsx",
+          "importFrom": "@/blocks/board/board-card",
+          "job": "What a `Board` card shows by default: a title, a quiet line, and a bottom row with a label on the left and a person on the right. The board draws the card's frame; this is only its content.",
+          "example": "<BoardCard title={deal.name} meta={deal.company} footer={<Badge>{deal.stage}</Badge>} trailing={<Avatar name={deal.owner} size=\"xs\" />} />",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "doc": "What the card is. Two lines at most."
+            },
+            {
+              "name": "meta",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "A quiet line under the title: a reference, a customer, a due date."
+            },
+            {
+              "name": "footer",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Bottom left: a `Badge`, a priority."
+            },
+            {
+              "name": "trailing",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Bottom right: who has it, as an `Avatar`."
+            }
+          ]
+        },
+        {
+          "name": "Board",
+          "path": "src/blocks/board/board.tsx",
+          "importFrom": "@/blocks/board/board",
+          "job": "Move work through stages: columns of cards, dragged between and within columns with the pointer or the keyboard (Space lifts and drops, arrows move, Escape puts it back). Controlled: the block reports the move and the page changes `cards`. It fills its container; columns scroll on their own and the board scrolls sideways, one column at a time on a phone.",
+          "avoid": "Records with no stages: that is `DataTable`. Things on a date: that is `Schedule`. More than six or seven columns: the process needs fewer.",
+          "example": "<Board\n  label=\"Deals\"\n  columns={STAGES}\n  cards={deals}\n  getCardId={(deal) => deal.id}\n  getColumnId={(deal) => deal.stage}\n  getCardLabel={(deal) => deal.name}\n  renderCard={(deal) => <BoardCard title={deal.name} meta={deal.company} />}\n  onMove={(move) => setDeals((all) => moveCard(all, move, (deal) => deal.id, (deal) => deal.stage, (deal, stage) => ({ ...deal, stage })))}\n  onCardOpen={(deal) => setOpenId(deal.id)}\n/>",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": "Accessible name of the board: what moves through it (\"Deals\")."
+            },
+            {
+              "name": "columns",
+              "type": "BoardColumn[]",
+              "optional": false
+            },
+            {
+              "name": "cards",
+              "type": "Card[]",
+              "optional": false,
+              "doc": "Every card, in the order they sit in their columns."
+            },
+            {
+              "name": "getCardId",
+              "type": "(card: Card) => string",
+              "optional": false
+            },
+            {
+              "name": "getColumnId",
+              "type": "(card: Card) => string",
+              "optional": false
+            },
+            {
+              "name": "getCardLabel",
+              "type": "(card: Card) => string",
+              "optional": false,
+              "doc": "The card's name, for the drag announcements a screen reader hears."
+            },
+            {
+              "name": "renderCard",
+              "type": "(card: Card) => ReactNode",
+              "optional": false,
+              "doc": "What a card shows: usually a `BoardCard`."
+            },
+            {
+              "name": "onMove",
+              "type": "(move: BoardMove) => void",
+              "optional": true,
+              "doc": "A card was dropped somewhere new. The page updates `cards` (and saves): `moveCard` from `@/blocks/board/move-card` applies the move to an array in state. Leave out for a read-only board."
+            },
+            {
+              "name": "onCardOpen",
+              "type": "(card: Card) => void",
+              "optional": true,
+              "doc": "Makes a card open its record: a click, or Enter."
+            },
+            {
+              "name": "onAdd",
+              "type": "(columnId: string) => void",
+              "optional": true,
+              "doc": "Adds a quiet \"+\" to each column's header."
+            },
+            {
+              "name": "columnAside",
+              "type": "(column: BoardColumn, cards: Card[]) => ReactNode",
+              "optional": true,
+              "doc": "After the column's count: a sum, an average."
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "BarChart",
+          "path": "src/blocks/charts/bar-chart.tsx",
+          "importFrom": "@/blocks/charts/bar-chart",
+          "job": "Compare categories: flat bars from zero, rounded at the value end only, the accent for the first series and greys or accent shades for the rest.",
+          "avoid": "A change over time: that is `TrendChart`. One ranked breakdown that people read row by row: that is `BarList`.",
+          "example": "<BarChart\n  label=\"Tickets by team, this month\"\n  data={teams.map((team) => ({ label: team.name, opened: team.opened, closed: team.closed }))}\n  series={[{ key: \"opened\", label: \"Opened\" }, { key: \"closed\", label: \"Closed\" }]}\n/>",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": "What the chart shows, read out in place of the drawing: \"Tickets by team, this month\"."
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": true,
+              "doc": "A heading drawn above the chart: \"Runs per day\". Leave it out when the region already has one."
+            },
+            {
+              "name": "data",
+              "type": "ChartPoint[]",
+              "optional": false,
+              "doc": "One point per category; `label` names it."
+            },
+            {
+              "name": "series",
+              "type": "ChartSeries[]",
+              "optional": false
+            },
+            {
+              "name": "orientation",
+              "type": "\"vertical\" | \"horizontal\"",
+              "optional": true,
+              "doc": "`horizontal` lays the bars along the row, for long category names or many categories.",
+              "default": "\"vertical\""
+            },
+            {
+              "name": "stacked",
+              "type": "boolean",
+              "optional": true,
+              "doc": "Stack the series into one bar per category instead of side by side. Parts of a whole only.",
+              "default": "false"
+            },
+            {
+              "name": "formatValue",
+              "type": "(value: number, seriesKey: string) => string",
+              "optional": true,
+              "doc": "Formats a value in the tooltip.",
+              "default": "formatCompact"
+            },
+            {
+              "name": "formatTick",
+              "type": "(value: number) => string",
+              "optional": true,
+              "doc": "Formats a tick on the value axis. Defaults to `formatValue`."
+            },
+            {
+              "name": "height",
+              "type": "ChartHeight",
+              "optional": true,
+              "doc": "Plot height: 192, 256 or 320px.",
+              "default": "\"md\""
+            },
+            {
+              "name": "legend",
+              "type": "boolean",
+              "optional": true,
+              "doc": "Show the legend. Defaults to on when there is more than one series.",
+              "default": "series.length > 1"
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "BarList",
+          "path": "src/blocks/charts/bar-list.tsx",
+          "importFrom": "@/blocks/charts/bar-list",
+          "job": "What a total is made of: a ranked list where each row is a name, its value, and a bar of its share. Plain rows, no chart library; a row can be pressed to filter the rest of the screen.",
+          "avoid": "A change over time: that is `TrendChart`. Two or more measures per category: that is `BarChart`, or a `DataTable`.",
+          "example": "<BarList\n  label=\"Revenue by channel\"\n  items={channels.map((channel) => ({ id: channel.id, label: channel.name, value: channel.revenue }))}\n  formatValue={formatUsd}\n  share\n  selectedId={channelId}\n  onSelect={setChannelId}\n/>",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": "What is being broken down: \"Runs by agent\"."
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": true,
+              "doc": "A heading drawn above the list: \"Runs by agent\". Leave it out when the region already has one."
+            },
+            {
+              "name": "items",
+              "type": "BarListItem[]",
+              "optional": false,
+              "doc": "In any order; the list ranks them, largest first."
+            },
+            {
+              "name": "formatValue",
+              "type": "(value: number) => string",
+              "optional": true,
+              "default": "formatCompact"
+            },
+            {
+              "name": "share",
+              "type": "boolean",
+              "optional": true,
+              "doc": "Show each row's share of the total after its value.",
+              "default": "false"
+            },
+            {
+              "name": "onSelect",
+              "type": "(id: string) => void",
+              "optional": true,
+              "doc": "Makes a row a button: the page filters by it."
+            },
+            {
+              "name": "selectedId",
+              "type": "string | null",
+              "optional": true,
+              "doc": "The row the page is filtered by."
+            },
+            {
+              "name": "limit",
+              "type": "number",
+              "optional": true,
+              "doc": "Rows shown before \"Show N more\".",
+              "default": "6"
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "Figure",
+          "path": "src/blocks/charts/figure.tsx",
+          "importFrom": "@/blocks/charts/figure",
+          "job": "One number, its name, and how it moved: type on the page, no card, no icon tile, no coloured background. A few of these in a row are the vitals of a `monitor` screen; one can head a chart.",
+          "avoid": "A row of these above a list or a board to \"summarise\" it: open on the list. More than four in a row: the rest belong in a table.",
+          "example": "<Figure\n  label=\"Median reply time\"\n  value={formatSeconds(report.replyTime)}\n  delta={{ text: \"18%\", direction: \"down\", good: \"down\" }}\n  context=\"vs previous 28 days\"\n  trend={report.days.map((day) => day.replyTime)}\n/>",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": "What the number is: \"Orders\", \"Median reply time\"."
+            },
+            {
+              "name": "value",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The number, already formatted."
+            },
+            {
+              "name": "delta",
+              "type": "FigureDelta",
+              "optional": true,
+              "doc": "How it moved against the comparison."
+            },
+            {
+              "name": "context",
+              "type": "string",
+              "optional": true,
+              "doc": "What it is compared with, after the delta: \"vs previous 28 days\"."
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "optional": true,
+              "doc": "How the number is computed. Waits behind an info icon."
+            },
+            {
+              "name": "trend",
+              "type": "number[]",
+              "optional": true,
+              "doc": "The series behind the number, drawn as a `Sparkline`."
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "optional": true
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "Sparkline",
+          "path": "src/blocks/charts/sparkline.tsx",
+          "importFrom": "@/blocks/charts/sparkline",
+          "job": "The shape of a series in the space of a word: one line, no axes, no tooltip. It sits beside a `Figure`'s number or in a table cell and takes its colour from the text around it (`text-brand`, `text-ink-tertiary`).",
+          "avoid": "Anything the reader should take values from: that is `TrendChart`.",
+          "example": "<Sparkline values={week.map((day) => day.orders)} className=\"h-7 w-24 text-brand\" />",
+          "props": [
+            {
+              "name": "values",
+              "type": "number[]",
+              "optional": false,
+              "doc": "The values in time order. Fewer than two draws nothing."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": true,
+              "doc": "What it shows, for a screen reader. Leave it out when the number beside it already says so."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "TrendChart",
+          "path": "src/blocks/charts/trend-chart.tsx",
+          "importFrom": "@/blocks/charts/trend-chart",
+          "job": "How a number moves over time: straight lines on a hairline grid, the accent for what the chart is about and a grey dashed line for what it is compared with. The tooltip follows the pointer and the arrow keys.",
+          "avoid": "Comparing categories: that is `BarChart`. What a total is made of: that is `BarList`. A single number: that is `Figure`.",
+          "example": "<TrendChart\n  label=\"Orders per day, last 28 days\"\n  data={days.map((day) => ({ label: formatShortDate(day.date), orders: day.orders, previous: day.previousOrders }))}\n  series={[{ key: \"orders\", label: \"Last 28 days\" }, { key: \"previous\", label: \"Previous 28 days\", comparison: true }]}\n  loading={report.isLoading}\n  error={report.blockError}\n/>",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": "What the chart shows, read out in place of the drawing: \"Runs per day, last 28 days\"."
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": true,
+              "doc": "A heading drawn above the chart: \"Runs per day\". Leave it out when the region already has one."
+            },
+            {
+              "name": "data",
+              "type": "ChartPoint[]",
+              "optional": false,
+              "doc": "In time order, oldest first."
+            },
+            {
+              "name": "series",
+              "type": "ChartSeries[]",
+              "optional": false,
+              "doc": "One series is the usual; add a `comparison` one for the period before."
+            },
+            {
+              "name": "variant",
+              "type": "\"line\" | \"area\"",
+              "optional": true,
+              "doc": "`area` fills under the line: use it for a volume, never for a rate.",
+              "default": "\"line\""
+            },
+            {
+              "name": "formatValue",
+              "type": "(value: number, seriesKey: string) => string",
+              "optional": true,
+              "doc": "Formats a value in the tooltip.",
+              "default": "formatCompact"
+            },
+            {
+              "name": "formatTick",
+              "type": "(value: number) => string",
+              "optional": true,
+              "doc": "Formats a tick on the value axis. Defaults to `formatValue`."
+            },
+            {
+              "name": "baseline",
+              "type": "\"zero\" | \"fit\"",
+              "optional": true,
+              "doc": "`zero` reads amounts from zero. `fit` fits the scale to the data, for a rate that hovers near its ceiling.",
+              "default": "\"zero\""
+            },
+            {
+              "name": "ceiling",
+              "type": "number",
+              "optional": true,
+              "doc": "The hard maximum of the scale (1 for a rate shown as a share, 100 for a percentage)."
+            },
+            {
+              "name": "annotations",
+              "type": "TrendAnnotation[]",
+              "optional": true,
+              "doc": "Moments or stretches to mark on the time axis.",
+              "default": "[]"
+            },
+            {
+              "name": "height",
+              "type": "ChartHeight",
+              "optional": true,
+              "doc": "Plot height: 192, 256 or 320px.",
+              "default": "\"md\""
+            },
+            {
+              "name": "legend",
+              "type": "boolean",
+              "optional": true,
+              "doc": "Show the legend. Defaults to on when there is more than one series.",
+              "default": "series.length > 1"
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "ChatThread",
+          "path": "src/blocks/chat-thread/chat-thread.tsx",
+          "importFrom": "@/blocks/chat-thread/chat-thread",
+          "job": "A conversation with an agent on the Timbal runtime, in whatever region it is given: streaming, tool rows, uploads and artifacts are the runtime's; the welcome, the composer and charts wear this app's look. The composer stays pinned to the bottom. Opening a past conversation shows a skeleton while it loads and says so, with a retry, if it cannot. The runtime has no side channel for page context: what the agent should know about the screen goes in a suggestion's `prompt`.",
+          "avoid": "Hand-rolling a message list, a composer or streaming. A history of events nobody replies to: that is `ActivityFeed`.",
+          "example": "<ChatThread\n  workforceId={workforceId}\n  conversationId={conversationId}\n  onConversationStart={(id) => navigate(`/chat/${id}`, { replace: true })}\n  welcome={{ title: \"Ask about your orders\" }}\n  suggestions={[{ title: \"Late orders this week\" }]}\n/>",
+          "props": [
+            {
+              "name": "workforceId",
+              "type": "string",
+              "optional": false,
+              "doc": "The agent the thread talks to."
+            },
+            {
+              "name": "conversationId",
+              "type": "string",
+              "optional": true,
+              "doc": "A past conversation to open. Leave it out for a new thread."
+            },
+            {
+              "name": "onConversationStart",
+              "type": "(conversationId: string) => void",
+              "optional": true,
+              "doc": "A new thread got its id with the first reply: put it in the URL."
+            },
+            {
+              "name": "onTitleChange",
+              "type": "(title: string | null) => void",
+              "optional": true,
+              "doc": "The thread's title (its first message), for the page header. Null while empty."
+            },
+            {
+              "name": "welcome",
+              "type": "{ title?: string; description?: string }",
+              "optional": true,
+              "doc": "The empty thread's one line, and an optional second."
+            },
+            {
+              "name": "suggestions",
+              "type": "ThreadSuggestion[]",
+              "optional": true,
+              "doc": "Starter prompts under the welcome. `prompt` is what gets sent when it is longer than the label."
+            },
+            {
+              "name": "composerPlaceholder",
+              "type": "string",
+              "optional": true
+            },
+            {
+              "name": "composerActions",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Beside the composer's attach button: a control that starts something other than a message."
+            },
+            {
+              "name": "composerBanner",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Above the composer: what that control is doing, e.g. a live voice call."
+            },
+            {
+              "name": "attachments",
+              "type": "boolean",
+              "optional": true,
+              "doc": "False hides the composer's attach button, where the thread takes no uploads."
+            },
+            {
+              "name": "variant",
+              "type": "\"page\" | \"panel\"",
+              "optional": true,
+              "doc": "`panel` is the narrow form for a side sheet: full width, tighter padding."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "DataTable",
+          "path": "src/blocks/data-table/data-table.tsx",
+          "importFrom": "@/blocks/data-table/data-table",
+          "job": "Scan many records, sort them, tick some, open one. One frame holds the toolbar, the head, the rows and the pager; it scrolls sideways inside itself on a narrow screen. Sorting, paging and selection are the table's own over `rows`: the page filters and passes what is left.",
+          "avoid": "A handful of things to act on one by one: that is `ActionList`. Label and value pairs of a single record: that is `DetailList`.",
+          "example": "<DataTable\n  label=\"Invoices\"\n  rows={invoices.data ?? []}\n  getRowId={(invoice) => invoice.id}\n  loading={invoices.isLoading}\n  error={invoices.blockError}\n  empty={{ title: \"No invoices yet\" }}\n  columns={[\n    { id: \"number\", header: \"Number\", cell: (invoice) => invoice.number, sortValue: (invoice) => invoice.number },\n    { id: \"amount\", header: \"Amount\", numeric: true, cell: (invoice) => formatUsd(invoice.amount), sortValue: (invoice) => invoice.amount },\n  ]}\n  onRowOpen={(invoice) => setOpenId(invoice.id)}\n  pageSize={25}\n/>",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": "Accessible name of the table: what the rows are (\"Invoices\")."
+            },
+            {
+              "name": "columns",
+              "type": "DataTableColumn<Row>[]",
+              "optional": false
+            },
+            {
+              "name": "rows",
+              "type": "Row[]",
+              "optional": false
+            },
+            {
+              "name": "getRowId",
+              "type": "(row: Row) => string",
+              "optional": false
+            },
+            {
+              "name": "onRowOpen",
+              "type": "(row: Row) => void",
+              "optional": true,
+              "doc": "Makes a row open its record: a click on the row, or Enter on its first cell."
+            },
+            {
+              "name": "activeId",
+              "type": "string | null",
+              "optional": true,
+              "doc": "The row whose record is open beside the table. It stays tinted."
+            },
+            {
+              "name": "selectedIds",
+              "type": "string[]",
+              "optional": true,
+              "doc": "Ids of the ticked rows. Pass it with `onSelectionChange` to get the checkbox column."
+            },
+            {
+              "name": "onSelectionChange",
+              "type": "(ids: string[]) => void",
+              "optional": true
+            },
+            {
+              "name": "bulkActions",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Actions on the ticked rows. They replace the toolbar while anything is ticked."
+            },
+            {
+              "name": "rowActions",
+              "type": "(row: Row) => ReactNode",
+              "optional": true,
+              "doc": "`DropdownMenuItem`s for one row's \"more\" menu, at the end of the row."
+            },
+            {
+              "name": "toolbar",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "A row inside the frame above the head, usually a `FilterBar`."
+            },
+            {
+              "name": "defaultSort",
+              "type": "DataTableSort",
+              "optional": true,
+              "doc": "The sort the table opens with. Sorting is then the table's own."
+            },
+            {
+              "name": "pageSize",
+              "type": "number",
+              "optional": true,
+              "doc": "Rows per page. Leave it out to show every row."
+            },
+            {
+              "name": "density",
+              "type": "\"comfortable\" | \"compact\"",
+              "optional": true,
+              "doc": "`compact` is 40px rows for scanning hundreds; `comfortable` (48px) is the default.",
+              "default": "\"comfortable\""
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "FilterBar",
+          "path": "src/blocks/filter-bar/filter-bar.tsx",
+          "importFrom": "@/blocks/filter-bar/filter-bar",
+          "job": "Narrow a list: a search field, a few filters, and one way back to everything. Fully controlled, so the page owns the state and can keep it in the URL. It usually sits in `DataTable`'s `toolbar`. `/` focuses the search.",
+          "avoid": "Switching between views of the same data (a range, a mode): that is `SegmentedControl`. More than four or five filters: the list needs fewer.",
+          "example": "<FilterBar\n  search={{ value: query, onChange: setQuery, placeholder: \"Search invoices\" }}\n  filters={[{ id: \"status\", label: \"Status\", options: STATUSES, multiple: true, value: status, onChange: setStatus }]}\n  onClear={() => { setQuery(\"\"); setStatus([]); }}\n  summary={`${rows.length} invoices`}\n/>",
+          "props": [
+            {
+              "name": "search",
+              "type": "{ value: string; onChange: (value: string) => void; placeholder?: string }",
+              "optional": true,
+              "doc": "The search field. Leave it out when the list has nothing to search by."
+            },
+            {
+              "name": "filters",
+              "type": "FilterBarFilter[]",
+              "optional": true,
+              "default": "[]"
+            },
+            {
+              "name": "onClear",
+              "type": "() => void",
+              "optional": true,
+              "doc": "Shows \"Clear\" while anything is narrowed, and is called when it is pressed."
+            },
+            {
+              "name": "summary",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "One quiet line after the filters: \"128 results\"."
+            },
+            {
+              "name": "actions",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Buttons at the end of the bar: Export, New."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "FormSection",
+          "path": "src/blocks/form-section/form-section.tsx",
+          "importFrom": "@/blocks/form-section/form-section",
+          "job": "A group of related settings in one frame: a title, the fields, and its own save when it has one. A settings screen is a column of these. The browser's validation runs on submit (`required`, `type=\"email\"`); show a rejected value through `Field`'s `error`.",
+          "avoid": "A form that creates one thing in one go: put its fields in a `Dialog` or a `Sheet`. Read-only values: that is `DetailList`.",
+          "example": "<FormSection\n  title=\"Profile\"\n  description=\"How you appear to your team\"\n  onSubmit={save}\n  footer={<FormActions dirty={dirty} saving={saving} onDiscard={reset} />}\n>\n  <Field label=\"Name\"><Input value={name} onChange={(event) => setName(event.target.value)} required /></Field>\n</FormSection>",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "doc": "What the group of settings is about. Sentence case."
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "optional": true,
+              "doc": "One line under the title saying what changing them does."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The fields: `Field`s with their controls, stacked."
+            },
+            {
+              "name": "onSubmit",
+              "type": "() => void",
+              "optional": true,
+              "doc": "Makes the section a form with its own save. Called on a valid submit."
+            },
+            {
+              "name": "footer",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "The row under the fields: `FormActions`, or a single button."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "extends": [
+            "Pick<BlockStateProps, \"loading\" | \"error\">"
+          ]
+        },
+        {
+          "name": "PlaceList",
+          "path": "src/blocks/place-map/place-list.tsx",
+          "importFrom": "@/blocks/place-map/place-list",
+          "job": "The places on a `PlaceMap` as a list: a dot of each one's state, its name and a quiet line. One is picked at a time, with a press or the arrow keys, and the picked row scrolls into view when the map picks it.",
+          "avoid": "A list that needs sorting, columns or several ticked rows: that is `DataTable`.",
+          "example": "<PlaceList label=\"Stops\" places={places} selectedId={stopId} onSelect={setStopId} renderMeta={(place) => windows[place.id]} />",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": "Accessible name of the list: what the places are (\"Stops\")."
+            },
+            {
+              "name": "places",
+              "type": "Place[]",
+              "optional": false
+            },
+            {
+              "name": "selectedId",
+              "type": "string | null",
+              "optional": true,
+              "doc": "The place picked, here or on the `PlaceMap` beside it."
+            },
+            {
+              "name": "onSelect",
+              "type": "(id: string) => void",
+              "optional": true
+            },
+            {
+              "name": "renderMeta",
+              "type": "(place: Place) => ReactNode",
+              "optional": true,
+              "doc": "The end of a row: a time, a distance, a `Badge`."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "PlaceMap",
+          "path": "src/blocks/place-map/place-map.tsx",
+          "importFrom": "@/blocks/place-map/place-map",
+          "job": "Place things on a map and pick one: a marker per place, coloured by its state, with a card over the picked one. Pair it with `PlaceList` through the same `selectedId`. The map library loads only when the block is on screen, the style follows the theme, and it fills its container.",
+          "avoid": "Places nobody needs to see in space (a table of branches with a city column): that is `DataTable`. Decoration: a map earns its room only when distance or position changes a decision.",
+          "example": "<PlaceMap\n  label=\"Today's stops\"\n  places={stops.map((stop) => ({ id: stop.id, lat: stop.lat, lng: stop.lng, label: stop.customer, detail: stop.address }))}\n  selectedId={stopId}\n  onSelect={setStopId}\n  route={stops.map((stop) => [stop.lat, stop.lng])}\n/>",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": "Accessible name of the map: what is on it (\"Today's stops\")."
+            },
+            {
+              "name": "places",
+              "type": "Place[]",
+              "optional": false
+            },
+            {
+              "name": "selectedId",
+              "type": "string | null",
+              "optional": true,
+              "doc": "The place picked, here or in the `PlaceList` beside it."
+            },
+            {
+              "name": "onSelect",
+              "type": "(id: string | null) => void",
+              "optional": true,
+              "doc": "A marker was pressed (its id), or the map around them (null)."
+            },
+            {
+              "name": "route",
+              "type": "[number, number][]",
+              "optional": true,
+              "doc": "A line through these points, in order, as `[lat, lng]`: a route, a boundary."
+            },
+            {
+              "name": "renderPopup",
+              "type": "(place: Place) => ReactNode",
+              "optional": true,
+              "doc": "What the card over the picked marker shows. Defaults to its label and detail."
+            },
+            {
+              "name": "styleUrl",
+              "type": "string",
+              "optional": true,
+              "doc": "A MapLibre style URL for this map only. Leave it out to use the app's map configuration."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "DetailList",
+          "path": "src/blocks/record-sheet/detail-list.tsx",
+          "importFrom": "@/blocks/record-sheet/detail-list",
+          "job": "The fields of one record as label and value pairs: quiet labels on the left, values in ink, a dash where there is none. For the body of a `RecordSheet` or the aside of a `record` page.",
+          "avoid": "Many records side by side: that is `DataTable`. Editable fields: that is `FormSection`.",
+          "example": "<DetailList\n  items={[\n    { label: \"Customer\", value: invoice.customer },\n    { label: \"Reference\", value: invoice.reference, copyText: invoice.reference },\n    { label: \"Due\", value: formatDate(invoice.due) },\n  ]}\n/>",
+          "props": [
+            {
+              "name": "items",
+              "type": "DetailListItem[]",
+              "optional": false
+            },
+            {
+              "name": "columns",
+              "type": "1 | 2",
+              "optional": true,
+              "doc": "Two columns of pairs from `sm` up, for a wide sheet or a page aside with many fields.",
+              "default": "1"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "RecordSheet",
+          "path": "src/blocks/record-sheet/record-sheet.tsx",
+          "importFrom": "@/blocks/record-sheet/record-sheet",
+          "job": "One record, opened beside the list it came from: read it, act on it, step to the next, close it. The header stays while the body loads or fails. On a phone it is the whole screen.",
+          "avoid": "A record that is the screen itself (its own route, an editor): that is the `record` archetype. A question with two answers: that is `Dialog`.",
+          "example": "<RecordSheet\n  open={invoice !== undefined}\n  onOpenChange={(open) => !open && setOpenId(null)}\n  title={invoice?.number ?? \"\"}\n  subtitle={invoice?.customer}\n  status={<Badge tone=\"warning\" dot>Overdue</Badge>}\n  footer={<Button variant=\"primary\">Send reminder</Button>}\n>\n  <DetailList items={fields} />\n</RecordSheet>",
+          "props": [
+            {
+              "name": "open",
+              "type": "boolean",
+              "optional": false
+            },
+            {
+              "name": "onOpenChange",
+              "type": "(open: boolean) => void",
+              "optional": false
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "doc": "What the record is called: a name, a number."
+            },
+            {
+              "name": "subtitle",
+              "type": "string",
+              "optional": true,
+              "doc": "One line under the title: what kind of thing it is, who owns it."
+            },
+            {
+              "name": "status",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "The record's state, as a `Badge`, beside the title."
+            },
+            {
+              "name": "tabs",
+              "type": "RecordSheetTab[]",
+              "optional": true,
+              "doc": "Views of the record. Leave it out and pass `children` for a single view."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": true
+            },
+            {
+              "name": "footer",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Pinned under the body: the record's actions, the main one last."
+            },
+            {
+              "name": "onPrevious",
+              "type": "() => void",
+              "optional": true,
+              "doc": "Steps to the record above in the list without closing. Leave out at the first one."
+            },
+            {
+              "name": "onNext",
+              "type": "() => void",
+              "optional": true,
+              "doc": "Steps to the record below in the list without closing. Leave out at the last one."
+            },
+            {
+              "name": "size",
+              "type": "\"md\" | \"lg\" | \"xl\"",
+              "optional": true,
+              "doc": "448, 512 or 768px wide from `md` up.",
+              "default": "\"md\""
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "Schedule",
+          "path": "src/blocks/schedule/schedule.tsx",
+          "importFrom": "@/blocks/schedule/schedule",
+          "job": "See what happens when: timed events on a day, a week or a month, with previous, next and Today in its own header. Overlapping events share the column, all-day events sit above the hours, and on a phone the week becomes a strip of days over that day's list. It fills its container and scrolls inside. PageUp and PageDown change the period, T goes to today.",
+          "avoid": "Work moving through stages: that is `Board`. A list of dated records nobody reads against the clock: that is `DataTable` sorted by date.",
+          "example": "<Schedule\n  label=\"Appointments\"\n  events={appointments.map((item) => ({ id: item.id, title: item.patient, start: item.start, end: item.end }))}\n  loading={appointments.isLoading}\n  error={appointments.blockError}\n  onEventOpen={(event) => setOpenId(event.id)}\n  onSlotSelect={({ start }) => setDraft({ start })}\n/>",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": "Accessible name of the schedule: what is on it (\"Appointments\")."
+            },
+            {
+              "name": "events",
+              "type": "Event[]",
+              "optional": false
+            },
+            {
+              "name": "view",
+              "type": "ScheduleView",
+              "optional": true,
+              "doc": "The view shown. Pass it with `onViewChange` to control it; otherwise it starts on `defaultView`."
+            },
+            {
+              "name": "defaultView",
+              "type": "ScheduleView",
+              "optional": true,
+              "default": "\"week\""
+            },
+            {
+              "name": "onViewChange",
+              "type": "(view: ScheduleView) => void",
+              "optional": true
+            },
+            {
+              "name": "date",
+              "type": "Date",
+              "optional": true,
+              "doc": "The day in focus. Pass it with `onDateChange` to control it; otherwise it starts on `defaultDate` (today)."
+            },
+            {
+              "name": "defaultDate",
+              "type": "Date",
+              "optional": true
+            },
+            {
+              "name": "onDateChange",
+              "type": "(date: Date) => void",
+              "optional": true,
+              "doc": "Also the moment to fetch the events of the period now on screen."
+            },
+            {
+              "name": "onEventOpen",
+              "type": "(event: Event) => void",
+              "optional": true,
+              "doc": "Makes an event open its record."
+            },
+            {
+              "name": "onSlotSelect",
+              "type": "(slot: { start: Date; end: Date }) => void",
+              "optional": true,
+              "doc": "A click on a free slot proposes an hour there; the page creates the event."
+            },
+            {
+              "name": "dayStart",
+              "type": "number",
+              "optional": true,
+              "doc": "The hours always drawn; the grid grows to hold an event outside them.",
+              "default": "7"
+            },
+            {
+              "name": "dayEnd",
+              "type": "number",
+              "optional": true,
+              "default": "20"
+            },
+            {
+              "name": "weekStart",
+              "type": "WeekStart",
+              "optional": true,
+              "doc": "1 starts the week on Monday, 0 on Sunday.",
+              "default": "1"
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "optional": true,
+              "doc": "\"Now\", for today's marker and the time line. Defaults to the current time.",
+              "default": "new Date()"
+            }
+          ],
+          "extends": [
+            "BlockStateProps"
+          ]
+        },
+        {
+          "name": "VoiceCall",
+          "path": "src/blocks/voice-call/voice-call.tsx",
+          "importFrom": "@/blocks/voice-call/voice-call",
+          "job": "Talk to an agent by voice from the browser: a button that becomes the call bar. The session is the Timbal SDK's (`LiveKitVoiceSession`): it publishes the microphone, plays the agent and reports when both sides are ready; the agent keeps its own voice settings. The call ends with its End button or when the block leaves the screen. In a chat, split it: `useVoiceCall`, `VoiceCallButton` in the thread's `composerActions` and `VoiceCallBar` in its `composerBanner`.",
+          "avoid": "Building a call on `livekit-client` or SDP offers by hand, or showing \"connected\" before the SDK says `ready`.",
+          "example": "<VoiceCall agentId={workforceId} agentName=\"Support\" />",
+          "props": [
+            {
+              "name": "agentId",
+              "type": "string",
+              "optional": false,
+              "doc": "The agent to call: a workforce id."
+            },
+            {
+              "name": "connect",
+              "type": "UseVoiceCallOptions[\"connect\"]",
+              "optional": true,
+              "doc": "Replaces how the call's connection is fetched. Leave it out: the default is the backend's `/api/workforce/:id/voice/session`."
+            },
+            {
+              "name": "agentName",
+              "type": "string",
+              "optional": true,
+              "doc": "Who answers, shown in the call bar."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": true,
+              "doc": "The idle button's label.",
+              "default": "\"Start voice call\""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archetypes",
+      "title": "Archetypes (layer 3, screen skeletons)",
+      "items": [
+        {
+          "name": "BoardScreen",
+          "path": "src/archetypes/board.tsx",
+          "importFrom": "@/archetypes/board",
+          "job": "Move work through stages. The board fills the sheet under a single toolbar row; columns scroll on their own and the page never does.",
+          "example": "<BoardScreen toolbar={<FilterBar … />}>\n  <Board … />\n</BoardScreen>",
+          "props": [
+            {
+              "name": "toolbar",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Above the board: filters, who, the button that adds a card."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The board. It gets all the height that is left and scrolls inside itself."
+            }
+          ]
+        },
+        {
+          "name": "ConversationScreen",
+          "path": "src/archetypes/conversation.tsx",
+          "importFrom": "@/archetypes/conversation",
+          "job": "Talk to an agent. The thread takes the whole sheet, edge to edge, with the composer pinned; an optional column beside it shows the thing being discussed (a record, a document, sources).",
+          "example": "<ConversationScreen>\n  <ChatThread workforceId={workforceId} />\n</ConversationScreen>",
+          "props": [
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The thread. It fills the sheet and keeps its composer at the bottom."
+            },
+            {
+              "name": "aside",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "A column beside the thread from `lg` up: what the conversation is about. Hidden below."
+            }
+          ]
+        },
+        {
+          "name": "ListDetailScreen",
+          "path": "src/archetypes/list-detail.tsx",
+          "importFrom": "@/archetypes/list-detail",
+          "job": "Browse records and open one. Without `detail` it is a scrolling column (toolbar, then the list) and the record opens in a sheet over it. With `detail` it is a split: the list keeps its place on the left and the open record fills the right, each scrolling on its own.",
+          "example": "<ListDetailScreen\n  list={<DataTable … onRowOpen={(row) => setOpenId(row.id)} toolbar={<FilterBar … />} />}\n/>",
+          "props": [
+            {
+              "name": "toolbar",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Above the list: search, filters, the button that adds a record."
+            },
+            {
+              "name": "list",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The records: a table or a list."
+            },
+            {
+              "name": "detail",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "A pane for the open record, beside the list from `lg` up and in place of it below. Leave it out when the record opens in a sheet: render the sheet anywhere on the page instead."
+            },
+            {
+              "name": "detailOpen",
+              "type": "boolean",
+              "optional": true,
+              "doc": "Whether a record is open. Below `lg` the pane then takes the place of the list.",
+              "default": "false"
+            }
+          ]
+        },
+        {
+          "name": "MapListScreen",
+          "path": "src/archetypes/map-list.tsx",
+          "importFrom": "@/archetypes/map-list",
+          "job": "Find something by where it is. The list and the map sit side by side and share one selection; on a phone the map takes the top of the screen and the list scrolls under it.",
+          "example": "<MapListScreen\n  list={<PlaceList … selectedId={id} onSelect={setId} />}\n  map={<PlaceMap … selectedId={id} onSelect={setId} />}\n/>",
+          "props": [
+            {
+              "name": "toolbar",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Above both: filters, a date, the view's actions."
+            },
+            {
+              "name": "list",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The places as a list. A fixed column beside the map; under it on a phone."
+            },
+            {
+              "name": "map",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The map. It takes the room that is left."
+            }
+          ]
+        },
+        {
+          "name": "MonitorScreen",
+          "path": "src/archetypes/monitor.tsx",
+          "importFrom": "@/archetypes/monitor",
+          "job": "Watch a system and react: the vitals, the one chart that matters, what it is made of, then the rows. For a product whose first job is watching (uptime, spend, a live operation), and for a `/reports` route in any other product.",
+          "avoid": "The entry screen of a product whose first job is doing something: that opens on the thing being done, not on numbers about it.",
+          "example": "<MonitorScreen\n  controls={<SegmentedControl … />}\n  vitals={<><Figure … /><Figure … /><Figure … /></>}\n  primary={<TrendChart … />}\n  detail={<DataTable … />}\n/>",
+          "props": [
+            {
+              "name": "controls",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "One row of controls for the whole screen: the period, the segment."
+            },
+            {
+              "name": "vitals",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Two to four `Figure`s: the numbers someone checks first."
+            },
+            {
+              "name": "primary",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The one chart the screen is about."
+            },
+            {
+              "name": "breakdowns",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Two or three breakdowns under it, side by side from `md` up."
+            },
+            {
+              "name": "detail",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "The rows behind the numbers: a table at the foot."
+            }
+          ]
+        },
+        {
+          "name": "QueueScreen",
+          "path": "src/archetypes/queue.tsx",
+          "importFrom": "@/archetypes/queue",
+          "job": "Work through what needs attention. One readable column of groups, each row a thing and its verb, so the screen empties as the work gets done. The entry screen of a product with several modules where the day starts with \"what is waiting for me\".",
+          "avoid": "Browsing: that is `ListDetailScreen`. Numbers about the queue: the count is already in each group's header.",
+          "example": "<QueueScreen>\n  <ActionList groups={groups} empty={{ title: \"Nothing needs you right now\" }} />\n</QueueScreen>",
+          "props": [
+            {
+              "name": "toolbar",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Above the queue: whose queue, a filter. Often nothing."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "What needs attention, most urgent first: an `ActionList`."
+            }
+          ]
+        },
+        {
+          "name": "RecordScreen",
+          "path": "src/archetypes/record.tsx",
+          "importFrom": "@/archetypes/record",
+          "job": "Work on one thing: the record is the page (its own route), with its content in the main column and what describes it in a column beside. The record's name and its actions go in the shell header through `ScreenHeader`.",
+          "avoid": "A record glanced at from a list: open it in a `RecordSheet` over the list instead.",
+          "example": "<RecordScreen summary={<Badge tone=\"warning\" dot>In review</Badge>} aside={<DetailList items={fields} />}>\n  <Surface title=\"Line items\">…</Surface>\n</RecordScreen>",
+          "props": [
+            {
+              "name": "summary",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Under the header: the record's state and its two or three key facts, on one line."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The record's content: its sections, its editor, its line items."
+            },
+            {
+              "name": "aside",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "A narrower column on the right from `lg` up: its fields, its history. Under the content below."
+            }
+          ]
+        },
+        {
+          "name": "ScheduleScreen",
+          "path": "src/archetypes/schedule.tsx",
+          "importFrom": "@/archetypes/schedule",
+          "job": "See and change what happens when. The calendar fills the sheet; an optional column beside it holds what belongs to the day in focus.",
+          "example": "<ScheduleScreen>\n  <Schedule … />\n</ScheduleScreen>",
+          "props": [
+            {
+              "name": "toolbar",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "Above the calendar: whose calendar, filters, the button that adds an event."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "optional": false,
+              "doc": "The calendar. It gets the height that is left and scrolls inside itself."
+            },
+            {
+              "name": "aside",
+              "type": "ReactNode",
+              "optional": true,
+              "doc": "A column beside the calendar from `lg` up: what is next, the open event. Hidden below."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "title": "Templates (layer 4, only where sameness is right)",
+      "items": [
+        {
+          "name": "ChatPage",
+          "path": "src/templates/chat/chat-page.tsx",
+          "importFrom": "@/templates/chat/chat-page",
+          "job": "The chat template: a conversation with one of the backend's agents, the same in every app. `/chat` is a new thread, `/chat/:conversationId` a past one; the rail lists the recent ones (`recent-conversations.tsx`). The header names the open conversation and, when the backend has several agents, carries the menu that picks one. Voice is the same agent by voice: the button beside the composer starts a call on the Timbal SDK and the call's bar sits above the composer while it lasts. Set `VITE_VOICE=0` where the agent takes no calls. Starter prompts and the welcome line are the product's: pass `suggestions` and `welcome` to `ChatThread` below.",
+          "props": []
+        },
+        {
+          "name": "SettingsPage",
+          "path": "src/templates/settings/settings-page.tsx",
+          "importFrom": "@/templates/settings/settings-page",
+          "job": "The settings template: the same screen in every app. Each section is a route (`/settings/:section`), listed down the left on a wide screen and as a strip above the content on a narrow one. A section is a column of `FormSection`s: a form with one save, or switches that apply at once. The account and the theme work with no backend. Notifications, the workspace and its members read `/api/settings` (settings-api.ts has the contract); when a route is missing the section says so in place.",
+          "props": []
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "name": "ApprovalsPage",
+      "path": "src/examples/approvals/approvals-page.tsx",
+      "about": "Approvals: everything waiting for a decision, most overdue first. Each row is the request and its verb; deciding takes it off the list, with an undo.",
+      "archetype": "queue",
+      "blocks": [
+        "action-list"
+      ]
+    },
+    {
+      "name": "BookingsPage",
+      "path": "src/examples/bookings/bookings-page.tsx",
+      "about": "Bookings: the week's appointments. Press a free slot to book it, press an appointment to open it; day, week and month are the same calendar.",
+      "archetype": "schedule",
+      "blocks": [
+        "record-sheet",
+        "schedule"
+      ]
+    },
+    {
+      "name": "DispatchPage",
+      "path": "src/examples/dispatch/dispatch-page.tsx",
+      "about": "Dispatch: today's deliveries by where they are. The list and the map share one selection, a late stop is red in both, and the filters narrow both.",
+      "archetype": "map-list",
+      "blocks": [
+        "filter-bar",
+        "place-map"
+      ]
+    },
+    {
+      "name": "PeoplePage",
+      "path": "src/examples/people/people-page.tsx",
+      "about": "People: the company directory. Search and filter the table, open a person in the sheet beside it, move to the next one without closing.",
+      "archetype": "list-detail",
+      "blocks": [
+        "activity-feed",
+        "data-table",
+        "filter-bar",
+        "record-sheet"
+      ]
+    },
+    {
+      "name": "PipelinePage",
+      "path": "src/examples/pipeline/pipeline-page.tsx",
+      "about": "Pipeline: the open deals by stage. Drag a deal to the stage it reached; each column says what it is worth; a deal going cold says so on its card.",
+      "archetype": "board",
+      "blocks": [
+        "board",
+        "filter-bar",
+        "record-sheet"
+      ]
+    },
+    {
+      "name": "ReportsPage",
+      "path": "src/examples/reports/reports-page.tsx",
+      "about": "Reports: how the agents are doing over a period. The four figures, the line of the one picked against the period before, what the total is made of, then every agent. Pressing an agent filters the screen to it; the range, the agent and the metric live in the query string, so a view can be linked. The numbers are demo data (reports-data.ts): swap `buildReport` for a fetch to wire real ones.",
+      "archetype": "monitor",
+      "blocks": [
+        "charts",
+        "data-table"
+      ]
+    }
+  ]
+}

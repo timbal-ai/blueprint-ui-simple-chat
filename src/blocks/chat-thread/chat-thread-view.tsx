@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { Thread, type ThreadSuggestion } from "@timbal-ai/timbal-react";
 
-import { ComposerSlotsContext } from "@/blocks/chat-thread/composer";
+import { ComposerSlotsContext } from "@/blocks/chat-thread/composer-slots";
 import { chatArtifactRenderers, chatComponents } from "@/blocks/chat-thread/slots";
 import { cn } from "@/lib/utils";
 

@@ -1,11 +1,11 @@
-/* transitions.dev: the motion scale and the recipes v4 has adopted.
+/* transitions.dev: the motion scale and the recipes this app has adopted.
  *
  * Installed the way timbal-platform installs it. The `:root` block is the
  * platform's (`src/design/transitions.css`), which is the transitions-dev
  * skill's universal install (`.agents/skills/transitions-dev/_root.css`,
  * source Jakubantalik/transitions.dev) plus the platform's own additions
  * (`--ease-morph`, `--dropdown-open-ease`, `--sheet-*`). Copied value for
- * value, keeping only the recipes v4 uses. Do not retune a value here: change
+ * value, keeping only the recipes this app uses. Do not retune a value here: change
  * which recipe a surface uses.
  *
  * `lib/motion.ts` mirrors the scale for `motion/react`; the two stay in step.

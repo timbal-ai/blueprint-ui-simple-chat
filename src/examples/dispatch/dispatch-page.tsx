@@ -5,7 +5,7 @@ import { FilterBar } from "@/blocks/filter-bar/filter-bar";
 import type { Place } from "@/blocks/place-map/place";
 import { PlaceList } from "@/blocks/place-map/place-list";
 import { PlaceMap } from "@/blocks/place-map/place-map";
-import { PageHeader } from "@/shell/page-header";
+import { ScreenHeader } from "@/shell/screen-header";
 import { Button } from "@/ui/button";
 import { Route } from "@/ui/icons";
 import { toast } from "@/ui/toast-store";
@@ -90,7 +90,7 @@ export default function DispatchPage() {
 
   return (
     <>
-      <PageHeader
+      <ScreenHeader
         description={`Demo data · ${done} of ${STOPS.length} delivered · ${late} late`}
         actions={
           <Button onClick={() => toast({ title: "Routes recalculated" })}>

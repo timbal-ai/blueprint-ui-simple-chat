@@ -207,7 +207,6 @@ export function PlaceMap({ label, places, selectedId, onSelect, route, renderPop
   useEffect(() => {
     const map = mapRef.current;
     if (ready && map?.isStyleLoaded()) drawRoute(map);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, routeSignature]);
 
   // Bring the picked place into view and above its neighbours.

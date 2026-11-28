@@ -2,13 +2,13 @@ import { Link } from "react-router-dom";
 
 import { DEMOS, demoLabel, LAYER_LABEL, LAYERS } from "@/gallery/demo-registry";
 import { PageBody } from "@/shell/page-body";
-import { PageHeader } from "@/shell/page-header";
+import { ScreenHeader } from "@/shell/screen-header";
 
 /** The catalogue, running: every primitive, block, archetype and template in each of its states. */
 export default function GalleryIndexPage() {
   return (
     <PageBody className="gap-8">
-      <PageHeader title="Gallery" description={`${DEMOS.length} pieces, each in every state it has`} />
+      <ScreenHeader title="Gallery" description={`${DEMOS.length} pieces, each in every state it has`} />
         {LAYERS.map((layer) => {
           const entries = DEMOS.filter((entry) => entry.layer === layer);
           if (entries.length === 0) return null;

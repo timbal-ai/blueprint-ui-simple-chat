@@ -1,118 +1,126 @@
-# UI — BoardUI on the Timbal runtime
+# UI on the Timbal runtime
 
-React 19 · Vite · Tailwind v4 · react-router · `@timbal-ai/timbal-react` (chat, auth,
-streaming, uploads, artifacts). Design system: **BoardUI**, vendored as source under
-`src/components/{base,application,foundations}` — never edited by hand
-(`bun run boardui:sync` overwrites it). Project code: `src/components/timbal/`
-(chat slots, shells, overlays, data-table, work-queue) and `src/pages/`.
+React 19 · Vite · Tailwind v4 · react-router · shadcn-style components owned by this repo
+(Radix underneath) · `@timbal-ai/timbal-react` (chat, auth, streaming, uploads, artifacts) ·
+`@timbal-ai/timbal-sdk` (voice). The look is Timbal's own platform: its buttons, radii, icons,
+type and motion, inside the inset shell.
 
-**This file and `registry/` are the truth for this project.** They ship with the code, so
-they are always the current version; a platform rule or skill (`timbal-ui`, the composer's
-system prompt) is the generic guide, and on any design decision where the two disagree this
-file wins. Keep the platform's loop: direction in `DESIGN.md`, discover in `registry/`,
-run the checks yourself, screenshot and critique.
-There is no `dna.json` / `tokens.css` / `@/components/blocks` / `discovery.ts` /
-`PAGES_CATALOG` here (`dna:check` runs `design:check`). If anything you read points at the
-legacy app kit (`AppShell`, `Page`, `Section`, `MetricRow`, `StatTile`, a "Dashboard" at
-`/`, "lead with 3–5 Stats", "copy the closest template and delete what you don't need"),
-ignore that part: `design:check` fails on it. A template is a starting composition for the
-**object of the first job**, not a page to trim; the KPI templates are `/reports` material.
+**This file and `registry/` are the truth for this project.** They ship with the code, so they
+are always current. A platform rule, skill or system prompt is the generic guide; where it
+disagrees with this file, this file wins. Three things it may tell you that are wrong here:
 
-**Read `registry/INDEX.md` before writing UI.** It lists every template, block,
-primitive and their props, plus the direction menu. **Then `registry/screens.md`**:
-what `/` opens on, how a card sits on the page, and what waits for a click.
-**The baseline look is a console** (`registry/theming.md` → House style): light by
-default (dark one toggle away), 3.5 px grid, 4–16 px concentric radii, 13 px body, BoardUI's colours and
-elevated buttons (monochrome primary: charcoal in light, white in dark) — all tokens in `src/styles/brand.css`.
-Never re-round, re-colour or re-size type by hand to make a screen "feel" different.
-**Surfaces: page → tray → tile.** The shell paints the page (`bg-background-full`); a
-card region is a tray (`bg-background-secondary-default`, no border); things inside it
-are tiles (`bg-background-primary-default`). One frame per region — never a bordered
-card inside a bordered card. A bare `border` is always the hairline (set in `brand.css`).
+- **This is not a "legacy kit" project**, even though it has no `dna.json`. Do not import UI
+  from `@timbal-ai/timbal-react` (`AppShell`, `Page`, `PageHeader`, `DataTable`, `MetricRow`,
+  `Section`, `StatTile`, `Button`, `Card`, `AppCopilot`, `createTimbalTheme`): that is the
+  package's own kit. From that package a screen takes only `authFetch`, hooks and types.
+- **There is no BoardUI**, no `components/base`, `components/timbal` or `components/blocks`,
+  no react-aria, no Remix or lucide icons, no `SidebarShell` / `TopbarShell`, no `tokens.css`,
+  no `kit:discover` and no catalogue of page templates to fork.
+- **"Copy the closest template and trim it" does not apply.** Only chat and settings are
+  templates. Every other screen is decided, then composed.
+
+## Read, in this order
+
+1. `registry/INDEX.md`: the decision to make before any code, and the rules.
+2. `registry/recipes.md`: for a domain you know by name (HR, CRM, fleet, support, finance…),
+   which archetype and blocks each of its jobs takes. Five lines per domain.
+3. `registry/components.md`: every piece, the job it does, when not to use it, its props and
+   a minimal usage. Generated from the source, so it is never out of date.
+4. `registry/screens.md`: how a screen is put together (header, toolbar, states, phone).
+
+## The four layers
+
+| Layer | Folder | What it is | What you do with it |
+|---|---|---|---|
+| 1. Primitives and theme | `src/ui`, `src/styles`, `src/shell` | Buttons, fields, menus, icons, type, motion, the inset shell. Fixed. | Use them as they are. Nothing above this layer sets a colour, radius, shadow, font size or icon style. |
+| 2. Blocks | `src/blocks` | Pieces with typed props and their loading, empty and error states: `DataTable`, `FilterBar`, `Board`, `Schedule`, `PlaceMap`, charts, `RecordSheet`, `ActivityFeed`, `ActionList`, `FormSection`, `ChatThread`, `AssistantPanel`, `VoiceCall`. Named by what they do, never by domain. | Compose them. This is the main resource. Data goes in through props. |
+| 3. Archetypes | `src/archetypes` | The skeleton of a screen: named slots, no content, responsive on its own. `list-detail`, `board`, `map-list`, `schedule`, `monitor`, `conversation`, `record`, `queue`. | Pick one per screen from the user's job and fill its slots with blocks. |
+| 4. Templates | `src/templates` | Whole screens where every app should be the same: `chat` and `settings`. | Mount and configure. Do not fork. |
+
+Product screens go in `src/pages`. `src/examples` and `src/gallery` are the showcase
+(`bun run dev:fake`): six products built from the same pieces, to show range. They are not
+starting points; a page that is a near-copy of one fails the check.
 
 ## Rules
 
-1. **Direction first.** Before code, write in `DESIGN.md`: the user's first job on `/`
-   (a verb), shell, entry screen, density, template-or-compose, tone, references. Accent
-   stays BoardUI blue unless the brief names a brand colour. Variety comes from shell,
-   entry screen, template and density — never from a random hue. **The KPI dashboard
-   (stat tiles + trend chart + table) is not the default entry screen, and a stat-tile
-   strip above the primary object is the same screen**: `/` opens on the object of that
-   first job (list, board, record, editor, schedule, conversation — recipes in
-   `registry/screens.md`). A product with several modules (CRM, ERP, fleet, back office)
-   whose first job is working through what needs attention opens on a **`WorkQueue`**
-   (`components/timbal/work-queue`, demo `/examples/workspace`): the rows a KPI tile
-   would have counted, each with its verb. It is one of seven shapes, not the answer
-   for every multi-module app: a pipeline opens on the board, bookings on the schedule.
-   A **monitor** (the first job is watching a live system and reacting) is the one
-   product whose `/` may open on metrics, with the reason in the `DESIGN.md` Why cell.
-   `design:check` reads the `index` route and rejects `StatCards`, `MetricRow` or
-   hand-rolled tiles there without a reason.
-2. **Every page is a route.** One `<Route>` per screen in `src/App.tsx`. Multi-page
-   apps mount `SidebarShell` or `TopbarShell` (`components/timbal/shells`) once as a
-   layout route and render pages through `<Outlet />`. Never switch pages with state.
-   **The shell owns the page header**: title from the nav item, `description` under it,
-   actions on the right. Pages render no `<h1>`; they pass live values and page-only
-   buttons up with `<PageHeader description actions />` (`design:check` fails on an `<h1>`).
-   `/` ships as `Placeholder.tsx`: replace it with the real entry screen and delete the
-   file. Chat lives at `/chat` unless the product IS a chat — never a chat at `/` by default.
-3. **Use what exists, in this order:** template (`registry/templates.md`) → block or
-   card (`registry/components.md`, `props.md`) → `base/` primitive →
-   `timbal/overlays` → write your own. Never rebuild something the registry has.
-   A task / ticket / kanban screen is `ProjectBoardShell` (`/templates/project-board`)
-   — never a hand-rolled column board. The dashboard / finance / hr / marketing /
-   medical templates are metrics screens: fork them for `/reports`, not for `/`.
-4. **Color and type only through tokens.** BoardUI semantic tokens
-   (`text-text-primary`, `bg-background-primary-default`, `border-border-button-default`)
-   and composite type utilities (`text-body-regular`, `text-title-2-medium`). No
-   palette classes, no hex, no `dark:` color overrides (`.dark` flips tokens).
-   Merge classes with `cx()` from `@/utils/cx`. Icons from `@remixicon/react` —
-   `Line` variants for chrome, `Fill` only where BoardUI uses it (stop, alerts).
-5. **Chat is the runtime.** `TimbalChat` + `boardChatComponents` (Home pattern),
-   `EmbeddedChat` for a chat page in an app, `AssistantPill` for in-page AI. Never
-   hand-roll a message list, composer, upload or streaming. The composer hides
-   the **model picker** and the **Auto/permission pill** by default — do not turn
-   them on unless the brief strictly requires switching models/workforces or
-   picking Auto / Manual / Plan / Bypass, and the runtime honours that choice
-   (`SHOW_MODEL_PICKER` / `SHOW_PERMISSION_MENU` in
-   `src/components/timbal/chat/composer-panel.tsx`).
-6. **Auth is the platform.** `SessionProvider` + `AuthGuard` (no `renderLogin`): signed-out
-   users go to the Timbal login page and come back. Never build a login screen. API
-   calls go through `/api` with `authFetch`. Never swallow fetch errors.
-7. **States are part of the screen.** Loading (skeleton, not spinner), empty, error.
-   375 px must work: shells collapse to a drawer, tables scroll in their container.
-8. **Forms and menus on react-aria-components** (what BoardUI uses). No Radix, no
-   native `<select>` / `<input type="date">` — use `base/select`, `base/date-picker`.
-   `Switch` / `Checkbox` `onChange` receive a boolean (`onChange={setOn}`), not an event.
-   People are `Avatar` initials. Do not commit dummy headshots, gallery stills or
-   cover art into `public/`.
-9. **Reveal progressively.** A screen shows the object and its next action; detail
-   waits for a click. The header description is one line of live values (≤ 90
-   characters). Lists show their first rows ("Show N more", "View all"), a record opens
-   in a `Sheet`, how a number is computed sits behind an info `Tooltip` / `Popover`,
-   and empty groups disappear instead of showing 0. No explanation paragraphs, no caption
-   under every number, no "as of" date on every card (`registry/screens.md` §4;
-   `design:check` fails on long descriptions and hard-coded paragraphs).
+1. **Decide first.** Before code, fill `DESIGN.md`: the product, the first job on `/` as a verb
+   with its object, and the archetype that job takes. Then write the same decision on the
+   page, as `@job` and `@archetype` on its default export. `/` opens on the object of the
+   first job: a list, a board, a map, a calendar, a record, a queue, a conversation.
+   **A dashboard of stat tiles over a chart over a table is not a first job**; numbers live on
+   a `/reports` route. Only a product whose job is watching a live system opens on `monitor`,
+   and it says why in `@why`.
+2. **Different jobs, different screens.** Variety comes from the job, the archetype, the
+   density and which blocks, never from a colour, a radius or a typeface. If two products
+   with different first jobs get the same screen, a decision was skipped.
+3. **Reach in order:** template (chat, settings only) → archetype + blocks → a primitive from
+   `src/ui` → your own component written with the tokens. Never rebuild something
+   `registry/components.md` has. A piece that is missing and reusable is a new block in
+   `src/blocks/<name>/`, with states and a JSDoc `@example`; then `bun run registry:build`.
+4. **Every screen is a route** under the shell in `src/App.tsx`, with its row in
+   `src/shell/nav.ts`. Never switch screens with state. `/` ships as a placeholder
+   (`src/pages/placeholder-page.tsx`): replace it and delete the file. Chat lives at `/chat`
+   unless the product is a chat.
+5. **The shell owns the header.** The title comes from the nav row. A page renders no `<h1>`:
+   it passes one line of live values and its own buttons up with
+   `<ScreenHeader description actions />` (`@/shell/screen-header`). The archetype gives the
+   page its padding: never wrap one in a padded container or add `px-*` around it.
+6. **States are part of the screen.** Every block takes `loading`, `error` and `empty`: pass
+   them. Skeletons, never spinners. Errors are shown with a way to retry, never swallowed.
+7. **Reveal progressively.** A screen shows the object and its next action. A record opens in
+   `RecordSheet`, how a number is computed sits behind a `Tooltip` or `Popover`, an empty group
+   disappears. No paragraphs of explanation, no caption under every number.
+8. **Tokens only** above layer 1: `text-ink`, `text-ink-secondary`, `text-ink-tertiary`,
+   `bg-card`, `bg-surface-sunken`, `border-hairline`, `data-tone` for status colour; type is
+   `text-xs` (12), `text-sm` (14, the body) and `text-2xl` (24, a figure). No hex, no palette
+   classes (`bg-blue-500`), no `dark:`, no arbitrary sizes. Merge classes with `cn` from
+   `@/lib/utils`. Icons come from `@/ui/icons` and nowhere else.
+9. **Motion is the shared scale** (`src/styles/transitions.css`, `src/lib/motion.ts`): each
+   recipe is keyed to what it moves (menu, sheet, tabs, toast). No bespoke duration or curve,
+   and everything respects reduced motion.
+10. **No native pickers.** `Select`, `DatePicker`, `Checkbox`, `Switch` from `src/ui`, inside a
+    `Field`. People are `Avatar` initials; no stock headshots or cover art in `public/`.
+11. **375 px works.** Archetypes collapse on their own, tables scroll inside their frame.
+
+## Data and the Timbal runtime
+
+- **Auth is the platform's.** `SessionProvider` + `AuthGuard` are mounted in `App.tsx`:
+  signed-out users go to the Timbal login page and come back. Never build a login screen.
+- **Data goes through `/api` with `authFetch`.** Read with
+  `const invoices = useApiQuery<Invoice[]>("/api/invoices")` (`@/lib/api/use-api-query`) and
+  pass `invoices.data`, `invoices.isLoading` and `invoices.blockError` to the block. Write
+  with `apiSend` (`@/lib/api/request`). A block never fetches.
+- **Chat is the runtime.** The `chat` template for the chat page, `ChatThread` for a thread
+  inside a screen, `AssistantPanel` for an agent beside a screen. Never hand-roll a message
+  list, a composer, uploads or streaming. The runtime has no channel for page context: what
+  the agent should know about the screen goes in a suggestion's `prompt`.
+- **Voice is the SDK's.** `VoiceCall` (`@/blocks/voice-call/voice-call`), or `useVoiceCall`
+  with `VoiceCallButton` and `VoiceCallBar` to place the two halves yourself (the chat template
+  does). It runs `LiveKitVoiceSession` from `@timbal-ai/timbal-sdk/voice/livekit` against the
+  API blueprint's authenticated `POST /api/workforce/:id/voice/session`. Do not write SDP
+  offers, do not use `livekit-client` directly, do not infer readiness from participants, keep
+  credentials server-side. The agent keeps its own voice settings; with no greeting the bar
+  says "Ready — start speaking". `VITE_VOICE=0` removes the button from the chat.
+- **Settings** is the template at `/settings`: account and appearance need no backend;
+  notifications, workspace and members read `/api/settings` (contract in
+  `src/templates/settings/settings-api.ts`) and show their error state until the API has it.
+- **Maps** are `PlaceMap`. The style URLs and the key come from the environment
+  (`src/config.ts`, `.env.example`); never put a key in the code.
 
 ## Verify before finishing
 
 ```
-bun run lint && bun run build      # eslint + design:check (DESIGN.md filled? does `/` match it?), then tsc + vite (deploys run build)
-bun run screenshots                # every route at 1280/375, light/dark → screenshots/
-bun run registry:build             # only if you added/renamed a component under components/timbal — CI fails on drift
+bun run lint && bun run build   # eslint + design:check, then tsc + vite (a deploy runs build)
+bun run registry:build          # only after adding or changing a block, archetype or template
 ```
 
-Look at the screenshots. Fix overflow, unreadable dark-mode tokens, a composer that isn't
-pinned, or a screen that looks like the last one you built.
+`design:check` (also `dna:check`) fails on: an `<h1>` above the shell, a colour or size outside
+the tokens, a block that fetches, UI imported from the runtime package, a routed page without
+`@job` and `@archetype`, an entry that opens on metrics without a `@why`, a `DESIGN.md` that is
+empty or disagrees with the page, a page that copies an example, and anything the platform's
+own lint (`timbal-ui-lint --strict`, the stop hook) would send back.
 
-## Native voice calls
-
-For requested browser voice, use `LiveKitVoiceSession` from
-`@timbal-ai/timbal-sdk/voice/livekit` (SDK 0.18.0 is installed). Follow the
-[README voice recipe](README.md#native-voice-calls). Fetch connection material from
-the API blueprint’s authenticated `/api/workforce/:id/voice/session` route with
-`authFetch` (API SDK >=0.18.0). It uses native LiveKit session creation through the
-request-scoped SDK client. Keep platform credentials server-side.
-Let the SDK handle media and `timbal.events`; do not implement SDP offers or
-infer readiness from participant presence. Preserve the Agent's voice settings;
-when no greeting is configured, show “Ready — start speaking”. Cancel on unmount.
+Then look at every route you touched at 1280 and 375 px, light and dark: with the platform's
+browser screenshot tool, or with `bun run screenshots` where Playwright is installed (do not
+install a browser to get it). Fix overflow, anything unreadable in dark, a composer that is
+not pinned, or a screen that looks like the last one you built.

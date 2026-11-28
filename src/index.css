@@ -1,5 +1,4 @@
-/* v4 entry: its own stylesheet, with nothing from BoardUI in it. Tailwind only
- * scans this folder and the runtime's dist.
+/* The app's stylesheet. Tailwind scans this folder and the runtime's dist.
  *
  * 1. styles/fonts.css        Inter, self-hosted, the platform's files.
  * 2. Tailwind v4.

@@ -20,8 +20,6 @@ export const cursorProps = { stroke: "var(--ink-disabled)", strokeDasharray: "2 
 /** The point under the pointer: a dot of the series colour ringed by the surface. */
 export const activeDotProps = { r: 4.5, stroke: "var(--card)", strokeWidth: 2 } as const;
 
-/** What the chart is about. */
-export const ACCENT = "var(--chart-1)";
 /** What it is compared with: a previous period, a baseline. */
 export const CONTEXT = "var(--chart-context)";
 

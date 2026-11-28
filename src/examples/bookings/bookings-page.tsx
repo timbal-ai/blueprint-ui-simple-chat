@@ -6,7 +6,7 @@ import { RecordSheet } from "@/blocks/record-sheet/record-sheet";
 import type { ScheduleEvent } from "@/blocks/schedule/layout";
 import { Schedule } from "@/blocks/schedule/schedule";
 import { addDays, formatLongDay, formatTime, isSameDay, startOfWeek } from "@/lib/dates";
-import { PageHeader } from "@/shell/page-header";
+import { ScreenHeader } from "@/shell/screen-header";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Plus } from "@/ui/icons";
@@ -80,7 +80,7 @@ export default function BookingsPage() {
 
   return (
     <>
-      <PageHeader
+      <ScreenHeader
         description={`Demo data · ${today} today · ${bookings.filter((booking) => booking.kind !== "blocked").length} this week`}
         actions={
           <Button variant="primary" onClick={() => toast({ title: "New booking" })}>

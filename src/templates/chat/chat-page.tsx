@@ -7,7 +7,7 @@ import { useVoiceCall } from "@/blocks/voice-call/use-voice-call";
 import { VoiceCallBar, VoiceCallButton } from "@/blocks/voice-call/voice-call";
 import { isVoiceEnabled } from "@/config";
 import { useWorkspace } from "@/lib/workspace";
-import { PageHeader } from "@/shell/page-header";
+import { ScreenHeader } from "@/shell/screen-header";
 import { Button } from "@/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/ui/dropdown-menu";
 import { ChevronDown, MessageSquare } from "@/ui/icons";
@@ -55,7 +55,7 @@ export default function ChatPage() {
 
   return (
     <ConversationScreen>
-      <PageHeader title={conversationId ? (title ?? "Conversation") : undefined} actions={<AgentMenu />} />
+      <ScreenHeader title={conversationId ? (title ?? "Conversation") : undefined} actions={<AgentMenu />} />
       {workforceId ? (
         <AgentThread
           key={workforceId}

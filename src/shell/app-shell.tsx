@@ -2,10 +2,10 @@ import { useEffect, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { AppSidebar } from "@/shell/app-sidebar";
-import { PageHeaderProvider } from "@/shell/page-header";
+import { ScreenHeaderProvider } from "@/shell/screen-header";
 import { Rail, RailProvider, RailToggle } from "@/shell/rail";
 import { activeNavItem, APP_TITLE } from "@/shell/nav";
-import { usePageHeaderState } from "@/shell/page-header-state";
+import { useScreenHeaderState } from "@/shell/screen-header-state";
 import { useRail } from "@/shell/rail-state";
 
 /**
@@ -23,7 +23,7 @@ import { useRail } from "@/shell/rail-state";
  */
 export function AppShell({ rail }: { rail?: ReactNode }) {
   return (
-    <PageHeaderProvider>
+    <ScreenHeaderProvider>
       <RailProvider>
         <div className="flex h-dvh overflow-hidden bg-sidebar">
           <Rail>
@@ -39,7 +39,7 @@ export function AppShell({ rail }: { rail?: ReactNode }) {
           </div>
         </div>
       </RailProvider>
-    </PageHeaderProvider>
+    </ScreenHeaderProvider>
   );
 }
 
@@ -54,7 +54,7 @@ export function AppShell({ rail }: { rail?: ReactNode }) {
  */
 function ShellHeader() {
   const { pathname } = useLocation();
-  const { values, slotRef } = usePageHeaderState();
+  const { values, slotRef } = useScreenHeaderState();
   const title = values?.title ?? activeNavItem(pathname)?.label ?? APP_TITLE;
 
   useEffect(() => {

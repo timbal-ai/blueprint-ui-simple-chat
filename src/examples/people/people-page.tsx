@@ -7,7 +7,7 @@ import { FilterBar } from "@/blocks/filter-bar/filter-bar";
 import { DetailList } from "@/blocks/record-sheet/detail-list";
 import { RecordSheet } from "@/blocks/record-sheet/record-sheet";
 import { formatDate } from "@/lib/dates";
-import { PageHeader } from "@/shell/page-header";
+import { ScreenHeader } from "@/shell/screen-header";
 import { Avatar } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
@@ -117,7 +117,7 @@ export default function PeoplePage() {
 
   return (
     <>
-      <PageHeader
+      <ScreenHeader
         description={`Demo data · ${PEOPLE.length} people · ${PEOPLE.filter((person) => person.status === "onboarding").length} onboarding`}
         actions={
           <Button variant="primary" onClick={() => toast({ title: "New person" })}>

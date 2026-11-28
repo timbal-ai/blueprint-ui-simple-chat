@@ -5,8 +5,10 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 /**
- * The platform's button (timbal-platform `src/design/button.css`,
- * `packages/chat/src/ui/button.tsx`). A face with a top-light gradient inside
+ * A button. `variant` is `default` (paper), `primary` (the one action a view is for), `danger`, `ghost` (tertiary, and every icon button) or `link`; `size` is `xs` 24, `sm` 28, `md` 32 or `lg` 36px. `iconOnly` makes a square for one glyph (give it an `aria-label`), `round` a capsule, `asChild` puts the face on a link.
+ *
+ * It is the platform's button (timbal-platform `src/design/button.css`,
+ * `packages/chat/src/ui/button.tsx`): a face with a top-light gradient inside
  * it, a 1px edge, an inset highlight rim and a whisper of a drop. Hover changes
  * colour only: nothing lifts, nothing grows.
  *

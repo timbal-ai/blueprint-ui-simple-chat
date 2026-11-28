@@ -20,19 +20,21 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Registry drift check
-        run: bun scripts/registry-build.mjs --check
-
+      # eslint, then design:check, which also fails when registry/ has drifted
+      # from the source.
       - name: Lint
         run: bun run lint
 
-      - name: Build (templates kept for screenshots)
+      - name: Build (the product, as a deploy builds it)
+        run: bun run build
+
+      - name: Build (showcase, for the screenshots)
         run: bun run build
         env:
-          VITE_TEMPLATES: "true"
+          VITE_SHOWCASE: "1"
 
-      # Screenshots are a review artifact, not a gate: the two steps below never
-      # fail the workflow. The gate is registry drift + lint + build above.
+      # Screenshots are a review artifact, not a gate: the steps below never
+      # fail the workflow. The gate is lint + build above.
       - name: Install playwright chromium
         continue-on-error: true
         run: |
@@ -41,8 +43,8 @@ jobs:
 
       - name: Screenshot every route (1280 + 375, light + dark)
         continue-on-error: true
-        timeout-minutes: 6
-        run: node scripts/screenshots.mjs --preview --fake --out screenshots
+        timeout-minutes: 15
+        run: node scripts/screenshots.mjs --preview --fake --showcase --out screenshots
 
       - name: Upload screenshots
         if: always()

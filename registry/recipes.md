@@ -1,8 +1,10 @@
-# v4 recipes
+# Recipes
 
-A domain is not a template. It is a handful of jobs, and each job has an archetype and a few blocks. A recipe is that mapping in five lines: read the one closest to the brief, then make the decision in `GUIDE.md` for the product in front of you. The first line of each recipe is what `/` opens on; the rest are other routes.
+A domain is not a template. It is a handful of jobs, and each job has an archetype and a few blocks. A recipe is that mapping in five lines: read the one closest to the brief, then make the decision in `INDEX.md` for the product in front of you. The first line of each recipe is what `/` opens on; the rest are other routes.
 
-Names in `code` are in `CATALOG.md`.
+A recipe is a starting point for the decision, not the decision: a clinic that mostly takes walk-ins opens on a queue, not on the calendar. If the brief's first job differs from the recipe's first line, the brief wins. A domain that is not here is built the same way: list its jobs, give each an archetype from the table in `INDEX.md`, pick the blocks.
+
+Names in `code` are in `components.md`.
 
 ## People (HR)
 
@@ -17,7 +19,7 @@ Names in `code` are in `CATALOG.md`.
 - `/` answer one question about a period: `monitor` with `Figure` vitals, one `TrendChart` against the previous period, a `DataTable` that is also the filter. This is the one domain that opens on metrics; say why in `@why`.
 - `/explore` break a metric down: `list-detail` with `FilterBar` + `BarList`, the selected slice's `TrendChart` beside it.
 - `/reports/:id` read a saved report: `record` with charts in the document column, its filters in the aside.
-- Ask about the numbers with `AssistantPanel`, passing the current filters as `context`.
+- Ask about the numbers with `AssistantPanel` in the header's actions; the period and the filters on screen go in each suggestion's `prompt`.
 
 ## Sales (CRM)
 
@@ -78,10 +80,31 @@ Names in `code` are in `CATALOG.md`.
 
 - `/` open a document and edit it: `record` with the editor in the document column and its properties (`FormSection`) in the aside.
 - `/library` find a document: `list-detail` with `FilterBar` + `DataTable`.
-- Draft or review with the agent beside the document: `AssistantPanel` with the document as `context`.
+- Draft or review with the agent beside the document: `AssistantPanel`, with the document's id or title in each suggestion's `prompt`.
 
 ## Assistant products
 
-- `/` talk to the agent: the `chat` template (history in the rail, composer pinned, `VoiceCall` in the composer).
+- `/` talk to the agent: the `chat` template mounted at the index route (history in the rail, composer pinned, the voice call beside the composer).
 - An agent beside another screen is `AssistantPanel`, not a second chat page.
 - `/settings` is the `settings` template in every product.
+- A product that is a voice line to the agent opens on `conversation` with `useVoiceCall`: `VoiceCallBar` for the call and its `turns` as the transcript, not the text thread.
+
+## Field service (technicians, inspections, deliveries on a phone)
+
+- `/` do the next visit: `queue` with `ActionList` (today's visits in order, Start as the verb), built for 375 px first.
+- `/visits/:id` complete one visit: `record` with the checklist as `FormSection`s and the customer in the aside.
+- `/map` see the day's route: `map-list` with `PlaceMap` (route line) + `PlaceList`.
+- The office's view of the same data is a different product: it opens on `map-list` or `schedule`.
+
+## Recruiting
+
+- `/` move candidates through the process: `board` with `Board` (stages as columns), the candidate in `RecordSheet` with the interview notes as `ActivityFeed`.
+- `/roles` find a role and who is in it: `list-detail` with `FilterBar` + `DataTable`.
+- `/interviews` see who meets whom this week: `schedule` with `Schedule` (week view).
+- `/review` clear the scorecards waiting for you: `queue` with `ActionList`.
+
+## Admin console (users, roles, audit)
+
+- `/` find an account and change it: `list-detail` with `FilterBar` + compact `DataTable` (bulk actions on the ticked rows), the account in `RecordSheet` with `FormSection`.
+- `/audit` read what happened: `list-detail` with `FilterBar` (actor, action, date) + `DataTable`, or `ActivityFeed` when it reads as a timeline.
+- `/settings` is the `settings` template; do not build a second one for workspace options.

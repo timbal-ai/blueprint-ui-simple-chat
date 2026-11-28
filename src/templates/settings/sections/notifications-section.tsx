@@ -32,7 +32,13 @@ export function NotificationsSection() {
         console.error("[settings] could not save a notification setting", reason);
         toast({ title: "Could not save", description: saveError(reason), tone: "error" });
       })
-      .finally(() => setPending(({ [key]: _done, ...rest }) => rest));
+      .finally(() =>
+        setPending((previous) => {
+          const rest = { ...previous };
+          delete rest[key];
+          return rest;
+        }),
+      );
   };
 
   return (

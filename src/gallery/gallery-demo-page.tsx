@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import type { Demo } from "@/gallery/demo";
 import { demoLabel, findDemo } from "@/gallery/demo-registry";
 import { PageBody } from "@/shell/page-body";
-import { PageHeader } from "@/shell/page-header";
+import { ScreenHeader } from "@/shell/screen-header";
 import { Skeleton } from "@/ui/skeleton";
 
 type Loaded = { key: string; demo: Demo } | { key: string; error: Error };
@@ -79,7 +79,7 @@ export default function GalleryDemoPage() {
 function Frame({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <PageBody className="gap-8">
-      <PageHeader title={title} description={description} />
+      <ScreenHeader title={title} description={description} />
       {children}
     </PageBody>
   );

@@ -14,7 +14,7 @@ export interface RecordScreenProps {
 /**
  * Work on one thing: the record is the page (its own route), with its
  * content in the main column and what describes it in a column beside. The
- * record's name and its actions go in the shell header through `PageHeader`.
+ * record's name and its actions go in the shell header through `ScreenHeader`.
  *
  * @avoid A record glanced at from a list: open it in a `RecordSheet` over
  *   the list instead.

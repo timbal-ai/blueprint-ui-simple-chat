@@ -108,8 +108,8 @@ function Group({ group, initialCount }: { group: ActionListGroup; initialCount: 
       <ul className="overflow-hidden rounded-xl border border-table-border bg-card">
         {items.map((item) => (
           <li key={item.id} className="flex min-h-14 items-center gap-x-3 gap-y-2 border-b border-hairline px-4 py-2 last:border-0 max-sm:flex-wrap">
-            {/* On a phone the row is two lines: what it is, then its amount and its verb. */}
-            <div className="flex min-w-0 flex-1 items-center gap-3 max-sm:basis-full">
+            {/* On a phone the row is two lines: what it is and its menu, then its amount and its verb. */}
+            <div className="flex min-w-0 flex-1 items-center gap-3">
               {item.leading ? <span className="flex shrink-0">{item.leading}</span> : null}
               <div className="min-w-0 flex-1">
                 {item.onOpen ? (
@@ -126,22 +126,24 @@ function Group({ group, initialCount }: { group: ActionListGroup; initialCount: 
                 {item.meta ? <p className="truncate text-sm text-ink-tertiary">{item.meta}</p> : null}
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2 max-sm:w-full">
-              {item.trailing ? <span className="flex items-center gap-2 text-sm text-ink-secondary tabular-nums">{item.trailing}</span> : null}
+            <div className="flex shrink-0 items-center gap-2 max-sm:order-2 max-sm:w-full max-sm:min-w-0">
+              {item.trailing ? (
+                <span className="flex items-center gap-2 text-sm text-ink-secondary tabular-nums max-sm:min-w-0 max-sm:overflow-hidden">{item.trailing}</span>
+              ) : null}
               <Button size="sm" variant={item.action.variant ?? "default"} className="max-sm:ml-auto" onClick={item.action.onAction}>
                 {item.action.label}
               </Button>
-              {item.menu ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" iconOnly aria-label={`More actions for ${item.title}`} className="-mr-2">
-                      <MoreHorizontal />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">{item.menu}</DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
             </div>
+            {item.menu ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" iconOnly aria-label={`More actions for ${item.title}`} className="-mr-2 max-sm:order-1 sm:-ml-1">
+                    <MoreHorizontal />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">{item.menu}</DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
           </li>
         ))}
       </ul>

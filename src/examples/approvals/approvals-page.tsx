@@ -3,7 +3,7 @@ import { useState } from "react";
 import { QueueScreen } from "@/archetypes/queue";
 import { ActionList, type ActionListGroup } from "@/blocks/action-list/action-list";
 import { formatUsd } from "@/lib/format";
-import { PageHeader } from "@/shell/page-header";
+import { ScreenHeader } from "@/shell/screen-header";
 import { Avatar } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
 import { DropdownMenuItem } from "@/ui/dropdown-menu";
@@ -98,7 +98,7 @@ export default function ApprovalsPage() {
   const late = requests.filter((request) => request.waiting >= LATE_DAYS).length;
   return (
     <>
-      <PageHeader description={`Demo data · ${requests.length} waiting${late ? ` · ${late} for more than ${LATE_DAYS - 1} days` : ""}`} />
+      <ScreenHeader description={`Demo data · ${requests.length} waiting${late ? ` · ${late} for more than ${LATE_DAYS - 1} days` : ""}`} />
       <QueueScreen>
         <ActionList groups={groups} empty={{ title: "Nothing needs you right now", description: "New requests show up here as they arrive." }} />
       </QueueScreen>

@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 
 import { BoardScreen } from "@/archetypes/board";
-import { Board, moveCard, type BoardColumn } from "@/blocks/board/board";
+import { Board, type BoardColumn } from "@/blocks/board/board";
+import { moveCard } from "@/blocks/board/move-card";
 import { BoardCard } from "@/blocks/board/board-card";
 import { FilterBar } from "@/blocks/filter-bar/filter-bar";
 import { DetailList } from "@/blocks/record-sheet/detail-list";
 import { RecordSheet } from "@/blocks/record-sheet/record-sheet";
 import { formatCompact, formatUsd } from "@/lib/format";
-import { PageHeader } from "@/shell/page-header";
+import { ScreenHeader } from "@/shell/screen-header";
 import { Avatar } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
@@ -73,7 +74,7 @@ export default function PipelinePage() {
 
   return (
     <>
-      <PageHeader
+      <ScreenHeader
         description={`Demo data · ${formatUsd(openValue)} open · ${stale} going cold`}
         actions={
           <Button variant="primary" onClick={() => toast({ title: "New deal" })}>

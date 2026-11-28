@@ -14,7 +14,8 @@
  * Output: screenshots/<route>-<width>[-dark].png (git-ignored). The whole
  * scrolling page is in the picture. Console errors, page errors and
  * horizontal overflow are printed per shot, and the process exits 1 if a page
- * threw or overflowed.
+ * threw, logged an error or overflowed. A catalogue demo's console errors are
+ * printed but do not fail: its error states are there on purpose.
  *
  * Needs Playwright, which is not a dependency of the app:
  *   bun add -d playwright && bunx playwright install chromium
@@ -140,10 +141,14 @@ for (const route of ROUTES) {
       await context.addInitScript((mode) => window.localStorage.setItem("timbal:theme", mode), theme);
       const page = await context.newPage();
       const problems = [];
+      const notes = [];
+      // A catalogue demo shows error states on purpose (a failed request, a
+      // refused call), and those log: printed, but not a failure.
+      const logged = route.startsWith("/gallery/") ? notes : problems;
       page.on("console", (message) => {
         // A missing /api backend is the environment's problem, not the page's.
         if (message.type() === "error" && !/Failed to load resource/.test(message.text())) {
-          problems.push(`console: ${message.text().slice(0, 300)}`);
+          logged.push(`console: ${message.text().slice(0, 300)}`);
         }
       });
       page.on("pageerror", (error) => problems.push(`pageerror: ${error.message.slice(0, 300)}`));
@@ -167,6 +172,7 @@ for (const route of ROUTES) {
       await page.screenshot({ path: file });
       console.log(`${file}${overflow > 0 ? `  !! horizontal overflow ${overflow}px` : ""}`);
       if (overflow > 0) failed = true;
+      for (const note of notes) console.log(`  (expected) ${note}`);
       for (const problem of problems) {
         failed = true;
         console.log(`  ${problem}`);

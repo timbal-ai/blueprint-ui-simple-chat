@@ -9,8 +9,8 @@ const INITIAL_DIMENSION = { width: 320, height: 200 } as const
  * shares (caption-size ticks in the tertiary ink, no focus outlines on the
  * SVG layers). Give it a height (`h-64`) or let it keep 16:9.
  *
- * Colours, axes and the grid come from `lib/charts.ts`, the tooltip from
- * `components/charts/series-tooltip.tsx`.
+ * Colours, axes and the grid come from `blocks/charts/chart-parts.ts`, the
+ * tooltip from `blocks/charts/series-tooltip.tsx`.
  */
 function ChartContainer({
   className,

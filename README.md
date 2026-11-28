@@ -1,138 +1,155 @@
-# Timbal Blueprint UI (v3)
+# Timbal Blueprint UI
 
-The starting point for every UI built on the Timbal platform: **BoardUI** (the
-complete design system — primitives, blocks, 12 chart cards, agent UI, 10 finished
-page templates — vendored as source) on the **Timbal runtime**
-(`@timbal-ai/timbal-react`: chat streaming, uploads, artifacts, auth).
+The starting point for every UI built on the Timbal platform: Timbal's own design system
+(the platform's buttons, radii, icons, type and motion, inside the inset shell) on the
+Timbal runtime (`@timbal-ai/timbal-react` for chat, streaming, uploads, artifacts and auth;
+`@timbal-ai/timbal-sdk` for voice).
 
-Contains BoardUI Pro source under an author-granted permission (see `LICENSE-BOARDUI.md`).
+The components are source in this repo, shadcn-style: Radix underneath, Tailwind v4 on top,
+one theme in `src/styles`. There is no component library to upgrade and nothing vendored
+from a third party.
 
 ## Run
 
 ```
 bun install
-bun run dev:fake            # vite + a fake Timbal API (:5301): chat streams tools/artifacts, history hydrates
-bun run dev                 # vite only — "/" placeholder, "/chat", "/templates/*", "/examples/*" (dev only)
-bun run build && bun run lint
-bun run design:check        # fails until DESIGN.md's direction table is filled (by design)
-bun run screenshots         # every route at 1280/375, light/dark → screenshots/ (exits 1 on page errors)
+bun run dev:fake      # vite + a fake Timbal API (:5301), with the catalogue and the examples mounted
+bun run dev           # vite only: "/" (placeholder), "/chat", "/settings"
+bun run lint          # eslint + design:check
+bun run build         # tsc + vite
+bun run screenshots   # every route at 1280 and 375, light and dark → screenshots/
 ```
 
 Environment: copy `.env.example` to `.env`. `bun run dev:fake` needs no backend
-(`scripts/fake-api.mjs`: prompts containing "slow"/"fail" exercise the running
-and error states). Point `VITE_API_PROXY_TARGET` at a real API (or run
-`timbal start`) to stream for real.
+(`scripts/fake-api.mjs`: three agents, stored conversations, streaming with tools and
+artifacts, in-memory settings; a prompt containing "slow" or "fail" exercises the running and
+error states). Point `VITE_API_PROXY_TARGET` at a real API, or run `timbal start`, to stream
+for real.
 
-`/` is a **placeholder** on a fresh scaffold (Timbal mark + "your app will live
-here") — replace it in `App.tsx` with the real surface and delete
-`src/pages/Placeholder.tsx`. Never ship a build that opens on the placeholder,
-and never leave a chat mounted at `/` unless the product is a chat.
+`/` is a placeholder on a fresh scaffold. Decide the product's first screen in `DESIGN.md`,
+build it in `src/pages/`, point the index route at it and delete
+`src/pages/placeholder-page.tsx`.
 
-Sign-in is the platform's: `AuthGuard` redirects signed-out users to the Timbal
-login page and back. The app has no login screen or route of its own.
+Sign-in is the platform's: `AuthGuard` sends signed-out users to the Timbal login page and
+back. The app has no login screen of its own.
 
-The look is a light console: white page, `neutral-100` trays, hairline borders, a 3.5px
-spacing grid, a 4–16px concentric radius ladder, 13px body type, BoardUI's own colours and
-elevated buttons (monochrome primary: charcoal in light, white in dark), Remix `Line` icons.
-All of it is tokens in `src/styles/brand.css` (`registry/theming.md` → House style); dark
-mode is a full second binding behind the theme toggle.
+## How it is organised
 
-The entry screen is a decision, not a default: `DESIGN.md` has an `Entry` axis and
-`bun run design:check` rejects a KPI dashboard without a written reason — including a
-stat-tile strip on `/` while `DESIGN.md` says otherwise (it resolves the `index` route and
-looks for `StatCards`). Six entry recipes and the page → tray → tile surface grammar are
-in `registry/screens.md`; the shell examples open on a ticket queue and a schedule.
+Four layers, one folder each. The rule that keeps generated apps from all looking alike is
+that only two things are ever whole screens.
 
-Routes to look at: `/` (placeholder), `/chat`, `/chat/:id`, `/templates/{dashboard,finance,hr,
-marketing,medical,calendar,ai-profile,ai-chat,ai-image-generation}`,
-`/examples/shell-sidebar/{,settings,chat}`, `/examples/shell-topbar/{,chat}`.
+| Layer | Folder | What it is |
+|---|---|---|
+| 1. Primitives and theme | `src/ui`, `src/styles`, `src/shell` | Buttons, fields, menus, sheets, icons, type, motion and the inset shell. Fixed: this is what makes an app look like Timbal. |
+| 2. Blocks | `src/blocks` | The main resource. Pieces with typed props and their loading, empty and error states: table, filters, board, calendar, map with its list, charts, record sheet, activity feed, action list, form section, chat thread, assistant panel, voice call. Named by what they do, never by domain. |
+| 3. Archetypes | `src/archetypes` | Skeletons of a screen, with slots and no content: list-detail, board, map-list, schedule, monitor, conversation, record, queue. |
+| 4. Templates | `src/templates` | Complete screens, only where every app should be the same: chat and settings. |
 
-## Layout
+A domain (HR, CRM, fleet, analytics) is not a template. It is a five-line recipe in
+`registry/recipes.md` that says which archetype and blocks each of its jobs takes.
 
 ```
-AGENTS.md                 the rules for agents (≤ 60 lines)   ·   DESIGN.md  the direction of THIS product
-registry/                 what exists: INDEX.md → screens.md · templates.md · components.md · props.md · patterns.md · timbal.md
-src/components/base/      BoardUI primitives           ┐
-src/components/application/  BoardUI blocks, charts, agent UI, template subtrees  │ vendored, never hand-edited
-src/components/foundations/  brand mark, chevrons      ┘   (bun run boardui:sync)
-src/components/timbal/    the seam: chat/ slots · shells/ · overlays/ · embedded-chat · assistant-pill
-src/pages/                routes: Placeholder ("/" — replace it) · Home (chat) · NotFound · templates/* · examples/*
-src/styles/               theme.css typography.css globals.css (BoardUI) · brand.css (yours) · timbal-bridge.css
-src/shims/                next/image, next/link, next/navigation → Vite/react-router
-scripts/                  boardui-sync.mjs · registry-build.mjs · screenshots.mjs
+AGENTS.md            the rules for agents          DESIGN.md   the direction of this product
+registry/            INDEX.md (the decision and the rules) · recipes.md · screens.md
+                     components.md + registry.json (generated from the source)
+src/ui               primitives                    src/styles  theme, tokens, motion
+src/shell            the inset shell, rail, header, nav
+src/blocks           blocks                        src/archetypes  screen skeletons
+src/templates        chat, settings                src/pages   the product's screens
+src/examples         six example products          src/gallery the catalogue (both showcase only)
+src/lib              api hooks, formatting, dates, motion
+scripts/             design-check · registry-build · screenshots · fake-api
 ```
 
-## Maintaining
+## The showcase
 
-- **Upstream refresh:** `npx boardui login <key>` once per machine, then
-  `bun run boardui:sync && bun run registry:build && bun run build`. Vendored files
-  are byte-identical to upstream; project code only lives in `src/components/timbal`,
-  `src/pages`, `src/styles/brand.css`, `src/styles/timbal-bridge.css`, `src/shims`.
-- **Registry:** `bun run registry:build` regenerates `registry/props.md`,
-  `registry/registry.json`, `registry/templates.md` from source; `--check` fails CI on drift.
-- **Runtime:** `@timbal-ai/timbal-react` — restyle chat through the slot map in
-  `src/components/timbal/chat/chrome.ts`, never by forking the package.
+`bun run dev:fake` sets `VITE_SHOWCASE=1`, which mounts two things a product never ships:
+
+- `/gallery`: the primitives, the blocks, the archetypes and the settings template, each in
+  every one of its states.
+- `/examples/*`: six products built from the same pieces (approvals, pipeline, dispatch,
+  bookings, people, reports), to show how far apart they land. They are illustrations of
+  range, not starting points: `design:check` fails a page that is a near-copy of one.
+
+## The checks
+
+`bun run design:check` (part of `lint`) reads the code and fails on: an `<h1>` above the
+shell, a colour or size outside the tokens, a block that fetches, an archetype with content,
+UI imported from the runtime package's own kit, a routed page without its decision (`@job`
+and `@archetype` on the default export), an entry route that opens on metrics without a
+reason, a `DESIGN.md` that is empty or disagrees with the entry page, and a `registry/` that
+has drifted from the source. It also runs the platform's `timbal-ui-lint --strict`, the lint
+the composer's stop hook applies to every file a turn changes, so nothing in the blueprint
+can bounce a turn.
+
+`bun run registry:build` regenerates `registry/components.md` and `registry/registry.json`
+from the JSDoc and the props types. Run it after adding or changing a block, an archetype or
+a template.
+
+`bun run screenshots` needs Playwright, which is not a dependency of the app:
+`bun add -d playwright && bunx playwright install chromium`. Add `-- --fake --showcase` to
+shoot the examples and the catalogue with data.
+
+## Working with the Timbal SDK
+
+**Data.** Everything goes through `/api` with `authFetch`. `useApiQuery` (`src/lib/api`)
+reads and hands back `data`, `isLoading` and a `blockError` in the shape every block takes;
+`apiSend` writes.
+
+**Chat.** `src/templates/chat` is the chat page: the thread, the history in the rail, the
+agent menu when the backend has several, and the voice call beside the composer.
+`ChatThread` puts a thread inside any screen and `AssistantPanel` opens one beside a screen.
+All three are the runtime's thread wearing this app's look; none of them reimplements
+messages, streaming or uploads.
+
+**Voice.** `VoiceCall` (`src/blocks/voice-call`) is a button that becomes the call bar. It
+runs the SDK's `LiveKitVoiceSession` (`@timbal-ai/timbal-sdk/voice/livekit`, SDK 0.18.0)
+and gets its connection from the API blueprint's authenticated
+`POST /api/workforce/:id/voice/session`:
+
+```tsx
+<VoiceCall agentId={workforceId} agentName="Support" />
+```
+
+`useVoiceCall({ agentId })` returns the call's state (`status`, `mode`, `turns`, `muted`,
+`start`, `end`, `toggleMute`, `resumeAudio`, `level`) for a screen that places the button
+and the bar itself, as the chat template does. The hook starts from a click, refuses a second
+start, ends the session on unmount, and tells apart a browser without microphone support, a
+denied microphone, an agent with no voice and a dropped call. `ready` is the SDK's: the
+microphone was published and Timbal emitted `session_started`. With no greeting configured
+the bar says "Ready — start speaking". Set `VITE_VOICE=0` to remove the button from the chat.
+
+The API project needs SDK >= 0.18.0 and that route; platform keys stay on the backend. The
+fake API answers the route with a 404, so the call bar shows its "not available" state there:
+a real spoken round trip can only be checked against a real backend.
+
+**Settings.** `src/templates/settings` works without a backend for the account and the theme.
+Notifications, the workspace and its members read and write `/api/settings` and
+`/api/settings/members`; the contract is at the top of `settings-api.ts`, and each section
+shows its error state until the API provides it.
+
+**Maps.** `PlaceMap` draws with MapLibre. The style URLs and the provider key come from
+`VITE_MAP_STYLE_LIGHT`, `VITE_MAP_STYLE_DARK` and `VITE_MAP_API_KEY`; unset, it uses CARTO's
+keyless basemaps, whose terms you should read before a commercial launch.
+
+## Adding to it
+
+- **A screen:** a file in `src/pages/`, a `<Route>` in `src/App.tsx`, a row in
+  `src/shell/nav.ts`.
+- **A block:** `src/blocks/<name>/<name>.tsx` with a props type that extends
+  `BlockStateProps`, a JSDoc that says its job, an `@avoid` and an `@example`, a demo in
+  `src/gallery/demos/blocks/`, then `bun run registry:build`.
+- **A primitive from shadcn:** `components.json` points the CLI at `src/ui`. A component
+  added that way arrives with shadcn's default look and lucide icons: restyle it to the
+  tokens in `src/styles` and take its icons from `src/ui/icons` before using it.
+
+## Licences
+
+Code: Apache-2.0. Inter: SIL Open Font License 1.1 (`src/assets/fonts/inter/OFL.txt`).
+Icons: Nucleo UI Essential (`nucleo-ui-essential-outline-18`), under Nucleo's licence; check
+that it covers your distribution before publishing a product built on this.
 
 ## For agents
 
-Read `AGENTS.md`, then `registry/INDEX.md`. Decide the direction (shell, accent,
-density, template-or-compose) and write it in `DESIGN.md` before building.
-
-## Native voice calls
-
-The blueprint includes `@timbal-ai/timbal-sdk` **0.18.0** and `livekit-client`
-**^2.22.3**. When the product needs browser voice, use the SDK's supported client:
-
-```typescript
-import { authFetch } from "@timbal-ai/timbal-react";
-import { LiveKitVoiceSession } from "@timbal-ai/timbal-sdk/voice/livekit";
-
-// Start from a user click; hold the controller/session in refs in a React component.
-const controller = new AbortController();
-const session = await LiveKitVoiceSession.start({
-  signal: controller.signal,
-  connect: signal => authFetch(
-    `/api/workforce/${encodeURIComponent(agentId)}/voice/session`,
-    { method: "POST", signal },
-  ),
-  onStatus: status => setCallStatus(status),
-  onUserTranscript: transcript => updateUserCaption(transcript),
-  onAgentText: text => updateAgentCaption(text),
-  onInterrupted: ({ heardText }) => replaceAgentCaption(heardText),
-  onAudioBlocked: () => showEnableAudioButton(),
-  onError: error => showCallError(error.message),
-});
-// End button: session.end(). Unmount/cancel during startup: controller.abort().
-// Enable-audio button: await session.resumeAudio() from that click handler.
-// Mute button: await session.setMuted(true); unmute: await session.setMuted(false).
-```
-
-The callbacks above represent your page's state and caption handlers; `agentId` is the selected Agent identifier. Catch a
-rejected `start()` in the click handler, prevent duplicate starts, and abort the
-controller on unmount so a pending microphone/connection cannot outlive the page.
-Use `session.inputVolume` for microphone feedback. `ready` means the microphone
-was published and Timbal emitted `session_started`; room/participant presence is
-not readiness. With no configured greeting, prompt the caller to start speaking.
-
-The corresponding **API project** must also install SDK >=0.18.0. The updated API
-blueprint provides `POST /api/workforce/:id/voice/session` under its existing auth
-plugin. It forwards `{ transport: "livekit" }` through the request-scoped SDK client,
-preserving platform error statuses and the session-id header, and returns fresh
-caller connection material with `Cache-Control: private, no-store`. Older projects
-need that route added; use `voice.createSession()` for a typed result or the raw
-`voice.rtc({ transport: "livekit" })` response when proxying HTTP errors unchanged.
-The caller token is short-lived; platform API keys stay on the backend. Browser
-code imports only the SDK's browser voice subpath; platform/data operations stay
-behind `/api`. The blueprint's fake API does not provide real voice sessions.
-
-The SDK handles LiveKit audio and Timbal's `timbal.events`, including chunked
-transcripts, errors, interruptions and reconnects. Do not generate legacy SDP
-`/voice/offer` routes or wire `lk.transcription`/`lk.agent.state` yourself. Inherit
-`voice_config` from the native Timbal Agent; no greeting, filler or background
-sound is added by this recipe. Durable call history comes from platform sessions,
-not just the browser's final transcript callback.
-
-Dependency updates alone do not migrate an existing project's voice code. Use
-`createSession()` on its API side and this client on its UI side. Validate a real
-spoken round trip as well as build/lint; the blueprint's screenshots cannot test
-microphone/provider behavior.
+Read `AGENTS.md`, then `registry/INDEX.md`. Decide the first job and its archetype, write it
+in `DESIGN.md`, then build.

@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 /**
- * v4-catalog-build — generate the v4 catalogue from source, the way
- * registry-build.mjs generates the v3 registry: syntax only (one
- * ts.createSourceFile per file, no type-checker), so props never drift from
- * code and the run takes well under a second.
+ * registry-build — generate the catalogue the composer reads from the source:
+ * syntax only (one ts.createSourceFile per file, no type-checker), so props
+ * never drift from code and the run takes well under a second.
  *
- *   bun run v4:catalog            # writes src/v4/catalog/catalog.json and CATALOG.md
- *   bun run v4:catalog -- --check # drift check: exit 1 if the generated files differ from disk
+ *   bun run registry:build            # writes registry/registry.json and registry/components.md
+ *   bun run registry:build -- --check # drift check: exit 1 if the generated files differ from disk
  *
  * What it reads, by layer (folder = layer):
- *   src/v4/ui/*.tsx                 primitives   every exported component
- *   src/v4/blocks/<block>/*.tsx     blocks       exports whose JSDoc has an @example
- *   src/v4/archetypes/*.tsx         archetypes   exports whose JSDoc has an @example
- *   src/v4/templates/<name>/*.tsx   templates    exports whose JSDoc has an @example
- *   src/v4/examples/<name>/*-page.tsx  examples  the default export and its @archetype
+ *   src/ui/*.tsx                  primitives   every exported component
+ *   src/blocks/<block>/*.tsx      blocks       exports whose JSDoc has an @example
+ *   src/archetypes/*.tsx          archetypes   exports whose JSDoc has an @example
+ *   src/templates/<name>/*.tsx    templates    the route's default export
+ *   src/examples/<name>/*-page.tsx  examples   the default export and its @archetype
  *
  * An entry's text comes from the JSDoc on the export:
  *   first paragraph   the job it does
@@ -27,8 +26,8 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { join, relative, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const V4 = join(ROOT, "src/v4");
-const OUT_DIR = join(V4, "catalog");
+const SRC = join(ROOT, "src");
+const OUT_DIR = join(ROOT, "registry");
 const CHECK = process.argv.includes("--check");
 const TYPE_TEXT_MAX = 140;
 
@@ -36,8 +35,12 @@ const LAYERS = [
   { id: "primitives", dir: "ui", title: "Primitives (layer 1, fixed)", needsExample: false },
   { id: "blocks", dir: "blocks", title: "Blocks (layer 2, the main resource)", needsExample: true },
   { id: "archetypes", dir: "archetypes", title: "Archetypes (layer 3, screen skeletons)", needsExample: true },
-  { id: "templates", dir: "templates", title: "Templates (layer 4, only where sameness is right)", needsExample: true },
+  { id: "templates", dir: "templates", title: "Templates (layer 4, only where sameness is right)", needsExample: false, defaultOnly: true },
 ];
+
+const ICONS_FILE = "src/ui/icons.tsx";
+const ICONS_JOB =
+  "Every icon in the app: one outline set at a 1.5 stroke. Import the glyph by name and size it with a class (`size-3.5` beside a label, `size-4` on its own). Never import an icon from anywhere else.";
 
 const posix = (path) => path.split("\\").join("/");
 const collapse = (text) => text.replace(/\s+/g, " ").trim();
@@ -97,24 +100,67 @@ function membersOf(node, source) {
   }));
 }
 
-/** `{ props, extends }` for a props type declared in the same file. */
-function resolveProps(name, declarations, source) {
+/** Parents every block shares: named in the entry instead of repeated in each table. */
+const SHARED_PARENTS = /^(?:BlockStateProps|Pick<BlockStateProps\b.*)$/;
+
+/** The type declarations of a file, and where its imported type names come from. */
+const fileTypes = new Map();
+function typesOf(path) {
+  if (fileTypes.has(path)) return fileTypes.get(path);
+  const source = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const declarations = new Map();
+  const imported = new Map();
+  for (const statement of source.statements) {
+    if (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)) declarations.set(statement.name.text, statement);
+    if (ts.isImportDeclaration(statement) && statement.moduleSpecifier.text.startsWith("@/")) {
+      const target = [".tsx", ".ts"].map((extension) => join(SRC, `${statement.moduleSpecifier.text.slice(2)}${extension}`)).find(existsSync);
+      const bindings = statement.importClause?.namedBindings;
+      if (target && bindings && ts.isNamedImports(bindings)) for (const element of bindings.elements) imported.set(element.name.text, target);
+    }
+  }
+  const types = { source, declarations, imported };
+  fileTypes.set(path, types);
+  return types;
+}
+
+/**
+ * `{ props, extends }` for a props type. A parent declared in this file or
+ * imported from another one is folded into the table; the shared state
+ * props and anything unresolvable are named under "Also takes".
+ */
+function resolveProps(name, path, seen = new Set()) {
+  const { source, declarations, imported } = typesOf(path);
   const declaration = declarations.get(name);
-  if (!declaration) return { props: [], extends: name ? [name] : [] };
+  if (!declaration) {
+    const origin = imported.get(name);
+    if (origin && !seen.has(`${origin}#${name}`)) return resolveProps(name, origin, seen.add(`${origin}#${name}`));
+    return { props: [], extends: name ? [name] : [] };
+  }
+  const own = [];
+  const parentTexts = [];
   if (ts.isInterfaceDeclaration(declaration)) {
-    const parents = (declaration.heritageClauses ?? []).flatMap((clause) =>
-      clause.types.map((type) => collapse(type.getText(source))),
-    );
-    return { props: membersOf(declaration, source), extends: parents };
+    own.push(...membersOf(declaration, source));
+    for (const clause of declaration.heritageClauses ?? []) for (const type of clause.types) parentTexts.push(collapse(type.getText(source)));
+  } else {
+    const parts = ts.isIntersectionTypeNode(declaration.type) ? declaration.type.types : [declaration.type];
+    for (const part of parts) {
+      if (ts.isTypeLiteralNode(part)) own.push(...membersOf(part, source));
+      else parentTexts.push(cap(collapse(part.getText(source)), TYPE_TEXT_MAX));
+    }
   }
-  const parts = ts.isIntersectionTypeNode(declaration.type) ? declaration.type.types : [declaration.type];
-  const props = [];
+  const inherited = [];
   const parents = [];
-  for (const part of parts) {
-    if (ts.isTypeLiteralNode(part)) props.push(...membersOf(part, source));
-    else parents.push(cap(collapse(part.getText(source)), TYPE_TEXT_MAX));
+  for (const parent of parentTexts) {
+    if (SHARED_PARENTS.test(parent) || !/^\w+$/.test(parent)) {
+      parents.push(parent);
+      continue;
+    }
+    const resolved = resolveProps(parent, path, seen);
+    inherited.push(...resolved.props);
+    parents.push(...resolved.extends);
   }
-  return { props, extends: parents };
+  const names = new Set(own.map((prop) => prop.name));
+  return { props: [...own, ...inherited.filter((prop) => !names.has(prop.name))], extends: [...new Set(parents)] };
 }
 
 function analyzeFile(path) {
@@ -150,14 +196,14 @@ function analyzeFile(path) {
   const imports = source.statements
     .filter(ts.isImportDeclaration)
     .map((statement) => statement.moduleSpecifier.text)
-    .filter((specifier) => specifier.startsWith("@/v4/"));
+    .filter((specifier) => specifier.startsWith("@/"));
 
   const entries = functions
     .filter((entry) => (entry.exported || exportedNames.has(entry.name)) && isComponentName(entry.name))
     .map((entry) => {
       const doc = docOf(entry.node);
       const defaults = defaultsOf(entry.fn, source);
-      const resolved = resolveProps(propsTypeName(entry.fn), declarations, source);
+      const resolved = resolveProps(propsTypeName(entry.fn), path);
       return {
         name: entry.name,
         isDefault: Boolean(entry.isDefault),
@@ -171,19 +217,43 @@ function analyzeFile(path) {
         extends: resolved.extends.length > 0 ? resolved.extends : undefined,
       };
     });
-  return { rel, entries, imports };
+  // Names re-exported from a package (`export { A as B } from "…"`): the icon set.
+  const reexported = source.statements
+    .filter((statement) => ts.isExportDeclaration(statement) && statement.moduleSpecifier && statement.exportClause && ts.isNamedExports(statement.exportClause))
+    .flatMap((statement) => statement.exportClause.elements.map((element) => element.name.text));
+  const lead = /\/\*\*([\s\S]*?)\*\//.exec(source.text)?.[1] ?? "";
+  const fileDoc = collapse(lead.replace(/^\s*\* ?/gm, ""));
+  return { rel, entries, imports, reexported, fileDoc };
+}
+
+/** A primitive's line in the table: the first two sentences, without where it was ported from. */
+function brief(text) {
+  const plain = collapse((text ?? "").replace(/\s*\((?:timbal-platform|the platform's)[^)]*\)/g, ""));
+  const sentences = plain.match(/[^.]+(?:\.(?!\s|$)[^.]*)*\.?/g) ?? [];
+  return cap(sentences.slice(0, 2).join("").trim(), 260);
 }
 
 function buildCatalog() {
   const layers = LAYERS.map((layer) => {
-    const items = walk(join(V4, layer.dir))
-      .flatMap((path) => analyzeFile(path).entries)
+    const items = walk(join(SRC, layer.dir))
+      .flatMap((path) => {
+        const file = analyzeFile(path);
+        if (layer.id !== "primitives") return file.entries;
+        if (file.rel === ICONS_FILE) {
+          // One entry for the whole set: its names are what a page needs.
+          const names = [...file.reexported, ...file.entries.map((entry) => entry.name)].sort();
+          return [{ name: "icons", path: file.rel, importFrom: importFromOf(file.rel), job: ICONS_JOB, names, props: [] }];
+        }
+        // A primitive whose description sits at the top of its file rather than on the export.
+        return file.entries.map((entry, index) => (index === 0 && !entry.job ? { ...entry, job: file.fileDoc || undefined } : entry));
+      })
       .filter((entry) => (layer.needsExample ? Boolean(entry.example) : true))
+      .filter((entry) => (layer.defaultOnly ? entry.isDefault : true))
       .map(({ isDefault: _isDefault, archetype: _archetype, ...entry }) => entry);
     return { id: layer.id, title: layer.title, items };
   });
 
-  const examples = walk(join(V4, "examples"))
+  const examples = walk(join(SRC, "examples"))
     .filter((path) => /-page\.tsx$/.test(path))
     .map((path) => {
       const file = analyzeFile(path);
@@ -197,7 +267,7 @@ function buildCatalog() {
         path: file.rel,
         about: page?.job,
         archetype: page?.archetype,
-        blocks: from("@/v4/blocks/").map((specifier) => specifier.split("/")[0]),
+        blocks: from("@/blocks/").map((specifier) => specifier.split("/")[0]),
       };
     })
     .map((example) => ({ ...example, blocks: [...new Set(example.blocks)].filter((block) => !/^(state|block-states)$/.test(block)) }));
@@ -225,9 +295,9 @@ function renderEntry(entry, lines) {
 
 function renderMarkdown(catalog) {
   const lines = [
-    "# v4 catalogue (generated: do not edit; `bun run v4:catalog`)",
+    "# Components (generated: do not edit; `bun run registry:build`)",
     "",
-    "Read `GUIDE.md` first: it has the decision to make before any code. `RECIPES.md` maps the jobs of a domain to an archetype and blocks.",
+    "Read `INDEX.md` first: it has the decision to make before any code. `recipes.md` maps the jobs of a domain to an archetype and blocks.",
     "",
     "Every entry says the job it does, when not to use it, its props and a minimal usage. Props are read from the source, so they are always current.",
     "",
@@ -242,7 +312,8 @@ function renderMarkdown(catalog) {
       lines.push("| import | exports | what it is |", "|---|---|---|");
       for (const [importFrom, items] of byFile) {
         const lead = items.find((item) => item.job) ?? items[0];
-        lines.push(`| \`${importFrom}\` | ${items.map((item) => `\`${item.name}\``).join(" ")} | ${cell(lead.job)} |`);
+        const names = items.flatMap((item) => item.names ?? [item.name]);
+        lines.push(`| \`${importFrom}\` | ${names.map((name) => `\`${name}\``).join(" ")} | ${cell(brief(lead.job))} |`);
       }
       lines.push("");
       continue;
@@ -253,7 +324,7 @@ function renderMarkdown(catalog) {
     lines.push(
       "## Examples (illustrations of range, not things to copy)",
       "",
-      "Each example is one product's entry screen, built only from an archetype and blocks. They exist to show how different the same pieces can look. Do not start from one: start from the decision in `GUIDE.md`. `bun run v4:check` fails a page that is a near-copy of an example.",
+      "Each example is one product's entry screen, built only from an archetype and blocks. They exist to show how different the same pieces can look. Do not start from one: start from the decision in `INDEX.md`. `bun run design:check` fails a page that is a near-copy of an example. They are mounted only in a showcase build (`bun run dev:fake`).",
       "",
       "| example | archetype | blocks | what it shows |",
       "|---|---|---|---|",
@@ -270,21 +341,21 @@ function renderMarkdown(catalog) {
 
 const catalog = buildCatalog();
 const outputs = [
-  [join(OUT_DIR, "catalog.json"), `${JSON.stringify(catalog, null, 2)}\n`],
-  [join(OUT_DIR, "CATALOG.md"), renderMarkdown(catalog)],
+  [join(OUT_DIR, "registry.json"), `${JSON.stringify(catalog, null, 2)}\n`],
+  [join(OUT_DIR, "components.md"), renderMarkdown(catalog)],
 ];
 
 if (CHECK) {
   const stale = outputs.filter(([path, text]) => !existsSync(path) || readFileSync(path, "utf8") !== text);
   if (stale.length > 0) {
-    for (const [path] of stale) console.error(`v4 catalogue is out of date: ${posix(relative(ROOT, path))} (run \`bun run v4:catalog\`)`);
+    for (const [path] of stale) console.error(`the registry is out of date: ${posix(relative(ROOT, path))} (run \`bun run registry:build\`)`);
     process.exit(1);
   }
-  console.log("v4 catalogue is up to date.");
+  console.log("registry is up to date.");
 } else {
   for (const [path, text] of outputs) writeFileSync(path, text);
   const count = (id) => catalog.layers.find((layer) => layer.id === id).items.length;
   console.log(
-    `v4 catalogue: ${count("primitives")} primitives, ${count("blocks")} blocks, ${count("archetypes")} archetypes, ${count("templates")} templates, ${catalog.examples.length} examples.`,
+    `registry: ${count("primitives")} primitives, ${count("blocks")} blocks, ${count("archetypes")} archetypes, ${count("templates")} templates, ${catalog.examples.length} examples.`,
   );
 }

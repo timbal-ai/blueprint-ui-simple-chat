@@ -143,7 +143,11 @@ export function VoiceCallBar({ call, agentName, className }: VoiceCallBarProps) 
   );
 }
 
-export interface VoiceCallProps extends UseVoiceCallOptions {
+export interface VoiceCallProps {
+  /** The agent to call: a workforce id. */
+  agentId: string;
+  /** Replaces how the call's connection is fetched. Leave it out: the default is the backend's `/api/workforce/:id/voice/session`. */
+  connect?: UseVoiceCallOptions["connect"];
   /** Who answers, shown in the call bar. */
   agentName?: string;
   /** The idle button's label. */

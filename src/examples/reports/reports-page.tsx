@@ -10,7 +10,7 @@ import { METRIC_KEYS, METRICS, metricChange } from "@/examples/reports/report-me
 import { AGENTS, buildReport, RANGE_KEYS, RANGES, type AgentFilter, type AgentRow, type MetricKey, type Report } from "@/examples/reports/reports-data";
 import { formatDateRange } from "@/lib/dates";
 import { formatInteger, formatUsd } from "@/lib/format";
-import { PageHeader } from "@/shell/page-header";
+import { ScreenHeader } from "@/shell/screen-header";
 import { Button } from "@/ui/button";
 import { Download } from "@/ui/icons";
 import { SegmentedControl } from "@/ui/segmented-control";
@@ -69,7 +69,7 @@ export default function ReportsPage() {
 
   return (
     <>
-      <PageHeader
+      <ScreenHeader
         description={`Demo data · ${agentName} · ${period}`}
         actions={
           <Button aria-label="Export CSV" onClick={() => downloadCsv(report, agent)}>
