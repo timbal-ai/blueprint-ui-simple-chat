@@ -13,8 +13,14 @@ interface ImportMetaEnv {
   readonly VITE_WELCOME_HEADING?: string;
   /** Line under that heading. */
   readonly VITE_WELCOME_SUBHEADING?: string;
-  /** MapLibre style JSON URL for `PlaceMap`. */
-  readonly VITE_MAP_STYLE_URL?: string;
+  /** MapLibre style JSON URL for `PlaceMap` in the light theme. */
+  readonly VITE_MAP_STYLE_LIGHT?: string;
+  /** The same for the dark theme. */
+  readonly VITE_MAP_STYLE_DARK?: string;
+  /** The map provider's key: replaces `{key}` in the style URLs. */
+  readonly VITE_MAP_API_KEY?: string;
+  /** "0" removes the voice call from the chat. */
+  readonly VITE_VOICE?: string;
   /** "1" mounts the catalogue and the examples. */
   readonly VITE_SHOWCASE?: string;
 }

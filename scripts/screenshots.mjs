@@ -127,7 +127,9 @@ if (!base) {
 }
 
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }));
+// Software WebGL, so a map draws in a headless browser.
+const launch = { args: ["--enable-unsafe-swiftshader"] };
+const browser = await chromium.launch(launch).catch(() => chromium.launch({ ...launch, channel: "chrome" }));
 const fileName = (route) => (route === "/" ? "home" : route.replace(/^\//, "").replace(/[/?=&]+/g, "-"));
 let failed = false;
 
@@ -146,6 +148,9 @@ for (const route of ROUTES) {
       });
       page.on("pageerror", (error) => problems.push(`pageerror: ${error.message.slice(0, 300)}`));
       await page.goto(base + route, { waitUntil: "networkidle" });
+      // A lazy route shows its fallback (`data-pending`) until its code arrives.
+      await page.waitForFunction(() => !document.querySelector("[data-pending]"), null, { timeout: 20_000 }).catch(() => problems.push("still loading after 20s"));
+      await page.waitForLoadState("networkidle");
       await page.waitForTimeout(700);
       // Pages scroll inside the sheet: grow the window until the whole page is in the picture.
       const height = await page.evaluate(() => {

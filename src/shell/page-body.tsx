@@ -29,3 +29,19 @@ export function PageBody({
     </div>
   );
 }
+
+/**
+ * The frame of a page whose content fills the sheet and scrolls inside itself
+ * (a board, a map, a calendar, a conversation) instead of the page scrolling.
+ * `bleed` drops the padding, for content that runs to the sheet's edges.
+ */
+export function PageFill({ bleed = false, className, children }: { bleed?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <div
+      data-slot="page"
+      className={cn("mx-auto flex min-h-0 w-full flex-1 flex-col", bleed ? null : "max-w-(--sheet-max) gap-3 px-(--sheet-pad) pt-2 pb-4", className)}
+    >
+      {children}
+    </div>
+  );
+}

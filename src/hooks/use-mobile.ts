@@ -1,18 +1,11 @@
-import { useSyncExternalStore } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 /** Below Tailwind's `lg` the rail is a drawer and the sheet is the whole page. */
-const QUERY = "(max-width: 1023.98px)";
-
-function subscribe(onChange: () => void) {
-  const media = window.matchMedia(QUERY);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
+export function useIsMobile() {
+  return useMediaQuery("(max-width: 1023.98px)");
 }
 
-export function useIsMobile() {
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(QUERY).matches,
-    () => false,
-  );
+/** Below Tailwind's `sm`: a phone held upright. Dense pieces switch to their one-column form. */
+export function useIsNarrow() {
+  return useMediaQuery("(max-width: 639.98px)");
 }

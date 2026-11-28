@@ -11,7 +11,9 @@ const usdCents = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "U
 
 export const formatCompact = (value: number) => compact.format(value);
 export const formatInteger = (value: number) => integer.format(value);
+/** "12.4%" from 12.4: the value is already in percentage points. */
 export const formatPercent = (value: number, digits = 1) => `${value.toFixed(digits)}%`;
+/** "4.80s" from 4800: the value is in milliseconds. */
 export const formatSeconds = (ms: number) => `${(ms / 1000).toFixed(ms < 10_000 ? 2 : 1)}s`;
 /** Axis form: "5s", "7.5s". A tick is never rounded to a value it does not sit on. */
 export const formatSecondsTick = (ms: number) => `${Number((ms / 1000).toFixed(1))}s`;

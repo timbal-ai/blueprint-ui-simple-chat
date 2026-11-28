@@ -16,7 +16,11 @@
  *   POST /api/auth/magic-link           → 200 (kept for parity with the platform API; the UI has no login screen of its own)
  *   GET  /api/runs?roots=true&workforce_id=…  → past conversations (thread roots) for the history rail
  *   GET  /api/runs?group_id=…           → every turn of one conversation
+ *                                          (`group_id=c-broken` → HTTP 500, for the history error state)
  *   GET  /api/runs/:id                  → one turn with its trace (runtime rebuilds the messages from it)
+ *   POST /api/workforce/:id/voice/session → HTTP 404: no voice here, a call needs a real agent and a LiveKit room
+ *   GET|PATCH /api/settings             → the settings template's workspace and notification settings (in memory)
+ *   GET|POST /api/settings/members      → its members; PATCH|DELETE /api/settings/members/:id
  */
 import { createServer } from "node:http";
 
@@ -254,6 +258,63 @@ async function stream(res, prompt) {
   res.end();
 }
 
+/* The settings template's backend (src/templates/settings/settings-api.ts), kept in memory. */
+const SETTINGS = {
+  workspace: { name: "Acme Support" },
+  notifications: { mentions: true, assignments: true, weeklySummary: false, productNews: false },
+};
+let MEMBERS = [
+  { id: "m-1", name: "Grace Hopper", email: "grace@example.com", role: "owner", status: "active" },
+  { id: "m-2", name: "Alan Turing", email: "alan@example.com", role: "admin", status: "active" },
+  { id: "m-3", name: "Katherine Johnson", email: "katherine@example.com", role: "member", status: "active" },
+  { id: "m-4", name: "", email: "ada@example.com", role: "member", status: "invited" },
+];
+function settings(req, res, path, body) {
+  let payload = {};
+  try {
+    payload = body ? JSON.parse(body) : {};
+  } catch {
+    return json(res, 400, { error: "Body is not JSON" });
+  }
+  if (path === "/settings") {
+    if (req.method === "GET") return json(res, 200, SETTINGS);
+    if (req.method === "PATCH") {
+      if (payload.workspace?.name !== undefined && !String(payload.workspace.name).trim()) {
+        return json(res, 422, { error: "The workspace needs a name" });
+      }
+      Object.assign(SETTINGS.workspace, payload.workspace);
+      Object.assign(SETTINGS.notifications, payload.notifications);
+      return json(res, 200, SETTINGS);
+    }
+  }
+  if (path === "/settings/members") {
+    if (req.method === "GET") return json(res, 200, MEMBERS);
+    if (req.method === "POST") {
+      const email = String(payload.email ?? "").trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(email)) return json(res, 422, { error: "That is not an email address" });
+      if (MEMBERS.some((member) => member.email === email)) return json(res, 409, { error: `${email} is already in this workspace` });
+      const member = { id: `m-${Date.now()}`, name: "", email, role: payload.role === "admin" ? "admin" : "member", status: "invited" };
+      MEMBERS = [...MEMBERS, member];
+      return json(res, 201, member);
+    }
+  }
+  const id = /^\/settings\/members\/([^/]+)$/.exec(path)?.[1];
+  const member = id ? MEMBERS.find((item) => item.id === decodeURIComponent(id)) : undefined;
+  if (member) {
+    if (member.role === "owner") return json(res, 403, { error: "The owner cannot be changed" });
+    if (req.method === "PATCH") {
+      member.role = payload.role === "admin" ? "admin" : "member";
+      return json(res, 200, member);
+    }
+    if (req.method === "DELETE") {
+      MEMBERS = MEMBERS.filter((item) => item !== member);
+      res.writeHead(204);
+      return res.end();
+    }
+  }
+  return json(res, 404, { error: "Not found" });
+}
+
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   let body = "";
@@ -267,7 +328,11 @@ createServer(async (req, res) => {
     });
   }
   if (req.method === "GET" && path === "/workforce") return json(res, 200, WORKFORCES);
-  if (req.method === "GET" && path === "/runs") return json(res, 200, listRuns(url.searchParams));
+  if (req.method === "GET" && path === "/runs") {
+    // `c-broken` is the conversation that fails to load, for the history error state.
+    if (url.searchParams.get("group_id") === "c-broken") return json(res, 500, { error: "simulated failure" });
+    return json(res, 200, listRuns(url.searchParams));
+  }
   if (req.method === "GET" && /^\/runs\/[^/]+$/.test(path)) {
     const run = RUNS.find((r) => r.id === decodeURIComponent(path.slice("/runs/".length)));
     return run ? json(res, 200, run) : json(res, 404, { error: "run not found" });
@@ -292,6 +357,11 @@ createServer(async (req, res) => {
     if (/fail/i.test(prompt)) return json(res, 500, { error: "simulated failure" });
     return stream(res, prompt);
   }
+  // No voice here: a call needs a real agent and a LiveKit room. The UI shows its "not set up" state.
+  if (req.method === "POST" && /^\/workforce\/[^/]+\/voice\/session$/.test(path)) {
+    return json(res, 404, { error: "Voice is not available on the fake API" });
+  }
+  if (path === "/settings" || path.startsWith("/settings/")) return settings(req, res, path, body);
   res.writeHead(404);
   res.end();
 }).listen(PORT, () => console.log(`fake timbal api on http://localhost:${PORT}  (prompts: normal · "slow" · "fail")`));

@@ -1,6 +1,6 @@
 import { useThread, type ThreadWelcomeProps } from "@timbal-ai/timbal-react";
 
-import { Suggestions } from "@/templates/chat/suggestions";
+import { Suggestions } from "@/blocks/chat-thread/suggestions";
 
 /**
  * The empty thread, as the platform's (`packages/chat/src/ui/chat-empty.tsx`):

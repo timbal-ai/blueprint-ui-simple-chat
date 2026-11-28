@@ -4,7 +4,7 @@ import type { ArtifactRendererProps, ChartArtifact } from "@timbal-ai/timbal-rea
 import { Skeleton } from "@/ui/skeleton";
 
 const ChartArtifactView = lazy(() =>
-  import("@/templates/chat/chart-artifact").then((module) => ({ default: module.ChartArtifactView })),
+  import("@/blocks/chat-thread/chart-artifact").then((module) => ({ default: module.ChartArtifactView })),
 );
 
 /**

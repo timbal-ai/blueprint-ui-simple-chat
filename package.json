@@ -19,7 +19,7 @@
     "design:check": "node scripts/design-check.mjs",
     "registry:build": "node scripts/registry-build.mjs",
     "screenshots": "node scripts/screenshots.mjs",
-    "dev:fake": "node scripts/fake-api.mjs & VITE_API_PROXY_TARGET=http://localhost:5301 vite; kill %1",
+    "dev:fake": "node scripts/fake-api.mjs & VITE_SHOWCASE=1 VITE_API_PROXY_TARGET=http://localhost:5301 vite; kill %1",
     "fake-api": "node scripts/fake-api.mjs"
   },
   "dependencies": {

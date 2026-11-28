@@ -1,87 +1,117 @@
-import { useEffect, useRef, useState } from "react";
-import { Thread, TimbalRuntimeProvider, useConversation, useTimbalRuntime } from "@timbal-ai/timbal-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { chatArtifactRenderers, chatComponents } from "@/templates/chat/slots";
-import { ChevronDown } from "@/ui/icons";
+import { ConversationScreen } from "@/archetypes/conversation";
+import { ChatThread } from "@/blocks/chat-thread/chat-thread";
+import { useVoiceCall } from "@/blocks/voice-call/use-voice-call";
+import { VoiceCallBar, VoiceCallButton } from "@/blocks/voice-call/voice-call";
+import { isVoiceEnabled } from "@/config";
+import { useWorkspace } from "@/lib/workspace";
 import { PageHeader } from "@/shell/page-header";
 import { Button } from "@/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/ui/dropdown-menu";
+import { ChevronDown, MessageSquare } from "@/ui/icons";
 import { Skeleton } from "@/ui/skeleton";
-import { firstLine } from "@/templates/chat/conversations";
-import { useWorkspace } from "@/lib/workspace";
+import { EmptyState } from "@/ui/state";
 
 /**
- * Chat on the Timbal runtime: `TimbalRuntimeProvider` owns streaming, uploads
- * and artifacts, and `Thread` renders the conversation. Messages, markdown and
- * tool rows are the runtime's own, dressed by the theme (styles/theme.css);
- * the welcome, the composer and chart artifacts are this app's
- * (components/chat). `/chat` is a new thread, `/chat/:conversationId` a past one.
+ * The chat template: a conversation with one of the backend's agents, the
+ * same in every app. `/chat` is a new thread, `/chat/:conversationId` a past
+ * one; the rail lists the recent ones (`recent-conversations.tsx`). The
+ * header names the open conversation and, when the backend has several
+ * agents, carries the menu that picks one.
  *
- * The header names the open conversation; a new one starts from the rail's
- * first row. Starter prompts are the product's to supply: pass
- * `suggestions` to `Thread` when the agent has real ones.
+ * Voice is the same agent by voice: the button beside the composer starts a
+ * call on the Timbal SDK and the call's bar sits above the composer while it
+ * lasts. Set `VITE_VOICE=0` where the agent takes no calls.
+ *
+ * Starter prompts and the welcome line are the product's: pass `suggestions`
+ * and `welcome` to `ChatThread` below.
  */
 export default function ChatPage() {
   const { conversationId } = useParams<{ conversationId?: string }>();
   const navigate = useNavigate();
   const { workforces, workforceId, bumpHistory } = useWorkspace();
-  // Reported by ConversationSync from inside the runtime: the open thread's first user message.
   const [title, setTitle] = useState<string | null>(null);
 
-  // Switching workforce leaves the old conversation behind. The first
-  // resolution (undefined → id) must keep a deep-linked /chat/:id.
+  // Switching agent leaves the old conversation behind. The first resolution
+  // (undefined → id) must keep a deep-linked /chat/:id.
   const previousWorkforce = useRef<string | undefined>(undefined);
   useEffect(() => {
     const previous = previousWorkforce.current;
     previousWorkforce.current = workforceId;
-    if (previous && workforceId && previous !== workforceId && conversationId) {
-      navigate("/chat", { replace: true });
-    }
-    // Only when the workforce changes, not on every conversation change.
+    if (previous && workforceId && previous !== workforceId && conversationId) navigate("/chat", { replace: true });
+    // Only when the agent changes, not on every conversation change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workforceId]);
 
-  return (
-    <>
-      <PageHeader title={conversationId ? (title ?? "Conversation") : undefined} actions={<WorkforceMenu />} />
+  const onConversationStart = useCallback(
+    (id: string) => {
+      navigate(`/chat/${encodeURIComponent(id)}`, { replace: true });
+      bumpHistory();
+    },
+    [navigate, bumpHistory],
+  );
 
+  return (
+    <ConversationScreen>
+      <PageHeader title={conversationId ? (title ?? "Conversation") : undefined} actions={<AgentMenu />} />
       {workforceId ? (
-        <TimbalRuntimeProvider key={workforceId} workforceId={workforceId} attachments debug={import.meta.env.DEV}>
-          <ConversationSync
-            conversationId={conversationId}
-            workforceId={workforceId}
-            onTitle={setTitle}
-            onAdopted={bumpHistory}
-          />
-          <Thread
-            welcome={{
-              heading: import.meta.env.VITE_WELCOME_HEADING || undefined,
-              subheading: import.meta.env.VITE_WELCOME_SUBHEADING || undefined,
-            }}
-            components={chatComponents}
-            artifacts={{ renderers: chatArtifactRenderers }}
-            className="min-h-0 flex-1"
-          />
-        </TimbalRuntimeProvider>
+        <AgentThread
+          key={workforceId}
+          workforceId={workforceId}
+          agentName={workforces.selected?.name}
+          conversationId={conversationId}
+          onConversationStart={onConversationStart}
+          onTitleChange={setTitle}
+        />
       ) : workforces.isLoading ? (
-        <div className="flex flex-1 flex-col items-center justify-end gap-3 px-4 pb-6" aria-busy>
-          <Skeleton className="h-[7.75rem] w-full max-w-[44rem] rounded-(--composer-radius)" />
+        <div aria-busy="true" data-pending className="mx-auto flex w-full max-w-(--thread-max-width) flex-1 flex-col justify-end px-4 pb-6">
+          <span className="sr-only">Loading</span>
+          <Skeleton className="h-28 w-full rounded-(--composer-radius)" />
         </div>
-      ) : null}
-    </>
+      ) : (
+        <EmptyState
+          className="flex-1"
+          icon={<MessageSquare />}
+          title="No agent to talk to yet"
+          description="This project has no agents. Create one in Timbal and it will answer here."
+        />
+      )}
+    </ConversationScreen>
+  );
+}
+
+/** One agent's thread and its voice call. Keyed by agent: switching agent ends the call. */
+function AgentThread({
+  workforceId,
+  agentName,
+  conversationId,
+  onConversationStart,
+  onTitleChange,
+}: {
+  workforceId: string;
+  agentName?: string;
+  conversationId?: string;
+  onConversationStart: (id: string) => void;
+  onTitleChange: (title: string | null) => void;
+}) {
+  const call = useVoiceCall({ agentId: workforceId });
+  return (
+    <ChatThread
+      workforceId={workforceId}
+      conversationId={conversationId}
+      onConversationStart={onConversationStart}
+      onTitleChange={onTitleChange}
+      welcome={{ title: import.meta.env.VITE_WELCOME_HEADING || undefined, description: import.meta.env.VITE_WELCOME_SUBHEADING || undefined }}
+      composerActions={isVoiceEnabled ? <VoiceCallButton call={call} /> : undefined}
+      composerBanner={isVoiceEnabled && call.status !== "idle" ? <VoiceCallBar call={call} agentName={agentName} /> : undefined}
+    />
   );
 }
 
 /** Which agent the thread talks to. Hidden when the backend exposes a single one. */
-function WorkforceMenu() {
+function AgentMenu() {
   const { workforces } = useWorkspace();
   const { workforces: items, selected, selectedId, setSelectedId } = workforces;
   if (items.length < 2) return null;
@@ -109,94 +139,4 @@ function WorkforceMenu() {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
-
-/**
- * Keeps the runtime's thread in step with the URL. Renders nothing.
- * - `/chat/:id` → fetch the conversation's turns and `loadMessages` them (once per id).
- * - `/chat`     → `clear()` whatever was loaded.
- * - A new thread's first assistant turn carries the root run id → replace the
- *   URL with `/chat/:runId` without remounting, so history and refresh work.
- */
-function ConversationSync({
-  conversationId,
-  workforceId,
-  onTitle,
-  onAdopted,
-}: {
-  conversationId?: string;
-  workforceId: string;
-  /** The thread's title (first user message), or null while empty. */
-  onTitle: (title: string | null) => void;
-  /** A fresh thread just received its run id (the sidebar should re-list). */
-  onAdopted: () => void;
-}) {
-  const runtime = useTimbalRuntime();
-  const navigate = useNavigate();
-
-  const firstUser = runtime.messages.find((message) => message.role === "user");
-  const firstText = firstUser?.content.find((part) => part.type === "text");
-  const title = firstText && "text" in firstText ? firstLine(firstText.text) : null;
-  useEffect(() => {
-    onTitle(title);
-  }, [title, onTitle]);
-
-  // The conversation whose turns the thread currently holds: hydrated from
-  // history, or a fresh thread that just got its run id. Kept in a ref (the
-  // source of truth, written synchronously so a navigate() landing before or
-  // after the state update can't reopen a fetch) mirrored into state to render.
-  const heldRef = useRef<string | null>(null);
-  const [held, setHeld] = useState<string | null>(null);
-  const hold = (id: string | null) => {
-    heldRef.current = id;
-    setHeld(id);
-  };
-
-  const needsLoad = Boolean(conversationId) && conversationId !== held && conversationId !== heldRef.current;
-  const { messages, isLoading, error } = useConversation({
-    conversationId: needsLoad ? conversationId : null,
-    workforceId,
-    enabled: needsLoad,
-  });
-
-  // The hook starts with isLoading=false and empty messages, so "not loading"
-  // alone is not "loaded": wait until a fetch for this id has started and ended.
-  const fetchStarted = useRef(false);
-  useEffect(() => {
-    if (isLoading) fetchStarted.current = true;
-  }, [isLoading]);
-  useEffect(() => {
-    if (!needsLoad || !conversationId || isLoading || !fetchStarted.current) return;
-    fetchStarted.current = false;
-    if (error) {
-      console.error("[chat] could not load conversation", conversationId, error);
-      runtime.clear();
-    } else {
-      runtime.loadMessages(messages);
-    }
-    hold(conversationId);
-    // `runtime` is a stable provider value; `messages` changes when the fetch lands.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needsLoad, isLoading, error, messages, conversationId]);
-
-  // `/chat` while holding something → new thread.
-  useEffect(() => {
-    if (conversationId || heldRef.current === null) return;
-    runtime.clear();
-    hold(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId]);
-
-  // A fresh thread (nothing held, no id in the URL) gets its id from the first
-  // assistant turn. Hydrated turns carry run ids too, hence the `held` guard.
-  const firstRunId = runtime.messages.find((message) => message.role === "assistant" && message.runId)?.runId;
-  const freshRunId = !conversationId && held === null ? firstRunId : undefined;
-  useEffect(() => {
-    if (!freshRunId) return;
-    hold(freshRunId);
-    navigate(`/chat/${encodeURIComponent(freshRunId)}`, { replace: true });
-    onAdopted();
-  }, [freshRunId, navigate, onAdopted]);
-
-  return null;
 }

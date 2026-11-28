@@ -45,7 +45,7 @@ export default function GalleryDemoPage() {
   if (!current) {
     return (
       <Frame title={title}>
-        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton data-pending className="h-64 w-full rounded-xl" />
       </Frame>
     );
   }

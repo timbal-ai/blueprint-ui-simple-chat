@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 import { RailLabel } from "@/shell/rail";
 import { railRow, useRail } from "@/shell/rail-state";
-import { conversationLabel } from "@/templates/chat/conversations";
+import { conversationLabel } from "@/blocks/chat-thread/conversations";
 import { Button } from "@/ui/button";
 import { Skeleton } from "@/ui/skeleton";
 

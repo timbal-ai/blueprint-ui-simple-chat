@@ -16,7 +16,7 @@ export function ChartLegend({ items }: { items: LegendItem[] }) {
           {item.dashed ? (
             <span className="w-3 border-t-[1.5px] border-dashed border-(--swatch)" style={swatch(item.color)} />
           ) : (
-            <span className="size-2 rounded-[4px] bg-(--swatch)" style={swatch(item.color)} />
+            <span className="size-2 rounded-sm bg-(--swatch)" style={swatch(item.color)} />
           )}
           {item.label}
         </li>

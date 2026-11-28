@@ -9,8 +9,21 @@ export const isAuthEnabled = Boolean(import.meta.env.VITE_TIMBAL_PROJECT_ID);
 export const isShowcaseEnabled = import.meta.env.VITE_SHOWCASE === "1";
 
 /**
- * The MapLibre style `PlaceMap` draws (a style JSON URL, with its key in the
- * URL if the provider needs one). No style, no tiles: the block says so
- * instead of loading someone else's map on a key that is not yours.
+ * Where `PlaceMap` gets its map. A style is a MapLibre style JSON URL; a
+ * provider that needs a key takes it as `{key}` in the URL, filled from
+ * `VITE_MAP_API_KEY`, so a key never sits in the code. The defaults are
+ * CARTO's keyless basemaps (free for light use; read CARTO's terms before a
+ * commercial launch, or point these at your own provider).
  */
-export const mapStyleUrl: string | undefined = import.meta.env.VITE_MAP_STYLE_URL || undefined;
+export const mapConfig = {
+  lightStyleUrl: import.meta.env.VITE_MAP_STYLE_LIGHT || "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
+  darkStyleUrl: import.meta.env.VITE_MAP_STYLE_DARK || "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+  apiKey: import.meta.env.VITE_MAP_API_KEY || undefined,
+} as const;
+
+/**
+ * The chat's voice call. On unless `VITE_VOICE=0`: the call button sits beside
+ * the composer and the backend's `/api/workforce/:id/voice/session` route
+ * answers it. Turn it off where the agent takes no calls.
+ */
+export const isVoiceEnabled = import.meta.env.VITE_VOICE !== "0";

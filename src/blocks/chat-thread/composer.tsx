@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import { createContext, useContext, type KeyboardEvent, type ReactNode } from "react";
 import {
   AuiIf,
   ComposerAttachments,
@@ -11,6 +11,22 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, Plus, Square } from "@/ui/icons";
 import { Button } from "@/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
+
+export interface ComposerSlots {
+  /** Beside the attach button: a control that starts something other than a message (a voice call). */
+  actions?: ReactNode;
+  /** Above the composer, in the thread's column: what that control is doing (a live call). */
+  banner?: ReactNode;
+  /** False where the thread takes no uploads: the attach button and the drop zone go. */
+  attachments?: boolean;
+}
+
+/**
+ * How `ChatThread` hands its `composerActions` and `composerBanner` to the
+ * composer. A context instead of props, so the slot the runtime mounts stays
+ * the same component and never loses what is typed in it.
+ */
+export const ComposerSlotsContext = createContext<ComposerSlots>({});
 
 /**
  * The composer slot, drawn as the platform's (`packages/chat/src/ui/chat-composer.tsx`):
@@ -34,6 +50,8 @@ export function Composer({
   className,
 }: ComposerProps) {
   const composer = useComposerRuntime();
+  const slots = useContext(ComposerSlotsContext);
+  const attach = showAttachments && slots.attachments !== false;
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -46,7 +64,7 @@ export function Composer({
 
   const shell = (
     <>
-      {showAttachments ? <ComposerAttachments /> : null}
+      {attach ? <ComposerAttachments /> : null}
       <ComposerPrimitive.Input
         asChild
         placeholder={placeholder}
@@ -59,7 +77,7 @@ export function Composer({
       </ComposerPrimitive.Input>
       <div className="flex items-center justify-between gap-2 px-2.5 pb-3 sm:px-3">
         <div className="flex min-w-0 items-center gap-1.5">
-          {showAttachments ? (
+          {attach ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <ComposerPrimitive.AddAttachment asChild>
@@ -71,6 +89,7 @@ export function Composer({
               <TooltipContent side="top">Add attachment</TooltipContent>
             </Tooltip>
           ) : null}
+          {slots.actions}
           {toolbar}
         </div>
 
@@ -110,8 +129,9 @@ export function Composer({
   );
 
   return (
-    <ComposerPrimitive.Root className={cn("aui-composer-root relative flex w-full flex-col", className)}>
-      {showAttachments ? (
+    <ComposerPrimitive.Root className={cn("aui-composer-root relative flex w-full flex-col gap-2", className)}>
+      {slots.banner}
+      {attach ? (
         <ComposerPrimitive.AttachmentDropzone
           className={cn(shellClass, "data-[dragging=true]:border-dashed data-[dragging=true]:border-ink-secondary")}
         >

@@ -1,10 +1,10 @@
 import type { ArtifactRegistry, ThreadComponents } from "@timbal-ai/timbal-react";
 
-import { ChartArtifactSlot } from "@/templates/chat/chart-artifact-slot";
-import { Composer } from "@/templates/chat/composer";
-import { ScrollToBottom } from "@/templates/chat/scroll-to-bottom";
-import { Suggestions } from "@/templates/chat/suggestions";
-import { Welcome } from "@/templates/chat/welcome";
+import { ChartArtifactSlot } from "@/blocks/chat-thread/chart-artifact-slot";
+import { Composer } from "@/blocks/chat-thread/composer";
+import { ScrollToBottom } from "@/blocks/chat-thread/scroll-to-bottom";
+import { Suggestions } from "@/blocks/chat-thread/suggestions";
+import { Welcome } from "@/blocks/chat-thread/welcome";
 
 /**
  * The parts of the runtime's `Thread` this app draws itself, so they wear the

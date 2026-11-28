@@ -1,9 +1,10 @@
 import { defaultArtifactRenderers, type ArtifactRendererProps, type ChartArtifact } from "@timbal-ai/timbal-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
+import { ChartLegend } from "@/blocks/charts/chart-legend";
 import { SeriesTooltip } from "@/blocks/charts/series-tooltip";
 import { ChartContainer, ChartTooltip } from "@/ui/chart";
-import { activeDotProps, axisProps, cursorProps, gridProps, seriesColor, swatch } from "@/blocks/charts/chart-parts";
+import { activeDotProps, axisProps, cursorProps, gridProps, seriesColor } from "@/blocks/charts/chart-parts";
 
 const CARTESIAN = new Set(["bar", "horizontalBar", "line", "area"]);
 const CURVES = { monotone: "monotone", linear: "linear", step: "step" } as const;
@@ -60,14 +61,7 @@ export function ChartArtifactView({ artifact }: ArtifactRendererProps<ChartArtif
             {artifact.description ? <p className="text-xs text-ink-tertiary">{artifact.description}</p> : null}
           </div>
           {series.length > 1 || artifact.legend ? (
-            <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-tertiary">
-              {series.map((item) => (
-                <li key={item.dataKey} className="flex items-center gap-1.5">
-                  <span className="size-2 rounded-[4px] bg-(--swatch)" style={swatch(item.color)} />
-                  {item.label}
-                </li>
-              ))}
-            </ul>
+            <ChartLegend items={series.map((item) => ({ label: item.label, color: item.color }))} />
           ) : null}
         </figcaption>
       ) : null}

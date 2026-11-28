@@ -68,6 +68,8 @@ const relativeFormat = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
 
 /** "28 Nov 2026". */
 export const formatDate = (date: Date) => dayFormat.format(date);
+/** "Nov 23 – 29, 2026": a span of days, with the parts they share said once. */
+export const formatDateRange = (start: Date, end: Date) => dayFormat.formatRange(start, end);
 /** "28 Nov": a date whose year is obvious from where it sits. */
 export const formatShortDate = (date: Date) => shortDayFormat.format(date);
 /** "2:30 PM". */
