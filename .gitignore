@@ -33,9 +33,5 @@ dist-ssr
 .nfs*
 **/.nfs*
 
-# Local-only dev pages (mounted at /dev when present; never committed)
-src/pages/dev/
-
-# Screenshot smoke output (CI uploads these as artifacts; never committed)
+# Screenshot output (CI uploads these as artifacts; never committed)
 screenshots/
-screenshots-*/

@@ -1,0 +1,76 @@
+/* Surfaces and display pieces: frames, badges, alerts, keys (timbal-platform
+ * `packages/chat/src/index.css` tone ramps, `packages/chat/src/ui`). Tokens
+ * first, then the rules a utility cannot express. */
+
+:root {
+  /* Status tones: a soft tint, a dark label of the same hue, a saturated dot.
+     They mark a state (active, late, failed); they never decorate. */
+  --tone-neutral-bg: #f0f0f0;
+  --tone-neutral-fg: #5d5d5d;
+  --tone-neutral-dot: #b4b4b4;
+  --tone-success-bg: #e6f4ea;
+  --tone-success-fg: #064f32;
+  --tone-success-dot: #17a352;
+  --tone-warning-bg: #fff8e6;
+  --tone-warning-fg: #955707;
+  --tone-warning-dot: #e79008;
+  --tone-danger-bg: #fef2f2;
+  --tone-danger-fg: #b91c1c;
+  --tone-danger-dot: #ef4444;
+  --tone-info-bg: #eef5ff;
+  --tone-info-fg: #234f94;
+  --tone-info-dot: #3376e0;
+
+  /* The bottom rim that makes a key cap read as a key. */
+  --shadow-kbd: inset 0 -1px 0 #e3e3e3;
+}
+
+.dark {
+  --tone-neutral-bg: #3a3a3a;
+  --tone-neutral-fg: #adadad;
+  --tone-neutral-dot: #787878;
+  --tone-success-bg: #0f2a1a;
+  --tone-success-fg: #6dcea0;
+  --tone-warning-bg: #2a2110;
+  --tone-warning-fg: #e0b45c;
+  --tone-danger-bg: #2a1212;
+  --tone-danger-fg: #f0a0a0;
+  --tone-info-bg: #121c2a;
+  --tone-info-fg: #8bb4f0;
+
+  --shadow-kbd: inset 0 -1px 0 #4e4e4e;
+}
+
+/* One rule maps a tone to its three colours, so a badge, an alert and a status
+   dot stay in step. */
+[data-tone="neutral"] {
+  --tone-bg: var(--tone-neutral-bg);
+  --tone-fg: var(--tone-neutral-fg);
+  --tone-dot: var(--tone-neutral-dot);
+}
+[data-tone="success"] {
+  --tone-bg: var(--tone-success-bg);
+  --tone-fg: var(--tone-success-fg);
+  --tone-dot: var(--tone-success-dot);
+}
+[data-tone="warning"] {
+  --tone-bg: var(--tone-warning-bg);
+  --tone-fg: var(--tone-warning-fg);
+  --tone-dot: var(--tone-warning-dot);
+}
+[data-tone="danger"] {
+  --tone-bg: var(--tone-danger-bg);
+  --tone-fg: var(--tone-danger-fg);
+  --tone-dot: var(--tone-danger-dot);
+}
+[data-tone="info"] {
+  --tone-bg: var(--tone-info-bg);
+  --tone-fg: var(--tone-info-fg);
+  --tone-dot: var(--tone-info-dot);
+}
+
+@theme inline {
+  --color-tone-bg: var(--tone-bg);
+  --color-tone-fg: var(--tone-fg);
+  --color-tone-dot: var(--tone-dot);
+}

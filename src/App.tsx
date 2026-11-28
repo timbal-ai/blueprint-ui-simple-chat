@@ -1,108 +1,63 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense, type ReactNode } from "react";
 import { AuthGuard, SessionProvider } from "@timbal-ai/timbal-react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
-import { areTemplatesEnabled, isAuthEnabled } from "@/config";
-import { useTitle } from "@/hooks/use-title";
-import Home from "@/pages/Home";
-import NotFound from "@/pages/NotFound";
-import Placeholder from "@/pages/Placeholder";
+import { isAuthEnabled, isShowcaseEnabled } from "@/config";
+import PlaceholderPage from "@/pages/placeholder-page";
+import { AppShell } from "@/shell/app-shell";
+import NotFoundPage from "@/shell/not-found-page";
+import { PageFallback } from "@/shell/page-fallback";
+import { WorkspaceProvider } from "@/shell/workspace-provider";
+import ChatPage from "@/templates/chat/chat-page";
+import { RecentConversations } from "@/templates/chat/recent-conversations";
+import { Toaster } from "@/ui/toast";
+import { TooltipProvider } from "@/ui/tooltip";
 
-// Every page is a ROUTE. Add one <Route> per screen; for multi-page apps mount
-// a shell from components/timbal/shells as a layout route and render pages
-// through its <Outlet />. Never switch "pages" with useState.
-//
-// BoardUI Pro templates, mounted so they can be seen running (dev / VITE_TEMPLATES).
-// Fork the shell you start from into src/pages/<yours>.tsx, then delete these.
-// dashboard / finance / hr / marketing / medical are metrics screens: a
-// `/reports` route, never the index route (registry/templates.md → use as).
-const templates = {
-  dashboard: lazy(() => import("@/pages/templates/dashboard")),
-  finance: lazy(() => import("@/pages/templates/finance")),
-  hr: lazy(() => import("@/pages/templates/hr")),
-  marketing: lazy(() => import("@/pages/templates/marketing")),
-  medical: lazy(() => import("@/pages/templates/medical")),
-  calendar: lazy(() => import("@/pages/templates/calendar")),
-  "project-board": lazy(() => import("@/pages/templates/project-board")),
-  "ai-profile": lazy(() => import("@/pages/templates/ai-profile")),
-  "ai-chat": lazy(() => import("@/pages/templates/ai-chat")),
-  "ai-image-generation": lazy(() => import("@/pages/templates/ai-image-generation")),
-};
+const SettingsPage = lazy(() => import("@/templates/settings/settings-page"));
+// The catalogue and the examples: only in a showcase build, never in a product.
+const Gallery = isShowcaseEnabled ? lazy(() => import("@/gallery/gallery-routes")) : null;
+const Examples = isShowcaseEnabled ? lazy(() => import("@/examples/example-routes")) : null;
 
-// Shell examples (dev): SidebarShell / TopbarShell with a ticket queue, a
-// schedule, settings (modal, sheet, toasts) and an EmbeddedChat route; the
-// workspace example is the `/` of a product with several modules (WorkQueue).
-const examples = {
-  "shell-sidebar": lazy(() => import("@/pages/examples/shell-sidebar")),
-  "shell-topbar": lazy(() => import("@/pages/examples/shell-topbar")),
-  workspace: lazy(() => import("@/pages/examples/workspace")),
-};
-
-function App() {
-  useTitle(import.meta.env.VITE_APP_TITLE || "");
+/**
+ * Every screen is a route under the shell layout: add a page in `src/pages/`,
+ * a `<Route>` here and its row in `shell/nav.ts`.
+ *
+ * Auth is the platform's: `AuthGuard` (no `renderLogin`) sends signed-out
+ * users to the Timbal login page and back. `rail` is what the shell lists
+ * under its places; drop it when chat is not one of the product's main places.
+ */
+export default function App() {
   return (
     <SessionProvider enabled={isAuthEnabled}>
       <BrowserRouter>
-        <Routes>
-          {/* Auth is the platform's: AuthGuard (no renderLogin) sends signed-out
-              users to the Timbal login page and back. Do not build a login screen.
-              The index route is a neutral placeholder on a fresh scaffold — a
-              build should never open on a chat the user didn't ask for. Replace
-              it with the entry screen registry/screens.md picks (a WorkQueue,
-              list, board, record, editor, schedule; <Home /> for a chat
-              product) and delete Placeholder.tsx. */}
-          <Route
-            index
-            element={
-              <AuthGuard requireAuth enabled={isAuthEnabled}>
-                <Placeholder />
-              </AuthGuard>
-            }
-          />
-          {/* The chat product: the ai-chat template layout on the Timbal
-              runtime. /chat is a new thread, /chat/:conversationId a past one. */}
-          {["/chat", "/chat/:conversationId"].map((path) => (
+        <TooltipProvider>
+          <Routes>
             <Route
-              key={path}
-              path={path}
               element={
                 <AuthGuard requireAuth enabled={isAuthEnabled}>
-                  <Home />
+                  <WorkspaceProvider>
+                    <AppShell rail={<RecentConversations />} />
+                  </WorkspaceProvider>
                 </AuthGuard>
               }
-            />
-          ))}
-          {areTemplatesEnabled
-            ? Object.entries(templates).map(([slug, Page]) => (
-                <Route
-                  key={slug}
-                  path={`/templates/${slug}`}
-                  element={
-                    <Suspense fallback={null}>
-                      <Page />
-                    </Suspense>
-                  }
-                />
-              ))
-            : null}
-          {areTemplatesEnabled
-            ? Object.entries(examples).map(([slug, Page]) => (
-                <Route
-                  key={slug}
-                  path={`/examples/${slug}/*`}
-                  element={
-                    <Suspense fallback={null}>
-                      <Page />
-                    </Suspense>
-                  }
-                />
-              ))
-            : null}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            >
+              <Route index element={<PlaceholderPage />} />
+              <Route path="chat" element={<ChatPage />} />
+              <Route path="chat/:conversationId" element={<ChatPage />} />
+              <Route path="settings" element={<Lazy page={<SettingsPage />} />} />
+              <Route path="settings/:section" element={<Lazy page={<SettingsPage />} />} />
+              {Gallery ? <Route path="gallery/*" element={<Lazy page={<Gallery />} />} /> : null}
+              {Examples ? <Route path="examples/*" element={<Lazy page={<Examples />} />} /> : null}
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+          <Toaster />
+        </TooltipProvider>
       </BrowserRouter>
     </SessionProvider>
   );
 }
 
-export default App;
+function Lazy({ page }: { page: ReactNode }) {
+  return <Suspense fallback={<PageFallback />}>{page}</Suspense>;
+}

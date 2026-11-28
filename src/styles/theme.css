@@ -1,952 +1,576 @@
-/* ---------------------------------------------------------------------------
- * BoardUI theme tokens
+/* v4 theme: timbal-platform's visual language behind the runtime's contract.
  *
- * Layered as Tailwind v4 expects:
- *   @theme { ... }     primitives + ramp overrides → Tailwind utilities
- *   :root { ... }      semantic tokens (light mode) — reference primitives
- *   .dark { ... }      semantic overrides (dark mode) — landed when designed
- *   @theme inline {..} re-export of semantic tokens so they become utilities
+ * Two sets of names live here.
  *
- * See docs/FIGMA_WORKFLOW.md for how tokens get added (Figma is source of truth).
- * --------------------------------------------------------------------------- */
-
-@theme {
-  /* ----- Color primitives ----------------------------------------------------
-   * Almost the entire palette matches Tailwind v4's OKLCH defaults. The four
-   * overrides below are the only intentional deviations (see Figma → variables
-   * → color/...).
-   * --------------------------------------------------------------------------*/
-  --color-slate-200:   #ebeff5;
-  --color-neutral-100: #f7f7f7;
-  --color-neutral-200: #ebebeb;
-  --color-neutral-925: #121212;
-  --color-blue-400:    #3392ff;
-
-  /* ----- Accent ramp ---------------------------------------------------------
-   * The CTA hue. Interactive/selection surfaces (primary button gradient,
-   * ghost + link buttons, checkbox, radio, switch, slider, tabs, sidebar
-   * selected, focus ring, date-range selection) reference accent-* instead of
-   * a raw hue, so the whole system re-tints by overriding these eleven
-   * variables at runtime (see components/application/theme/accent.ts) or in
-   * a customer project after importing this file. Defaults to the blue
-   * primitives above. Content/data blues (charts, status chips, calendar
-   * events, info notifications) deliberately keep referencing blue-*.
-   * --------------------------------------------------------------------------*/
-  --color-accent-50:  var(--color-blue-50);
-  --color-accent-100: var(--color-blue-100);
-  --color-accent-200: var(--color-blue-200);
-  --color-accent-300: var(--color-blue-300);
-  --color-accent-400: var(--color-blue-400);
-  --color-accent-500: var(--color-blue-500);
-  --color-accent-600: var(--color-blue-600);
-  --color-accent-700: var(--color-blue-700);
-  --color-accent-800: var(--color-blue-800);
-  --color-accent-900: var(--color-blue-900);
-  --color-accent-950: var(--color-blue-950);
-
-  /* ----- Typography ----------------------------------------------------------
-   * Font sizes, weights, line-heights, and tracking all match Tailwind v4
-   * defaults. The only override is the family: Inter, loaded via next/font
-   * in app/layout.tsx, which exposes --font-inter to the document.
-   * --------------------------------------------------------------------------*/
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif,
-               "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-               "Noto Color Emoji";
-
-  /* Monospace ramp for code blocks. Loaded via next/font in app/layout.tsx
-   * (--font-mono-source → JetBrains Mono). Figma's spec uses IBM Plex Mono;
-   * JetBrains Mono is the closest already-bundled face. */
-  --font-mono: var(--font-mono-source), ui-monospace, "SFMono-Regular", Menlo,
-               Consolas, "Liberation Mono", monospace;
-
-  /* ----- Radii ---------------------------------------------------------------
-   * Extra step between lg (8) and xl (12). Used by medium-size buttons.
-   * Figma name: radius/2lg.
-   * --------------------------------------------------------------------------*/
-  --radius-2lg: 10px;
-  /* Figma `radius/2,5xl`: kanban columns and other large inset panels. */
-  --radius-2-5xl: 20px;
-  --radius-notification-card: 10px;
-
-  /* ----- Shadows -------------------------------------------------------------
-   * 2xs, xs, 2xl and the inner shadows already match Tailwind v4. Sizes sm, md,
-   * lg, xl follow the Figma 6%/10% recipe (slightly softer than Tailwind v4's
-   * 10%/10% default).
-   * --------------------------------------------------------------------------*/
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 1px 3px 0 rgb(0 0 0 / 0.10);
-  --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.06), 0 4px 6px -1px rgb(0 0 0 / 0.10);
-  --shadow-lg: 0 4px 6px -2px rgb(0 0 0 / 0.05), 0 10px 15px -3px rgb(0 0 0 / 0.10);
-  --shadow-xl: 0 10px 10px -5px rgb(0 0 0 / 0.04), 0 20px 25px -5px rgb(0 0 0 / 0.10);
-
-  /* Figma effect style "Background/Sidebar Elevation" — copied 1:1:
-   *   DROP_SHADOW #00000005 offset(0,1) radius 0  spread 0  → 0 1px 0px  0 / 0.0196
-   *   DROP_SHADOW #0000000F offset(0,1) radius 12 spread 0  → 0 1px 12px 0 / 0.0588
-   *   DROP_SHADOW #00000052 offset(0,0) radius 1  spread 0  → 0 0   1px  0 / 0.3216
-   * (alpha = hex byte / 255: 05→0.0196, 0F→0.0588, 52→0.3216). */
-  --shadow-sidebar:
-    0 1px 0 0 rgb(0 0 0 / 0.0196),
-    0 1px 12px 0 rgb(0 0 0 / 0.0588),
-    0 0 1px 0 rgb(0 0 0 / 0.3216);
-
-  /* Figma effect style "Sidebar selected" — copied 1:1:
-   *   DROP_SHADOW  color/blue/500 offset(0,0) radius 0 spread 1 → 0 0 0 1px blue-500
-   *   INNER_SHADOW #FFFFFF40       offset(0,1) radius 0 spread 0 → inset 0 1px 0 0 / 0.251
-   * (#FFFFFF40 alpha = 0x40/255 = 0.251). */
-  --shadow-nav-selected:
-    0 0 0 1px var(--color-accent-500),
-    inset 0 1px 0 0 rgb(255 255 255 / 0.251);
-
-  /* Checkbox checked/indeterminate surface (from the Figma Checkbox component):
-   * inner top highlight + 1px inner blue edge over the primary gradient. */
-  --shadow-checkbox-selected:
-    inset 0 2px 0 0 rgb(255 255 255 / 0.25),
-    inset 0 0 0 1px var(--color-accent-500);
-
-  /* 1px contact shadow used on white cards/dropdown triggers sitting on the
-   * secondary background (Figma drop shadow 0 1 1 5%). */
-  --shadow-card: 0 1px 1px 0 rgb(0 0 0 / 0.05);
-
-  /* Floating menu/dropdown panel (Figma → sidebar profile menu node 3823:3699):
-   *   DROP_SHADOW #0000000A offset(0,1) radius 1 → 0 1px 1px 0 / 0.04
-   *   DROP_SHADOW #00000005 offset(0,4) radius 4 → 0 4px 4px 0 / 0.02 */
-  --shadow-dropdown:
-    0 1px 1px 0 rgb(0 0 0 / 0.04),
-    0 4px 4px 0 rgb(0 0 0 / 0.02);
-
-  /* Floating template waitlist (Figma node 4117:32737). This extends the
-   * sidebar elevation recipe with the two broad ambient layers used by the
-   * signup surface. */
-  --shadow-waitlist:
-    0 0 6px 0 rgb(0 0 0 / 0.06),
-    0 0 64px 0 rgb(0 0 0 / 0.16),
-    0 0 1px 0 rgb(0 0 0 / 0.32),
-    0 1px 12px 0 rgb(0 0 0 / 0.06),
-    0 1px 0 0 rgb(0 0 0 / 0.02);
-
-  /* Inner shadows (Figma names inner-shadow/*; Tailwind utility prefix is
-   * inset-shadow-*).
-   */
-  --inset-shadow-2xs: inset 0 1px 0 0 rgb(0 0 0 / 0.05);
-  --inset-shadow-xs:  inset 0 1px 1px 0 rgb(0 0 0 / 0.05);
-  --inset-shadow-sm:  inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
-}
-
-/* ---------------------------------------------------------------------------
- * Semantic tokens — light mode.
+ * 1. The contract @timbal-ai/timbal-react reads (--background, --primary,
+ *    --sidebar, --chart-N, --composer-bg, --radius …). The vendored components
+ *    and the chat runtime take their colour from it.
+ * 2. The platform's own tokens the contract has no slot for (--btn-*, the ink
+ *    ramp, the fills, --shadow-*, --seg-*), under the platform's names.
  *
- * All values reference primitives via var(--color-{family}-{shade}). Edit the
- * primitives in @theme above and these update automatically.
+ * Every value is copied from timbal-platform, not approximated:
+ *   src/design/tokens.css       surfaces, borders, radii, depth, menus, tooltips
+ *   src/design/typography.css   ink ramp, type scale, weights, tracking
+ *   src/design/button.css       --btn-*, --shadow-btn-*, --shadow-focus
+ *   src/design/wealthfront.css  the shell: field, sheet ring and shadow, rail ink and rows
+ *   src/app/OrgPage/orgPageSheet.js, components/LeftDrawer/railGeometry.js
+ *                               the sheet's 7px inset, the 264px rail
+ *   packages/chat/src/index.css --shadow-composer, the chart palette's ramp
  *
- * Figma name on the left, var name on the right:
- *   foreground/full                  → --color-foreground-full
- *   foreground/icon/primary          → --color-foreground-icon-primary
- *   foreground/disabled              → --color-foreground-disabled
- *   foreground/disabled-danger       → --color-foreground-disabled-danger
- *   text/primary                     → --color-text-primary
- *   text/tertiary                    → --color-text-tertiary
- *   text/disabled-danger             → --color-text-disabled-danger
- *   background/primary/default       → --color-background-primary-default
- *   background/primary/hover         → --color-background-primary-hover
- *   background/primary/active        → --color-background-primary-active
- *   background/primary/disabled      → --color-background-primary-disabled
- *   background/secondary/default     → --color-background-secondary-default
- *   border/button/default            → --color-border-button-default
- *   border/button/hover              → --color-border-button-hover
- *   border/button/active             → --color-border-button-active
+ * The look: flat and neutral. Hairlines, small radii, one elevation per
+ * surface, one neutral focus halo. Chrome carries no colour; --brand is for
+ * the data series a chart is about, and nothing else on these screens.
  *
- * Button gradients (linear, 180°, light stop → dark stop) sourced from the
- * blue/red primitives that each Button/{type}/{state} style references in
- * Figma. Direction inferred — confirm visually against Figma.
- * --------------------------------------------------------------------------- */
+ * To re-skin: --brand (data accent), --radius (every corner derives from it),
+ * and the --btn-primary-* face if the primary action should take a brand hue.
+ */
+
 :root {
-  /* Foreground (icons + on-fill content) */
-  --color-foreground-full:               var(--color-white);
-  --color-foreground-icon-primary:       var(--color-neutral-950);
-  --color-foreground-icon-hover:         var(--color-black);
-  --color-foreground-icon-secondary:     var(--color-neutral-500);
-  --color-foreground-icon-tertiary:      var(--color-neutral-400);
-  --color-foreground-icon-quaternary:    var(--color-neutral-300);
-  --color-foreground-icon-error:         var(--color-red-600);
-  --color-foreground-icon-disabled:      var(--color-neutral-300);
-  --color-foreground-disabled:           var(--color-neutral-400);
-  --color-foreground-disabled-danger:    var(--color-red-300);
-  --color-input-disabled-foreground:     var(--color-neutral-300);
-  --color-icon-button-disabled-foreground: var(--color-neutral-300);
-  --color-button-primary-disabled-foreground: var(--color-neutral-400);
+  /* Radius. --radius is the platform's control cut (10px: buttons, fields,
+     segmented tracks). The runtime derives the rest from it and the @theme
+     block below pins the surface step:
+       rounded-sm 6   inset: a chip or tile inside a control
+       rounded-md 8   menu rows, rail rows, tooltips
+       rounded-lg 10  buttons, icon buttons, fields, dropdown triggers
+       rounded-xl 12  anything that floats or frames: menus, cards, panels */
+  --radius: 0.625rem;
 
-  /* Text */
-  --color-text-primary:         var(--color-neutral-950);
-  --color-text-secondary:       var(--color-neutral-500);
-  --color-text-tertiary:        var(--color-neutral-400);
-  --color-text-disabled:        var(--color-neutral-300);
-  --color-text-disabled-danger: var(--color-red-300);
-  --color-text-placeholder:     var(--color-neutral-400);
-  --color-text-error-primary:   var(--color-red-500);
-  --color-input-disabled-text:  var(--color-neutral-300);
-  --color-text-white:           var(--color-white);
+  /* Ink (typography.css). */
+  --ink: #292929;
+  --ink-strong: #171717;
+  --ink-secondary: #5d5d5d;
+  --ink-tertiary: #6b6b6b;
+  --ink-disabled: #b4b4b4;
+  --icon: #5d5d5d;
+  --icon-muted: #9e9e9e;
 
-  /* Background */
-  --color-background-full:              var(--color-white);
-  /* Ticket detail, Figma 4509:12272. The raw #fafafa surface matches neutral/50. */
-  --color-ticket-detail-surface: var(--color-white);
-  --color-ticket-detail-low-background: var(--color-indigo-200);
-  --color-ticket-detail-low-hover: var(--color-indigo-300);
-  --color-ticket-detail-medium-hover: var(--color-yellow-300);
-  --color-ticket-detail-high-hover: var(--color-orange-300);
-  --color-ticket-detail-urgent-hover: var(--color-rose-300);
-  --color-ticket-detail-low-text: var(--color-indigo-800);
-  --color-ticket-detail-resource-background: var(--color-blue-100);
-  --color-ticket-detail-resource-text: var(--color-blue-600);
-  --color-ticket-detail-favorite: #ffb83c; /* raw Figma fill, no token yet */
-  /* Empty-state illustration: raw Figma fills from node 4488:11848. */
-  --color-project-board-empty-panel: rgb(242 242 242 / 0.8);
-  --color-project-board-empty-front: #d9d9d9;
-  --color-project-board-empty-middle: #e5e5e5;
-  --color-project-board-empty-back: #ededed;
-  --color-project-board-empty-detail: var(--color-white);
-  --color-background-primary-default:   var(--color-white);
-  --color-background-inner-default:     var(--color-white);
-  --color-background-primary-hover:     var(--color-neutral-100);
-  --color-background-primary-active:    var(--color-neutral-200);
-  --color-background-primary-disabled:  var(--color-neutral-100);
-  --color-input-disabled-background:    var(--color-neutral-100);
-  --color-background-secondary-default: var(--color-neutral-100);
-  --color-background-secondary-hover:   var(--color-neutral-200);
-  --color-background-tertiary-default:  var(--color-neutral-200);
-  --color-background-tertiary-hover:    var(--color-neutral-300);
-  --color-background-tertiary-error:    var(--color-red-100);
-  --color-background-recent-hire-role:  var(--color-neutral-100);
-  --color-avatar-neutral-background:    var(--color-neutral-300);
-  /* Figma background/quaternary/default — first used by the Storage
-   * dropzone's upload-icon disc (node 4106:26587). */
-  --color-background-quaternary-default: var(--color-neutral-300);
-  --color-background-quaternary-hover:   var(--color-neutral-400);
-  --color-background-quaternary-error:   var(--color-red-200);
-  --color-file-upload-icon-background:   var(--color-neutral-300);
-  --color-file-upload-icon-foreground:   var(--color-neutral-400);
-  --color-file-upload-icon-foreground-hover: var(--color-neutral-500);
+  /* Fills: hover, then selected one step stronger. Never a ring. */
+  --fill-hover: #f4f4f5;
+  --fill-selected: #ededee;
+  --surface-sunken: #f7f7f7;
+  --menu-hover: #f7f7f7;
+  --menu-divider: #f0f0f0;
+  /* Between rows; and the firmer edge a table frame and its head band take. */
+  --hairline: rgb(0 0 0 / 0.06);
+  --table-border: #e4e4e7;
 
-  /* Border */
-  --color-border-button-default:   var(--color-neutral-200);
-  --color-border-button-hover:     var(--color-neutral-300);
-  --color-border-button-active:    var(--color-neutral-400);
-  --color-border-button-white:     var(--color-white);
-  /* The system had no red border. Matches text/error/primary so an invalid
-     field's edge and its message are the same red. */
-  --color-border-error-default:    var(--color-red-500);
-  --color-border-checkbox-default: var(--color-neutral-300);
-  --color-border-checkbox-hover:   var(--color-neutral-400);
-  --color-border-checkbox-active:  var(--color-neutral-400);
-  --color-border-checkbox-white:   var(--color-white);
-  --color-border-component-detail-container: var(--color-neutral-200);
-  --color-border-ai-profile-card:             var(--color-neutral-200);
-  --color-border-table:            var(--color-neutral-200);
-  --color-border-button-group:     var(--color-neutral-200);
-  --color-border-sidebar-profile-hover: var(--color-neutral-300);
-  --color-separator-border:        var(--color-neutral-200);
-  --color-separator-border-strong: var(--color-neutral-200);
-  --color-border-focus-ring:       var(--color-accent-500);
+  /* The one accent. The platform's #0071e2. */
+  --brand: #0071e2;
 
-  /* State */
-  --color-state-success-text: var(--color-lime-800);
-  --color-state-success-base: var(--color-lime-200);
+  /* Surfaces: the page is --background, a sheet inset in the shell's field
+     (--sidebar, below). */
+  --background: #ffffff;
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
 
-  /* Selected control interiors remain light on colored tracks in both themes. */
-  --color-control-indicator-background:        var(--color-white);
-  --color-control-indicator-background-subtle: var(--color-neutral-100);
-  --color-switch-off-chip-start:                var(--color-white);
-  --color-switch-off-chip-end:                  var(--color-neutral-100);
-  /* Selected switch chip: the Figma comps use hexes a touch deeper than the
-   * plain 500→600 ramp (#2473fe → #0450e2 for blue). Expressed as oklab mixes
-   * of neighbouring accent stops so the recipe survives a re-tint. */
-  --color-switch-on-chip-start:                 color-mix(in oklab, var(--color-accent-500) 63%, var(--color-accent-600));
-  --color-switch-on-chip-end:                   color-mix(in oklab, var(--color-accent-600) 16%, var(--color-accent-700));
-  --color-stat-card-icon-background:            var(--color-white);
-  --color-segmented-control-background:          var(--color-neutral-100);
-  --color-segmented-control-selected-background: var(--color-white);
-  --color-theme-toggle-sidebar-background:       var(--color-neutral-200);
-  --color-theme-toggle-sidebar-selected-background: var(--color-white);
-  /* Stepped against the composer: the pill is white and the add button is the
-   * subtle grey sitting on it, so the control separates from the surface it
-   * shares an edge with. Dark mode keeps its own pair, where the pill is the
-   * lighter of the two and the button steps the other way. */
-  --color-ai-chat-composer-add-background:       var(--color-neutral-100);
-  --color-ai-chat-composer-add-hover-background: var(--color-neutral-200);
-  /* Composer Panel (Figma node 4430:12203): the status tab hanging off the
-   * card's top edge and the card's plus button are both neutral-200 in light
-   * mode. Dark mode steps them up instead, so they still separate from the
-   * neutral-800 card they touch. */
-  --color-composer-panel-tab-background:         var(--color-neutral-200);
-  --color-composer-panel-add-background:         var(--color-neutral-200);
-  --color-composer-panel-add-hover-background:   var(--color-neutral-300);
-  /* Attachment tile edge: the Figma neutral-200 in light mode; dark mode
-   * uses a translucent white so the ring reads on the neutral-800 card
-   * (border/button/default is one neutral step away there and vanishes). */
-  --color-composer-panel-tile-border:            var(--color-neutral-200);
-  /* Model picker provider rail: background/secondary in light mode, at
-   * half opacity in dark so it recedes on the neutral-800 panel. */
-  --color-composer-panel-rail-background:        var(--color-neutral-100);
-  /* Questionnaire (Figma nodes 4435:14749 / 4435:15042): the answer rows share
-   * the card's background/primary surface in both modes, separated by their
-   * border alone, and the "Other" row uses the stock Input untouched. The
-   * single-select number key is background/secondary in light mode and one
-   * tone lighter than the row in dark mode (never darker), stepping again
-   * while its row is hovered so it stays legible on the lifted fill. */
-  --color-questionnaire-key-background:          var(--color-neutral-100);
-  --color-questionnaire-key-hover-background:    var(--color-neutral-200);
-  --color-agent-progress-ring:                     var(--color-neutral-700);
-  --color-button-ghost-background:                var(--color-accent-100);
-  --color-button-ghost-hover:                     var(--color-accent-200);
-  --color-button-ghost-active:                    var(--color-accent-300);
-  --color-button-ghost-disabled:                  var(--color-accent-50);
-  --color-button-ghost-foreground:                var(--color-accent-700);
-  --color-button-ghost-disabled-foreground:       var(--color-accent-300);
-  --color-dropdown-item-hover-background:        var(--color-neutral-100);
-  --color-kbd-background:                        var(--color-neutral-300);
-  --color-kbd-foreground:                        var(--color-neutral-500);
-  --color-docs-file-chip-background:             var(--color-purple-50);
-  --color-docs-file-chip-border:                 var(--color-purple-100);
-  --color-docs-file-chip-foreground:             var(--color-purple-500);
-  --color-docs-command-accent:                    var(--color-purple-400);
-  --color-docs-code-background:                   var(--color-background-primary-default);
-  --color-docs-install-rail:                      var(--color-border-button-default);
+  --primary: #292929;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: var(--ink);
+  --muted: #f4f4f5;
+  --muted-foreground: var(--ink-secondary);
+  --accent: var(--fill-hover);
+  --accent-foreground: var(--ink);
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #ededf0;
+  --input: #e3e3e3;
+  /* Read by the runtime as `ring-ring/50`: half of this is the 8% halo of --shadow-focus. */
+  --ring: rgb(41 41 41 / 0.16);
 
-  /* Recently shipped component badge. Kept semantic so its compact blue
-   * surface can retain the same hierarchy in both themes. */
-  --color-badge-neutral-background: var(--color-neutral-200);
-  --color-team-menu-count-background: var(--color-neutral-200);
-  --color-team-menu-count-foreground: var(--color-neutral-500);
-  --color-badge-new-background: var(--color-accent-100);
-  --color-badge-new-text:       var(--color-accent-600);
-  --color-tab-count-selected-background: var(--color-accent-100);
-  --color-pill-tab-blue-selected-background: var(--color-accent-50);
-  --color-pill-tab-blue-hover-background: var(--color-neutral-100);
+  /* The shell (wealthfront.css, orgPageSheet.js, railGeometry.js). The chrome
+     is one field, --sidebar: the rail sits on it and the page is a sheet inset
+     in it. Hover on the field steps down (--sidebar-accent); --sidebar-selected
+     is one step further, for a trigger held open. */
+  --sidebar: #f7f7f5;
+  --sidebar-foreground: var(--rail-ink-active);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #ededed;
+  --sidebar-accent-foreground: var(--rail-ink-active);
+  --sidebar-selected: #e4e4e5;
+  --sidebar-border: #ededf0;
+  --sidebar-ring: var(--ring);
 
-  /* Notification status-icon surfaces. */
-  --color-notification-information-background: var(--color-blue-100);
-  --color-notification-information-foreground: var(--color-blue-600);
-  --color-notification-success-background:     var(--color-lime-100);
-  --color-notification-success-foreground:     var(--color-lime-600);
-  --color-notification-error-background:       var(--color-rose-100);
-  --color-notification-error-foreground:       var(--color-rose-600);
-  --color-notification-center-background:      var(--color-white);
+  /* The sheet: 7px below the top and off the right edge, flush against the
+     rail and the bottom, 12px top corners. Its edge is a ring drawn inside the
+     box, so the sheet never takes a border. */
+  --sheet-gutter: 7px;
+  --sheet-radius: 12px;
+  --sheet-ring: rgb(0 0 0 / 0.105);
+  --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 2px 14px rgb(0 0 0 / 0.035);
+  /* The corner slot the control that brings a folded rail back is pinned to:
+     10px in from the sheet's edge, 32px wide. From `lg` the header and every
+     page start past it (--sheet-pad), on both sides, so a title never slides
+     under the control. */
+  --sheet-pin: 10px;
+  --sheet-pin-size: 32px;
+  --sheet-bar: calc(var(--sheet-pin) * 2 + var(--sheet-pin-size));
+  --sheet-pad: 1rem;
+  /* The column the header and a page's content share, centred in the sheet. */
+  --sheet-max: 80rem;
+  /* Behind the drawer the rail becomes below `lg`. */
+  --scrim: rgb(0 0 0 / 0.6);
 
-  /* Table status chips. Dark mappings come from the medical dashboard table
-   * in Figma (4139:7202, 4139:7240, 4139:7278, 4139:7315). */
-  --color-status-lime-background:   var(--color-lime-200);
-  --color-status-lime-text:         var(--color-lime-800);
-  --color-status-yellow-background: var(--color-yellow-200);
-  --color-status-yellow-text:       var(--color-yellow-800);
-  --color-status-rose-background:   var(--color-rose-200);
-  --color-status-rose-text:         var(--color-rose-800);
-  --color-status-cyan-background:   var(--color-cyan-200);
-  --color-status-cyan-text:         var(--color-cyan-800);
-  --color-status-orange-background: var(--color-orange-200);
-  --color-status-orange-text: var(--color-orange-800);
-  --color-status-blue-background:   var(--color-blue-200);
-  --color-status-blue-text:         var(--color-blue-800);
-  --color-status-purple-background: var(--color-purple-100);
-  --color-status-purple-text:       var(--color-purple-600);
-  --color-status-dot-green-halo:    var(--color-green-100);
-  --color-status-dot-yellow-halo:   var(--color-yellow-200);
-  --color-status-dot-indigo-halo:   var(--color-indigo-100);
+  /* The rail: 264px, 12px gutter, 36px rows 2px apart with an 8px cut. In
+     light nothing on it is darker than --rail-ink-active. */
+  --rail-width: 264px;
+  --rail-gutter: 12px;
+  --rail-row-h: 36px;
+  --rail-row-gap: 2px;
+  --rail-row-radius: 8px;
+  --rail-row-pl: 7px;
+  --rail-ink: var(--ink-secondary);
+  --rail-ink-active: #3e3f43;
+  --rail-icon: #898987;
+  --rail-icon-active: #3e3f43;
+  --rail-chevron: #a3a3a1;
+  --rail-caption: var(--ink-tertiary);
+  /* The current row: a raised white pill, not a darker fill. */
+  --rail-pill-face: linear-gradient(to bottom, #fff, rgb(250 250 250 / 0.7));
+  /* A raised control. The edge is inset, with a firmer bottom rim. */
+  --shadow-control:
+    0 1px 3px 0 rgb(0 0 0 / 0.04), inset 0 0 0 1px rgb(0 0 0 / 0.06), inset 0 -1px 0 0 rgb(0 0 0 / 0.1),
+    inset 0 0 0 1px rgb(196 196 196 / 0.1);
+  /* A typed field (tokens.css `--timbal-shadow-field`): white paper, not a
+     well. The edge is an inset ring, so a clipping parent never shears it, and
+     a field takes no border beside it. Focus only firms the ring. */
+  --field-face: linear-gradient(to bottom, #fff, color-mix(in srgb, #fafafa 70%, #fff));
+  --shadow-field: inset 0 0 0 1px rgb(23 23 23 / 0.14), 0 1px 2px rgb(15 15 18 / 0.025);
+  --shadow-field-focus: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent), 0 1px 2px rgb(15 15 18 / 0.025);
 
-  /* Date range selection: the connecting band and its start/end caps. */
-  --color-date-range-background:      var(--color-accent-100);
-  --color-date-range-edge-background: var(--color-accent-300);
+  /* Data. The platform's rule: one accent for what the chart is about, grey
+     for context, accent shades and greys in turn for more series. Never a
+     rainbow. --chart-context is the comparison series. */
+  --chart-1: var(--brand);
+  --chart-2: #4a4a4a;
+  --chart-3: #71abf9;
+  --chart-4: #b4b4b4;
+  --chart-5: #0656ac;
+  --chart-6: #d4d4d4;
+  --chart-context: #b4b4b4;
 
-  /* Calendar event chips. Title/time stay separate so the original light
-   * hierarchy remains intact while dark mode can normalize both to /300. */
-  --color-calendar-event-blue-background:    var(--color-blue-100);
-  --color-calendar-event-blue-title:         var(--color-blue-700);
-  --color-calendar-event-blue-time:          var(--color-blue-700);
-  --color-calendar-event-pink-background:    var(--color-pink-100);
-  --color-calendar-event-pink-title:         var(--color-pink-700);
-  --color-calendar-event-pink-time:          var(--color-pink-700);
-  --color-calendar-event-purple-background:  var(--color-purple-100);
-  --color-calendar-event-purple-title:       var(--color-purple-700);
-  --color-calendar-event-purple-time:        var(--color-purple-700);
-  --color-calendar-event-lime-background:    var(--color-lime-100);
-  --color-calendar-event-lime-title:         var(--color-lime-800);
-  --color-calendar-event-lime-time:          var(--color-lime-700);
-  --color-calendar-event-emerald-background: var(--color-emerald-100);
-  --color-calendar-event-emerald-title:      var(--color-emerald-800);
-  --color-calendar-event-emerald-time:       var(--color-emerald-700);
+  /* Chat runtime. */
+  --thread-canvas: var(--background);
+  --playground-from: var(--background);
+  --playground-via: var(--background);
+  --playground-to: var(--background);
+  --composer-radius: 1.5rem;
+  --composer-bg: #ffffff;
+  --composer-border: rgb(41 41 41 / 0.15);
+  --composer-border-hover: rgb(41 41 41 / 0.25);
+  --composer-border-focus: rgb(41 41 41 / 0.3);
+  --bubble-user: #f4f4f5;
+  --bubble-user-foreground: var(--ink);
+  --code-block-bg: var(--surface-sunken);
+  --code-header-bg: #f4f4f5;
+  --md-table-zebra: rgb(0 0 0 / 0.02);
 
-  /* Placeholder colors that don't map cleanly to existing text tokens */
-  --color-text-error-placeholder: var(--color-red-400);
+  /* The button faces (button.css). The gradient lives inside the face and the
+     drop is a whisper; hover changes colour only. */
+  --btn-primary-border: #1f1f1f;
+  --btn-primary-face: linear-gradient(180deg, #4d4d4d 0%, #383838 55%, #2c2c2c 100%);
+  --btn-primary-face-hover: linear-gradient(180deg, #575757 0%, #414141 55%, #343434 100%);
+  --btn-primary-fg: #ffffff;
+  --shadow-btn-primary:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.16), inset 1px 0 0 0 rgb(255 255 255 / 0.05),
+    inset -1px 0 0 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(41 41 41 / 0.16);
+  --btn-secondary-border: #e3e3e3;
+  --btn-secondary-face: linear-gradient(180deg, #ffffff 0%, #fafafa 55%, #f5f5f5 100%);
+  --btn-secondary-face-hover: linear-gradient(180deg, #fafafa 0%, #f5f5f5 55%, #f0f0f0 100%);
+  --shadow-btn-secondary:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.9), inset 1px 0 0 0 rgb(255 255 255 / 0.5),
+    inset -1px 0 0 0 rgb(255 255 255 / 0.5), 0 1px 2px rgb(41 41 41 / 0.06);
+  --btn-blue-border: #104bbe;
+  --btn-blue-face: linear-gradient(180deg, #3571e6 0%, #2f6be0 55%, #2a66db 100%);
+  --btn-blue-face-hover: linear-gradient(180deg, #2a66da 0%, #2560d4 55%, #205bcf 100%);
+  --btn-blue-fg: #ffffff;
+  --btn-ink: #292929;
+  --btn-ink-hover: #4a4a4a;
+  --btn-ink-muted: #5d5d5d;
+  --btn-border-strong: #d4d4d4;
+  --btn-danger: #dc2626;
+  --btn-danger-hover: #b91c1c;
+  --btn-pressed-bg: #ececec;
+  --btn-pressed-border: #d4d4d4;
+  --btn-pressed-fg: #292929;
 
-  /* Charts (graphs) — shared neutrals + a categorical accent ramp.
-   * `track` is the background bar/ring behind a series; `cursor` the hover
-   * outline / dashed reference line; `neutral` a data color for "other"-style
-   * slices. Each numbered accent pairs a base fill with a one-tone-darker
-   * `-active` used for hover emphasis (the 400 → 500 recipe every chart
-   * follows). Numbered (not hue-named) so the palette can be retuned without
-   * renaming, mirroring the chart-1…n convention common to chart systems. */
-  --color-chart-track:    var(--color-neutral-200);
-  --color-chart-cursor:   var(--color-neutral-300);
-  --color-chart-neutral:  var(--color-neutral-300);
-  --color-chart-1:        var(--color-teal-400);
-  --color-chart-1-active: var(--color-teal-500);
-  --color-chart-2:        var(--color-lime-400);
-  --color-chart-2-active: var(--color-lime-500);
-  --color-chart-3:        var(--color-pink-400);
-  --color-chart-3-active: var(--color-pink-500);
-  --color-chart-4:        var(--color-sky-400);
-  --color-chart-4-active: var(--color-sky-500);
-  --color-chart-5:        var(--color-purple-400);
-  --color-chart-5-active: var(--color-purple-500);
-  --color-chart-6:        var(--color-blue-400);
-  --color-chart-6-active: var(--color-blue-500);
-  --color-chart-7:        var(--color-emerald-400);
-  --color-chart-7-active: var(--color-emerald-500);
-  --color-chart-8:        var(--color-yellow-400);
-  --color-chart-8-active: var(--color-yellow-500);
-  --color-chart-9:        var(--color-indigo-400);
-  --color-chart-9-active: var(--color-indigo-500);
-  --color-chart-agents-bar:        var(--color-purple-300);
-  --color-chart-agents-bar-active: var(--color-purple-400);
+  /* Segmented control: a soft track, the thumb is a pressed secondary button. */
+  --seg-track: #f0f0f0;
+  --seg-fg: #5d5d5d;
 
-  /* Button gradients */
-  --gradient-button-primary-default:  linear-gradient(180deg, var(--color-accent-500)    0%, var(--color-accent-600)    100%);
-  --gradient-button-primary-hover:    linear-gradient(180deg, var(--color-accent-400)    0%, var(--color-accent-500)    100%);
-  --gradient-button-primary-active:   linear-gradient(180deg, var(--color-accent-600)    0%, var(--color-accent-700)    100%);
-  --gradient-button-primary-disabled: linear-gradient(180deg, var(--color-neutral-200) 0%, var(--color-neutral-300) 100%);
+  /* Depth. One box-shadow carries the edge and the lift, so a surface that
+     has one never takes a border as well. */
+  --shadow-focus: 0 1px 1px rgb(41 41 41 / 0.04), 0 1px 2px rgb(41 41 41 / 0.06), 0 0 0 3px rgb(41 41 41 / 0.08);
+  --shadow-surface: 0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.03);
+  --shadow-menu: 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 6px rgb(0 0 0 / 0.05), 0 4px 42px rgb(0 0 0 / 0.06);
+  --shadow-panel:
+    0 10px 40px rgb(0 0 0 / 0.05), 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.06),
+    0 2px 6px rgb(0 0 0 / 0.05);
+  --shadow-composer: 0 1px 2px rgb(41 41 41 / 0.05), 0 8px 24px -10px rgb(41 41 41 / 0.12);
+  /* A sheet over the page: the mobile drawer. */
+  --shadow-overlay:
+    0 4px 16px -4px rgb(41 41 41 / 0.1), 0 12px 32px -8px rgb(41 41 41 / 0.12), 0 0 0 1px rgb(41 41 41 / 0.04);
 
-  --gradient-button-danger-default:   linear-gradient(180deg, var(--color-red-500) 0%, var(--color-red-600) 100%);
-  --gradient-button-danger-hover:     linear-gradient(180deg, var(--color-red-400) 0%, var(--color-red-500) 100%);
-  --gradient-button-danger-active:    linear-gradient(180deg, var(--color-red-600) 0%, var(--color-red-700) 100%);
-  --gradient-button-danger-disabled:  linear-gradient(180deg, var(--color-red-100) 0%, var(--color-red-200) 100%);
+  /* Tooltips invert the page, so a hint never blends into what it labels. */
+  --tooltip-bg: #17181c;
+  --tooltip-fg: #ffffff;
+
+  /* The runtime's own gradient and elevation slots, resolved to the same recipes. */
+  --primary-fill-from: #4d4d4d;
+  --primary-fill-to: #2c2c2c;
+  --primary-fill-hover-from: #575757;
+  --primary-fill-hover-to: #343434;
+  --primary-fill-active-from: #4d4d4d;
+  --primary-fill-active-to: #2c2c2c;
+  --elevated-from: #ffffff;
+  --elevated-to: #ffffff;
+  --modal-from: #ffffff;
+  --modal-to: #ffffff;
+  --shadow-card-value: var(--shadow-surface);
+  --shadow-card-elevated-value: var(--shadow-menu);
+
+  /* Motion (transitions.dev scale, as the platform names it). */
 }
 
+/* Dark is its own ladder, not an inversion: #181818 is the page and every
+   layer on it goes up (#202020 containers, #282828 wells, #2c2c2c marks). */
 .dark {
-  /* Foreground */
-  --color-foreground-full:            var(--color-neutral-700);
-  --color-foreground-icon-primary:    var(--color-neutral-50);
-  --color-foreground-icon-hover:      var(--color-white);
-  --color-foreground-icon-error:      var(--color-red-400);
-  --color-foreground-icon-tertiary:   var(--color-neutral-600);
-  --color-foreground-icon-quaternary: var(--color-neutral-700);
-  --color-foreground-icon-disabled:   var(--color-neutral-800);
-  --color-foreground-disabled:        var(--color-neutral-700);
-  --color-foreground-disabled-danger: var(--color-red-400);
-  --color-input-disabled-foreground:  var(--color-neutral-600);
-  --color-icon-button-disabled-foreground: var(--color-neutral-500);
-  --color-button-primary-disabled-foreground: var(--color-neutral-500);
+  --ink: #ededed;
+  --ink-strong: #fafafa;
+  --ink-secondary: #adadad;
+  --ink-tertiary: #949494;
+  --ink-disabled: #787878;
+  --icon: #adadad;
+  --icon-muted: #949494;
 
-  /* Text */
-  --color-text-primary:  var(--color-neutral-50);
-  --color-text-tertiary: var(--color-neutral-600);
-  --color-text-disabled: var(--color-neutral-800);
-  --color-text-error-primary: var(--color-red-400);
-  --color-input-disabled-text: color-mix(in srgb, var(--color-neutral-500) 40%, transparent);
+  --fill-hover: rgb(255 255 255 / 0.06);
+  --fill-selected: rgb(255 255 255 / 0.1);
+  --surface-sunken: #282828;
+  --menu-hover: rgb(255 255 255 / 0.06);
+  --menu-divider: #343434;
+  --hairline: rgb(255 255 255 / 0.06);
+  --table-border: #3f3f46;
 
-  /* Background */
-  --color-background-full:              var(--color-neutral-925);
-  --color-ticket-detail-surface: var(--color-neutral-925);
-  --color-ticket-detail-low-background: color-mix(in srgb, var(--color-indigo-950) 60%, transparent);
-  --color-ticket-detail-low-hover: color-mix(in srgb, var(--color-indigo-950) 80%, transparent);
-  --color-ticket-detail-medium-hover: color-mix(in srgb, var(--color-yellow-950) 80%, transparent);
-  --color-ticket-detail-high-hover: color-mix(in srgb, var(--color-orange-950) 80%, transparent);
-  --color-ticket-detail-urgent-hover: color-mix(in srgb, var(--color-rose-950) 80%, transparent);
-  --color-ticket-detail-low-text: var(--color-indigo-300);
-  --color-ticket-detail-resource-background: color-mix(in srgb, var(--color-blue-950) 60%, transparent);
-  --color-ticket-detail-resource-text: var(--color-blue-300);
-  --color-project-board-empty-panel: color-mix(in srgb, var(--color-neutral-800) 60%, transparent);
-  --color-project-board-empty-front: color-mix(in srgb, var(--color-neutral-800) 75%, var(--color-neutral-700));
-  --color-project-board-empty-middle: var(--color-neutral-700);
-  --color-project-board-empty-back: color-mix(in srgb, var(--color-neutral-600) 35%, var(--color-neutral-700));
-  --color-project-board-empty-detail: var(--color-neutral-500);
-  --color-background-primary-default:   var(--color-neutral-800);
-  --color-background-inner-default:     color-mix(in srgb, var(--color-neutral-800) 60%, transparent);
-  --color-background-primary-hover:     color-mix(in srgb, var(--color-neutral-700) 60%, transparent);
-  --color-background-primary-active:    var(--color-neutral-800);
-  --color-background-primary-disabled:  var(--color-neutral-800);
-  --color-input-disabled-background:    color-mix(in srgb, var(--color-neutral-800) 30%, transparent);
-  --color-switch-off-chip-start:        var(--color-background-tertiary-default);
-  --color-switch-off-chip-end:          var(--color-background-tertiary-default);
-  --color-background-secondary-default: var(--color-neutral-900);
-  --color-background-secondary-hover:   var(--color-neutral-800);
-  --color-background-tertiary-default:  var(--color-neutral-800);
-  --color-background-tertiary-hover:    var(--color-neutral-700);
-  --color-background-tertiary-error:    color-mix(in srgb, var(--color-red-950) 60%, transparent);
-  --color-background-quaternary-default: var(--color-neutral-700);
-  --color-background-quaternary-hover:   var(--color-neutral-600);
-  --color-background-recent-hire-role:  color-mix(in srgb, var(--color-neutral-900) 60%, transparent);
-  --color-avatar-neutral-background:    var(--color-background-primary-default);
-  --color-file-upload-icon-background:  var(--color-neutral-600);
-  --color-file-upload-icon-foreground:  var(--color-neutral-400);
-  --color-file-upload-icon-foreground-hover: var(--color-neutral-300);
-  --color-stat-card-icon-background:    var(--color-neutral-800);
-  --color-segmented-control-background:          var(--color-neutral-925);
-  --color-segmented-control-selected-background: var(--color-neutral-800);
-  --color-theme-toggle-sidebar-background:       var(--color-neutral-800);
-  --color-theme-toggle-sidebar-selected-background: var(--color-neutral-700);
-  --color-ai-chat-composer-add-background:       var(--color-neutral-700);
-  --color-ai-chat-composer-add-hover-background: var(--color-neutral-600);
-  --color-composer-panel-tab-background:         color-mix(in srgb, var(--color-neutral-700) 50%, transparent);
-  --color-composer-panel-add-background:         var(--color-neutral-700);
-  --color-composer-panel-add-hover-background:   var(--color-neutral-600);
-  --color-composer-panel-tile-border:            color-mix(in srgb, var(--color-white) 14%, transparent);
-  --color-composer-panel-rail-background:        color-mix(in srgb, var(--color-neutral-900) 50%, transparent);
-  --color-questionnaire-key-background:          var(--color-neutral-700);
-  --color-questionnaire-key-hover-background:    var(--color-neutral-600);
-  --color-agent-progress-ring:                     color-mix(in srgb, var(--color-white) 50%, transparent);
-  --color-button-ghost-background:                var(--color-accent-900);
-  --color-button-ghost-hover:                     var(--color-accent-800);
-  --color-button-ghost-active:                    var(--color-accent-700);
-  --color-button-ghost-disabled:                  var(--color-neutral-800);
-  --color-button-ghost-foreground:                var(--color-accent-300);
-  --color-button-ghost-disabled-foreground:       var(--color-neutral-600);
-  --color-dropdown-item-hover-background:        color-mix(in srgb, var(--color-neutral-700) 60%, transparent);
-  --color-kbd-background:                        var(--color-neutral-700);
-  --color-kbd-foreground:                        var(--color-neutral-400);
-  --color-docs-file-chip-background:             color-mix(in srgb, var(--color-purple-950) 50%, transparent);
-  --color-docs-file-chip-border:                 var(--color-purple-800);
-  --color-docs-file-chip-foreground:             var(--color-purple-400);
-  --color-docs-code-background:                  var(--color-background-full);
-  --color-docs-install-rail:                     color-mix(in srgb, var(--color-neutral-800) 60%, transparent);
+  --brand: #3b9bff;
 
-  /* Dark surfaces absorb low-alpha shadows more readily than white ones.
-   * Preserve the light-mode geometry and raise only the black alpha: tighter
-   * contact shadows stay crisp, while higher elevations receive a restrained
-   * ambient layer without introducing a grey glow. */
-  --shadow-2xs: 0 1px rgb(0 0 0 / 0.16);
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.18);
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.12), 0 1px 3px 0 rgb(0 0 0 / 0.16);
-  --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.12), 0 4px 6px -1px rgb(0 0 0 / 0.18);
-  --shadow-lg: 0 4px 6px -2px rgb(0 0 0 / 0.10), 0 10px 15px -3px rgb(0 0 0 / 0.18);
-  --shadow-xl: 0 10px 10px -5px rgb(0 0 0 / 0.08), 0 20px 25px -5px rgb(0 0 0 / 0.20);
-  --shadow-card: 0 1px 1px 0 rgb(0 0 0 / 0.14);
-  --shadow-dropdown:
-    0 1px 1px 0 rgb(0 0 0 / 0.14),
-    0 4px 4px 0 rgb(0 0 0 / 0.10);
-  --shadow-sidebar:
-    0 1px 0 0 rgb(0 0 0 / 0.10),
-    0 1px 12px 0 rgb(0 0 0 / 0.16),
-    0 0 1px 0 rgb(0 0 0 / 0.42);
-  --shadow-waitlist:
-    0 0 6px 0 rgb(0 0 0 / 0.12),
-    0 0 64px 0 rgb(0 0 0 / 0.22),
-    0 0 1px 0 rgb(0 0 0 / 0.42),
-    0 1px 12px 0 rgb(0 0 0 / 0.14),
-    0 1px 0 0 rgb(0 0 0 / 0.08);
+  --background: #181818;
+  --card: #202020;
+  --popover: #202020;
 
-  /* Badges */
-  --color-badge-neutral-background: var(--color-neutral-800);
-  --color-team-menu-count-background: var(--color-neutral-700);
-  --color-team-menu-count-foreground: var(--color-neutral-400);
-  --color-badge-new-background: var(--color-accent-950);
-  --color-badge-new-text:       var(--color-accent-400);
-  --color-tab-count-selected-background: color-mix(in srgb, var(--color-accent-800) 60%, transparent);
+  --primary: #ededed;
+  --primary-foreground: #262626;
+  --secondary: #2c2c2c;
+  --muted: #2c2c2c;
+  --destructive: #ef4444;
+  --border: #343434;
+  --input: #3d3d3d;
+  --ring: rgb(255 255 255 / 0.24);
 
-  /* Dark status discs use /800 surfaces with /300 foregrounds so the icon
-   * remains crisp without reverting to a bright pastel circle. */
-  --color-notification-information-background: color-mix(in srgb, var(--color-blue-800) 50%, transparent);
-  --color-notification-information-foreground: var(--color-blue-300);
-  --color-notification-success-background:     color-mix(in srgb, var(--color-lime-800) 50%, transparent);
-  --color-notification-success-foreground:     var(--color-lime-300);
-  --color-notification-error-background:       color-mix(in srgb, var(--color-rose-800) 50%, transparent);
-  --color-notification-error-foreground:       var(--color-rose-300);
-  --color-notification-center-background:      var(--color-neutral-900);
+  --sidebar: #09090b;
+  --sidebar-accent: color-mix(in srgb, #fff 6%, #09090b);
+  --sidebar-selected: rgb(255 255 255 / 0.1);
+  --sidebar-border: #343434;
 
-  /* Borders and separators */
-  --color-border-button-default:   var(--color-neutral-700);
-  --color-border-button-hover:     var(--color-neutral-500);
-  --color-border-button-active:    var(--color-neutral-600);
-  --color-border-button-white:     var(--color-zinc-800);
-  --color-border-error-default:    var(--color-red-400);
-  --color-border-checkbox-default: var(--color-neutral-700);
-  --color-border-checkbox-hover:   var(--color-neutral-500);
-  --color-border-checkbox-active:  var(--color-neutral-500);
-  --color-border-component-detail-container: var(--color-neutral-800);
-  --color-border-ai-profile-card:             var(--color-neutral-800);
-  --color-border-table:            var(--color-neutral-800);
-  --color-border-button-group:     color-mix(in srgb, var(--color-neutral-600) 60%, transparent);
-  --color-border-sidebar-profile-hover: var(--color-neutral-600);
-  --color-separator-border:        var(--color-neutral-800);
-  --color-separator-border-strong: color-mix(in srgb, var(--color-neutral-700) 60%, transparent);
+  --sheet-ring: rgb(255 255 255 / 0.09);
+  --sheet-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
+  --scrim: rgb(0 0 0 / 0.7);
 
-  /* Figma's dark table status pairs. */
-  --color-status-lime-background:   color-mix(in srgb, var(--color-lime-950) 60%, transparent);
-  --color-status-lime-text:         var(--color-lime-500);
-  --color-status-yellow-background: color-mix(in srgb, var(--color-yellow-950) 60%, transparent);
-  --color-status-yellow-text:       var(--color-yellow-500);
-  --color-status-rose-background:   color-mix(in srgb, var(--color-rose-950) 60%, transparent);
-  --color-status-rose-text:         var(--color-rose-500);
-  --color-status-cyan-background:   color-mix(in srgb, var(--color-cyan-950) 60%, transparent);
-  --color-status-cyan-text:         var(--color-cyan-400);
-  --color-status-orange-background: color-mix(in srgb, var(--color-orange-950) 60%, transparent);
-  --color-status-orange-text: var(--color-orange-500);
-  --color-status-blue-background:   color-mix(in srgb, var(--color-blue-950) 60%, transparent);
-  --color-status-blue-text:         var(--color-blue-300);
-  --color-status-purple-background: color-mix(in srgb, var(--color-purple-900) 50%, transparent);
-  --color-status-purple-text:       var(--color-purple-300);
-  --color-status-dot-green-halo:    color-mix(in srgb, var(--color-green-800) 40%, transparent);
-  --color-status-dot-yellow-halo:   color-mix(in srgb, var(--color-yellow-800) 40%, transparent);
-  --color-status-dot-indigo-halo:   color-mix(in srgb, var(--color-indigo-800) 40%, transparent);
+  --rail-ink-active: var(--ink);
+  --rail-icon: #8b8b8b;
+  --rail-icon-active: var(--ink);
+  --rail-chevron: #6f6f6f;
+  --rail-pill-face: linear-gradient(to bottom, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.025));
+  --shadow-control:
+    0 1px 1px 0 rgb(0 0 0 / 0.24), inset 0 0 0 1px rgb(255 255 255 / 0.04), inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+  --field-face: none;
+  --shadow-field: inset 0 0 0 1px rgb(255 255 255 / 0.22), 0 1px 2px rgb(0 0 0 / 0.18);
+  --shadow-field-focus: inset 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent), 0 1px 2px rgb(0 0 0 / 0.18);
 
-  --color-date-range-background:      var(--color-accent-950);
-  --color-date-range-edge-background: var(--color-accent-800);
+  --chart-2: #c8c8c8;
+  --chart-4: #787878;
+  --chart-6: #626262;
+  --chart-context: #787878;
 
-  --color-pill-tab-blue-selected-background: color-mix(in srgb, var(--color-accent-950) 60%, transparent);
-  --color-pill-tab-blue-hover-background: var(--color-neutral-800);
+  --composer-bg: #202020;
+  --composer-border: rgb(237 237 237 / 0.25);
+  --composer-border-hover: rgb(237 237 237 / 0.35);
+  --composer-border-focus: rgb(237 237 237 / 0.4);
+  --bubble-user: #2c2c2c;
+  --code-header-bg: #2c2c2c;
+  --md-table-zebra: rgb(255 255 255 / 0.03);
 
-  /* Calendar event families share the same dark-mode depth/contrast recipe. */
-  --color-calendar-event-blue-background:    var(--color-blue-950);
-  --color-calendar-event-blue-title:         var(--color-blue-300);
-  --color-calendar-event-blue-time:          var(--color-blue-300);
-  --color-calendar-event-pink-background:    var(--color-pink-950);
-  --color-calendar-event-pink-title:         var(--color-pink-300);
-  --color-calendar-event-pink-time:          var(--color-pink-300);
-  --color-calendar-event-purple-background:  var(--color-purple-950);
-  --color-calendar-event-purple-title:       var(--color-purple-300);
-  --color-calendar-event-purple-time:        var(--color-purple-300);
-  --color-calendar-event-lime-background:    var(--color-lime-950);
-  --color-calendar-event-lime-title:         var(--color-lime-300);
-  --color-calendar-event-lime-time:          var(--color-lime-300);
-  --color-calendar-event-emerald-background: var(--color-emerald-950);
-  --color-calendar-event-emerald-title:      var(--color-emerald-300);
-  --color-calendar-event-emerald-time:       var(--color-emerald-300);
+  --btn-primary-border: #e8e8e8;
+  --btn-primary-face: linear-gradient(180deg, #ffffff 0%, #f4f4f4 55%, #ececec 100%);
+  --btn-primary-face-hover: linear-gradient(180deg, #ffffff 0%, #fafafa 55%, #f2f2f2 100%);
+  --btn-primary-fg: #262626;
+  --shadow-btn-primary:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.9), inset 1px 0 0 0 rgb(255 255 255 / 0.45),
+    inset -1px 0 0 0 rgb(255 255 255 / 0.45), 0 1px 2px rgb(0 0 0 / 0.18);
+  --btn-secondary-border: #3d3d3d;
+  --btn-secondary-face: linear-gradient(180deg, #2f2f2f 0%, #262626 55%, #1f1f1f 100%);
+  --btn-secondary-face-hover: linear-gradient(180deg, #353535 0%, #2c2c2c 55%, #242424 100%);
+  --shadow-btn-secondary:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.08), inset 1px 0 0 0 rgb(255 255 255 / 0.03),
+    inset -1px 0 0 0 rgb(255 255 255 / 0.03), 0 1px 2px rgb(0 0 0 / 0.16);
+  --btn-ink: #ededed;
+  --btn-ink-hover: #c8c8c8;
+  --btn-ink-muted: #adadad;
+  --btn-border-strong: #626262;
+  --btn-danger: #f87171;
+  --btn-danger-hover: #f0a0a0;
+  --btn-pressed-bg: #3a3a3a;
+  --btn-pressed-border: #626262;
+  --btn-pressed-fg: #ededed;
 
-  /* Disabled primary CTA: dark, low-emphasis fill with readable muted text. */
-  --gradient-button-primary-disabled: linear-gradient(
-    180deg,
-    var(--color-neutral-700) 0%,
-    var(--color-neutral-800) 100%
-  );
-  --gradient-button-danger-disabled: linear-gradient(
-    180deg,
-    var(--color-red-900) 0%,
-    var(--color-red-950) 100%
-  );
+  --seg-track: #3a3a3a;
+  --seg-fg: #adadad;
 
-  /* Neutral graph structure; categorical and status colors stay unchanged. */
-  --color-chart-track:   var(--color-neutral-800);
-  --color-chart-cursor:  var(--color-neutral-700);
-  --color-chart-neutral: var(--color-neutral-800);
-  --color-chart-agents-bar:        var(--color-purple-500);
-  --color-chart-agents-bar-active: var(--color-purple-600);
+  --shadow-focus: 0 1px 1px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 3px rgb(255 255 255 / 0.12);
+  --shadow-surface: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.22);
+  --shadow-menu: 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 6px rgb(0 0 0 / 0.05), 0 4px 42px rgb(0 0 0 / 0.24);
+  --shadow-panel:
+    0 2px 6px 0 rgb(0 0 0 / 0.05), 0 4px 42px 0 rgb(0 0 0 / 0.24), inset 0 0 0 1px rgb(255 255 255 / 0.04),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.02);
+  --shadow-composer: 0 1px 2px rgb(0 0 0 / 0.14), 0 10px 28px -10px rgb(0 0 0 / 0.18);
+  --shadow-overlay:
+    0 4px 16px -4px rgb(0 0 0 / 0.16), 0 12px 32px -8px rgb(0 0 0 / 0.18), 0 0 0 1px rgb(255 255 255 / 0.06);
+
+  --tooltip-bg: #ffffff;
+  --tooltip-fg: #17181c;
+
+  --primary-fill-from: #ffffff;
+  --primary-fill-to: #ececec;
+  --primary-fill-hover-from: #ffffff;
+  --primary-fill-hover-to: #f2f2f2;
+  --primary-fill-active-from: #ffffff;
+  --primary-fill-active-to: #ececec;
+  --elevated-from: #202020;
+  --elevated-to: #202020;
+  --modal-from: #202020;
+  --modal-to: #202020;
 }
 
-/* Non-default accents (data-accent set by the accent engine) can land on a
- * /950 that glows too loudly against the dark sidebar; halve the NEW badge
- * fill there. Light mode keeps the solid /100 surface. */
-.dark[data-accent] {
-  --color-badge-new-background: color-mix(in srgb, var(--color-accent-950) 50%, transparent);
-}
-
-/* Re-export semantic tokens as Tailwind utilities. The `inline` form means
- * Tailwind reads the *current* computed value of the variable, so light↔dark
- * flips work without rebuild. */
 @theme inline {
-  --color-foreground-full:            var(--color-foreground-full);
-  --color-foreground-icon-primary:    var(--color-foreground-icon-primary);
-  --color-foreground-icon-hover:      var(--color-foreground-icon-hover);
-  --color-foreground-icon-secondary:  var(--color-foreground-icon-secondary);
-  --color-foreground-icon-tertiary:   var(--color-foreground-icon-tertiary);
-  --color-foreground-icon-quaternary: var(--color-foreground-icon-quaternary);
-  --color-foreground-icon-error:      var(--color-foreground-icon-error);
-  --color-foreground-icon-disabled:   var(--color-foreground-icon-disabled);
-  --color-foreground-disabled:        var(--color-foreground-disabled);
-  --color-foreground-disabled-danger: var(--color-foreground-disabled-danger);
-  --color-input-disabled-foreground:  var(--color-input-disabled-foreground);
-  --color-icon-button-disabled-foreground: var(--color-icon-button-disabled-foreground);
-  --color-button-primary-disabled-foreground: var(--color-button-primary-disabled-foreground);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-tertiary: var(--ink-tertiary);
+  --color-ink-disabled: var(--ink-disabled);
+  --color-icon: var(--icon);
+  --color-icon-muted: var(--icon-muted);
+  --color-fill-hover: var(--fill-hover);
+  --color-fill-selected: var(--fill-selected);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-menu-hover: var(--menu-hover);
+  --color-menu-divider: var(--menu-divider);
+  --color-hairline: var(--hairline);
+  --color-table-border: var(--table-border);
+  --color-sidebar-selected: var(--sidebar-selected);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-ink-active: var(--rail-ink-active);
+  --color-rail-icon: var(--rail-icon);
+  --color-rail-icon-active: var(--rail-icon-active);
+  --color-rail-chevron: var(--rail-chevron);
+  --color-rail-caption: var(--rail-caption);
+  --color-scrim: var(--scrim);
+  --color-brand: var(--brand);
+  --color-chart-context: var(--chart-context);
+  --color-seg-track: var(--seg-track);
+  --color-seg-fg: var(--seg-fg);
+  --color-tooltip: var(--tooltip-bg);
+  --color-tooltip-foreground: var(--tooltip-fg);
+  --color-composer-border-hover: var(--composer-border-hover);
 
-  --color-text-primary:         var(--color-text-primary);
-  --color-text-secondary:       var(--color-text-secondary);
-  --color-text-tertiary:        var(--color-text-tertiary);
-  --color-text-disabled:        var(--color-text-disabled);
-  --color-text-disabled-danger: var(--color-text-disabled-danger);
-  --color-text-placeholder:     var(--color-text-placeholder);
-  --color-text-error-primary:   var(--color-text-error-primary);
-  --color-input-disabled-text:  var(--color-input-disabled-text);
-  --color-text-white:           var(--color-text-white);
-
-  --color-background-full:              var(--color-background-full);
-  --color-ticket-detail-surface: var(--color-ticket-detail-surface);
-  --color-ticket-detail-low-background: var(--color-ticket-detail-low-background);
-  --color-ticket-detail-low-hover: var(--color-ticket-detail-low-hover);
-  --color-ticket-detail-medium-hover: var(--color-ticket-detail-medium-hover);
-  --color-ticket-detail-high-hover: var(--color-ticket-detail-high-hover);
-  --color-ticket-detail-urgent-hover: var(--color-ticket-detail-urgent-hover);
-  --color-ticket-detail-low-text: var(--color-ticket-detail-low-text);
-  --color-ticket-detail-resource-background: var(--color-ticket-detail-resource-background);
-  --color-ticket-detail-resource-text: var(--color-ticket-detail-resource-text);
-  --color-ticket-detail-favorite: var(--color-ticket-detail-favorite);
-  --color-background-primary-default:   var(--color-background-primary-default);
-  --color-background-inner-default:     var(--color-background-inner-default);
-  --color-background-primary-hover:     var(--color-background-primary-hover);
-  --color-background-primary-active:    var(--color-background-primary-active);
-  --color-background-primary-disabled:  var(--color-background-primary-disabled);
-  --color-input-disabled-background:    var(--color-input-disabled-background);
-  --color-background-secondary-default: var(--color-background-secondary-default);
-  --color-background-secondary-hover:   var(--color-background-secondary-hover);
-  --color-background-tertiary-default:  var(--color-background-tertiary-default);
-  --color-background-tertiary-hover:    var(--color-background-tertiary-hover);
-  --color-background-tertiary-error:    var(--color-background-tertiary-error);
-  --color-background-recent-hire-role:  var(--color-background-recent-hire-role);
-  --color-avatar-neutral-background:    var(--color-avatar-neutral-background);
-  --color-background-quaternary-default: var(--color-background-quaternary-default);
-  --color-background-quaternary-hover:   var(--color-background-quaternary-hover);
-  --color-background-quaternary-error:   var(--color-background-quaternary-error);
-  --color-file-upload-icon-background:   var(--color-file-upload-icon-background);
-  --color-file-upload-icon-foreground:   var(--color-file-upload-icon-foreground);
-  --color-file-upload-icon-foreground-hover: var(--color-file-upload-icon-foreground-hover);
-
-  --color-border-button-default:   var(--color-border-button-default);
-  --color-border-button-hover:     var(--color-border-button-hover);
-  --color-border-button-active:    var(--color-border-button-active);
-  --color-border-button-white:     var(--color-border-button-white);
-  --color-border-error-default:    var(--color-border-error-default);
-  --color-border-checkbox-default: var(--color-border-checkbox-default);
-  --color-border-checkbox-hover:   var(--color-border-checkbox-hover);
-  --color-border-checkbox-active:  var(--color-border-checkbox-active);
-  --color-border-checkbox-white:   var(--color-border-checkbox-white);
-  --color-border-component-detail-container: var(--color-border-component-detail-container);
-  --color-border-ai-profile-card:             var(--color-border-ai-profile-card);
-  --color-border-table:            var(--color-border-table);
-  --color-border-button-group:     var(--color-border-button-group);
-  --color-border-sidebar-profile-hover: var(--color-border-sidebar-profile-hover);
-  --color-separator-border:        var(--color-separator-border);
-  --color-separator-border-strong: var(--color-separator-border-strong);
-  --color-border-focus-ring:       var(--color-border-focus-ring);
-
-  --color-state-success-text: var(--color-state-success-text);
-  --color-state-success-base: var(--color-state-success-base);
-  --color-control-indicator-background:        var(--color-control-indicator-background);
-  --color-control-indicator-background-subtle: var(--color-control-indicator-background-subtle);
-  --color-switch-off-chip-start:                var(--color-switch-off-chip-start);
-  --color-switch-off-chip-end:                  var(--color-switch-off-chip-end);
-  --color-switch-on-chip-start:                 var(--color-switch-on-chip-start);
-  --color-switch-on-chip-end:                   var(--color-switch-on-chip-end);
-  --color-stat-card-icon-background:            var(--color-stat-card-icon-background);
-  --color-segmented-control-background:          var(--color-segmented-control-background);
-  --color-segmented-control-selected-background: var(--color-segmented-control-selected-background);
-  --color-theme-toggle-sidebar-background:       var(--color-theme-toggle-sidebar-background);
-  --color-theme-toggle-sidebar-selected-background: var(--color-theme-toggle-sidebar-selected-background);
-  --color-ai-chat-composer-add-background:       var(--color-ai-chat-composer-add-background);
-  --color-ai-chat-composer-add-hover-background: var(--color-ai-chat-composer-add-hover-background);
-  --color-composer-panel-tab-background:         var(--color-composer-panel-tab-background);
-  --color-composer-panel-add-background:         var(--color-composer-panel-add-background);
-  --color-composer-panel-add-hover-background:   var(--color-composer-panel-add-hover-background);
-  --color-composer-panel-tile-border:            var(--color-composer-panel-tile-border);
-  --color-composer-panel-rail-background:        var(--color-composer-panel-rail-background);
-  --color-questionnaire-key-background:          var(--color-questionnaire-key-background);
-  --color-questionnaire-key-hover-background:    var(--color-questionnaire-key-hover-background);
-  --color-agent-progress-ring:                     var(--color-agent-progress-ring);
-  --color-button-ghost-background:                var(--color-button-ghost-background);
-  --color-button-ghost-hover:                     var(--color-button-ghost-hover);
-  --color-button-ghost-active:                    var(--color-button-ghost-active);
-  --color-button-ghost-disabled:                  var(--color-button-ghost-disabled);
-  --color-button-ghost-foreground:                var(--color-button-ghost-foreground);
-  --color-button-ghost-disabled-foreground:       var(--color-button-ghost-disabled-foreground);
-  --color-dropdown-item-hover-background:        var(--color-dropdown-item-hover-background);
-  --color-kbd-background:                        var(--color-kbd-background);
-  --color-kbd-foreground:                        var(--color-kbd-foreground);
-  --color-docs-file-chip-background:             var(--color-docs-file-chip-background);
-  --color-docs-file-chip-border:                 var(--color-docs-file-chip-border);
-  --color-docs-file-chip-foreground:             var(--color-docs-file-chip-foreground);
-  --color-docs-command-accent:                    var(--color-docs-command-accent);
-  --color-docs-code-background:                   var(--color-docs-code-background);
-  --color-docs-install-rail:                      var(--color-docs-install-rail);
-  --color-badge-neutral-background: var(--color-badge-neutral-background);
-  --color-team-menu-count-background: var(--color-team-menu-count-background);
-  --color-team-menu-count-foreground: var(--color-team-menu-count-foreground);
-  --color-badge-new-background: var(--color-badge-new-background);
-  --color-badge-new-text:       var(--color-badge-new-text);
-  --color-tab-count-selected-background: var(--color-tab-count-selected-background);
-  --color-pill-tab-blue-selected-background: var(--color-pill-tab-blue-selected-background);
-  --color-pill-tab-blue-hover-background: var(--color-pill-tab-blue-hover-background);
-  --color-notification-information-background: var(--color-notification-information-background);
-  --color-notification-information-foreground: var(--color-notification-information-foreground);
-  --color-notification-success-background:     var(--color-notification-success-background);
-  --color-notification-success-foreground:     var(--color-notification-success-foreground);
-  --color-notification-error-background:       var(--color-notification-error-background);
-  --color-notification-error-foreground:       var(--color-notification-error-foreground);
-  --color-notification-center-background:      var(--color-notification-center-background);
-  --color-status-lime-background:   var(--color-status-lime-background);
-  --color-status-lime-text:         var(--color-status-lime-text);
-  --color-status-yellow-background: var(--color-status-yellow-background);
-  --color-status-yellow-text:       var(--color-status-yellow-text);
-  --color-status-rose-background:   var(--color-status-rose-background);
-  --color-status-rose-text:         var(--color-status-rose-text);
-  --color-status-cyan-background:   var(--color-status-cyan-background);
-  --color-status-cyan-text:         var(--color-status-cyan-text);
-  --color-status-orange-background: var(--color-status-orange-background);
-  --color-status-orange-text: var(--color-status-orange-text);
-  --color-status-blue-background:   var(--color-status-blue-background);
-  --color-status-blue-text:         var(--color-status-blue-text);
-  --color-status-purple-background: var(--color-status-purple-background);
-  --color-status-purple-text:       var(--color-status-purple-text);
-  --color-status-dot-green-halo:    var(--color-status-dot-green-halo);
-  --color-status-dot-yellow-halo:   var(--color-status-dot-yellow-halo);
-  --color-status-dot-indigo-halo:   var(--color-status-dot-indigo-halo);
-  --color-date-range-background:      var(--color-date-range-background);
-  --color-date-range-edge-background: var(--color-date-range-edge-background);
-  --color-calendar-event-blue-background:    var(--color-calendar-event-blue-background);
-  --color-calendar-event-blue-title:         var(--color-calendar-event-blue-title);
-  --color-calendar-event-blue-time:          var(--color-calendar-event-blue-time);
-  --color-calendar-event-pink-background:    var(--color-calendar-event-pink-background);
-  --color-calendar-event-pink-title:         var(--color-calendar-event-pink-title);
-  --color-calendar-event-pink-time:          var(--color-calendar-event-pink-time);
-  --color-calendar-event-purple-background:  var(--color-calendar-event-purple-background);
-  --color-calendar-event-purple-title:       var(--color-calendar-event-purple-title);
-  --color-calendar-event-purple-time:        var(--color-calendar-event-purple-time);
-  --color-calendar-event-lime-background:    var(--color-calendar-event-lime-background);
-  --color-calendar-event-lime-title:         var(--color-calendar-event-lime-title);
-  --color-calendar-event-lime-time:          var(--color-calendar-event-lime-time);
-  --color-calendar-event-emerald-background: var(--color-calendar-event-emerald-background);
-  --color-calendar-event-emerald-title:      var(--color-calendar-event-emerald-title);
-  --color-calendar-event-emerald-time:       var(--color-calendar-event-emerald-time);
-
-  --color-text-error-placeholder: var(--color-text-error-placeholder);
-
-  --color-chart-track:    var(--color-chart-track);
-  --color-chart-cursor:   var(--color-chart-cursor);
-  --color-chart-neutral:  var(--color-chart-neutral);
-  --color-chart-1:        var(--color-chart-1);
-  --color-chart-1-active: var(--color-chart-1-active);
-  --color-chart-2:        var(--color-chart-2);
-  --color-chart-2-active: var(--color-chart-2-active);
-  --color-chart-3:        var(--color-chart-3);
-  --color-chart-3-active: var(--color-chart-3-active);
-  --color-chart-4:        var(--color-chart-4);
-  --color-chart-4-active: var(--color-chart-4-active);
-  --color-chart-5:        var(--color-chart-5);
-  --color-chart-5-active: var(--color-chart-5-active);
-  --color-chart-6:        var(--color-chart-6);
-  --color-chart-6-active: var(--color-chart-6-active);
-  --color-chart-7:        var(--color-chart-7);
-  --color-chart-7-active: var(--color-chart-7-active);
-  --color-chart-8:        var(--color-chart-8);
-  --color-chart-8-active: var(--color-chart-8-active);
-  --color-chart-9:        var(--color-chart-9);
-  --color-chart-9-active: var(--color-chart-9-active);
-  --color-chart-agents-bar:        var(--color-chart-agents-bar);
-  --color-chart-agents-bar-active: var(--color-chart-agents-bar-active);
+  /* Anything that floats or frames is 12px, whatever --radius is. */
+  --radius-xl: 0.75rem;
 }
 
-/* ---------------------------------------------------------------------------
- * Component utilities — Buttons
- *
- * Each variant collapses the four interactive states (default / hover / active
- * / disabled) into a single class. Use them on the component:
- *
- *   <button class="bg-button-primary">…</button>
- *   <button class="bg-button-danger">…</button>
- *
- * Smooth default→hover transition trick:
- *   CSS can't interpolate `background-image`, so swapping gradients on :hover
- *   would snap. Instead we keep the *default* gradient on the element and
- *   layer the *hover* gradient on a `::before` pseudo-element whose opacity
- *   fades 0→1 over `--button-transition-ms`. Active/disabled gradients still
- *   swap instantly (we hide the pseudo to reveal them).
- *
- * Stacking: `isolation: isolate` keeps the pseudo behind the button's text
- * and icons (z-index -1) while staying above the element's own background.
- * `border-radius: inherit` + `overflow: hidden` keeps it within the rounded
- * corners.
- * --------------------------------------------------------------------------- */
+/* Type, as the platform maps it onto Tailwind (typography.css). Three sizes,
+   each with its own leading:
+     text-xs   12 / 16  caption: a label, a hint, a table head, an axis tick
+     text-sm   14 / 22  body: everything else (text-base and text-lg are body too)
+     text-2xl  24 / 32  heading: the one title a view has (text-xl and up)
+   The standard names are kept on purpose: the vendored and runtime components
+   already use them, and class merging understands them. Weights are 400 and
+   500, 600 only for a display title. No tracking anywhere. */
 @theme {
-  --button-transition-ms: 150ms;
-  --input-transition-ms:  150ms;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Code and logs only. A system stack: no font file. */
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 0.875rem;
+  --text-lg--line-height: 1.375rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.5rem;
+  --text-3xl--line-height: 2rem;
+  --text-4xl: 1.5rem;
+  --text-4xl--line-height: 2rem;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --tracking-tighter: normal;
+  --tracking-tight: normal;
+  --tracking-normal: normal;
 }
 
-/* Keep color feedback quick while the physical press motion remains soft.
- * The transform uses a shorter duration on press and the slower duration only
- * when returning to rest, so hover styles never inherit the 700ms timing. */
-@utility button-press-motion {
-  transition:
-    background-color var(--button-transition-ms) ease,
-    border-color var(--button-transition-ms) ease,
-    box-shadow var(--button-transition-ms) ease,
-    color var(--button-transition-ms) ease,
-    transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
-
-  &:active:not(:disabled):not([aria-disabled="true"]) {
-    transform: scale(0.98);
-    transition-duration: 150ms, 150ms, 150ms, 150ms, 220ms;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
 
-  &:disabled,
-  &[aria-disabled="true"] {
-    transform: none;
+  html {
+    @apply bg-sidebar;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-    transform: none;
+  body {
+    @apply bg-sidebar font-sans text-sm font-normal text-foreground;
+    letter-spacing: normal;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    overscroll-behavior: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
-@utility bg-button-primary {
+/* The field contract (typography.css): what is typed and what a placeholder
+   says read the same everywhere. Body size, regular, upright; the placeholder
+   in the tertiary ink with no opacity trick. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea) {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 400;
+  letter-spacing: normal;
+}
+:where(input, textarea)::placeholder {
+  color: var(--ink-tertiary);
+  opacity: 1;
+}
+
+/* Button states, defined once for every variant (button.css).
+   On (`aria-pressed`) and open (a popup trigger while its panel is up) read as
+   the same flat well: no gradient, no lift, a firmer edge. Solid faces and
+   links keep theirs; a ghost keeps its transparent edge. */
+[data-slot="button"][aria-pressed="true"],
+[data-slot="button"]:not([data-variant="primary"], [data-variant="blue"], [data-variant="link"])[aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"] {
+  background-image: none;
+  background-color: var(--btn-pressed-bg);
+  border-color: var(--btn-pressed-border);
+  box-shadow: none;
+  color: var(--btn-pressed-fg);
+}
+[data-slot="button"][data-variant="ghost"][aria-pressed="true"],
+[data-slot="button"][data-variant="ghost"][aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"] {
+  border-color: transparent;
+}
+[data-slot="button"][aria-pressed="true"]:focus-visible,
+[data-slot="button"][aria-haspopup][aria-expanded="true"]:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+/* The shell's inset (orgPageSheet.js, wealthfront.css `.org-sheet-surface`).
+   Below `lg` the sheet is the whole page: no gutter, no corner, no ring. From
+   `lg` it sits 7px in from the top and the right edge of the field, flush
+   against the rail and the bottom, with 12px top corners. The edge is a ring
+   inside the box on a layer above the content, clipped so it never runs along
+   the flush bottom. */
+@media (min-width: 40rem) {
+  :root {
+    --sheet-pad: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --sheet-pad: var(--sheet-bar);
+  }
+}
+[data-slot="page-sheet"] {
   position: relative;
-  isolation: isolate;
-  background-image: var(--gradient-button-primary-default);
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    border-radius: inherit;
-    background-image: var(--gradient-button-primary-hover);
-    opacity: 0;
-    transition: opacity var(--button-transition-ms) ease;
+  background: var(--background);
+  box-shadow: var(--sheet-shadow);
+}
+[data-slot="page-sheet"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  pointer-events: none;
+}
+@media (min-width: 64rem) {
+  /* The gutter is the sheet's own margin: the rail beside it still starts at
+     the top of the window, as the platform's does. */
+  [data-slot="page-sheet"] {
+    margin-top: var(--sheet-gutter);
+    margin-right: var(--sheet-gutter);
+    border-top-left-radius: var(--sheet-radius);
+    border-top-right-radius: var(--sheet-radius);
   }
-  &:hover:not(:disabled):not([aria-disabled="true"])::before {
-    opacity: 1;
-  }
-  &:active:not(:disabled):not([aria-disabled="true"]) {
-    background-image: var(--gradient-button-primary-active);
-  }
-  &:active:not(:disabled):not([aria-disabled="true"])::before {
-    opacity: 0;
-  }
-  &:disabled,
-  &[aria-disabled="true"] {
-    background-image: var(--gradient-button-primary-disabled);
-  }
-  &:disabled::before,
-  &[aria-disabled="true"]::before {
-    display: none;
+  [data-slot="page-sheet"]::after {
+    box-shadow: inset 0 0 0 1px var(--sheet-ring);
+    clip-path: inset(0 0 2px 0);
   }
 }
 
-@utility bg-button-danger {
-  position: relative;
-  isolation: isolate;
-  background-image: var(--gradient-button-danger-default);
+/* The rail as a drawer (railMobile.css): the same rows, retuned for a finger. */
+[data-slot="rail"][data-state-rail="drawer"] {
+  --rail-row-h: 44px;
+  --rail-row-pl: 12px;
+}
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    border-radius: inherit;
-    background-image: var(--gradient-button-danger-hover);
-    opacity: 0;
-    transition: opacity var(--button-transition-ms) ease;
+/* Runtime chat parts the contract's tokens cannot reach. */
+
+/* The composer: the platform's 24px cut. The runtime's own rule for this
+   class is unlayered and reads `--radius-2xl`, so a utility cannot win here. */
+.aui-composer-shell {
+  border-radius: var(--composer-radius);
+}
+
+/* Attachments in the composer sit on the platform's inset (12px, 16px from
+   `sm`) so a chip clears the 24px corner, and the field closes up to them. */
+.aui-composer-shell .aui-composer-attachments {
+  margin: 0;
+  padding: 0.75rem 0.75rem 0.125rem;
+}
+.aui-composer-shell .aui-composer-attachments:not(:empty) + .aui-composer-input {
+  padding-top: 0.75rem;
+}
+@media (min-width: 40rem) {
+  .aui-composer-shell .aui-composer-attachments {
+    padding: 0.875rem 1rem 0.125rem;
   }
-  &:hover:not(:disabled):not([aria-disabled="true"])::before {
-    opacity: 1;
-  }
-  &:active:not(:disabled):not([aria-disabled="true"]) {
-    background-image: var(--gradient-button-danger-active);
-  }
-  &:active:not(:disabled):not([aria-disabled="true"])::before {
-    opacity: 0;
-  }
-  &:disabled,
-  &[aria-disabled="true"] {
-    background-image: var(--gradient-button-danger-disabled);
-  }
-  &:disabled::before,
-  &[aria-disabled="true"]::before {
-    display: none;
+}
+
+/* The user bubble: the platform's 22px cut. */
+.aui-user-message-content {
+  border-radius: 22px;
+}
+
+/* Touch devices keep 16px in the composer so iOS does not zoom a focused field. */
+@media (pointer: coarse) {
+  .aui-composer-input,
+  .aui-edit-composer-input {
+    font-size: 1rem;
   }
 }

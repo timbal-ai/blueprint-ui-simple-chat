@@ -1,58 +1,30 @@
-/* Cascade order matters — see registry/theming.md and styles/README in AGENTS.md.
+/* v4 entry: its own stylesheet, with nothing from BoardUI in it. Tailwind only
+ * scans this folder and the runtime's dist.
  *
- * 1. Tailwind v4 (once).
- * 2. @timbal-ai/timbal-react/styles.css — chat/runtime polish (.aui-*), its
- *    default token set and the `dark` custom variant.
- * 3. BoardUI: styles/globals.css → theme.css + typography.css + component
- *    animations (vendored by scripts/boardui-sync.mjs; never hand-edited).
- * 4. styles/brand.css — the accent ramp + fonts for THIS product (edit this).
- * 5. styles/timbal-bridge.css — runtime tokens → BoardUI tokens (translation only).
+ * 1. styles/fonts.css        Inter, self-hosted, the platform's files.
+ * 2. Tailwind v4.
+ * 3. @timbal-ai/timbal-react/styles.css  the token contract (bg-background,
+ *    text-muted-foreground, bg-sidebar …) and the runtime's own tokens.
+ * 4. styles/variants.css     the state variants the primitives are written against.
+ * 5. styles/transitions.css  the motion scale (transitions.dev) and its recipes.
+ * 6. styles/theme.css        colour, type, radius, depth, the shell. The file to edit to re-skin.
+ * 7. styles/controls.css     fields, checkbox, switch, select.
+ * 8. styles/overlays.css     dialog, sheet, popover, toast.
+ * 9. styles/surfaces.css     frames, badges, tabs, states.
+ *
+ * Layer 1 (the look) is these files plus `ui/`. Nothing above it sets a
+ * colour, a radius, a shadow, a font size or an icon style of its own.
  */
-/* Fonts ship with the app (self-hosted woff2 via @fontsource, bundled by Vite)
-   so the type never falls back to the system face when a preview sandbox or a
-   customer network blocks Google Fonts. brand.css points --font-inter and
-   --font-mono-source at these families. */
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/inter/wght-italic.css";
-@import "@fontsource-variable/jetbrains-mono";
+@import "./styles/fonts.css";
 
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "@timbal-ai/timbal-react/styles.css";
-@import "./styles/globals.css";
-@import "./styles/brand.css";
-@import "./styles/timbal-bridge.css";
+@import "./styles/variants.css";
+@import "./styles/transitions.css";
+@import "./styles/theme.css";
+@import "./styles/controls.css";
+@import "./styles/overlays.css";
+@import "./styles/surfaces.css";
 
-/* Tailwind must scan the runtime's pre-built dist for the classes it uses. */
-@source "../node_modules/@timbal-ai/timbal-react/dist";
-
-/* Composer type follows the body ramp (13px) so the thread and the input read
-   as one surface. Touch devices keep 16px: iOS Safari zooms the page when a
-   focused field is set smaller. */
-.aui-composer-input,
-.aui-edit-composer-input {
-  font-size: var(--text-body-regular);
-  line-height: var(--text-body-regular--line-height);
-}
-@media (pointer: coarse) {
-  .aui-composer-input,
-  .aui-edit-composer-input {
-    font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
-  }
-}
-
-/* ComposerPanel ships an add menu, Auto/permission pill, model picker and mic.
-   BoardComposerPanel replaces add with a real attach button and keeps the rest
-   off unless SHOW_MODEL_PICKER / SHOW_PERMISSION_MENU are flipped — only when
-   the brief strictly requires them (AGENTS.md, registry/timbal.md). */
-.board-composer-chrome button[aria-label^="Add"],
-.board-composer-chrome button[aria-label^="Voice"] {
-  display: none;
-}
-.board-composer-chrome:not([data-show-permission]) button[aria-label^="Permission"] {
-  display: none;
-}
-.board-composer-chrome:not([data-show-models]) button.h-8.rounded-xl,
-.board-composer-chrome:not([data-show-models]) .flex.shrink-0.items-center.gap-4 > button {
-  display: none;
-}
+@source "./";
+@source "../../node_modules/@timbal-ai/timbal-react/dist";

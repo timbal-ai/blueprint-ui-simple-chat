@@ -12,11 +12,12 @@ const assistantUiRoot = path.join(root, "node_modules/@assistant-ui/react");
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
+  const port = parseInt(env.VITE_APP_PORT ? env.VITE_APP_PORT : "5173");
   return {
     plugins: [timbalReactLocalDev(), react(), tailwindcss()],
     server: {
       host: true,
-      port: parseInt(env.VITE_APP_PORT ? env.VITE_APP_PORT : "5173"),
+      port,
       allowedHosts: [".timbal.ai"],
       watch: {
         ignored: ["**/.nfs*"],
@@ -41,23 +42,17 @@ export default defineConfig(({ mode }) => {
     },
     preview: {
       host: true,
-      port: parseInt(env.VITE_APP_PORT ? env.VITE_APP_PORT : "5173"),
+      port,
     },
     resolve: {
       // `file:../timbal-react` installs nested copies — force one React.
       dedupe: ["react", "react-dom", "react/jsx-runtime", "@assistant-ui/react"],
       alias: [
         { find: "@", replacement: path.join(root, "src") },
-        // BoardUI is authored for Next.js. Vendored files keep their `next/*`
-        // imports and resolve to these shims so upstream stays byte-identical
-        // (scripts/boardui-sync.mjs can always --overwrite).
-        { find: /^next\/image$/, replacement: path.join(root, "src/shims/next-image.tsx") },
-        { find: /^next\/link$/, replacement: path.join(root, "src/shims/next-link.tsx") },
-        { find: /^next\/navigation$/, replacement: path.join(root, "src/shims/next-navigation.ts") },
         // The runtime's MarkdownText enables `$…$` inline TeX by default, which
-        // turns "$26,450 … $399/mo" into a formula. The shim keeps `$$` blocks
-        // and `\(…\)` and switches single-dollar math off.
-        { find: /^remark-math$/, replacement: path.join(root, "src/shims/remark-math.ts") },
+        // turns "$26,450 … $399/mo" into a formula. This stand-in keeps `$$`
+        // blocks and `\(…\)` and switches single-dollar math off.
+        { find: /^remark-math$/, replacement: path.join(root, "src/lib/remark-math.ts") },
         { find: /^react$/, replacement: reactRoot },
         { find: /^react-dom$/, replacement: reactDomRoot },
         { find: "react/jsx-runtime", replacement: path.join(reactRoot, "jsx-runtime.js") },
@@ -71,11 +66,6 @@ export default defineConfig(({ mode }) => {
     build: {
       chunkSizeWarningLimit: 1500,
       rollupOptions: {
-        onwarn(warning, warn) {
-          // BoardUI files carry Next's "use client" directive; harmless in Vite.
-          if (warning.code === "MODULE_LEVEL_DIRECTIVE") return;
-          warn(warning);
-        },
         output: {
           manualChunks: {
             runtime: ["@timbal-ai/timbal-react"],

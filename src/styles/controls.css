@@ -1,0 +1,73 @@
+/* Form controls: fields, checkbox, switch, select (timbal-platform
+ * `src/design/tokens.css`, `src/design/controls.css`, `packages/chat/src/ui`,
+ * `packages/chat/src/index.css` `.tc-switch`). Tokens first, then the rules a
+ * utility cannot express. The field's paper, ring and focus ring are in
+ * theme.css (`--field-face`, `--shadow-field`, `--shadow-field-focus`). */
+
+:root {
+  /* A rejected value turns the hairline only: the shape, fill and drop stay. */
+  --shadow-field-invalid:
+    inset 0 0 0 1px color-mix(in srgb, var(--destructive) 55%, transparent), 0 1px 2px rgb(15 15 18 / 0.025);
+  --shadow-field-invalid-focus: inset 0 0 0 1px var(--destructive), 0 1px 2px rgb(15 15 18 / 0.025);
+
+  /* Switch: a 28x16 recessed track, a 12px thumb 2px inside it. On is ink. */
+  --switch-w: 28px;
+  --switch-h: 16px;
+  --switch-thumb: 12px;
+  --switch-pad: 2px;
+  --switch-track: #eeeeef;
+  --switch-track-hover: #e9e9e9;
+  --switch-track-ring: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  --switch-on: var(--ink);
+  --switch-thumb-face: #ffffff;
+  --switch-thumb-on: #ffffff;
+  --switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 1px rgb(0 0 0 / 0.04);
+
+  /* Checkbox: an 18px box with a 4px cut. Checked is ink with a paper mark. */
+  --check-size: 1.125rem;
+  --check-radius: 0.25rem;
+  --check-border: #d4d4d4;
+  --check-border-hover: #b4b4b4;
+  --check-shadow: 0 1px 1px rgb(41 41 41 / 0.04), 0 1px 2px rgb(41 41 41 / 0.06);
+}
+
+.dark {
+  --shadow-field-invalid:
+    inset 0 0 0 1px color-mix(in srgb, var(--destructive) 60%, transparent), 0 1px 2px rgb(0 0 0 / 0.18);
+  --shadow-field-invalid-focus: inset 0 0 0 1px var(--destructive), 0 1px 2px rgb(0 0 0 / 0.18);
+
+  --switch-track: rgb(255 255 255 / 0.1);
+  --switch-track-hover: rgb(255 255 255 / 0.14);
+  --switch-track-ring: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --switch-thumb-face: #a1a1aa;
+  --switch-thumb-on: var(--background);
+  --switch-thumb-shadow: none;
+
+  --check-border: #626262;
+  --check-border-hover: #787878;
+  --check-shadow: 0 1px 1px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.16);
+}
+
+/* The thumb's trip is the toggle recipe (transitions.css); its length is the
+   switch's own geometry. */
+[data-slot="switch"] {
+  --toggle-travel: calc(var(--switch-w) - var(--switch-thumb) - var(--switch-pad) * 2);
+}
+
+/* Safari paints its own clear mark on a search field; SearchInput has one. */
+[data-slot="input"][type="search"]::-webkit-search-decoration,
+[data-slot="input"][type="search"]::-webkit-search-cancel-button,
+[data-slot="input"][type="search"]::-webkit-search-results-button,
+[data-slot="input"][type="search"]::-webkit-search-results-decoration {
+  display: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Touch devices keep 16px in a field so iOS does not zoom when it takes focus. */
+@media (pointer: coarse) {
+  [data-slot="input"],
+  [data-slot="textarea"] {
+    font-size: 1rem;
+  }
+}

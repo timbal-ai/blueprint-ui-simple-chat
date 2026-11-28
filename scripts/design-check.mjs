@@ -1,392 +1,192 @@
 #!/usr/bin/env node
 /**
- * design-check — the anti-sameness gate.
+ * v4-check — the design gate for src/v4. Separate from design-check.mjs, which
+ * keeps checking the v3 pages exactly as before.
  *
- *   bun run design:check     (also the second half of `bun run lint`, and
- *   bun run dna:check         the name the platform's timbal-ui skill calls)
+ *   bun run v4:check
  *
- * Fails (exit 1) when:
- *  - DESIGN.md's Direction table still has placeholders once `/` renders a real
- *    screen. A fresh scaffold (`/` still on Placeholder.tsx) only warns, so the
- *    blueprint itself lints clean.
- *  - Entry / Start from is the KPI dashboard with an empty "Why".
- *  - The entry screen — the page on the `index` route of src/App.tsx, following
- *    a `<Navigate to>` and two levels of local imports — renders a stat-tile
- *    strip while DESIGN.md's Entry is not a dashboard with a reason: BoardUI
- *    `StatCards`, the legacy runtime app kit's `MetricRow` / `StatTile` / …, or
- *    hand-rolled tiles (a `.map()` of display-size numbers in a 3+ column grid).
- *  - Project code imports the legacy runtime app kit (`AppShell`, `Page`,
- *    `MetricRow`, anything from `@timbal-ai/timbal-react/app` or `/studio`
- *    outside src/components/timbal). This blueprint's shells, DataTable and
- *    WorkQueue replace it; mixing the two ships two design systems.
- *  - A page under a shell prints its own <h1> (the shell header already does).
- *  - A header description (nav item `description`, `<PageHeader description>`)
- *    runs past one line, or a page hard-codes a paragraph of explanation.
- *    Detail is revealed on demand (Sheet, Popover, Tooltip), not printed.
- * Warns (exit 0) when DESIGN.md names a non-blue accent while
- * src/styles/brand.css still ships the default ramp.
+ * What it enforces:
+ *   1. The shell owns the page header: no <h1> above the shell.
+ *   2. Tokens only above layer 1: no hex / rgb() / hsl(), no palette classes,
+ *      no `dark:` overrides, no arbitrary font size, radius or shadow outside
+ *      `ui/`, `shell/` and `styles/`.
+ *   3. Layers stay layered: a block takes its data through props (no fetch, no
+ *      demo data from examples or the gallery); an archetype has no content
+ *      (no block imports); a product page never imports an example.
+ *   4. Every routed page declares the decision it was built from, as JSDoc
+ *      tags on its default export: `@job` (the user's first job, a verb) and
+ *      `@archetype <name>` (a file in `archetypes/`, which the page must
+ *      import; or `none` with a `@why`).
+ *   5. The default shortcut is rejected: the entry route may not open on the
+ *      monitor archetype or on charts without a `@why`.
+ *   6. A page is not a near-copy of an example.
+ *   7. The catalogue matches the source (`v4:catalog --check`).
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
-import ts from "typescript";
+import { basename, join, relative, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const SRC = resolve(ROOT, "src");
-const APP = resolve(SRC, "App.tsx");
-const rel = (file) => relative(ROOT, file);
-const design = readFileSync(resolve(ROOT, "DESIGN.md"), "utf8");
-const brand = existsSync(resolve(SRC, "styles/brand.css")) ? readFileSync(resolve(SRC, "styles/brand.css"), "utf8") : "";
+const V4 = join(ROOT, "src/v4");
+const rel = (path) => relative(ROOT, path).split("\\").join("/");
 
-const REQUIRED = ["Product", "First job", "Shell", "Entry", "Accent", "Density", "Start from", "Tone"];
-const problems = [];
-const warnings = [];
+/** Folders above layer 1: everything here is held to the token rules. */
+const ABOVE_LAYER_1 = ["blocks", "archetypes", "templates", "examples", "pages", "gallery"];
+/** How alike a page and an example may be (4-token shingles, Jaccard) before it counts as a copy. */
+const COPY_THRESHOLD = 0.55;
+/**
+ * Blocks that talk to the Timbal runtime themselves, because the SDK owns
+ * that conversation: the voice call opens its session through `authFetch`.
+ */
+const RUNTIME_BLOCKS = ["src/v4/blocks/voice-call/"];
 
-/** One line of header copy at 1280px, and the point where page copy becomes a wall. */
-const DESCRIPTION_MAX = 90;
-const PARAGRAPH_MAX = 180;
+const PALETTE =
+  /\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|divide|decoration|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d{2,3})?(?![\w-])/;
+const TOKEN_RULES = [
+  [/(?<![\w&/#-])#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/, "a hex colour: use a token from styles/theme.css"],
+  [/\b(?:rgba?|hsla?|oklch|oklab)\(/, "a literal colour function: use a token from styles/theme.css"],
+  [PALETTE, "a palette class: use the semantic tokens (text-ink, bg-card, border-hairline …)"],
+  [/(?<![\w-])dark:/, "a `dark:` override: the .dark class flips the tokens"],
+  [/\btext-\[\d/, "an arbitrary font size: use text-xs, text-sm or text-2xl"],
+  [/\b(?:rounded(?:-[a-z]{1,2})?|shadow|leading|tracking)-\[/, "an arbitrary radius, shadow or type value: use the scale"],
+];
 
-/* ------------------------------------------------------------ source utils */
-
-const VENDORED = /\/src\/components\/(base|application|foundations)\//;
-const OURS = /\/src\/components\/timbal\//;
-
-const sources = new Map();
-function sourceOf(file) {
-  if (!sources.has(file)) {
-    const text = readFileSync(file, "utf8");
-    sources.set(file, { text, sf: ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX) });
-  }
-  return sources.get(file);
-}
-
-function walk(node, fn) {
-  fn(node);
-  ts.forEachChild(node, (child) => walk(child, fn));
-}
-
-function projectFiles(dir = SRC, out = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = resolve(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (!VENDORED.test(`${full}/`) && entry.name !== "shims") projectFiles(full, out);
-    } else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".d.ts")) out.push(full);
+function walk(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path, out);
+    else if (/\.tsx?$/.test(name)) out.push(path);
   }
   return out;
 }
 
-/** `@/x` → src/x; relative → from the importing file. Tries .tsx/.ts and /index. */
-function resolveImport(spec, fromFile) {
-  let base;
-  if (spec.startsWith("@/")) base = resolve(SRC, spec.slice(2));
-  else if (spec.startsWith(".")) base = resolve(dirname(fromFile), spec);
-  else return null;
-  for (const candidate of [base, `${base}.tsx`, `${base}.ts`, resolve(base, "index.tsx"), resolve(base, "index.ts")]) {
-    if (/\.tsx?$/.test(candidate) && existsSync(candidate) && statSync(candidate).isFile()) return candidate;
-  }
-  return null;
-}
+const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\n]/g, " ")).replace(/(^|[^:])\/\/.*$/gm, "$1");
+const importsOf = (text) => [...text.matchAll(/from\s+"(@\/v4\/[^"]+)"/g)].map((match) => match[1]);
 
-/** Imports of a file: [{ spec, names: [local names] }]. */
-function importsOf(file) {
-  const { sf } = sourceOf(file);
-  const out = [];
-  for (const stmt of sf.statements) {
-    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
-    const names = [];
-    const clause = stmt.importClause;
-    if (clause?.name) names.push(clause.name.text);
-    if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings)) {
-      for (const el of clause.namedBindings.elements) names.push((el.propertyName ?? el.name).text);
-    }
-    out.push({ spec: stmt.moduleSpecifier.text, names });
-  }
-  return out;
-}
+const failures = [];
+const fail = (path, line, message) => failures.push(`${rel(path)}${line ? `:${line}` : ""}  ${message}`);
 
-const tagOf = (el) => el.tagName.getText();
-function attrOf(el, name) {
-  for (const a of el.attributes.properties) {
-    if (ts.isJsxAttribute(a) && a.name.getText() === name) return a;
-  }
-  return null;
-}
-
-/** The static text of a string-ish attribute or expression (template holes dropped). */
-function staticText(node) {
-  if (!node) return null;
-  if (ts.isJsxAttribute(node)) {
-    if (!node.initializer) return null;
-    return staticText(node.initializer);
-  }
-  if (ts.isJsxExpression(node)) return node.expression ? staticText(node.expression) : null;
-  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
-  if (ts.isTemplateExpression(node)) return node.head.text + node.templateSpans.map((s) => s.literal.text).join("");
-  return null;
-}
-
-/* ------------------------------------------------------------- DESIGN.md */
-
-const decisions = {};
-const directionProblems = [];
-for (const axis of REQUIRED) {
-  const row = design.split("\n").find((l) => l.startsWith(`| ${axis} `));
-  if (!row) {
-    directionProblems.push(`DESIGN.md: missing "${axis}" row in the Direction table`);
-    continue;
-  }
-  const cells = row.split("|").map((c) => c.trim());
-  const decision = cells[2] ?? "";
-  const why = cells[3] ?? "";
-  decisions[axis] = { decision, why };
-  if (!decision || /^_/.test(decision)) {
-    directionProblems.push(`DESIGN.md: "${axis}" is still a placeholder — decide it before building screens`);
-  }
-}
-
-// The KPI dashboard (stat tiles + trend chart + table) is the default every
-// generated app converges on. It is allowed — with a reason in the "Why" cell.
-for (const axis of ["Entry", "Start from"]) {
-  const d = decisions[axis];
-  if (!d) continue;
-  if (/dashboard|overview|kpi/i.test(d.decision) && !/^_/.test(d.decision) && (!d.why || /^_/.test(d.why))) {
-    directionProblems.push(
-      `DESIGN.md: "${axis}" is the KPI dashboard with an empty "Why" — that is the screen every project ships by default. ` +
-        `Either say why (a monitor: the first job is watching a live system) or open on the product's primary object (list, board, record, editor, schedule, conversation, or a WorkQueue when the first job is working through what needs attention across modules).`,
-    );
-  }
-}
-
-/* ---------------------------------------------------- the entry screen `/` */
-
-// DESIGN.md can say "list + detail" while the page opens on four stat tiles.
-// Resolve `<Route index element={…}>` in src/App.tsx (through a <Navigate>)
-// to its page file and scan it plus its local imports.
-
-const WRAPPERS = new Set(["AuthGuard", "Suspense", "Fragment", "SessionProvider", "ErrorBoundary"]);
-const DASHBOARD_RE = /dashboard|kpi|metric|overview|stat/i;
-const LEGACY_METRICS = new Set(["MetricRow", "MetricTile", "StatTile", "MetricChartCard", "StatOverview", "StatGrid", "HeroMetricCard"]);
-const LEGACY_KIT = new Set([
-  ...LEGACY_METRICS,
-  "AppShell", "AppShellSidebarTrigger", "Page", "Section", "StudioSidebar", "SurfaceCard", "FilteredDataTable",
-  "DataTable", "FilterBar", "ChartPanel", "InfoCard", "AlertCard", "DescriptionList", "Kanban", "AppCopilot",
-  "EmptyState", "FormSection", "FieldRow", "SettingsSection", "PageHeader",
-]);
-const RUNTIME = /^@timbal-ai\/timbal-react(\/.*)?$/;
-const BIG_NUMBER = /\btext-(display-\d|title-1|large-title)-|\btext-[3-6]xl\b/;
-
-const normalizePath = (p) => (p ?? "").replace(/\/\*$/, "").replace(/^\/+|\/+$/g, "");
-
-/** Every <Route> in App.tsx: { index, path, component, navigate }. */
-function appRoutes() {
-  if (!existsSync(APP)) return [];
-  const { sf } = sourceOf(APP);
-  const routes = [];
-  walk(sf, (n) => {
-    if (!(ts.isJsxSelfClosingElement(n) || ts.isJsxOpeningElement(n)) || tagOf(n) !== "Route") return;
-    const element = attrOf(n, "element");
-    let component = null;
-    let navigate = null;
-    if (element?.initializer) {
-      walk(element.initializer, (m) => {
-        if (!(ts.isJsxSelfClosingElement(m) || ts.isJsxOpeningElement(m))) return;
-        const name = tagOf(m);
-        if (name === "Navigate") navigate = staticText(attrOf(m, "to"));
-        else if (!component && /^[A-Z]/.test(name) && !WRAPPERS.has(name)) component = name;
-      });
-    }
-    routes.push({ index: Boolean(attrOf(n, "index")), path: staticText(attrOf(n, "path")), component, navigate });
-  });
-  return routes;
-}
-
-/** The component names `/` renders, after one <Navigate> hop. */
-function entryComponents() {
-  const routes = appRoutes();
-  const out = [];
-  for (const route of routes.filter((r) => r.index)) {
-    let target = route;
-    if (!target.component && target.navigate) {
-      const to = normalizePath(target.navigate.split("?")[0]);
-      target = routes.find((r) => !r.index && normalizePath(r.path) === to) ?? target;
-    }
-    if (target.component) out.push(target.component);
-  }
-  return out;
-}
-
-/** The page file plus its local imports (two levels), vendored and timbal/ excluded. */
-function entryFiles(component) {
-  const spec = importsOf(APP).find((imp) => imp.names.includes(component))?.spec;
-  const page = spec ? resolveImport(spec, APP) : null;
-  if (!page) return [];
-  const seen = new Set([page]);
-  let frontier = [page];
-  for (let depth = 0; depth < 2; depth++) {
-    const next = [];
-    for (const file of frontier) {
-      for (const imp of importsOf(file)) {
-        const child = resolveImport(imp.spec, file);
-        if (child && !seen.has(child) && !VENDORED.test(child) && !OURS.test(child)) {
-          seen.add(child);
-          next.push(child);
-        }
+/* ── 1–3: per-file rules ─────────────────────────────────────────── */
+for (const layer of ABOVE_LAYER_1) {
+  for (const path of walk(join(V4, layer))) {
+    const code = stripComments(readFileSync(path, "utf8"));
+    const lines = code.split("\n");
+    lines.forEach((line, index) => {
+      if (/<h1[\s>]/.test(line)) fail(path, index + 1, "an <h1>: the shell owns the page title; pass it with <PageHeader />");
+      for (const [pattern, message] of TOKEN_RULES) {
+        if (pattern.test(line)) fail(path, index + 1, message);
       }
-    }
-    frontier = next;
-  }
-  return [...seen];
-}
-
-/** Why this file reads as a stat-tile strip, or null. */
-function statStripIn(file) {
-  const { text, sf } = sourceOf(file);
-  if (/components\/application\/dashboard\/stat-cards|<StatCards\b/.test(text)) return "BoardUI `StatCards`";
-  for (const imp of importsOf(file)) {
-    const legacy = RUNTIME.test(imp.spec) ? imp.names.filter((n) => LEGACY_METRICS.has(n)) : [];
-    if (legacy.length) return `the legacy runtime kit's \`${legacy.join("`, `")}\``;
-  }
-  if (!/\bgrid-cols-[3-6]\b/.test(text)) return null;
-  let found = null;
-  walk(sf, (n) => {
-    if (found || !ts.isCallExpression(n) || !ts.isPropertyAccessExpression(n.expression) || n.expression.name.text !== "map") return;
-    const callback = n.arguments[0];
-    if (!callback || !(ts.isArrowFunction(callback) || ts.isFunctionExpression(callback))) return;
-    walk(callback, (m) => {
-      if (found || !ts.isJsxAttribute(m) || m.name.getText() !== "className" || !m.initializer) return;
-      walk(m.initializer, (s) => {
-        if (!found && (ts.isStringLiteralLike(s) || ts.isTemplateHead(s) || ts.isTemplateMiddle(s) || ts.isTemplateTail(s)) && BIG_NUMBER.test(s.text)) {
-          found = "hand-rolled stat tiles (a mapped list of display-size numbers in a multi-column grid)";
-        }
-      });
     });
-  });
-  return found;
-}
 
-const entry = entryComponents();
-const scaffold = entry.includes("Placeholder");
-if (scaffold) {
-  warnings.push("`/` still renders Placeholder.tsx. Replace it with the entry screen (registry/screens.md) and delete the file.");
-}
-
-const statStrips = [];
-for (const component of entry.filter((c) => c !== "Placeholder")) {
-  for (const file of entryFiles(component)) {
-    const why = statStripIn(file);
-    if (why) statStrips.push(`${rel(file)} (${why})`);
-  }
-}
-if (statStrips.length) {
-  const d = decisions.Entry ?? { decision: "", why: "" };
-  const declaredDashboard = DASHBOARD_RE.test(d.decision) && d.why && !/^_/.test(d.why);
-  if (!declaredDashboard) {
-    problems.push(
-      `The entry route renders a stat-tile strip: ${statStrips.join("; ")}. DESIGN.md's "Entry" says "${d.decision || "?"}". ` +
-        `A KPI row above the primary object is the layout every generated app converges on. Open "/" on the object the user works on ` +
-        `(a product with several modules opens on a WorkQueue of what needs them — /examples/workspace); put counts in the header's ` +
-        `description line, and move tiles to a metrics route the brief asked for. Or record "KPI dashboard" as the Entry with the brief's reason in the Why cell.`,
-    );
-  }
-}
-
-/* ------------------------------------------------------ whole-project scans */
-
-const files = projectFiles();
-const shellApp = existsSync(APP) && /\b(SidebarShell|TopbarShell)\b/.test(sourceOf(APP).text);
-const PAGE_SKIP = /\/src\/pages\/(templates|examples)\/|\/(Home|Placeholder|NotFound)\.tsx$/;
-
-for (const file of files) {
-  if (OURS.test(file)) continue;
-  const { text, sf } = sourceOf(file);
-  const isPage = file.includes("/src/pages/") && !file.includes("/src/pages/templates/");
-
-  // Legacy runtime app kit: a second design system.
-  for (const imp of importsOf(file)) {
-    if (!RUNTIME.test(imp.spec)) continue;
-    const subpath = /\/(app|studio)$/.test(imp.spec);
-    const legacy = subpath ? imp.names : imp.names.filter((n) => LEGACY_KIT.has(n));
-    if (legacy.length) {
-      problems.push(
-        `${rel(file)} imports ${legacy.map((n) => `\`${n}\``).join(", ")} from "${imp.spec}" — the legacy runtime app kit. ` +
-          `This blueprint is BoardUI: shells from @/components/timbal/shells (SidebarShell, TopbarShell, PageHeader), ` +
-          `DataTable and WorkQueue from @/components/timbal, cards from @/components/application, AssistantPill for the copilot (registry/INDEX.md).`,
-      );
-    }
-  }
-
-  // Under a shell the header prints the title; a page <h1> repeats it.
-  if (shellApp && isPage && !PAGE_SKIP.test(file) && /<h1[\s>]/.test(text)) {
-    problems.push(
-      `${rel(file)} renders its own <h1> inside a shell. The shell header already shows the page title ` +
-        `(and the nav item's \`description\`); the page shows it twice. Remove the heading — use <PageHeader title description actions /> ` +
-        `from @/components/timbal/shells for what only the page knows.`,
-    );
-  }
-
-  // Copy budgets: one-line descriptions, no hard-coded explanation walls.
-  if (!isPage && !file.endsWith("/src/App.tsx")) continue;
-  walk(sf, (n) => {
-    if (ts.isObjectLiteralExpression(n)) {
-      const props = new Map(
-        n.properties.filter((p) => ts.isPropertyAssignment(p) && p.name && ts.isIdentifier(p.name)).map((p) => [p.name.text, p.initializer]),
-      );
-      const description = props.has("path") && props.has("label") ? staticText(props.get("description")) : null;
-      if (description && description.length > DESCRIPTION_MAX) {
-        problems.push(
-          `${rel(file)}: nav item "${staticText(props.get("label")) ?? "?"}" has a ${description.length}-character description. ` +
-            `It is the one line under the page title (≤ ${DESCRIPTION_MAX}): say what the screen is for, or show live values through <PageHeader description>.`,
-        );
+    const imports = importsOf(code);
+    const from = (prefix) => imports.some((specifier) => specifier.startsWith(prefix));
+    if (layer === "blocks") {
+      if (from("@/v4/examples/") || from("@/v4/gallery/")) fail(path, 0, "a block imports demo data: data comes in through props");
+      const talksToRuntime = RUNTIME_BLOCKS.some((prefix) => rel(path).startsWith(prefix));
+      if (!talksToRuntime && (/\b(?:authFetch|apiRequest|apiSend|useApiQuery)\b/.test(code) || /(?<![\w.])fetch\(/.test(code))) {
+        fail(path, 0, "a block fetches: the page fetches (lib/api) and passes data, loading and error in");
       }
     }
-    if ((ts.isJsxSelfClosingElement(n) || ts.isJsxOpeningElement(n)) && tagOf(n) === "PageHeader") {
-      const description = staticText(attrOf(n, "description"));
-      if (description && description.length > DESCRIPTION_MAX) {
-        problems.push(
-          `${rel(file)}: <PageHeader description> is ${description.length} characters of fixed copy. One line (≤ ${DESCRIPTION_MAX}): ` +
-            `live values ("3 overdue · $11,119 outstanding"), not an explanation. How a number is computed goes behind an info Popover or Tooltip.`,
-        );
-      }
+    if (layer === "archetypes" && (from("@/v4/blocks/") || from("@/v4/examples/") || from("@/v4/gallery/"))) {
+      fail(path, 0, "an archetype has content: it is a skeleton with slots, the page fills them");
     }
-    if (ts.isJsxText(n)) {
-      const copy = n.text.replace(/\s+/g, " ").trim();
-      if (copy.length > PARAGRAPH_MAX) {
-        const { line } = sf.getLineAndCharacterOfPosition(n.getStart());
-        problems.push(
-          `${rel(file)}:${line + 1} hard-codes a ${copy.length}-character paragraph ("${copy.slice(0, 60)}…"). ` +
-            `Screens reveal detail on demand: cut it to one line, or move it into the record's Sheet, a Popover or a Tooltip (registry/screens.md → progressive disclosure).`,
-        );
-      }
+    if (layer === "pages" && (from("@/v4/examples/") || from("@/v4/gallery/"))) {
+      fail(path, 0, "a page imports an example or the gallery: build it from an archetype and blocks");
     }
-  });
+  }
 }
 
-/* ------------------------------------------------------------------ report */
+/* ── 4: every routed page declares its decision ──────────────────── */
+const archetypes = walk(join(V4, "archetypes")).map((path) => basename(path).replace(/\.tsx$/, ""));
+const pageFiles = [...walk(join(V4, "pages")), ...walk(join(V4, "examples")).filter((path) => /-page\.tsx$/.test(path))].filter((path) =>
+  /export default function/.test(readFileSync(path, "utf8")),
+);
 
-if (scaffold && directionProblems.length) {
-  warnings.push(`DESIGN.md's Direction table is not filled yet (${directionProblems.length} rows) — required before "/" renders a real screen.`);
-} else problems.unshift(...directionProblems);
-
-// Comments stripped first: brand.css ships the violet re-tint as a commented-out example.
-const brandCode = brand.replace(/\/\*[\s\S]*?\*\//g, "");
-const accentSet = /^\s*--color-accent-500:\s*var\(--color-(?!blue-)/m.test(brandCode) || /^\s*--color-accent-500:\s*(oklch|#|rgb|hsl)/m.test(brandCode);
-const accentRow = design.split("\n").find((l) => l.startsWith("| Accent "));
-const accentDecision = accentRow ? (accentRow.split("|")[2] ?? "").trim().toLowerCase() : "";
-if (!accentSet && accentDecision && !/^_/.test(accentDecision) && !/blue/.test(accentDecision)) {
-  warnings.push(
-    `src/styles/brand.css still uses the default blue accent ramp while DESIGN.md says "${accentDecision}". ` +
-      "Set the eleven --color-accent-* stops (see brand.css) or record why blue is right.",
-  );
+function decisionOf(path) {
+  const text = readFileSync(path, "utf8");
+  const doc = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export default function/.exec(text)?.[1] ?? "";
+  const tag = (name) => new RegExp(`@${name}\\s+([^\\n]+(?:\\n\\s*\\*\\s+(?!@)[^\\n]+)*)`).exec(doc)?.[1].replace(/\s*\n\s*\*\s*/g, " ").trim();
+  return { job: tag("job"), archetype: tag("archetype"), why: tag("why"), imports: importsOf(text) };
 }
 
-for (const w of warnings) console.warn(`design-check: warning — ${w}`);
+const decisions = new Map(pageFiles.map((path) => [path, decisionOf(path)]));
+for (const [path, decision] of decisions) {
+  if (!decision.job) fail(path, 0, "no `@job` on the page's default export: say the user's first job on this screen, as a verb");
+  if (!decision.archetype) {
+    fail(path, 0, `no \`@archetype\` on the page's default export: one of ${archetypes.join(", ")} (or \`none\` with a \`@why\`)`);
+  } else if (decision.archetype === "none") {
+    if (!decision.why) fail(path, 0, "`@archetype none` needs a `@why`: what this screen is that no archetype covers");
+  } else if (!archetypes.includes(decision.archetype)) {
+    fail(path, 0, `\`@archetype ${decision.archetype}\` is not an archetype: one of ${archetypes.join(", ")}`);
+  } else if (!decision.imports.includes(`@/v4/archetypes/${decision.archetype}`)) {
+    fail(path, 0, `declares \`@archetype ${decision.archetype}\` but does not import it`);
+  }
+}
 
-if (problems.length) {
-  console.error("design-check failed:\n  " + problems.join("\n  "));
-  console.error(
-    "\nDESIGN.md is the contract: fill the Direction table and make the code match it. " +
-      "See registry/INDEX.md → Direction menu and registry/screens.md → entry screens and progressive disclosure.",
-  );
+/* ── 5: the entry route ──────────────────────────────────────────── */
+function entryPage() {
+  const appPath = join(V4, "App.tsx");
+  const app = readFileSync(appPath, "utf8");
+  const components = new Map();
+  for (const match of app.matchAll(/import\s+(\w+)\s+from\s+"@\/v4\/([^"]+)"/g)) components.set(match[1], match[2]);
+  for (const match of app.matchAll(/const\s+(\w+)\s*=\s*lazy\(\(\)\s*=>\s*import\("@\/v4\/([^"]+)"\)\)/g)) components.set(match[1], match[2]);
+  const elementOf = (route) => /<(\w+)\b/.exec(/element=\{([\s\S]*?)\}\s*\/>/.exec(route)?.[1] ?? "")?.[1];
+  const index = /<Route\s+index\s[\s\S]*?\/>/.exec(app)?.[0];
+  if (!index) return undefined;
+  let component = elementOf(index);
+  const redirect = /<Navigate\s+to="\/?([^"]*)"/.exec(index)?.[1];
+  if (redirect !== undefined) {
+    const target = new RegExp(`<Route\\s+path="${redirect}"[\\s\\S]*?\\/>`).exec(app)?.[0];
+    component = target ? elementOf(target) : undefined;
+    if (component === "Lazy") component = /page=\{<(\w+)/.exec(target)?.[1];
+  }
+  const module = component ? components.get(component) : undefined;
+  return module ? join(V4, `${module}.tsx`) : undefined;
+}
+
+const entry = entryPage();
+if (entry && existsSync(entry)) {
+  const decision = decisions.get(entry) ?? decisionOf(entry);
+  const opensOnMetrics = decision.archetype === "monitor" || decision.imports.some((specifier) => specifier.startsWith("@/v4/blocks/charts/"));
+  if (opensOnMetrics && !decision.why) {
+    fail(entry, 0, "the entry route opens on metrics (the monitor archetype or charts) without a `@why`: `/` opens on the object of the first job; only a product whose first job is watching a live system opens on a monitor, and it says why");
+  }
+}
+
+/* ── 6: near-copies of an example ────────────────────────────────── */
+function shingles(path) {
+  const tokens = stripComments(readFileSync(path, "utf8"))
+    .replace(/import[\s\S]*?from\s+"[^"]+";/g, "")
+    .replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g, "S")
+    .replace(/\b\d+(?:\.\d+)?\b/g, "N")
+    .match(/[A-Za-z_$][\w$]*|[^\s\w]/g) ?? [];
+  const set = new Set();
+  for (let index = 0; index + 4 <= tokens.length; index += 1) set.add(tokens.slice(index, index + 4).join(" "));
+  return set;
+}
+
+const examplePages = pageFiles.filter((path) => rel(path).startsWith("src/v4/examples/"));
+const exampleShingles = examplePages.map((path) => [path, shingles(path)]);
+for (const path of pageFiles.filter((candidate) => rel(candidate).startsWith("src/v4/pages/"))) {
+  const mine = shingles(path);
+  for (const [example, theirs] of exampleShingles) {
+    let shared = 0;
+    for (const shingle of mine) if (theirs.has(shingle)) shared += 1;
+    const similarity = shared / (mine.size + theirs.size - shared || 1);
+    if (similarity >= COPY_THRESHOLD) {
+      fail(path, 0, `a near-copy of ${rel(example)} (${Math.round(similarity * 100)}% alike): examples show range, they are not starting points. Start from the decision in catalog/GUIDE.md`);
+    }
+  }
+}
+
+/* ── 7: the catalogue matches the source ─────────────────────────── */
+const catalog = spawnSync(process.execPath, [join(ROOT, "scripts/v4-catalog-build.mjs"), "--check"], { encoding: "utf8" });
+if (catalog.status !== 0) failures.push((catalog.stderr || catalog.stdout).trim());
+
+if (failures.length > 0) {
+  console.error(`v4-check: ${failures.length} problem${failures.length === 1 ? "" : "s"}\n`);
+  for (const failure of failures) console.error(`  ${failure}`);
   process.exit(1);
 }
-
-console.log("design-check: " + (scaffold ? "fresh scaffold, nothing built yet." : "direction recorded" + (accentSet ? ", accent customised." : ".")));
+console.log(`v4-check: ${pageFiles.length} page${pageFiles.length === 1 ? "" : "s"} and ${ABOVE_LAYER_1.length} folders above layer 1 pass.`);

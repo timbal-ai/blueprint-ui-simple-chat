@@ -1,0 +1,385 @@
+/* transitions.dev: the motion scale and the recipes v4 has adopted.
+ *
+ * Installed the way timbal-platform installs it. The `:root` block is the
+ * platform's (`src/design/transitions.css`), which is the transitions-dev
+ * skill's universal install (`.agents/skills/transitions-dev/_root.css`,
+ * source Jakubantalik/transitions.dev) plus the platform's own additions
+ * (`--ease-morph`, `--dropdown-open-ease`, `--sheet-*`). Copied value for
+ * value, keeping only the recipes v4 uses. Do not retune a value here: change
+ * which recipe a surface uses.
+ *
+ * `lib/motion.ts` mirrors the scale for `motion/react`; the two stay in step.
+ *
+ * The contract, as on the platform:
+ *   dropdown, menu, select, popover   --dropdown-*
+ *   centred dialog                    --modal-*
+ *   edge-docked sheet                 --sheet-*
+ *   on/off switch                     --toggle-*
+ *   segmented control, tab strip      --tabs-*
+ *   tooltip                           --tt-*
+ *   toast                             --toast-*
+ *   loading placeholder               --pulse-*
+ * Match on usage, never on the nearest number. No bespoke duration or
+ * cubic-bezier on a surface that has a recipe, no translate on an anchored
+ * panel, no per-row stagger inside a menu, and a close never bounces.
+ *
+ * The recipes below are keyed on the primitives' `data-slot` and on Radix's
+ * `data-state`, so a primitive in `ui/` carries no motion classes of its own.
+ * They are keyframe animations because Radix waits for `animationend` before
+ * it unmounts a closing surface. Every one stands down under
+ * `prefers-reduced-motion`. */
+
+:root {
+  /* ── Motion tokens — shared scale ──────────────────────────────
+     Reference these with var(--…) anywhere in your project. The
+     transitions below ship literal values so each snippet works on
+     its own; `transitions refine` maps hardcoded values back to
+     these tokens. */
+  /* Durations */
+  --duration-stagger: 40ms;  /* per-item stagger offset */
+  --duration-micro: 80ms;  /* tooltip/path delay, shake segment, large stagger */
+  --duration-quick: 150ms;  /* modal/dropdown close, text swap, tooltip appear */
+  --duration-fast: 250ms;  /* icon swap, dropdown/modal open, tabs sliding, page slide */
+  --duration-medium: 350ms;  /* panel close, toast close */
+  --duration-slow: 400ms;  /* panel open, skeleton content reveal, input clear */
+  --duration-very-slow: 500ms;  /* emphasis moments, badge appear, text reveal, success check */
+  /* Easings */
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);  /* modal/dropdown/panel open + close, page slide, resize, position change */
+  --ease-in-out: ease-in-out;  /* icon swap, text swap, text reveal, skeleton reveal */
+  --ease-out: ease-out;  /* tooltip open / close */
+  --ease-linear: linear;  /* shimmer, skeleton pulse, spinner */
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);  /* badge pop open */
+  --ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);  /* bouncy hover-out (avatar return) */
+  /* Timbal addition — upstream this is `--morph-ease`, local to the plus-to-menu
+     morph recipe. Promoted to the shared scale because it is the curve for a
+     surface GROWING into existence, which is not specific to that one recipe.
+     A gentler overshoot than `--ease-bounce` (1.25 vs 1.36): a menu settling
+     into place, not a badge popping. Entrances only — never bounce a close. */
+  --ease-morph: cubic-bezier(0.34, 1.25, 0.64, 1);  /* surface grow (morph / dropdown open) */
+  /* Distances */
+  --distance-micro: 4px;  /* text swap */
+  --distance-small: 6px;  /* error shake (small segment) */
+  --distance-base: 8px;  /* badge diagonal reveal, page slide, error shake (large segment) */
+  --distance-medium: 12px;  /* text reveal */
+  --distance-large: 30px;  /* check badge appear */
+  /* Scales */
+  --scale-large: 0.96;  /* modal open / close */
+  --scale-medium: 0.97;  /* dropdown open */
+  --scale-small: 0.98;  /* tooltip open */
+  --scale-tiny: 0.99;  /* dropdown close */
+  /* Blur */
+  --blur-small: 2px;  /* panel reveal, icon swap, text swap, skeleton reveal, number pop-in */
+  --blur-medium: 3px;  /* page slide, text reveal */
+  --blur-large: 8px;  /* success check open */
+
+  /* Menu dropdown */
+  --dropdown-open-dur: 250ms;
+  --dropdown-close-dur: 150ms;
+  --dropdown-pre-scale: 0.97;
+  --dropdown-closing-scale: 0.99;
+  --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Timbal additions — the morph recipe's character on an anchored panel.
+     The recipe splits its open and close eases; the single `--dropdown-ease`
+     above cannot, so it stays as the recipe's default and these two drive our
+     surfaces. The open borrows the morph's overshoot, so the panel reads as
+     growing out of its trigger rather than fading in over it. The close does
+     NOT: a dismissal that bounces reads as a surface that failed to leave. */
+  --dropdown-open-ease: var(--ease-morph);
+  --dropdown-close-ease: var(--ease-smooth-out);
+  /* The panel's contents resolving inside it, on the shorter `--duration-quick`
+     so the surface leads and its contents land a beat later. The travel is
+     `--distance-micro`, not the morph's 40px: that distance exists because the
+     plus button slides clear of a 183px panel, and a menu whose rows travel
+     that far stops reading as anchored and starts reading as a sheet. */
+  --dropdown-content-dur: var(--duration-quick);
+  --dropdown-content-shift: var(--distance-micro);
+  --dropdown-content-scale: var(--scale-medium);
+  --dropdown-content-blur: var(--blur-small);
+  /* Modal open / close */
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --modal-scale-close: 0.96;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Sheet open / close — an edge-docked panel. Timbal addition: the panel
+     durations, because a sheet crosses most of the viewport and the modal's
+     250ms over that distance lurches. Travel is the surface's own extent,
+     so there is no --sheet-distance to tune. */
+  --sheet-open-dur: 400ms;
+  --sheet-close-dur: 350ms;
+  --sheet-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Tabs sliding */
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Tooltip open/close */
+  --tt-in-dur: 150ms;
+  --tt-out-dur: 50ms;
+  --tt-scale: 0.98;
+  --tt-delay: 80ms;
+  --tt-in-ease: ease-out;
+  --tt-out-ease: ease-out;
+  /* Accordion expand */
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Panel reveal — a surface sliding into a region (org rail hover peek) */
+  --panel-open-dur: 400ms;
+  --panel-close-dur: 350ms;
+  --panel-translate-y: 100px;
+  --panel-translate-x: 100px;
+  --panel-blur: 2px;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Toast open / close */
+  --toast-open: 350ms;
+  --toast-close: 250ms;
+  --toast-distance: 16px;
+  --toast-blur: 2px;
+  --toast-scale: 0.97;
+  --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Icon swap */
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: ease-in-out;
+  /* Text states swap */
+  --text-swap-dur: 150ms;
+  --text-swap-translate-y: 4px;
+  --text-swap-blur: 2px;
+  --text-swap-ease: ease-in-out;
+  /* Toggle */
+  --toggle-dur: 350ms;
+  --toggle-travel: 14.66px;
+  --toggle-track: 0ms;
+  --toggle-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Skeleton loader and reveal */
+  --pulse-dur: 1000ms;
+  --pulse-count: 1;
+  --pulse-min: 0.5;
+  --reveal-dur: 400ms;
+  --reveal-blur: 2px;
+  --reveal-ease: ease-in-out;
+}
+
+/* Tailwind owns `--ease-out` and `--ease-in-out` in its theme and this file is
+   imported after it. No recipe reads those two names, so they go back to
+   Tailwind's curves (the platform does the same). */
+:root {
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Menu dropdown ───────────────────────────────────────────────
+   Every anchored panel grows from its trigger: the primitive sets the
+   transform origin Radix reports, the recipe scales and fades. */
+@keyframes t-dropdown-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--dropdown-pre-scale));
+  }
+}
+@keyframes t-dropdown-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--dropdown-closing-scale));
+  }
+}
+:is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"]
+  ) {
+  animation: t-dropdown-in var(--dropdown-open-dur) var(--dropdown-open-ease);
+}
+:is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"]
+  )[data-state="closed"] {
+  animation: t-dropdown-out var(--dropdown-close-dur) var(--dropdown-close-ease) forwards;
+}
+
+/* ── Modal open / close ──────────────────────────────────────────
+   A centred dialog scales in and, the platform's addition, rises
+   `--distance-base`. The overlay centres it, so the transform is free. */
+@keyframes t-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-base)) scale(var(--modal-scale));
+  }
+}
+@keyframes t-modal-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--distance-base)) scale(var(--modal-scale-close));
+  }
+}
+[data-slot="dialog-content"] {
+  animation: t-modal-in var(--modal-open-dur) var(--modal-ease);
+}
+[data-slot="dialog-content"][data-state="closed"] {
+  animation: t-modal-out var(--modal-close-dur) var(--modal-ease) forwards;
+}
+
+/* ── Sheet open / close ──────────────────────────────────────────
+   An edge-docked panel travels its own extent from the edge it is docked
+   to. Nothing scales and nothing blurs. */
+@keyframes t-sheet-in {
+  from {
+    transform: var(--sheet-away);
+  }
+}
+@keyframes t-sheet-out {
+  to {
+    transform: var(--sheet-away);
+  }
+}
+[data-slot="sheet-content"] {
+  --sheet-away: translateX(100%);
+  animation: t-sheet-in var(--sheet-open-dur) var(--sheet-ease);
+}
+[data-slot="sheet-content"][data-side="left"] {
+  --sheet-away: translateX(-100%);
+}
+[data-slot="sheet-content"][data-side="bottom"] {
+  --sheet-away: translateY(100%);
+}
+[data-slot="sheet-content"][data-state="closed"] {
+  animation: t-sheet-out var(--sheet-close-dur) var(--sheet-ease) forwards;
+}
+
+/* The scrim under a dialog or a sheet: opacity only, on the close clock both
+   ways, so it never leads the surface in. */
+@keyframes t-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes t-scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+[data-slot="dialog-overlay"] {
+  animation: t-scrim-in var(--modal-close-dur) var(--modal-ease);
+}
+[data-slot="dialog-overlay"][data-state="closed"] {
+  animation: t-scrim-out var(--modal-close-dur) var(--modal-ease) forwards;
+}
+[data-slot="sheet-overlay"] {
+  animation: t-scrim-in var(--sheet-close-dur) var(--sheet-ease);
+}
+[data-slot="sheet-overlay"][data-state="closed"] {
+  animation: t-scrim-out var(--sheet-close-dur) var(--sheet-ease) forwards;
+}
+
+/* ── Tooltip open / close ────────────────────────────────────────
+   The 80ms wait before it shows is the provider's `delayDuration`. */
+@keyframes t-tt-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--tt-scale));
+  }
+}
+@keyframes t-tt-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--tt-scale));
+  }
+}
+[data-slot="tooltip-content"] {
+  animation: t-tt-in var(--tt-in-dur) var(--tt-in-ease);
+}
+[data-slot="tooltip-content"][data-state="closed"] {
+  animation: t-tt-out var(--tt-out-dur) var(--tt-out-ease) forwards;
+}
+
+/* ── Toast open / close ──────────────────────────────────────────
+   Rises from below with a fade, a cross-blur and a scale. */
+@keyframes t-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+    filter: blur(var(--toast-blur));
+  }
+}
+@keyframes t-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+    filter: blur(var(--toast-blur));
+  }
+}
+[data-slot="toast"] {
+  animation: t-toast-in var(--toast-open) var(--toast-ease);
+}
+[data-slot="toast"][data-state="closed"] {
+  animation: t-toast-out var(--toast-close) var(--toast-ease) forwards;
+}
+
+/* ── Toggle ──────────────────────────────────────────────────────
+   The thumb glides to its end stop and stops there. The switch sets
+   `--toggle-travel` from its own geometry (controls.css). */
+[data-slot="switch"] {
+  transition: background-color var(--toggle-track) var(--toggle-ease), box-shadow var(--toggle-track) var(--toggle-ease);
+}
+[data-slot="switch-thumb"] {
+  translate: 0 0;
+  transition: translate var(--toggle-dur) var(--toggle-ease);
+}
+[data-slot="switch"][data-state="checked"] [data-slot="switch-thumb"] {
+  translate: var(--toggle-travel) 0;
+}
+
+/* ── Skeleton loader ─────────────────────────────────────────────
+   A placeholder pulses until its content lands. */
+@keyframes t-skel-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--pulse-min);
+  }
+}
+[data-slot="skeleton"] {
+  animation: t-skel-pulse var(--pulse-dur) var(--ease-linear) infinite;
+}
+
+/* ── Text states swap ────────────────────────────────────────────
+   A label that changes in place (Save → Saved): the new text rises
+   `--text-swap-translate-y` out of a small blur. Key the element on its text. */
+@keyframes t-text-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--text-swap-translate-y));
+    filter: blur(var(--text-swap-blur));
+  }
+}
+[data-slot="text-swap"] {
+  display: inline-block;
+  animation: t-text-swap-in var(--text-swap-dur) var(--text-swap-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="popover-content"],
+  [data-slot="select-content"],
+  [data-slot="dialog-content"],
+  [data-slot="dialog-overlay"],
+  [data-slot="sheet-content"],
+  [data-slot="sheet-overlay"],
+  [data-slot="tooltip-content"],
+  [data-slot="toast"],
+  [data-slot="skeleton"],
+  [data-slot="text-swap"] {
+    animation: none !important;
+  }
+  [data-slot="switch"],
+  [data-slot="switch-thumb"] {
+    transition: none !important;
+  }
+}

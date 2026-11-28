@@ -5,8 +5,8 @@
     <link rel="icon" type="image/png" href="/timbal.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <!-- Theme before first paint. Light is the default. Only an explicit click on
-         ThemeToggle is persisted (key `timbal:theme`, same one the toggle reads);
+    <!-- Theme before first paint. Light is the default. Only an explicit choice in the
+         rail's theme switch is persisted (key `timbal:theme`, same one the toggle reads);
          nothing is written here, so a default can never leak into storage and
          come back as a "preference" — on this app or on another one sharing the
          origin. To ship a dark-first product, change `mode` here and nothing else. -->
@@ -20,7 +20,7 @@
         document.documentElement.classList.toggle("dark", mode === "dark");
       })();
     </script>
-    <!-- Fonts are bundled (src/index.css → @fontsource), not fetched from Google. -->
+    <!-- Fonts are self-hosted (src/styles/fonts.css), not fetched from a CDN. -->
     <title>Timbal</title>
   </head>
   <body>
