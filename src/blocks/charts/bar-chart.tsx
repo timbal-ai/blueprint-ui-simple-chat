@@ -12,6 +12,8 @@ import { ChartContainer, ChartTooltip } from "@/ui/chart";
 export interface BarChartProps extends BlockStateProps {
   /** What the chart shows, read out in place of the drawing: "Tickets by team, this month". */
   label: string;
+  /** A heading drawn above the chart: "Runs per day". Leave it out when the region already has one. */
+  title?: string;
   /** One point per category; `label` names it. */
   data: ChartPoint[];
   series: ChartSeries[];
@@ -44,6 +46,7 @@ export interface BarChartProps extends BlockStateProps {
  */
 export function BarChart({
   label,
+  title,
   data,
   series,
   orientation = "vertical",
@@ -64,7 +67,7 @@ export function BarChart({
   const endRadius: [number, number, number, number] = horizontal ? [0, 2.5, 2.5, 0] : [2.5, 2.5, 0, 0];
 
   return (
-    <ChartFrame label={label} data={data} series={series} height={height} legend={legend} formatValue={formatValue} loading={loading} error={error} empty={empty}>
+    <ChartFrame label={label} title={title} data={data} series={series} height={height} legend={legend} formatValue={formatValue} loading={loading} error={error} empty={empty}>
       <ChartContainer className={cn("aspect-auto w-full", CHART_HEIGHT[height])}>
         <RechartsBarChart
           data={data}

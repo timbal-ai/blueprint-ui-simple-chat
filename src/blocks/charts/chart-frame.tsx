@@ -9,6 +9,7 @@ import { Skeleton } from "@/ui/skeleton";
 
 interface ChartFrameProps extends BlockStateProps {
   label: string;
+  title?: string;
   data: ChartPoint[];
   series: ChartSeries[];
   height: ChartHeight;
@@ -22,10 +23,11 @@ interface ChartFrameProps extends BlockStateProps {
  * the plot's own footprint, and the same numbers as a table for anyone who
  * cannot see the drawing.
  */
-export function ChartFrame({ label, data, series, height, legend, formatValue, loading, error, empty, children }: ChartFrameProps) {
+export function ChartFrame({ label, title, data, series, height, legend, formatValue, loading, error, empty, children }: ChartFrameProps) {
   const colored = colorSeries(series);
   return (
     <figure data-slot="chart-block" aria-label={label} className="flex min-w-0 flex-col gap-3">
+      {title ? <ChartTitle>{title}</ChartTitle> : null}
       {legend && !loading && !error && data.length > 0 ? (
         <ChartLegend items={colored.map((item) => ({ label: item.label, color: item.color, dashed: item.comparison }))} />
       ) : null}
@@ -68,4 +70,9 @@ export function ChartFrame({ label, data, series, height, legend, formatValue, l
       )}
     </figure>
   );
+}
+
+/** The heading above a chart: the page's section size, so charts and tables line up under the same kind of title. */
+export function ChartTitle({ children }: { children: ReactNode }) {
+  return <h2 className="text-sm font-medium text-ink">{children}</h2>;
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Board, type BoardColumn, type BoardMove } from "@/blocks/board/board";
+import { Board, moveCard, type BoardColumn } from "@/blocks/board/board";
 import { BoardCard } from "@/blocks/board/board-card";
 import type { Demo } from "@/gallery/demo";
 import { Avatar } from "@/ui/avatar";
@@ -59,17 +59,6 @@ const CARDS: Card[] = TITLES.map((title, index) => ({
   due: `Dec ${3 + index}`,
 }));
 
-/** What a page does with `onMove`: take the card out, put it at its new place among its new column's cards. */
-function applyMove(cards: Card[], move: BoardMove) {
-  const moving = cards.find((card) => card.id === move.cardId);
-  if (!moving) return cards;
-  const rest = cards.filter((card) => card.id !== move.cardId);
-  const column = rest.filter((card) => card.column === move.toColumnId);
-  const before = column[move.toIndex];
-  const at = before ? rest.indexOf(before) : rest.length;
-  return [...rest.slice(0, at), { ...moving, column: move.toColumnId }, ...rest.slice(at)];
-}
-
 function Live({ initial }: { initial: Card[] }) {
   const [cards, setCards] = useState(initial);
   return (
@@ -88,7 +77,7 @@ function Live({ initial }: { initial: Card[] }) {
           trailing={<Avatar name={card.owner} size="xs" />}
         />
       )}
-      onMove={(move) => setCards((previous) => applyMove(previous, move))}
+      onMove={(move) => setCards((previous) => moveCard(previous, move, (card) => card.id, (card) => card.column, (card, column) => ({ ...card, column })))}
       onCardOpen={(card) => toast({ title: `Opened ${card.reference}` })}
       onAdd={(columnId) => toast({ title: `New card in ${columnId}` })}
     />

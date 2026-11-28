@@ -31,6 +31,8 @@ export interface TrendAnnotation {
 export interface TrendChartProps extends BlockStateProps {
   /** What the chart shows, read out in place of the drawing: "Runs per day, last 28 days". */
   label: string;
+  /** A heading drawn above the chart: "Runs per day". Leave it out when the region already has one. */
+  title?: string;
   /** In time order, oldest first. */
   data: ChartPoint[];
   /** One series is the usual; add a `comparison` one for the period before. */
@@ -71,6 +73,7 @@ export interface TrendChartProps extends BlockStateProps {
  */
 export function TrendChart({
   label,
+  title,
   data,
   series,
   variant = "line",
@@ -92,7 +95,7 @@ export function TrendChart({
   const ordered = [...colored.filter((item) => item.comparison), ...colored.filter((item) => !item.comparison)];
 
   return (
-    <ChartFrame label={label} data={data} series={series} height={height} legend={legend} formatValue={formatValue} loading={loading} error={error} empty={empty}>
+    <ChartFrame label={label} title={title} data={data} series={series} height={height} legend={legend} formatValue={formatValue} loading={loading} error={error} empty={empty}>
       <ChartContainer className={cn("aspect-auto w-full", CHART_HEIGHT[height])}>
         <ComposedChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: 0 }} accessibilityLayer>
           <CartesianGrid {...gridProps} />

@@ -107,36 +107,41 @@ function Group({ group, initialCount }: { group: ActionListGroup; initialCount: 
       </h3>
       <ul className="overflow-hidden rounded-xl border border-table-border bg-card">
         {items.map((item) => (
-          <li key={item.id} className="flex min-h-14 items-center gap-3 border-b border-hairline px-4 py-2 last:border-0">
-            {item.leading ? <span className="flex shrink-0">{item.leading}</span> : null}
-            <div className="min-w-0 flex-1">
-              {item.onOpen ? (
-                <button
-                  type="button"
-                  onClick={item.onOpen}
-                  className="-mx-1 block max-w-full truncate rounded-md px-1 text-left text-sm font-medium text-ink outline-none hover:underline focus-visible:shadow-(--shadow-focus)"
-                >
-                  {item.title}
-                </button>
-              ) : (
-                <p className="truncate text-sm font-medium text-ink">{item.title}</p>
-              )}
-              {item.meta ? <p className="truncate text-sm text-ink-tertiary">{item.meta}</p> : null}
+          <li key={item.id} className="flex min-h-14 items-center gap-x-3 gap-y-2 border-b border-hairline px-4 py-2 last:border-0 max-sm:flex-wrap">
+            {/* On a phone the row is two lines: what it is, then its amount and its verb. */}
+            <div className="flex min-w-0 flex-1 items-center gap-3 max-sm:basis-full">
+              {item.leading ? <span className="flex shrink-0">{item.leading}</span> : null}
+              <div className="min-w-0 flex-1">
+                {item.onOpen ? (
+                  <button
+                    type="button"
+                    onClick={item.onOpen}
+                    className="-mx-1 block max-w-full truncate rounded-md px-1 text-left text-sm font-medium text-ink outline-none hover:underline focus-visible:shadow-(--shadow-focus)"
+                  >
+                    {item.title}
+                  </button>
+                ) : (
+                  <p className="truncate text-sm font-medium text-ink">{item.title}</p>
+                )}
+                {item.meta ? <p className="truncate text-sm text-ink-tertiary">{item.meta}</p> : null}
+              </div>
             </div>
-            {item.trailing ? <span className="shrink-0 text-sm text-ink-secondary tabular-nums max-sm:hidden">{item.trailing}</span> : null}
-            <Button size="sm" variant={item.action.variant ?? "default"} onClick={item.action.onAction}>
-              {item.action.label}
-            </Button>
-            {item.menu ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" iconOnly aria-label={`More actions for ${item.title}`} className="-mr-2">
-                    <MoreHorizontal />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">{item.menu}</DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
+            <div className="flex shrink-0 items-center gap-2 max-sm:w-full">
+              {item.trailing ? <span className="flex items-center gap-2 text-sm text-ink-secondary tabular-nums">{item.trailing}</span> : null}
+              <Button size="sm" variant={item.action.variant ?? "default"} className="max-sm:ml-auto" onClick={item.action.onAction}>
+                {item.action.label}
+              </Button>
+              {item.menu ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" iconOnly aria-label={`More actions for ${item.title}`} className="-mr-2">
+                      <MoreHorizontal />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">{item.menu}</DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
+            </div>
           </li>
         ))}
       </ul>
