@@ -9,12 +9,32 @@ import { cn } from "@/lib/utils"
  * sideways inside its own frame, never the page.
  */
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  toolbar,
+  footer,
+  ...props
+}: React.ComponentProps<"table"> & {
+  /** A row inside the frame, above the head: filters, or the actions on a selection. */
+  toolbar?: React.ReactNode
+  /** A row inside the frame, under the last row: the count and the pager. */
+  footer?: React.ReactNode
+}) {
   return (
     <div data-slot="table-frame" className="overflow-hidden rounded-xl border border-table-border bg-card">
+      {toolbar ? (
+        <div data-slot="table-toolbar" className="border-b border-table-border px-3 py-2">
+          {toolbar}
+        </div>
+      ) : null}
       <div data-slot="table-container" className="relative w-full overflow-x-auto overscroll-x-none">
         <table data-slot="table" className={cn("w-full text-sm", className)} {...props} />
       </div>
+      {footer ? (
+        <div data-slot="table-footer" className="border-t border-hairline px-4 py-2">
+          {footer}
+        </div>
+      ) : null}
     </div>
   )
 }

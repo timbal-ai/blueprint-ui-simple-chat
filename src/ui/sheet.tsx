@@ -39,6 +39,7 @@ const sheetSize = { sm: "md:max-w-sm", md: "md:max-w-md", lg: "md:max-w-lg", xl:
 function SheetContent({
   title,
   description,
+  headerActions,
   footer,
   side = "right",
   size = "md",
@@ -49,6 +50,8 @@ function SheetContent({
 }: Omit<ComponentProps<typeof SheetPrimitive.Content>, "title"> & {
   title: ReactNode;
   description?: ReactNode;
+  /** Small controls in the header, before the close button: previous and next, a menu. */
+  headerActions?: ReactNode;
   /** Pinned under the scrolling body: the sheet's actions. */
   footer?: ReactNode;
   side?: keyof typeof sheetSide;
@@ -85,11 +88,14 @@ function SheetContent({
               </SheetPrimitive.Description>
             ) : null}
           </div>
-          <SheetPrimitive.Close asChild>
-            <Button variant="ghost" size="sm" iconOnly className="shrink-0" aria-label="Close">
-              <X />
-            </Button>
-          </SheetPrimitive.Close>
+          <div className="flex shrink-0 items-center gap-0.5">
+            {headerActions}
+            <SheetPrimitive.Close asChild>
+              <Button variant="ghost" size="sm" iconOnly aria-label="Close">
+                <X />
+              </Button>
+            </SheetPrimitive.Close>
+          </div>
         </div>
         <div className={cn("min-h-0 flex-1 overflow-y-auto px-6 pb-6", bodyClassName)}>{children}</div>
         {footer ? (

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import type { Demo } from "@/gallery/demo";
 import { demoLabel, findDemo } from "@/gallery/demo-registry";
+import { PageBody } from "@/shell/page-body";
 import { PageHeader } from "@/shell/page-header";
 import { Skeleton } from "@/ui/skeleton";
 
@@ -57,9 +58,18 @@ export default function GalleryDemoPage() {
       {states.map((state) => (
         <section key={state.id} data-demo-state={state.id} aria-label={state.label} className="flex flex-col gap-2">
           <p className="text-xs font-medium text-ink-tertiary">{state.label}</p>
-          <div className="flex min-w-0 flex-col" style={state.height ? { height: state.height } : undefined}>
-            {state.render()}
-          </div>
+          {state.solo && !only ? (
+            <Link
+              to={`?state=${state.id}`}
+              className="w-fit rounded-md text-sm text-ink-secondary underline underline-offset-2 outline-none hover:text-ink focus-visible:shadow-(--shadow-focus)"
+            >
+              Open on its own
+            </Link>
+          ) : (
+            <div className="flex min-w-0 flex-col" style={state.height ? { height: state.height } : undefined}>
+              {state.render()}
+            </div>
+          )}
         </section>
       ))}
     </Frame>
@@ -68,10 +78,10 @@ export default function GalleryDemoPage() {
 
 function Frame({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <div data-page-scroll className="flex-1 overflow-y-auto">
+    <PageBody className="gap-8">
       <PageHeader title={title} description={description} />
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-(--sheet-pad) pt-2 pb-10">{children}</div>
-    </div>
+      {children}
+    </PageBody>
   );
 }
 

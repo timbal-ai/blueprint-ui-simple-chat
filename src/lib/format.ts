@@ -1,7 +1,13 @@
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-const integer = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
-const usd = new Intl.NumberFormat("en", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const usdCents = new Intl.NumberFormat("en", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+/**
+ * The locale every number and date in the app is written in. One product, one
+ * locale: change it here and both follow.
+ */
+export const LOCALE = "en";
+
+const compact = new Intl.NumberFormat(LOCALE, { notation: "compact", maximumFractionDigits: 1 });
+const integer = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+const usd = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const usdCents = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "USD", minimumFractionDigits: 2 });
 
 export const formatCompact = (value: number) => compact.format(value);
 export const formatInteger = (value: number) => integer.format(value);

@@ -7,6 +7,8 @@ export interface DemoState {
   label: string;
   /** Frame height in px, for pieces that fill their container (a map, a board, a schedule). */
   height?: number;
+  /** A state that covers the page (an open dialog): shown only on its own, at `?state=<id>`. */
+  solo?: boolean;
   render: () => ReactNode;
 }
 
