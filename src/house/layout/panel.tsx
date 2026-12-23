@@ -69,7 +69,7 @@ export function Panel({
         {searchBar ? <div className="order-first min-w-0 basis-full @2xl/panel:order-last @2xl/panel:flex-1">{searchBar}</div> : null}
       </div>
       {toolbar ? <div className="relative z-10 px-4 pb-3">{toolbar}</div> : null}
-      <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden rounded-b-(--r-card)", bodyClassName)}>{children}</div>
+      <div className={cn("panel-body flex min-h-0 min-w-0 flex-1 flex-col", bodyClassName)}>{children}</div>
     </section>
   );
 }

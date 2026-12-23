@@ -47,8 +47,9 @@ export function PageBody({
   return (
     // No native bar: the shell's scrollbar layer draws the thumb over the page, so the column keeps its width whether the page scrolls or not.
     <div data-slot="page" data-width={width} className="relative flex min-h-0 flex-1 flex-col">
-      <div data-page-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
-        <div className={cn(column(width), "flex flex-col gap-6 pt-px pb-(--page-end) max-lg:pt-4", className)}>
+      {/* The frame starts a little above its first row (`--page-air`), so what cuts the page as it scrolls never cuts that row's edge or shadow. */}
+      <div data-page-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain lg:-mt-(--page-air)">
+        <div className={cn(column(width), "flex flex-col gap-6 pt-[calc(var(--page-air)+1px)] pb-(--page-end) max-lg:pt-4", className)}>
           {width === "full" ? null : <FrameTitle />}
           {children}
         </div>

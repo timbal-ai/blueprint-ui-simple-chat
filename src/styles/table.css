@@ -672,11 +672,6 @@ div.filter-face {
   background: none;
   box-shadow: none;
 }
-/* A first query in the page's own scroller needs space for its 3px ring
-   above the capsule, even with scrollTop at zero. */
-[data-page-scroll] > div:has(> [data-slot="search-input"]:first-child, > :first-child > [data-slot="search-input"]:first-child) {
-  padding-block-start: 0.25rem;
-}
 .table-bar {
   gap: 0;
   padding: 0 4px 0 var(--table-inset);

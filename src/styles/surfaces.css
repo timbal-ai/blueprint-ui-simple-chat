@@ -356,3 +356,10 @@
     background: inherit;
   }
 }
+
+/* What a card holds follows its bottom corners. It is cut there and at the
+   sides, never at the top: a control on the first line keeps its edge and shadow. */
+.panel-body {
+  overflow-x: clip;
+  clip-path: inset(-0.75rem 0 0 round 0 0 var(--r-card) var(--r-card));
+}
