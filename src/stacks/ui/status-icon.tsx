@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Status icon" of UI Stacks (uistacks.dev/components/status-icon), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useSyncExternalStore, type ComponentProps } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 

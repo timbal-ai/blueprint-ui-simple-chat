@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Currency input" of UI Stacks (uistacks.dev/components/currency-input), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";

@@ -1,8 +1,21 @@
 import { RoomLayoutCapacity } from "@/house/planning/room-layout-capacity";
 
 export default function RoomLayoutCapacitySample() {
-  return <RoomLayoutCapacity label="Cedar Hall" initialGuests={38} className="mx-auto max-w-lg" layouts={[
-    { id: "tables", label: "Classroom", rows: [6,6,6,6,6] },
-    { id: "chairs", label: "Theater", rows: [8,10,10,10,10,8] },
-  ]} />;
+  return (
+    <RoomLayoutCapacity
+      label="Cedar Hall · Mezzanine"
+      detail="Volunteer briefing · 15 February, 09:30"
+      initialGuests={27}
+      layouts={[
+        {
+          id: "tables",
+          label: "Workstations",
+          desks: true,
+          detail: "Shared tables with power outlets",
+          rows: [6, 6, 6, 6],
+        },
+        { id: "chairs", label: "Lecture", detail: "Forward-facing rows with a central aisle", rows: [8, 8, 8, 8, 8] },
+      ]}
+    />
+  );
 }

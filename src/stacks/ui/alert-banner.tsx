@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Alert banner" of UI Stacks (uistacks.dev/components/alert-banner), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CircleCheck, Info, OctagonAlert, TriangleAlert, X } from "lucide-react";

@@ -18,10 +18,13 @@ export interface OrgChartProps {
   label: string;
   people: readonly OrgPerson[];
   initialCollapsed?: readonly string[];
+  initialSearch?: string;
+  embedded?: boolean;
+  onPerson?: (id: string) => void;
 }
-export function OrgChart({ label, people, initialCollapsed = [] }: OrgChartProps) {
+export function OrgChart({ embedded, label, people, initialCollapsed = [], initialSearch = "", onPerson }: OrgChartProps) {
   const say = words.parts.datagrid.orgChart;
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialSearch);
   const [closed, setClosed] = useState(initialCollapsed);
   const [zoom, setZoom] = useState<number>();
   const [fit, setFit] = useState(1);
@@ -51,15 +54,15 @@ export function OrgChart({ label, people, initialCollapsed = [] }: OrgChartProps
     const box = viewport.current!;
     const canvas = box.firstElementChild as HTMLElement;
     const observer = new ResizeObserver(() => {
-      setFit(box.clientWidth < 560 ? 1 : Math.min(1, Math.max(0.85, (box.clientWidth - 26) / canvas.offsetWidth)));
+      setFit(box.clientWidth < 560 ? 1 : Math.min(1, Math.max(embedded ? 0.42 : initialSearch ? 0.5 : 0.85, (box.clientWidth - 26) / canvas.offsetWidth)));
     });
     observer.observe(canvas);
     observer.observe(box);
     return () => observer.disconnect();
-  }, []);
+  }, [initialSearch, embedded]);
   useLayoutEffect(() => center(!!target && !reduce), [target, scaleValue, reduce]);
   function scale(step: number) {
-    setZoom((z) => Math.round(Math.min(1.5, Math.max(0.5, (z ?? fit) + step)) * 10) / 10);
+    setZoom((z) => Math.round(Math.min(1.5, Math.max(embedded ? 0.4 : 0.5, (z ?? fit) + step)) * 10) / 10);
   }
   useEffect(() => {
     const box = viewport.current!;
@@ -67,11 +70,11 @@ export function OrgChart({ label, people, initialCollapsed = [] }: OrgChartProps
       if (!(e.metaKey || e.ctrlKey) || box.clientWidth < 560) return;
       e.preventDefault();
       const step = e.deltaY < 0 ? 0.1 : -0.1;
-      setZoom((z) => Math.round(Math.min(1.5, Math.max(0.5, (z ?? fit) + step)) * 10) / 10);
+      setZoom((z) => Math.round(Math.min(1.5, Math.max(embedded ? 0.4 : 0.5, (z ?? fit) + step)) * 10) / 10);
     }
     box.addEventListener("wheel", wheel, { passive: false });
     return () => box.removeEventListener("wheel", wheel);
-  }, [fit]);
+  }, [fit, embedded]);
   function search(value: string) {
     setQuery(value);
     const path = reportingLine(people, value);
@@ -93,7 +96,10 @@ export function OrgChart({ label, people, initialCollapsed = [] }: OrgChartProps
               >
                 <Avatar name={person.name} size="sm" className="shrink-0" />
                 <div className="min-w-0 flex-1 wrap-anywhere">
-                  <p className="font-medium">{person.name}</p>
+                  {onPerson ? <button type="button" className="font-medium hover:underline" onClick={() => {
+                    search(person.name);
+                    onPerson(person.id);
+                  }}>{person.name}</button> : <p className="font-medium">{person.name}</p>}
                   <p className="text-xs text-ink-secondary">{person.role}</p>
                 </div>
                 {!!person.reports?.length && (
@@ -118,23 +124,7 @@ export function OrgChart({ label, people, initialCollapsed = [] }: OrgChartProps
       </ul>
     );
   }
-  return (
-    <Panel
-      title={label}
-      searchBar={
-        <Input
-          aria-label={say.search}
-          placeholder={say.search}
-          value={query}
-          onValueChange={search}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") search("");
-            if (e.key === "Enter") center(!reduce);
-          }}
-        />
-      }
-    >
-      <div className="org-frame">
+  const frame = (<div className="org-frame">
         <div className="flex min-h-12 items-center justify-between px-3 pb-2">
           {(query.trim() && !target) || !people.length ? (
             <span role="status" className="text-body text-ink-secondary">
@@ -155,7 +145,7 @@ export function OrgChart({ label, people, initialCollapsed = [] }: OrgChartProps
             </Button>
           )}
           <div className="org-tools items-center text-xs tabular-nums">
-            <IconButton aria-label={say.zoomOut} variant="ghost" disabled={scaleValue <= 0.5} onClick={() => scale(-0.1)}>
+            <IconButton aria-label={say.zoomOut} variant="ghost" disabled={scaleValue <= (embedded ? 0.42 : 0.5)} onClick={() => scale(-0.1)}>
               <Minus />
             </IconButton>
             {pct(scaleValue)}
@@ -196,6 +186,25 @@ export function OrgChart({ label, people, initialCollapsed = [] }: OrgChartProps
           <div style={{ "--org-scale": scaleValue } as React.CSSProperties}>{tree(people)}</div>
         </SideScroll>
       </div>
+    );
+  if(embedded) return <div className="rounded-2xl bg-surface-sunken p-3">{frame}</div>;
+  return (
+    <Panel
+      title={label}
+      searchBar={
+        <Input
+          aria-label={say.search}
+          placeholder={say.search}
+          value={query}
+          onValueChange={search}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") search("");
+            if (e.key === "Enter") center(!reduce);
+          }}
+        />
+      }
+    >
+      {frame}
     </Panel>
   );
 }

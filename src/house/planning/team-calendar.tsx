@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/stacks/ui/button";
 import { Checkbox } from "@/stacks/ui/checkbox";
 import { localClock, monday } from "./schedule";
+import { SharedWeek,type SharedWeekProps } from "./shared-week";
+export type {SharedWeekProps,TeamMeeting} from "./shared-week"
 
 const local = localClock(config.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
 // A fixed clock face, independent of skipped/repeated hours on the selected date.
@@ -37,7 +39,10 @@ export interface TeamCalendarProps {
   className?: string;
 }
 
-export function TeamCalendar({ label, members, duration, day = today(), onBook, onCancel, className }: TeamCalendarProps) {
+export function TeamCalendar(props:TeamCalendarProps|SharedWeekProps){
+ return "onMeet" in props?<SharedWeek {...props}/>:<IndividualWeek {...props}/>
+}
+function IndividualWeek({ label, members, duration, day = today(), onBook, onCancel, className }: TeamCalendarProps) {
   const say = words.work.planning.team;
   const [date,setDate] = useState(day);
   const from = monday(date);

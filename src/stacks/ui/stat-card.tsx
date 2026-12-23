@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Stat card" of UI Stacks (uistacks.dev/components/stat-card), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, animate, motion, useInView, useReducedMotion } from "motion/react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";

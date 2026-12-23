@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Tooltip" of UI Stacks (uistacks.dev/components/tooltip), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";

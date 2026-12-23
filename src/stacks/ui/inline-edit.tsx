@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Inline edit" of UI Stacks (uistacks.dev/components/inline-edit), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore, type HTMLAttributes, type KeyboardEvent, type Ref } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CircleAlert, LoaderCircle, Pencil } from "lucide-react";

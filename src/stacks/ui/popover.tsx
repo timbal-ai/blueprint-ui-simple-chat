@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Popover" of UI Stacks (uistacks.dev/components/popover), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   cloneElement,
   useCallback,

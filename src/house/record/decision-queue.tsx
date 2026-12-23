@@ -214,6 +214,7 @@ export function DecisionActs({ decisions, disabled, onDecide }: { decisions: Dec
         <ConfirmButton
           key={decision.id}
           act={decision.label}
+          variant={finals.some((d) => d.primary) && !decision.primary ? "outline" : "primary"}
           title={decision.question ?? words.confirm.ask(decision.label)}
           description={words.confirm.final}
           disabled={disabled}

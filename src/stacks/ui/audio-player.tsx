@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Audio player" of UI Stacks (uistacks.dev/components/audio-player), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   useEffect,
   useId,

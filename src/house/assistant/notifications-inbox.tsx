@@ -1,58 +1,262 @@
-import { time } from "@/house/format";
+import { StatusBadge } from "@/house/state/status-badge";
+import { Bell, Clock, type IconComponent } from "@/house/icons";
+import { useState } from "react";
+import { time, num, dayMonth } from "@/house/format";
 import { words } from "@/house/locale";
 import { Button } from "@/stacks/ui/button";
-import { useAction, type Choice } from "./actions";
+import { Switch } from "@/stacks/ui/switch";
+import { Avatar } from "@/stacks/ui/avatar";
+import { toggle, useAction, type Choice } from "./actions";
 import { byDay, type Notice } from "./model";
-import { Empty, Options, Surface } from "./parts";
-
+import {
+  Blank,
+  CountTabs,
+  Meter,
+  PeoplePanel,
+} from "@/house/list/people-parts";
+import { cn } from "@/lib/utils";
 export type { Notice } from "./model";
 export interface NotificationsInboxProps {
-  kinds: readonly Choice[];
+  kinds: readonly (Choice & { icon?: IconComponent })[];
   notices: readonly Notice[];
-  /** Silence future notifications without hiding the history. */
   muted: readonly string[];
   onMute: (ids: readonly string[]) => void | Promise<void>;
   onRead: (id: string, read: boolean) => void | Promise<void>;
   className?: string;
+  onReadMany?: (ids: readonly string[], read: boolean) => void | Promise<void>;
+  quiet?: {
+    enabled: boolean;
+    hours: string;
+    change: (on: boolean) => void | Promise<void>;
+  };
+  retentionDays?: number;
+  subtitle?: string;
 }
-
-export function NotificationsInbox({ kinds, notices, muted, onMute, onRead, className }: NotificationsInboxProps) {
-  const say = words.work.assistant.notices;
-  const { run, busy } = useAction();
-  const groups = byDay(notices);
+export function NotificationsInbox({
+  kinds,
+  notices,
+  muted,
+  onMute,
+  onRead,
+  onReadMany,
+  quiet,
+  retentionDays,
+  subtitle,
+  className,
+}: NotificationsInboxProps) {
+  const w = words.work.people,
+    say = words.work.assistant.notices,
+    { run, busy } = useAction(),
+    [tab, pick] = useState(""),
+    [limit, more] = useState(10);
+  const all = byDay(notices).flatMap(([, rows]) => rows);
+  const unread = all.filter((n) => !n.read),
+    filtered = tab ? unread : all,
+    shown = filtered.slice(0, limit);
+  const ids = unread.map((n) => n.id);
   return (
-    <Surface label={say.settings} className={className}>
-      <div className="grid gap-5 @2xl:grid-cols-3">
-        <div className="min-w-0 space-y-4 @2xl:col-span-2">
-          {!groups.length && <Empty />}
-          {groups.map(([day, rows]) => (
+    <PeoplePanel
+      primary
+      className={cn("@container w-full", className)}
+      title={w.inbox}
+      subtitle={subtitle}
+      end={
+        <div className="min-w-24 space-y-2 text-right">
+          <span className="text-heading font-medium">{num(unread.length)}</span>{" "}
+          <span className="text-xs text-ink-secondary">{w.unread}</span>
+          <Meter value={unread.length} max={all.length} />
+        </div>
+      }
+    >
+      <div className="flex flex-wrap justify-between gap-2">
+        <CountTabs
+          value={tab}
+          change={(id) => {
+            pick(id);
+            more(id ? 5 : 10);
+          }}
+          items={[
+            { id: "", label: w.all, count: all.length },
+            { id: "new", label: w.unread, count: unread.length },
+          ]}
+        />
+        {onReadMany && (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy || !ids.length}
+            onClick={() =>
+              void run(
+                () => onReadMany(ids, true),
+                w.saved,
+                () => onReadMany(ids, false),
+              )
+            }
+          >
+            {w.readAll}
+          </Button>
+        )}
+      </div>
+      <div className="grid gap-5 @2xl:grid-cols-4">
+        <div className="max-h-112 space-y-3 overflow-y-auto @2xl:col-span-3">
+          {!shown.length && <Blank />}
+          {byDay(shown).map(([day, list]) => (
             <section key={day}>
-              <h3 className="mb-1 font-medium">{day}</h3>
-              <ul className="divide-y divide-hairline">
-                {rows.map((item) => (
-                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-2 py-2">
-                    <div className="min-w-32 flex-1">
-                      <p className="flex flex-wrap items-center gap-1.5 text-xs text-ink-secondary">
-                        {!item.read && <span className="size-1.5 rounded-full bg-brand" />}
-                        {kinds.find(({ id }) => id === item.kind)?.label ?? item.kind} · {time(item.at)}
-                        {muted.includes(item.kind) && ` · ${say.muted}`}
-                      </p>
-                      <p className={item.read ? "text-ink-secondary" : undefined}>{item.text}</p>
-                    </div>
-                    <Button size="sm" variant="ghost" disabled={busy}
-                      onClick={() => void run(() => onRead(item.id, !item.read), words.work.assistant.actions.saved, () => onRead(item.id, item.read))}>
-                      {item.read ? say.unread : say.read}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
+              <h4 className="flex justify-between px-2 text-xs text-ink-secondary">
+                {day}
+                <span>
+                  {num(list.filter((n) => !n.read).length)} {w.unread}
+                </span>
+              </h4>
+              {list.map((n) => {
+                const option = kinds.find((k) => k.id === n.kind),
+                  kind = option?.label ?? n.kind,
+                  Icon = option?.icon ?? Bell;
+                return (
+                  <button
+                    key={n.id}
+                    className="flex min-h-14 w-full items-start gap-3 rounded-xl px-2 py-3 text-left hover:bg-fill-hover"
+                    disabled={busy}
+                    aria-label={`${n.actor ?? kind} · ${n.text} · ${n.read ? say.unread : say.read}`}
+                    onClick={() =>
+                      void run(
+                        () => onRead(n.id, !n.read),
+                        w.saved,
+                        () => onRead(n.id, n.read),
+                      )
+                    }
+                  >
+                    <span className="relative shrink-0">
+                      <Avatar name={n.actor ?? kind} size="sm" />
+                      <span className="absolute -bottom-1 -right-1 grid size-4 place-items-center rounded-full border border-hairline bg-card">
+                        <Icon className="size-3" aria-hidden />
+                      </span>
+                    </span>
+                    <span className="min-w-0 flex-1 space-y-1">
+                      <span
+                        className={
+                          n.read
+                            ? "text-sm text-ink-secondary"
+                            : "text-sm font-medium text-ink"
+                        }
+                      >
+                        {n.actor} {n.text}
+                      </span>
+                      {n.quote && (
+                        <span className="block border-l-2 border-hairline pl-2 text-ink-secondary">
+                          {n.quote}
+                        </span>
+                      )}
+                      <span className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                        {[kind, n.context, muted.includes(n.kind) && say.muted]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        {n.before && (
+                          <>
+                            <s>{n.before}</s> →
+                          </>
+                        )}
+                        {(n.after || n.due) && (
+                          <StatusBadge progress={n.after ? "partial" : "none"}>
+                            {n.after ?? dayMonth(n.due)}
+                          </StatusBadge>
+                        )}
+                      </span>
+                    </span>
+                    <span className="text-xs text-ink-secondary">
+                      {time(n.at)}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-1 size-2 shrink-0 rounded-full",
+                        !n.read && "bg-ink",
+                      )}
+                    />
+                  </button>
+                );
+              })}
             </section>
           ))}
         </div>
-        <fieldset disabled={busy} className="min-w-0 border-hairline max-@2xl:border-t max-@2xl:pt-3 @2xl:border-l @2xl:pl-4">
-          <Options label={say.mute} items={kinds} value={muted} change={(ids) => void run(() => onMute(ids), words.work.assistant.actions.saved, () => onMute(muted))} />
-        </fieldset>
+        <aside className="space-y-4 rounded-2xl bg-surface-sunken p-4 text-xs">
+          <h4 className="text-heading font-medium">{say.settings}</h4>
+          {kinds.map((k) => {
+            const Icon = k.icon ?? Bell;
+            const fresh = unread.filter((n) => n.kind === k.id).length;
+            const total = all.filter((n) => n.kind === k.id).length;
+            return (
+              <div key={k.id} className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="flex items-center gap-1.5 text-sm font-medium">
+                      <Icon className="size-4" />
+                      {k.label}
+                    </span>
+                    <div className="text-ink-secondary">
+                      {num(total)} · {num(fresh)} {w.unread}
+                    </div>
+                  </div>
+                  <Switch
+                    aria-label={k.label}
+                    checked={!muted.includes(k.id)}
+                    disabled={busy}
+                    onCheckedChange={() =>
+                      void run(
+                        () => onMute(toggle(muted, k.id)),
+                        w.saved,
+                        () => onMute(muted),
+                      )
+                    }
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Meter max={total} value={fresh} />
+                  <span className="shrink-0 tabular-nums">
+                    {num(fresh)}/{num(total)}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+          {quiet && (
+            <div className="flex items-center justify-between gap-1 border-t border-hairline pt-4">
+              <div>
+                <span className="flex items-center gap-1.5">
+                  <Clock className="size-4" />
+                  {w.quiet}
+                </span>
+                <p className="text-ink-secondary">
+                  {w.silence} {quiet.hours}
+                </p>
+              </div>
+              <Switch
+                aria-label={w.quiet}
+                disabled={busy}
+                checked={quiet.enabled}
+                onCheckedChange={(yes) =>
+                  void run(
+                    () => quiet.change(yes),
+                    w.saved,
+                    () => quiet.change(!yes),
+                  )
+                }
+              />
+            </div>
+          )}
+          <p className="text-ink-secondary">{w.channels}</p>
+        </aside>
       </div>
-    </Surface>
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3 text-xs text-ink-secondary">
+        <span>
+          {num(shown.length)}/{num(filtered.length)}
+          {retentionDays && ` · ${w.retention} ${num(retentionDays)} ${w.days}`}
+        </span>
+        {shown.length < filtered.length && (
+          <Button variant="outline" size="sm" onClick={() => more(limit + 10)}>
+            {w.older}
+          </Button>
+        )}
+      </footer>
+    </PeoplePanel>
   );
 }

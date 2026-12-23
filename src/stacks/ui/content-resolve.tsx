@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Content resolve" of UI Stacks (uistacks.dev/components/content-resolve), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 

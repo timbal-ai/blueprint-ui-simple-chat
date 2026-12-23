@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Time input" of UI Stacks (uistacks.dev/components/time-input), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   useEffect,
   useId,

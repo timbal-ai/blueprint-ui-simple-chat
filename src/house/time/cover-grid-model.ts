@@ -9,6 +9,7 @@ export interface CoverColumn {
   date?: string;
   /** The head's words when the column is not a day ("Forklift", "Night"). */
   label?: string;
+  staffing?: { filled: number; total: number };
 }
 
 /** One row: a slot to cover (a shift, a post), a person or a unit. */
@@ -17,6 +18,7 @@ export interface CoverRow {
   label: string;
   /** One quiet line under the label: the hours of a slot, a person's planned hours against target. */
   detail?: string;
+  workload?: { hours: number; target: number };
   /** The row is a person: their initials go before the name. */
   person?: boolean;
   /** The group it is drawn under (a site, a team), by `CoverGroup.id`. */
@@ -30,6 +32,9 @@ export interface CoverGroup {
 
 /** What one row needs on one column, and who or what is in it. A pair with no cell is not needed. */
 export interface CoverCell {
+  readOnly?: boolean;
+  warning?: string;
+  hatched?: boolean;
   row: string;
   column: string;
   /** Who is in it, as the cell should say them (short names). */

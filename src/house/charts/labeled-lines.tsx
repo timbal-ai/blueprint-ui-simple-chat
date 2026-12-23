@@ -10,6 +10,9 @@ import { packLabels } from "./labeled-lines-model";
 import { Plot } from "./plot";
 
 export interface LabeledLinesProps {
+  titleMark?: React.ReactNode;
+  controls?: React.ReactNode;
+  comparison?: string;
   title: string;
   labels: readonly string[];
   series: readonly { label: string; values: readonly TrendValue[] }[];
@@ -18,7 +21,7 @@ export interface LabeledLinesProps {
   formatAxis?: (value: number) => string;
 }
 
-export function LabeledLines({ title, labels, series, highlight = 0, format = num, formatAxis = format }: LabeledLinesProps) {
+export function LabeledLines({ title, titleMark, labels, series, highlight = 0, format = num, formatAxis = format,controls,comparison }: LabeledLinesProps) {
   const wash = useId();
   const [at, setAt] = useState<number | null>(null);
   const { frame, width } = usePlotWidth();
@@ -37,8 +40,8 @@ export function LabeledLines({ title, labels, series, highlight = 0, format = nu
     y: place([...line.values].reverse().find(hasValue) ?? scale.low, scale, height), height: line.height,
   })), height);
   return (
-    <ChartCard title={title} figure={display(lines[focus]?.values[current])}
-      caption={[lines[focus]?.label, labels[current]].filter(Boolean).join(" · ")}>
+    <ChartCard title={title} titleMark={titleMark} actions={controls} figure={display(lines[focus]?.values[current])}
+      caption={[lines[focus]?.label, labels[current],at===null&&comparison].filter(Boolean).join(" · ")}>
       <div ref={frame} className="relative" style={{ paddingRight: space + 20 }}>
         <Plot label={title} labels={labels} scale={scale} format={formatAxis} at={at} onAt={setAt} height={height} tickSpacing={72}
           read={i => [labels[i], ...lines.map(line => `${line.label}: ${display(line.values[i])}`)].join(", ")}>

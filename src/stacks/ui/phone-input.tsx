@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Phone input" of UI Stacks (uistacks.dev/components/phone-input), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   useEffect,
   useId,

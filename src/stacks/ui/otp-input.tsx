@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "OTP input" of UI Stacks (uistacks.dev/components/otp-input), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
 

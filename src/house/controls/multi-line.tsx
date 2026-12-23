@@ -1,6 +1,8 @@
 import { useId, useMemo, useState, type PointerEvent } from "react";
 
 import { num } from "@/house/format";
+import { ChartWash } from "@/house/charts/chart-fill";
+import { GlyphButton } from "./glyph-button";
 import { ArrowDownRight, ArrowUpRight, ClockHistory } from "@/house/icons";
 import { words } from "@/house/locale";
 import { cn } from "@/lib/utils";
@@ -11,6 +13,14 @@ import "@/styles/multi-line.css";
 export type { LineSeries } from "./line-plot";
 
 interface MultiLineProps {
+  renderFigure?: (value: number) => React.ReactNode;
+  compactCompare?: boolean;
+  endLabels?: boolean;
+  titleMark?: React.ReactNode;
+  seriesColors?: Readonly<Record<string, string>>;
+  dashedSeries?: string;
+  guides?: readonly { index: number; label: string }[];
+  summary?: string;
   title?: string;
   description?: string;
   series: LineSeries[];
@@ -26,7 +36,10 @@ interface MultiLineProps {
 
 type Plot = ReturnType<typeof makePlot>;
 
-function LineDrawing({ plot, height, width, at, reading, format }: {
+function LineDrawing({ plot, height, width, at, reading, format, guides, dashedSeries, endLabels }: {
+  endLabels?: boolean;
+  dashedSeries?: string;
+  guides?: MultiLineProps["guides"];
   plot: Plot;
   height: number;
   width: number;
@@ -38,13 +51,19 @@ function LineDrawing({ plot, height, width, at, reading, format }: {
   const { x, y, ticks, traces } = plot;
   const lead = traces.find((trace) => trace.order === 0);
   const cursor = Math.round(x(at)) + 0.5;
+  const ends = endLabels ? traces.flatMap(({id,label,values,color}) => {
+    const value = values.at(-1);
+    return value !== undefined && Number.isFinite(value) ? [{id,label,color,top:y(value)}] : [];
+  }).sort((a,b)=>a.top-b.top) : [];
+  let baseline = -9;
+  ends.forEach((item, index) => {
+    baseline = Math.min(height - 8 - (ends.length-index-1)*16, Math.max(item.top, baseline + 16));
+    item.top = baseline;
+  });
   return (
     <svg aria-hidden className="block overflow-visible" width="100%" height={height}>
       <defs>
-        <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="var(--chart-1)" stopOpacity={0.32} />
-          <stop offset="1" stopColor="var(--chart-1)" stopOpacity={0} />
-        </linearGradient>
+        <ChartWash id={gradient} color="var(--chart-1)" />
       </defs>
       {ticks.map((tick) => {
         const guide = Math.round(y(tick)) + 0.5;
@@ -56,15 +75,24 @@ function LineDrawing({ plot, height, width, at, reading, format }: {
         );
       })}
       <line x1={gutter} x2={width} y1={height - 0.5} y2={height - 0.5} stroke="var(--border)" />
+      {guides?.map(({ index, label }) => (
+        <g key={index}>
+          <line x1={x(index)} x2={x(index)} y2={height} stroke="var(--ink-tertiary)" strokeDasharray="3 3" />
+          {width > 480 && <text x={Math.max(gutter + 66, Math.min(width - 66, x(index)))} y={-6} textAnchor="middle" className="text-xs" fill="var(--ink-secondary)">{label}</text>}
+        </g>
+      ))}
       {lead?.path && <path d={`${lead.path} L${width},${height} H${gutter} Z`} fill={`url(#${gradient})`} />}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         {traces.map(({ id, earlier, order, color }) => earlier && (
           <path key={id} d={earlier} stroke={order ? "var(--line-previous)" : color} opacity={order ? 0.55 : 0.4} />
         ))}
         {traces.slice().reverse().map(({ id, path, order, color }) => (
-          <path key={id} d={path} strokeWidth={1.5} stroke={color} opacity={order && reading ? 0.75 : 1} />
+          <path key={id} d={path} strokeDasharray={id === dashedSeries ? "4 3" : undefined} strokeWidth={1.5} stroke={color} opacity={order && reading ? 0.75 : 1} />
         ))}
       </g>
+      {ends.map(({id,label,top,color}) => (
+        <text key={id} x={width + 7} y={top} dominantBaseline="central" fill={color} className="text-xs font-medium">{label}</text>
+      ))}
       {reading && <line x1={cursor} x2={cursor} y2={height} stroke="var(--input)" />}
       {traces.map(({ id, color, order, values }) => {
         if ((!reading && order) || !Number.isFinite(values[at])) return null;
@@ -86,8 +114,8 @@ function LineDrawing({ plot, height, width, at, reading, format }: {
 }
 
 export function MultiLine({
-  title, description, series, labels, height = 200, format = num,
-  compare, onCompareChange, hidden, onHiddenChange, className,
+  title, description, series, labels, height = 200, format = num, renderFigure, compactCompare,
+  compare, onCompareChange, hidden, onHiddenChange, className, guides, summary, dashedSeries, endLabels, titleMark, seriesColors,
 }: MultiLineProps) {
   const text = words.figureControls;
   const [localHidden, setLocalHidden] = useState<string[]>([]);
@@ -99,7 +127,11 @@ export function MultiLine({
   const last = Math.max(0, labels.length - 1);
   const at = Math.min(cursor ?? last, last);
   const reading = cursor !== null && labels.length > 0;
-  const plot = useMemo(() => makePlot(series, omitted, comparing, width, height, last), [series, omitted, comparing, width, height, last]);
+  const plot = useMemo(() => {
+    const result = makePlot(series, omitted, comparing, width, height, last);
+    if (seriesColors) for (const line of result.traces) line.color = seriesColors[line.id] ?? line.color;
+    return result;
+  }, [series, omitted, comparing, width, height, last, seriesColors]);
   const value = series[0]?.values[at] ?? 0;
   const change = lineChange(value, series[0]?.previous?.[at]);
   const Arrow = change?.up ? ArrowUpRight : ArrowDownRight;
@@ -120,13 +152,22 @@ export function MultiLine({
   return (
     <div className={cn("multi-line w-full max-w-2xl rounded-2xl bg-card p-5 text-body text-ink", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
+        {titleMark}
         {(title || description) && (
-          <div className="min-w-0 space-y-0.5">
+          <div className={cn("min-w-0 space-y-0.5",titleMark && "flex-1")}>
             {title && <p className="line-title truncate text-heading font-medium">{title}</p>}
             {description && <p className="truncate text-ink-secondary">{description}</p>}
           </div>
         )}
-        {series.some((line) => line.previous?.length) && (
+        {series.some((line) => line.previous?.length) && (compactCompare ? (
+          <GlyphButton label={text.previous} aria-pressed={comparing} className="line-compare-compact aria-pressed:bg-fill"
+            onClick={() => {
+              if (compare === undefined) setLocalCompare(!comparing);
+              onCompareChange?.(!comparing);
+            }}>
+            <ClockHistory className="size-4" aria-hidden />
+          </GlyphButton>
+        ) : (
           <button
             type="button"
             className="line-compare flex h-8 items-center gap-1.5 rounded-full px-3 font-medium text-ink-secondary"
@@ -138,10 +179,10 @@ export function MultiLine({
           >
             <ClockHistory className="size-4" strokeWidth={1.2} aria-hidden />{text.previous}
           </button>
-        )}
+        ))}
       </div>
       <div className="my-4">
-        <p className="line-reading truncate font-medium tabular-nums">{format(value)}</p>
+        <p className="line-reading truncate font-medium tabular-nums">{renderFigure ? renderFigure(value) : format(value)}</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-ink-secondary">
           {change && (
             <span className="flex shrink-0 items-center gap-0.5 font-medium tabular-nums" data-rising={change.up}>
@@ -152,8 +193,10 @@ export function MultiLine({
           <span className="truncate">{change ? <>{series[0].label} · {reading ? labels[at] : text.comparison}</> : reading ? labels[at] : series[0]?.label}</span>
         </p>
       </div>
-      <div ref={frame} className="relative" style={{ height }}>
-        <LineDrawing plot={plot} height={height} width={width} at={at} reading={reading} format={format} />
+      {summary && <p className="mb-3 text-ink-secondary">{summary}</p>}
+      {guides && width <= 480 && <p className="mb-2 text-xs text-ink-secondary">{guides.map(item => item.label).join(" · ")}</p>}
+      <div ref={frame} className={cn("relative", guides && width > 480 && "mt-8",endLabels && "mr-10")} style={{ height }}>
+        <LineDrawing plot={plot} height={height} width={width} at={at} reading={reading} format={format} guides={guides} dashedSeries={dashedSeries} endLabels={endLabels} />
         <div
           role="slider"
           tabIndex={labels.length ? 0 : -1}
@@ -196,7 +239,7 @@ export function MultiLine({
           </div>
         )}
       </div>
-      <div className="relative mt-2 h-4 text-xs text-ink-tertiary tabular-nums" style={{ marginLeft: gutter }}>
+      <div className={cn("relative mt-2 h-4 text-xs text-ink-tertiary tabular-nums",endLabels && "mr-10")} style={{ marginLeft: gutter }}>
         <span>{labels[0]}</span>
         {last > 1 && <span className="absolute -translate-x-1/2" style={{ left: `${100 * Math.floor(last / 2) / last}%` }}>{labels[Math.floor(last / 2)]}</span>}
         <span className="absolute right-0">{labels[last]}</span>
@@ -204,6 +247,7 @@ export function MultiLine({
       <div role="group" aria-label={text.series} className="mt-4 flex flex-wrap gap-1">
         {series.map((line, order) => {
           const on = !omitted.includes(line.id);
+          const color = seriesColors?.[line.id] ?? lineColor(order);
           return (
             <button
               key={line.id}
@@ -218,7 +262,8 @@ export function MultiLine({
               }}
             >
               <svg aria-hidden className="size-2.5 shrink-0" viewBox="0 0 10 10">
-                <circle cx="5" cy="5" r={on ? 5 : 4.5} fill={on ? lineColor(order) : "none"} stroke={on ? "none" : lineColor(order)} />
+                {on && dashedSeries === line.id ? <path d="M0 5H10" stroke={color} strokeWidth={2} strokeDasharray="3 2" /> :
+                <circle cx="5" cy="5" r={on ? 5 : 4.5} fill={on ? color : "none"} stroke={on ? "none" : color} />}
               </svg>
               <span className="truncate">{line.label}</span>
               <span className="line-key-value tabular-nums">{format(line.values[at] ?? 0)}</span>

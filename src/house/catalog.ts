@@ -926,7 +926,57 @@ export const HOUSE: HousePiece[] = [
     does: "Several series over time with a shared reading under the pointer, each switched on or off, against the period before.",
     words: ["line chart", "time series", "compare trends", "gráfico de líneas", "serie temporal", "comparar tendencias"],
   },
+  {
+    slug: "product-catalog", name: "ProductCatalog", from: "@/house/stock/product-catalog", job: "list", sample: true,
+    does: "Filter a collection and build a basket with live pricing, offers, tax and delivery.",
+    words: ["products", "cart", "catalogue", "productos", "cesta", "catálogo"],
+  },
+  {
+    slug: "orders-workspace", name: "OrdersWorkspace", from: "@/house/stock/orders-workspace", job: "list", sample: true,
+    does: "Compare weekly sales and work through the dispatch queue alongside each receipt.",
+    words: ["orders", "sales", "receipt", "pedidos", "ventas", "recibo"],
+  },
+  {
+    slug: "order-detail", name: "OrderDetail", from: "@/house/stock/order-detail", job: "record", sample: true,
+    does: "Check a purchase, act on delivery instructions and prepare dispatch.",
+    words: ["order", "fulfillment", "delivery", "pedido", "entrega", "envío"],
+  },
+  {
+    slug: "shipment-tracking", name: "ShipmentTracking", from: "@/house/stock/shipment-tracking", job: "list", sample: true,
+    does: "Follow parcels through delivery scans and change shipping preferences.",
+    words: ["parcels", "carrier", "tracking", "paquetes", "transportista", "seguimiento"],
+  },
+  {
+    slug: "block-header", name: "BlockHeader", from: "@/house/layout/block-header", job: "layout", sample: true,
+    does: "The top of a block: its title, the largest words in it, with a mark before, its state beside, one line under and its acts at the right.",
+    words: ["title", "heading", "header of a card", "hierarchy", "cabecera", "título de bloque", "jerarquía"],
+  },
+  {
+    slug: "glyph-button", name: "GlyphButton", from: "@/house/controls/glyph-button", job: "menu", sample: true,
+    does: "An act its picture says by itself (mail, call, copy, previous, next, more), with its words in a tooltip. What decides, pays or creates keeps its words.",
+    words: ["icon button", "icon only", "call", "email", "copy", "more actions", "botón de icono", "solo icono", "llamar", "copiar"],
+  },
   // pieces: stock
+  {
+    slug: "treasury-overview", name: "TreasuryOverview", from: "@/house/money/treasury-overview", job: "report", sample: true,
+    does: "Compare market prices and asset weights, exchange funds and drill into treasury flows.",
+    words: ["treasury", "cash", "exposure", "tesorería", "liquidez", "cartera"],
+  },
+  {
+    slug: "invoices-workspace", name: "InvoicesWorkspace", from: "@/house/money/invoices-workspace", job: "record", sample: true,
+    does: "Find invoices by account or status, check lines and history, remind customers and post payments.",
+    words: ["invoices", "receivables", "collections", "facturas", "cobros", "clientes"],
+  },
+  {
+    slug: "transactions-ledger", name: "TransactionsLedger", from: "@/house/money/transactions-ledger", job: "record", sample: true,
+    does: "Filter cash movements and reconcile account totals with receipts and shipping events.",
+    words: ["transactions", "ledger", "receipts", "movimientos", "cuentas", "recibos"],
+  },
+  {
+    slug: "renewal-notice-window", name: "RenewalNoticeWindow", from: "@/house/money/renewal-notice-window", job: "time", sample: true,
+    does: "Check the contract cutoff and schedule a reminder before the next term.",
+    words: ["renewal", "notice", "contract", "renovación", "preaviso", "contrato"],
+  },
   {
     slug: "crypto-portfolio", name: "CryptoPortfolio", from: "@/house/money/crypto-portfolio", job: "figures", sample: true,
     does: "Track digital asset exposure with a balance trace, weighted holdings and timestamped quotes.",
@@ -966,6 +1016,31 @@ export const HOUSE: HousePiece[] = [
     slug: "installment-rescheduler", name: "InstallmentRescheduler", from: "@/house/money/installment-rescheduler", job: "time", sample: true,
     does: "Reschedule an outstanding payment between its neighbours without rewriting the contract.",
     words: ["installment", "reschedule", "due date", "cuota", "aplazar", "vencimiento"],
+  },
+  {
+    slug: "billing-history", name: "BillingHistory", from: "@/house/money/billing-history", job: "report", sample: true,
+    does: "Compare settled invoices and estimates, inspect adjustments and download receipts.",
+    words: ["billing", "invoice", "receipt", "facturación", "factura", "recibo"],
+  },
+  {
+    slug: "profile-settings", name: "ProfileSettings", from: "@/house/access/profile-settings", job: "record", sample: true,
+    does: "Edit a personal profile with a live view of what teammates see.",
+    words: ["profile", "settings", "photo", "perfil", "ajustes", "foto"],
+  },
+  {
+    slug: "notification-settings", name: "NotificationSettings", from: "@/house/access/notification-settings", job: "record", sample: true,
+    does: "Set delivery channels for each event and plan quiet hours and digests.",
+    words: ["notifications", "alerts", "digest", "notificaciones", "alertas", "resumen"],
+  },
+  {
+    slug: "appearance-settings", name: "AppearanceSettings", from: "@/house/access/appearance-settings", job: "record", sample: true,
+    does: "Preview a personal theme, contrast, density, sidebar and type size.",
+    words: ["theme", "appearance", "density", "tema", "apariencia", "densidad"],
+  },
+  {
+    slug: "workspace-settings", name: "WorkspaceSettings", from: "@/house/access/workspace-settings", job: "record", sample: true,
+    does: "Manage a workspace identity, invitation address, default language and deletion.",
+    words: ["workspace", "settings", "logo", "espacio", "ajustes", "idioma"],
   },
   {
     slug: "plan-and-usage", name: "PlanAndUsage", from: "@/house/money/plan-and-usage", job: "figures", sample: true,
@@ -1008,6 +1083,61 @@ export const HOUSE: HousePiece[] = [
     words: ["true-up", "seats", "annual", "proration", "regularización", "licencias", "anual", "prorrateo"],
   },
   // pieces: money
+  {
+    slug: "deals-closing-soon", name: "DealsClosingSoon", from: "@/house/list/deals-closing-soon", job: "list", sample: true,
+    does: "Review near-term sales by month and mark an opportunity won alongside recent team notes.",
+    words: ["deals", "closing", "owner", "ventas", "cierre", "oportunidades"],
+  },
+  {
+    slug: "deal-pipeline-board", name: "DealPipelineBoard", from: "@/house/list/deal-pipeline-board", job: "list", sample: true,
+    does: "Forecast revenue by moving deals through stages and filtering by size and seller.",
+    words: ["pipeline", "deals", "forecast", "kanban", "embudo", "ventas", "previsión"],
+  },
+  {
+    slug: "access-requests", name: "AccessRequests", from: "@/house/list/access-requests", job: "list", sample: true,
+    does: "Review the reason and seat cost before granting or refusing access.",
+    words: ["requests", "permissions", "approval", "solicitudes", "permisos", "aprobar"],
+  },
+  {
+    slug: "members-table", name: "MembersTable", from: "@/house/list/members-table", job: "list", sample: true,
+    does: "Manage workspace seats and roles and resend or revoke invitations.",
+    words: ["members", "roles", "invite", "seats", "miembros", "roles", "invitar", "plazas"],
+  },
+  {
+    slug: "org-directory", name: "OrgDirectory", from: "@/house/list/org-directory", job: "list", sample: true,
+    does: "Find colleagues across teams and follow reporting lines to managers and direct reports.",
+    words: ["team", "org chart", "directory", "organigrama", "equipo", "directorio"],
+  },
+  {
+    slug: "roles-permissions", name: "RolesPermissions", from: "@/house/list/roles-permissions", job: "list", sample: true,
+    does: "Compare built-in and custom roles and change individual grants by area.",
+    words: ["permissions", "roles", "access", "permisos", "roles", "acceso"],
+  },
+  {
+    slug: "audit-log", name: "AuditLog", from: "@/house/list/audit-log", job: "list", sample: true,
+    does: "Trace changes by area and inspect the before and after values and raw events.",
+    words: ["audit", "change log", "events", "auditoría", "cambios", "eventos"],
+  },
+  {
+    slug: "contact-record", name: "ContactRecord", from: "@/house/record/contact-record", job: "record", sample: true,
+    does: "Find a contact by company or lifecycle and update ownership while reviewing outreach.",
+    words: ["contact", "crm", "owner", "history", "contacto", "empresa", "historial"],
+  },
+  {
+    slug: "record-side-sheet", name: "RecordSideSheet", from: "@/house/record/record-side-sheet", job: "record", sample: true,
+    does: "Step through service requests with their deadlines and reply or take ownership in context.",
+    words: ["service requests", "reply", "inspector", "solicitudes", "plazos", "responder"],
+  },
+  {
+    slug: "approvals-inbox", name: "ApprovalsInbox", from: "@/house/record/approvals-inbox", job: "record", sample: true,
+    does: "Decide urgent agent requests with evidence and tune future approval rules.",
+    words: ["approvals", "inbox", "decisions", "rules", "aprobaciones", "bandeja", "decisiones", "reglas"],
+  },
+  {
+    slug: "project-hub", name: "ProjectHub", from: "@/house/record/project-hub", job: "record", sample: true,
+    does: "Coordinate project tasks by team and reorder checklists with the active team in view.",
+    words: ["project", "tasks", "board", "checklist", "proyecto", "tareas", "tablero", "lista"],
+  },
   {
     slug: "notifications-inbox", name: "NotificationsInbox", from: "@/house/assistant/notifications-inbox", job: "list", sample: true,
     does: "Catch up by date, clear individual unread marks and silence future alerts by category.",
@@ -1065,7 +1195,7 @@ export const HOUSE: HousePiece[] = [
     from: "@/house/usage/retention-grid",
     sample: true,
     job: "figures",
-    does: "Inspect returning members by joining week and plan, excluding windows that have not closed.",
+    does: "Inspect returning and absent members by intake and plan, with unfinished weeks marked.",
     words: ["retention", "cohort", "members", "retención", "cohorte", "miembros"],
   },
   {
@@ -1159,6 +1289,16 @@ export const HOUSE: HousePiece[] = [
     does: "Review unsuccessful attempts with their causes or show the entire run history.",
     words: ["runs", "failure", "agent", "ejecuciones", "fallos", "agente"],
   },
+  { slug: "revenue-overview", name: "RevenueOverview", from: "@/house/usage/revenue-overview", sample: true, job: "figures",
+    does: "Compare sales across periods and locations while inspecting individual readings.", words: ["revenue", "stores", "ingresos", "tiendas"] },
+  { slug: "growth-analytics", name: "GrowthAnalytics", from: "@/house/usage/growth-analytics", sample: true, job: "figures",
+    does: "Trace acquisition channels through conversion and replay page rankings.", words: ["growth", "funnel", "crecimiento", "embudo"] },
+  { slug: "product-health", name: "ProductHealth", from: "@/house/usage/product-health", sample: true, job: "figures",
+    does: "Relate service performance to adoption and commercial trends.", words: ["health", "latency", "salud", "latencia"] },
+  { slug: "provider-health", name: "ProviderHealth", from: "@/house/usage/provider-health", sample: true, job: "figures",
+    does: "Inspect diversion volume, incidents and error rates by supplier.", words: ["providers", "fallback", "proveedores", "desvíos"] },
+  { slug: "ai-usage-dashboard", name: "AiUsageDashboard", from: "@/house/usage/ai-usage-dashboard", sample: true, job: "figures",
+    does: "Allocate model allowances and compare agent spending, answers and throughput.", words: ["tokens", "usage", "consumo", "modelos"] },
   // pieces: usage
   {
     slug: "health-strip", name: "HealthStrip", from: "@/house/reliability/health-strip", job: "live",
@@ -1199,6 +1339,46 @@ export const HOUSE: HousePiece[] = [
     slug: "partition-queue", name: "PartitionQueue", from: "@/house/reliability/partition-queue", job: "data",
     does: "Choose a calendar window, remove individual gaps from the plan and submit the remaining dates for processing.",
     words: ["backfill", "partitions", "range", "missing dates", "queue", "particiones", "rango", "fechas pendientes", "cola"], sample: true,
+  },
+  {
+    slug: "duty-roster", name: "DutyRoster", from: "@/house/reliability/response-log", job: "live", sample: true,
+    does: "Check escalation coverage, weekly page load and the handoff schedule before calling.",
+    words: ["on call", "escalation", "rotation", "guardia", "escalado", "turnos"],
+  },
+  {
+    slug: "devops-regions", name: "HealthStrip", from: "@/house/reliability/health-strip", job: "live", sample: true,
+    does: "Locate delayed regions and compare response medians against their local targets.",
+    words: ["regions", "map", "median", "regiones", "mapa", "mediana"],
+  },
+  {
+    slug: "data-pipelines-failed-sync", name: "HealthStrip", from: "@/house/reliability/health-strip", job: "live", sample: true,
+    does: "Read the missed imports and affected models before restoring a connection.",
+    words: ["failure", "sync", "reconnect", "error", "sincronización", "reconectar"],
+  },
+  {
+    slug: "data-pipelines-connector-health", name: "HealthStrip", from: "@/house/reliability/health-strip", job: "live", sample: true,
+    does: "See which connectors missed their scheduled refresh and expand the inventory.",
+    words: ["sync", "connectors", "delay", "importaciones", "conexiones", "retraso"],
+  },
+  {
+    slug: "data-pipelines-freshness", name: "HealthStrip", from: "@/house/reliability/health-strip", job: "live", sample: true,
+    does: "Compare dataset age to each source’s service agreement.",
+    words: ["freshness", "age", "SLA", "tablas", "antigüedad", "actualización"],
+  },
+  {
+    slug: "data-pipelines-warehouse-spend", name: "LimitBars", from: "@/house/reliability/limit-bars", job: "figures", sample: true,
+    does: "Compare credit usage, forecast and workload costs against budget.",
+    words: ["cost", "warehouse", "spend", "coste", "presupuesto", "almacén"],
+  },
+  {
+    slug: "data-pipelines-rows-loaded", name: "DayStrips", from: "@/house/reliability/day-strips", job: "figures", sample: true,
+    does: "Inspect daily imports by source alongside last month’s volumes.",
+    words: ["rows", "volume", "loads", "filas", "volumen", "cargas"],
+  },
+  {
+    slug: "timestamp-format-repair", name: "RulePreview", from: "@/house/reliability/rule-preview", job: "data", sample: true,
+    does: "Check vendor date formats and set invalid values aside before import.",
+    words: ["dates", "repair", "ISO", "fechas", "reparación", "excepciones"],
   },
   // pieces: reliability
   {
@@ -1243,7 +1423,7 @@ export const HOUSE: HousePiece[] = [
   },
   {
     slug: "audience-rules", name: "AudienceRules", from: "@/house/delivery/audience-rules", job: "data", sample: true,
-    does: "Preview eligibility by switching criteria and inspecting individual matches without publishing.",
+    does: "Preview eligibility by switching criteria, inspect account matches and optionally apply rules with undo.",
     words: ["feature flag", "audience", "eligibility", "audiencia", "segmento", "reglas"],
   },
   {
@@ -1351,6 +1531,22 @@ export const HOUSE: HousePiece[] = [
     words: ["quota", "limit", "plan", "upgrade", "cuota", "límite", "ampliar"],
     sample: true,
   },
+  {slug:"getting-started",name:"GettingStarted",from:"@/house/access/getting-started",job:"record",sample:true,
+    does:"Work through a setup checklist with related reading and an estimate of work left.",words:["onboarding","welcome","setup","bienvenida","primeros pasos"]},
+  {slug:"invite-team",name:"InviteTeam",from:"@/house/access/invite-team",job:"record",sample:true,
+    does:"Check available seats, invite colleagues and manage pending invitations.",words:["invite","members","seats","invitar","plazas","miembros"]},
+  {slug:"no-results",name:"NoResults",from:"@/house/access/no-results",job:"search",sample:true,
+    does:"Recover from an empty search by seeing which filters excluded documents.",words:["no results","search","documents","sin resultados","buscar","documentos"]},
+  {slug:"load-error",name:"LoadError",from:"@/house/access/load-error",job:"state",sample:true,
+    does:"Retry a failed read with a stale snapshot and support diagnostics.",words:["retry","load error","timeout","reintentar","error de carga"]},
+  {slug:"empty-workspace",name:"EmptyWorkspace",from:"@/house/access/empty-workspace",job:"state",sample:true,
+    does:"Preview a first task list from a template, brief, CSV or integration.",words:["empty workspace","import tasks","espacio vacío","importar tareas"]},
+  {slug:"accounts-table",name:"AccountsTable",from:"@/house/list/accounts-table",job:"list",sample:true,
+    does:"Compare annual revenue and renewal health with contacts, opportunities and usage.",words:["accounts","renewal","health","cuentas","renovación","salud"]},
+  {slug:"filterable-table",name:"FilterableTable",from:"@/house/list/filterable-table",job:"list",sample:true,
+    does:"Track revenue, occupancy and arrears as account filters change.",words:["filter accounts","revenue","arrears","filtrar cuentas","ingresos","impagos"]},
+  {slug:"column-chooser",name:"ColumnChooser",from:"@/house/list/column-chooser",job:"list",sample:true,
+    does:"Preview and save a column layout within a width budget.",words:["column chooser","reorder columns","elegir columnas","ordenar columnas"]},
   // pieces: access
   {
     slug: "sheet-editor", name: "SheetEditor", from: "@/house/planning/sheet-editor", job: "data", sample: true,
@@ -1396,6 +1592,26 @@ export const HOUSE: HousePiece[] = [
     slug: "service-walk-in-queue", name: "ServiceWalkInQueue", from: "@/house/planning/service-walk-in-queue", job: "list", sample: true,
     does: "Dispatch arrivals in order and close a counter’s current visit as served or absent.",
     words: ["ticket", "queue", "counter", "turno", "cola", "mostrador"],
+  },
+  {
+    slug: "shift-planner", name: "ShiftPlanner", from: "@/house/planning/shift-planner", job: "time", sample: true,
+    does: "Assign a weekly rota, check workload and recovery time, then publish.",
+    words: ["shift", "roster", "rota", "staffing", "turnos", "cuadrante", "descanso"],
+  },
+  {
+    slug: "substitute-coverage", name: "SubstituteCoverage", from: "@/house/planning/substitute-coverage", job: "time", sample: true,
+    does: "Compare qualifications and teaching commitments to cover an absence.",
+    words: ["substitute", "school", "teacher", "suplencia", "profesor", "sustituto"],
+  },
+  {
+    slug: "equipment-booking-board", name: "EquipmentBookingBoard", from: "@/house/planning/equipment-booking-board", job: "time", sample: true,
+    does: "Check each item in a kit and reserve a common time.",
+    words: ["equipment", "kit", "rental", "equipo", "alquiler", "reserva"],
+  },
+  {
+    slug: "book-meeting", name: "BookMeeting", from: "@/house/planning/book-meeting", job: "time", sample: true,
+    does: "Choose a meeting length, local time and guest details for an invitation.",
+    words: ["meeting", "appointment", "availability", "cita", "reunión", "agenda"],
   },
   // pieces: planning
   {
@@ -1487,6 +1703,21 @@ export const HOUSE: HousePiece[] = [
     does: "Retarget selected references in context without rewriting their labels; reverse a whole batch together.",
     words: ["broken links", "references", "handbook", "replace URL", "enlaces rotos", "referencias", "manual", "cambiar destino"],
     sample: true,
+  },
+  {
+    slug: "pdf-page-assembly", name: "PdfPageAssembly", from: "@/house/files/ordered-proof", job: "list", sample: true,
+    does: "Review each page in a packet, arrange the manifest and build the selected sequence.",
+    words: ["pdf", "pages", "manifest", "páginas", "orden", "documento"],
+  },
+  {
+    slug: "caption-timing-repair", name: "CaptionTimingRepair", from: "@/house/files/recording-editor", job: "time", sample: true,
+    does: "See where consecutive subtitles collide and correct their endpoints.",
+    words: ["caption", "timing", "overlap", "subtítulos", "tiempo", "solapamiento"],
+  },
+  {
+    slug: "recording-chapter-marks", name: "RecordingChapterMarks", from: "@/house/files/recording-editor", job: "time", sample: true,
+    does: "Turn a playhead position into a named section and check the resulting run times.",
+    words: ["chapter", "audio", "playhead", "capítulo", "marcador", "grabación"],
   },
   // pieces: files
   {
@@ -1788,6 +2019,26 @@ export const HOUSE: HousePiece[] = [
     slug: "carousel", name: "Carousel", from: "@/house/record/carousel", job: "record", sample: true,
     does: "Swipe or step through a snapping row of slides.",
     words: ["carousel", "slides", "carrusel", "diapositivas"],
+  },
+  {
+    slug: "properties-panel", name: "PropertiesPanel", from: "@/house/record/properties-panel", job: "record", sample: true,
+    does: "Inspect record fields and change assignments, labels, dates and estimates in place.",
+    words: ["properties", "metadata", "fields", "propiedades", "campos", "asignar"],
+  },
+  {
+    slug: "discussion", name: "Discussion", from: "@/house/record/discussion", job: "record", sample: true,
+    does: "Discuss a record, mention people, react to comments and resolve or reopen a thread.",
+    words: ["discussion", "reactions", "comments", "comentarios", "menciones", "responder"],
+  },
+  {
+    slug: "grouped-list", name: "GroupedList", from: "@/house/list/grouped-list", job: "list", sample: true,
+    does: "Browse records by state with arrow keys, fold groups and inspect priority and ownership.",
+    words: ["grouped", "fold", "priority", "agrupar", "plegar", "prioridad"],
+  },
+  {
+    slug: "issues-split-view", name: "IssueSplit", from: "@/house/record/issue-split", job: "record", sample: true,
+    does: "Triage issues by cycle, edit estimates and discuss a selected issue alongside the queue.",
+    words: ["issues", "sprint", "split view", "incidencias", "ciclo", "seguimiento"],
   },
   // parts: datagrid
   {

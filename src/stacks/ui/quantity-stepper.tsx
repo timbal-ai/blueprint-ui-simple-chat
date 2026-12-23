@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Quantity stepper" of UI Stacks (uistacks.dev/components/quantity-stepper), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
 import { Minus, Plus, Trash2 } from "lucide-react";
@@ -167,7 +167,7 @@ export function QuantityStepper({
   };
 
   const tap = reduce || disabled ? undefined : { scale: 0.92 };
-  const btn = `grid ${s.btn} shrink-0 place-items-center rounded-full bg-surface text-fg shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.06),0_2px_4px_rgb(0_0_0/0.04)] transition-opacity dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.4)] disabled:cursor-not-allowed disabled:opacity-40 ${ring}`;
+  const btn = `grid ${s.btn} shrink-0 place-items-center rounded-full bg-surface dark:bg-[color-mix(in_oklab,var(--fg)_16%,var(--surface))] text-fg shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.06),0_2px_4px_rgb(0_0_0/0.04)] transition-opacity dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.4)] disabled:cursor-not-allowed disabled:opacity-40 ${ring}`;
   const swap = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -30 };
   const minusIcon: ReactNode = removable ? <Trash2 size={s.icon - 2} strokeWidth={1.5} /> : <Minus size={s.icon} strokeWidth={1.5} />;
 

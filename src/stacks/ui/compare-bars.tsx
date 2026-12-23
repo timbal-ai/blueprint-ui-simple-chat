@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Compare bars" of UI Stacks (uistacks.dev/components/compare-bars), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useRef, useState, type KeyboardEvent, useSyncExternalStore } from "react";
 import { AnimatePresence, animate, motion, useInView, useReducedMotion } from "motion/react";
 

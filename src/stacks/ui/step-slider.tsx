@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Step slider" of UI Stacks (uistacks.dev/components/step-slider), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { CircleHelp } from "lucide-react";

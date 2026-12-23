@@ -42,11 +42,13 @@ export interface TimeChartProps {
   /** Start the scale at zero (default false: a line shows movement). */
   zero?: boolean;
   actions?: ReactNode;
+  renderFigure?: (value: number) => ReactNode;
+  tickSpacing?: number;
   height?: number;
 }
 
 /** One value over time: what it is now, how it moved, what is expected and what happened on the way. */
-export function TimeChart({ title, note, points, format, formatAxis = format, forecastFrom, previous, events = [], shape = "smooth", higherIsBetter = true, zero = false, actions, height }: TimeChartProps) {
+export function TimeChart({ title, note, points, format, formatAxis = format, forecastFrom, previous, events = [], shape = "smooth", higherIsBetter = true, zero = false, actions, height, renderFigure, tickSpacing }: TimeChartProps) {
   const text = words.work.charts;
   const wash = useId();
   const [at, setAt] = useState<number | null>(null);
@@ -79,13 +81,13 @@ export function TimeChart({ title, note, points, format, formatAxis = format, fo
     <ChartCard
       title={title}
       note={note}
-      figure={hasValue(value) ? format(value) : text.missing}
+      figure={hasValue(value) ? (renderFigure ?? format)(value) : text.missing}
       change={ratio === null ? null : { text: `${ratio < 0 ? "−" : "+"}${num(Math.abs(ratio) * 100, 1)}%`, up: ratio >= 0, good: ratio === 0 || ratio > 0 === higherIsBetter }}
       caption={caption}
       actions={actions}
       legend={legend.length ? <ChartKey items={legend} /> : undefined}
     >
-      <Plot label={title} labels={points.map((point) => point.label)} scale={scale} format={formatAxis} read={read} at={at} onAt={setAt} height={height}>
+      <Plot label={title} labels={points.map((point) => point.label)} scale={scale} format={formatAxis} read={read} at={at} onAt={setAt} height={height} tickSpacing={tickSpacing}>
         {({ x, y, height: floor, at: active }) => {
           const lines = linePaths(actual, x, y, shape);
           const ranged = points.flatMap((point, index) => {

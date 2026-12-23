@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Avatar stack" of UI Stacks (uistacks.dev/components/avatar-stack), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 

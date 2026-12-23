@@ -18,10 +18,12 @@ export interface CalendarGridProps {
   selection?: { from: string; to?: string };
   preview?: string;
   onPreview?: (day?: string) => void;
+  /** Keep unavailable dates reachable with the arrow keys. */
+  available?: (day:string)=>boolean;
 }
 
 /** A month without navigation chrome. The owner decides when to turn the page. */
-export function CalendarGrid({ month, today, bounds, cursor, onMove, onPick, selection, preview, onPreview }: CalendarGridProps) {
+export function CalendarGrid({ month, today, bounds, cursor, onMove, onPick, selection, preview, onPreview, available }: CalendarGridProps) {
   const weeks = useMemo(() => monthWeeks(month), [month]);
   const { from, to } = selection ?? {};
   const other = to ?? preview ?? from;
@@ -43,7 +45,8 @@ export function CalendarGrid({ month, today, bounds, cursor, onMove, onPick, sel
             const disabled = day < bounds.min || day > bounds.max;
             const endPoint = day === from || day === to;
             const inSpan = left && right && left !== right && day >= left && day <= right;
-            const label = [describeDay(day), day === from && say.start, day === to && say.end, disabled && say.unavailable];
+            const blocked = available && !available(day);
+            const label = [describeDay(day), day === from && say.start, day === to && say.end, (disabled||blocked) && say.unavailable];
             return (
               <button
                 type="button"
@@ -53,6 +56,7 @@ export function CalendarGrid({ month, today, bounds, cursor, onMove, onPick, sel
                 aria-current={day === today ? "date" : undefined}
                 aria-selected={endPoint || !!(to && inSpan)}
                 disabled={disabled}
+                aria-disabled={blocked}
                 tabIndex={cursor === day ? 0 : -1}
                 data-endpoint={endPoint || undefined}
                 data-band={inSpan ? day === left ? "left" : day === right ? "right" : "middle" : undefined}
@@ -60,7 +64,7 @@ export function CalendarGrid({ month, today, bounds, cursor, onMove, onPick, sel
                 data-round-left={!week[col - 1] || undefined}
                 data-round-right={!week[col + 1] || undefined}
                 onMouseEnter={() => onPreview?.(disabled ? undefined : day)}
-                onClick={() => onPick(day)}
+                onClick={() => !blocked && onPick(day)}
                 onKeyDown={(event) => {
                   const next = moveDay(day, event.key, event.shiftKey, bounds);
                   if (!next) return;

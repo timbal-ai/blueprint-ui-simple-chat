@@ -2,6 +2,7 @@ import { Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent,
 import { createPortal } from "react-dom";
 
 import { Search, Tick } from "@/house/icons";
+import { GlyphButton } from "./glyph-button";
 import { words } from "@/house/locale";
 import { cn } from "@/lib/utils";
 import { nextChoice, useListbox } from "./listbox";
@@ -26,6 +27,8 @@ export interface DropdownMenuGroup {
 export interface DropdownMenuProps {
   trigger: ReactNode;
   triggerLabel?: string;
+  /** For a glyph-only trigger, the tooltip and accessible name. */
+  glyphLabel?: string;
   triggerClassName?: string;
   className?: string;
   align?: "start" | "end";
@@ -40,7 +43,7 @@ export interface DropdownMenuProps {
 }
 
 export function DropdownMenu({
-  trigger, triggerLabel, triggerClassName, className, groups, header, footer, search,
+  trigger, triggerLabel, glyphLabel, triggerClassName, className, groups, header, footer, search,
   align, width = 240, emptyLabel = words.controls.empty, value = [], onValueChange,
 }: DropdownMenuProps) {
   const id = useId();
@@ -124,21 +127,26 @@ export function DropdownMenu({
     );
   }
 
+  const triggerProps = {
+    ref: anchor.trigger, id: `${id}-button`, "aria-haspopup": "menu" as const,
+    "aria-expanded": open, "aria-controls": open ? id : undefined,
+    onClick: (event: { detail: number }) => open ? close() : show(event.detail === 0 ? "Home" : undefined),
+    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        show(event.key);
+      }
+    },
+  };
   return (
     <div className={cn("inline-flex", className)}>
-      <button type="button" aria-label={triggerLabel} ref={anchor.trigger} id={`${id}-button`}
-        aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
+      {glyphLabel ? <GlyphButton {...triggerProps} label={glyphLabel} className={triggerClassName}>{trigger}</GlyphButton> :
+      <button type="button" aria-label={triggerLabel} {...triggerProps}
         data-action-face={triggerClassName ? undefined : "menu"}
         className={triggerClassName ?? "choice-menu inline-flex h-9 items-center gap-1.5 bg-(--btn-raised-bg) px-3 text-body font-medium outline-none"}
-        onClick={(event) => open ? close() : show(event.detail === 0 ? "Home" : undefined)}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            show(event.key);
-          }
-        }}>
+        >
         {trigger}
-      </button>
+      </button>}
       {anchor.mounted && createPortal(
         <div ref={anchor.popup} style={anchor.style} className={cn("menu-card menu-pop choice-actions z-50", className === "action-menu" && "action-menu")}
           data-state={anchor.state} data-side={anchor.side} inert={!open} onKeyDown={keyDown}>

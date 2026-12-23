@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Leaderboard" of UI Stacks (uistacks.dev/components/leaderboard), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";

@@ -6,7 +6,7 @@ import { words } from "@/house/locale";
 import { ChartCard } from "./chart-card";
 import { ChartWash } from "./chart-fill";
 import { bandPath, chartScale } from "./chart-math";
-import { Plot } from "./plot";
+import { Plot,TipRow } from "./plot";
 import type { ShareProps } from "./share-model";
 import { stackLayers, type StackSeries } from "./stack-chart-model";
 
@@ -18,9 +18,10 @@ export interface StackChartProps extends Omit<ShareProps, "items"> {
   height?: number;
   /** Show totals and shares across the whole period alongside the current values. */
   breakdown?: boolean;
+  compactBreakdown?: boolean;
 }
 
-export function StackChart({ labels, series, shape = "area", format, formatAxis = format, height, breakdown, ...card }: StackChartProps) {
+export function StackChart({ labels, series, shape = "area", format, formatAxis = format, height, breakdown,compactBreakdown, ...card }: StackChartProps) {
   const [hidden, setHidden] = useState<string[]>([]);
   const [at, setAt] = useState<number | null>(null);
   const wash = useId();
@@ -56,9 +57,16 @@ export function StackChart({ labels, series, shape = "area", format, formatAxis 
     </div>
   );
   return (
-    <ChartCard {...card} figure={format(totals[index]!)} caption={labels[index]} legend={legend}
-      actions={card.actions ?? (breakdown ? `${text.shareTotal} · ${format(sum)}` : null)}>
+    <ChartCard {...card} figure={compactBreakdown ? <span className="text-display">{format(sum)}</span> : format(totals[index]!)} caption={compactBreakdown ? text.shareTotal : labels[index]} legend={compactBreakdown?undefined:legend}
+      actions={card.actions ?? (breakdown && !compactBreakdown ? `${text.shareTotal} · ${format(sum)}` : null)}>
+      {compactBreakdown&&<div className="mb-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-5">
+        {rows.map(row=><button key={row.id} type="button" className="min-h-11 rounded-lg px-1 text-left text-xs hover:bg-fill-hover focus-visible:ring focus-visible:ring-brand" aria-pressed={row.visible} disabled={row.visible&&visible.length===1} onClick={()=>setHidden(toggleLine(series.map(s=>s.id),muted,row.id))}>
+          <span className={row.visible?"":"line-through"}><i className="mr-1 inline-block size-2 rounded-sm" style={{background:row.color}}/>{row.label}</span>
+          <span className="mt-1 block text-ink-secondary">{row.visible?<><span className="text-figure font-medium text-ink">{format(row.sum)}</span> · {pct(sum?row.sum/sum:0)}</>:"—"}</span>
+        </button>)}
+      </div>}
       <Plot label={card.title} labels={labels.map(label => label.length > 16 ? "" : label)}
+        tip={compactBreakdown?i=><><TipRow label={labels[i]} value={format(totals[i]!)}/>{visible.map(row=><TipRow key={row.id} label={row.label} color={row.color} value={format(row.values[i]!)}/>)}</>:undefined}
         layout={columns ? "columns" : "points"} scale={chartScale(totals)} format={formatAxis} height={height}
         read={read} at={at} onAt={setAt} cursor={false}>
         {({ x, y, at: active, step, height: floor }) => (

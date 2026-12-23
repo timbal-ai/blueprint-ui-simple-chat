@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Ring stats" of UI Stacks (uistacks.dev/components/ring-stats), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { animate, motion, useInView, useReducedMotion } from "motion/react";
 import { Check } from "lucide-react";

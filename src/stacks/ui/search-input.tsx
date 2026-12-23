@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Search input" of UI Stacks (uistacks.dev/components/search-input), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore, type KeyboardEvent, type Ref } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Clock, LoaderCircle, Search, X } from "lucide-react";

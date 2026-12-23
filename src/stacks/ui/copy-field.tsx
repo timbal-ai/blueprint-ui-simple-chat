@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Copy field" of UI Stacks (uistacks.dev/components/copy-field), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   useEffect,
   useId,

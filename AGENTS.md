@@ -99,12 +99,12 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   is never a `Row` of `Panel`s. A titled region is `Panel`; the controls over a view that is not a table are `Toolbar`.
 - **R9 Tokens only, the ground neutral.** Your markup takes `text-ink`, `text-ink-secondary`, `text-ink-tertiary`, `bg-card`,
   `bg-surface-sunken`, `bg-fill`, `border-hairline`, `border-dash`, merged with `cn` (`@/lib/utils`). Type is a role: `text-xs` a
-  chip or date, `text-body` facts, rows and actions, `text-sm` longer prose and composition, `text-heading` section titles,
-  `text-2xl` a figure; the title is `PageTitle`'s (`TitleField`'s where it is edited). No other size, hex, palette class, `dark:`,
+  chip or date, `text-body` facts and actions, `text-sm` a row's name and prose, `text-heading` sections, `text-title` a block's title,
+  `text-figure`, `text-2xl` and `text-display` figures by weight; the page's title is `PageTitle`'s (`TitleField`'s where it is edited). No other size, hex, palette class, `dark:`,
   arbitrary value or shadow. A list's state is `StatusBadge` (`src/app/states.ts`); a record says its own once, `StateMark`. No tint.
-- **R10 Icons from `@/house/icons`**, also as a prop (`leadingIcon={<Plus />}`). A labelled button
-  is its label; a glyph joins it only to add, to reach a person or to start a mode. No sparkle, wand
-  or star for "AI": the assistant is named by its label.
+- **R10 Icons from `@/house/icons`**, also as a prop (`leadingIcon={<Plus />}`). An act its picture says by itself (mail, call,
+  copy, previous, next, more) is a `GlyphButton` beside what it acts on; what decides, pays or creates keeps its words. No sparkle,
+  wand or star for "AI": the assistant is named by its label.
 - **R11 No native pickers, no hand-made controls.** `Select`, `SegmentedControl`, `DatePicker` and `Slider` from `@/house/controls`,
   `Combobox`, `Checkbox`, `Switch`, `Input` from `@/stacks/ui`; a filter outside a table is
   `FilterSelect`. A calendar with no header of its own sits under `CalendarBar` with

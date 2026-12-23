@@ -1,4 +1,5 @@
 import { toast } from "@/house/controls/toast";
+import { useState } from "react";
 import { addDays, minorCurrency, today } from "@/house/format";
 import { PaymentAllocation, type OpenInvoice } from "@/house/record/payment-allocation";
 
@@ -10,13 +11,23 @@ const INVOICES: OpenInvoice[] = [
 
 /** One transfer that pays the two late invoices and part of the third. */
 export default function PaymentAllocationSample() {
+  const [posted, set] = useState(false);
   return (
     <PaymentAllocation
       label="Payment from Hotel Miramar"
-      className="mx-auto w-full max-w-2xl"
+      posted={posted}
+      transfer={{
+        sender: "Hotel Miramar · Accounts payable",
+        method: "Bank wire",
+        date: today(),
+        reference: "TR 8479 9231",
+        account: "Operating • 3972",
+        memo: "Heating work and service retainer",
+      }}
       payment={450_000}
-      invoices={INVOICES}
+      invoices={INVOICES.map((r) => ({ ...r, issued: addDays(r.due, -30) }))}
       onApply={(split) => {
+        set(true);
         toast.success(`${minorCurrency().format(Object.values(split).reduce((sum, part) => sum + part, 0))} applied`);
       }}
     />

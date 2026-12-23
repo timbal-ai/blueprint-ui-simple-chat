@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Skeleton" of UI Stacks (uistacks.dev/components/skeleton), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 

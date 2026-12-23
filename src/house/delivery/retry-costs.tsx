@@ -1,7 +1,9 @@
-import { ChartCard } from "@/house/charts/chart-card";
+import { StatusBadge } from "@/house/state/status-badge";
+import { Refresh } from "@/house/icons";
+import { Frame } from "./frame";
 import { useState } from "react";
 import { toast } from "@/house/controls/toast";
-import { minutes, num, pct } from "@/house/format";
+import { minutes, num, dayMonth } from "@/house/format";
 import { PanelEmpty } from "@/house/layout/panel";
 import { words } from "@/house/locale";
 import { Button } from "@/stacks/ui/button";
@@ -11,12 +13,13 @@ export type { RetryCost } from "./model";
 export interface RetryCostsProps {
   label: string;
   items: readonly RetryCost[];
+  context?: string;
   pauseLabel: string;
   onPause: (id: string, paused: boolean) => void | Promise<void>;
   className?: string;
 }
 
-export function RetryCosts({ label, items, pauseLabel, onPause, className }: RetryCostsProps) {
+export function RetryCosts({ label, items, context, pauseLabel, onPause, className }: RetryCostsProps) {
   const say = words.work.delivery.retries;
   const rows = rankedCosts(items);
   const [busy, setBusy] = useState<string>();
@@ -24,41 +27,81 @@ export function RetryCosts({ label, items, pauseLabel, onPause, className }: Ret
     setBusy(row.id);
     try {
       await onPause(row.id, !row.paused);
-      if (!undo) toast.success(`${row.label} · ${row.paused ? say.restore : say.paused}`, {
-        action: { label: words.confirm.undo, onClick: () => void toggle({ ...row, paused: !row.paused }, true) },
-      });
+      if (!undo)
+        toast.success(`${row.label} · ${row.paused ? say.restore : say.paused}`, {
+          action: { label: words.confirm.undo, onClick: () => void toggle({ ...row, paused: !row.paused }, true) },
+        });
     } catch {
       toast.error(words.confirm.failed);
     } finally {
       setBusy(undefined);
     }
   }
+  const report = words.work.delivery.report;
+
   return (
-    <ChartCard title={label} className={className}
-      figure={rows.length ? minutes(rows.reduce((total, row) => total + row.minutes, 0)) : undefined} caption={say.cost}>
-      {!rows.length && <PanelEmpty>{say.empty}</PanelEmpty>}
-      <ul className="divide-y divide-hairline">
-        {rows.map(row => (
-          <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="min-w-0 basis-full @lg:flex-1">
-              <p className="font-medium">{row.label}</p>
-              <p className="text-xs text-ink-secondary">{say.retries} {num(row.retries)} · {say.cost} {minutes(row.minutes)}</p>
-            </div>
-            <div className="w-full @lg:w-40">
-              <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs text-ink-secondary">{num(row.recovered)} / {num(row.runs)}</span>
-              <span className="font-medium">{pct(row.rate)}</span>
-              </div>
-              <div className="mt-1.5 h-1.5 rounded-full bg-fill">
-                <div className="chart-widen h-full rounded-full bg-brand" style={{ width: `${100 * row.rate}%` }} />
-              </div>
-            </div>
-            <Button className="min-h-11 @lg:w-28" variant="outline" size="sm" loading={busy === row.id} disabled={!!busy} onClick={() => void toggle(row)}>
-              {row.paused ? say.restore : pauseLabel}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </ChartCard>
+    <Frame
+      mark={<Refresh />}
+      title={label}
+      className={className}
+      line={context}
+      aside={
+        rows.length ? (
+          <span className="text-body text-ink-secondary">
+            {say.retries} ·{" "}
+            <strong className="text-figure font-medium text-ink">{num(rows.reduce((n, r) => n + r.retries, 0))}</strong> ·{" "}
+            {minutes(rows.reduce((n, r) => n + r.minutes, 0))}
+          </span>
+        ) : null
+      }
+    >
+      {" "}
+      {!rows.length ? (
+        <PanelEmpty>{say.empty}</PanelEmpty>
+      ) : (
+        <>
+          <div className="hidden items-center gap-3 text-right text-xs text-ink-secondary @2xl:flex">
+            <span className="flex-1 text-left">{report.test}</span>
+            <span className="w-24 text-left">{report.team}</span>
+            <span className="w-20">{report.rate}</span>
+            <span className="w-16">{say.retries}</span>
+            <span className="w-24">{report.last}</span>
+            <span className="w-28" />
+          </div>
+          <ul>
+            {rows.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-right">
+                <div className="w-full text-left @2xl:flex-1">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                    {row.label} {row.paused && <StatusBadge>{say.paused}</StatusBadge>}
+                  </p>{" "}
+                  <p className="text-xs text-ink-secondary">
+                    {row.file} · {num(row.recovered)}/{num(row.runs)} · {minutes(row.minutes)}
+                  </p>
+                </div>
+                <span className="text-left text-xs text-ink-secondary @2xl:w-24">{row.team}</span>
+                <span className="font-medium @2xl:w-20">{num(row.rate * 100, 1)}%</span>
+                <span className="@2xl:w-16">
+                  <span className="text-xs @2xl:hidden">{say.retries} </span>
+                  {num(row.retries)}
+                </span>
+                <span className="@2xl:w-24">{row.last && dayMonth(row.last)}</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-28 text-ink-secondary hover:text-ink"
+                  loading={busy === row.id}
+                  disabled={!!busy}
+                  aria-label={`${row.paused ? say.restore : pauseLabel}: ${row.label}`}
+                  onClick={() => void toggle(row)}
+                >
+                  {row.paused ? say.restore : pauseLabel}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Frame>
   );
 }

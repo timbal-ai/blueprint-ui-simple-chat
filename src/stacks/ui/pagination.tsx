@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Pagination" of UI Stacks (uistacks.dev/components/pagination), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";

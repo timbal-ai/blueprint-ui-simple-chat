@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Tree view" of UI Stacks (uistacks.dev/components/tree-view), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronRight, File, Folder, FolderOpen } from "lucide-react";

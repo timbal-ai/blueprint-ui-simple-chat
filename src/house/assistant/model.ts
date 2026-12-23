@@ -8,6 +8,12 @@ export interface Notice {
   kind: string;
   text: string;
   read: boolean;
+  actor?: string;
+  context?: string;
+  quote?: string;
+  before?: string;
+  after?: string;
+  due?: string;
 }
 
 export function byDay(notices: readonly Notice[], now = today()) {

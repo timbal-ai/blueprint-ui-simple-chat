@@ -1,4 +1,5 @@
 import { num } from "@/house/format";
+import { pageLinks } from "@/house/controls/data-table-model";
 import { ChevronLeft, ChevronRight } from "@/house/icons";
 import { words } from "@/house/locale";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ export function TablePager({
   noun,
   onPage,
   floating = false,
+  numbered = false,
   className,
 }: {
   /** 1-based. */
@@ -36,6 +38,7 @@ export function TablePager({
   noun: string;
   onPage: (page: number) => void;
   floating?: boolean;
+  numbered?: boolean;
   className?: string;
 }) {
   const pages = Math.max(1, Math.ceil(count / pageSize));
@@ -50,6 +53,17 @@ export function TablePager({
       <IconButton size="xs" aria-label={words.table.previous} disabled={page <= 1} onClick={() => onPage(page - 1)}>
         <ChevronLeft aria-hidden />
       </IconButton>
+      {numbered && (
+        <span className="hidden items-center gap-1 @xl/pager:flex">
+          {pageLinks(page, pages).map((n, i) => n === null ? (
+            <span key={`gap-${i}`} className="px-1" aria-hidden>…</span>
+          ) : (
+            <button key={n} type="button" aria-current={page === n ? "page" : undefined}
+              className="size-8 rounded-full text-body tabular-nums text-ink-secondary hover:bg-fill aria-[current=page]:bg-surface-sunken aria-[current=page]:font-medium aria-[current=page]:text-ink"
+              onClick={() => onPage(n)}>{num(n)}</button>
+          ))}
+        </span>
+      )}
       <IconButton size="xs" aria-label={words.table.next} disabled={page >= pages} onClick={() => onPage(page + 1)}>
         <ChevronRight aria-hidden />
       </IconButton>
@@ -77,7 +91,7 @@ export function TablePager({
   }
 
   return (
-    <nav aria-label={words.table.pagesOf(noun)} className={cn("flex min-h-10 items-center justify-between gap-2 px-4 py-1 text-xs text-ink-tertiary", className)}>
+    <nav aria-label={words.table.pagesOf(noun)} className={cn("flex min-h-10 items-center justify-between gap-2 px-4 py-1 text-xs text-ink-tertiary", numbered && "@container/pager max-sm:[&_button]:size-11!", className)}>
       <p aria-live="polite" className="min-w-0 truncate tabular-nums">
         {range} {noun}
         {outOf ? ` · ${outOf}` : ""}

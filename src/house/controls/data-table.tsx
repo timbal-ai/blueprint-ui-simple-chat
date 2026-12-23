@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
 
 import { num } from "@/house/format";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown } from "@/house/icons";
@@ -30,6 +30,10 @@ interface TableProps<T> {
   rows: T[];
   getRowId: (row: T) => string;
   columns: DataTableColumn<T>[];
+  /** A live column layout preview can supply a drag handle for an unsorted heading. */
+  renderHeading?: (id:string, label:string)=>ReactNode;
+  /** Detail directly under a row, spanning the columns currently visible. */
+  rowDetail?: (row:T)=>ReactNode;
   variant?: "flat";
   density?: "compact" | "default";
   toolbar?: ReactNode;
@@ -109,7 +113,7 @@ function PageButtons({ current, pages, go }: { current: number; pages: number; g
 export function DataTable<T>({
   label, rows, getRowId, columns, className, variant, density, toolbar, rowActions, empty, sideways,
   itemLabel = words.table.rows, pageSize = 10, defaultSort = null, sort: suppliedSort, onSortChange,
-  selectable, selected: suppliedSelection, onSelectedChange,
+  selectable, selected: suppliedSelection, onSelectedChange, rowDetail, renderHeading,
 }: TableProps<T>) {
   const [page, setPage] = useState(1);
   const [order, setOrder] = useState(defaultSort);
@@ -184,7 +188,7 @@ export function DataTable<T>({
                         {header}
                         <Glyph aria-hidden className="size-4" strokeWidth={1.125} />
                       </button>
-                    ) : header}
+                    ) : renderHeading ? renderHeading(id,header) : header}
                   </th>
                 );
               })}
@@ -196,8 +200,10 @@ export function DataTable<T>({
               const id = ids[index];
               const checked = selectable && selection.includes(id);
               const values = row as Record<string, unknown>;
+              const detail = rowDetail?.(row);
               return (
-                <tr key={id} data-picked={checked || undefined}>
+                <Fragment key={id}>
+                <tr data-picked={checked || undefined}>
                   {selectable && (
                     <td className={cn(body, checkWidth)}>
                       <RowCheck label={say.selectRow(String(values[columns[0]?.id] ?? id))} checked={!!checked} onChange={(value) => change([id], value)} />
@@ -213,6 +219,8 @@ export function DataTable<T>({
                   ))}
                   {rowActions && <td className={cn(body, "text-right")}>{rowActions(row)}</td>}
                 </tr>
+                {detail && <tr><td colSpan={span}>{detail}</td></tr>}
+                </Fragment>
               );
             })}
             {!visible.length && (

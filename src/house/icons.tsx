@@ -303,6 +303,23 @@ function Dotted({ dots, strokeWidth = STROKE, ...props }: IconProps & { dots: [n
   );
 }
 
+export function SmilePlus({ strokeWidth = STROKE, ...props }: IconProps) {
+  return <Frame {...props}>
+    <path d="M9.4 2a7 7 0 1 0 6.6 6.6M6 10.75q3 3.75 6 0M14 1v5m-2.5-2.5h5"
+      stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
+    <circle cx="6.5" cy="7.5" r="0.9" fill="currentColor" />
+    <circle cx="11.5" cy="7.5" r="0.9" fill="currentColor" />
+  </Frame>;
+}
+
+/** The review step between a quarter-complete task and the checked disc. */
+export function ThreeQuarterRing({ strokeWidth = 1.35, ...props }: IconProps) {
+  return <Frame {...props}>
+    <circle cx="9" cy="9" r="7.2" stroke="currentColor" strokeWidth={strokeWidth} />
+    <path d="M9 9V4.5A4.5 4.5 0 1 1 4.5 9Z" fill="currentColor" />
+  </Frame>;
+}
+
 /** More actions on a row or a card. */
 export function MoreHorizontal(props: IconProps) {
   return <Dotted dots={[[4, 9], [9, 9], [14, 9]]} {...props} />;

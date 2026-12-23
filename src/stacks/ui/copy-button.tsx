@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Copy button" of UI Stacks (uistacks.dev/components/copy-button), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Copy } from "lucide-react";

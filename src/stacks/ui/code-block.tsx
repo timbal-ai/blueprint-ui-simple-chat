@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Code block" of UI Stacks (uistacks.dev/components/code-block), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Copy } from "lucide-react";

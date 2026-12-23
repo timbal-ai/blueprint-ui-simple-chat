@@ -66,7 +66,7 @@ const places: [string, number, number][] = [
 ];
 
 export const HARTFORD: RouteMapGeography = {
-  attribution: "Simulated trips & streets",
+  attribution: "Sample map",
   bounds: [-72.94, 41.48, -72.4, 42.08],
   land: [
     path([-6800, -8200], [200, -8200], [271, -393], [51, -278], [-116, -139], [-121, -68],

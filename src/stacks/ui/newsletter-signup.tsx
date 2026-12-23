@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Newsletter signup" of UI Stacks (uistacks.dev/components/newsletter-signup), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Check, Loader2 } from "lucide-react";

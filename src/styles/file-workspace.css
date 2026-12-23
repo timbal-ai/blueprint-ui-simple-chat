@@ -9,3 +9,38 @@
   box-shadow: 0 0 0 1px var(--brand);
   outline: none;
 }
+
+.file-wave .house-slider {
+  height: calc(var(--spacing) * 20);
+}
+.file-wave .house-slider::before {
+  display: none;
+}
+.file-wave .slider-interval {
+  top: 0;
+  height: 100%;
+  background: var(--brand-tint);
+  border-inline: 2px solid var(--brand);
+  border-radius: 0;
+}
+.file-wave .slider-handle {
+  top: 50%;
+  translate: 0 -50%;
+  height: calc(var(--spacing) * 7);
+}
+.file-wave .slider-handle::before {
+  inset: 0 calc(var(--spacing) * 2);
+  background: var(--brand);
+}
+.file-overlap {
+  background: repeating-linear-gradient(125deg, var(--ink) 0 1px, transparent 1px 5px), var(--warning-soft);
+}
+
+@media (width < 40rem) {
+  .file-workspace :is(.choice-segments, .choice-segments button, [data-action-face], button[aria-label]) {
+    min-height: calc(var(--spacing) * 11);
+  }
+  .file-workspace button[aria-label]:not(.choice-segments button) {
+    min-width: calc(var(--spacing) * 11);
+  }
+}

@@ -94,7 +94,7 @@ export default function MachinePage() {
   - **A section** is its title outside its card, at most one `description` line, its one act or its `fold` (chips while folded) at the right, and one body: `raised` for what is read or edited, `sunken` for a preview or a tray, `dashed` for what is empty, `none` for a list that only indexes the record. Rows in a card are `RecordRows`; an optional field is a `FieldAdder`, a label and its value one `ValueChip`. A section's title never repeats the page's or its parent's name.
   - **Order for the work.** On a request, lead with the facts it hinges on; after deciding, show the outcome. For an editor, keep the effect of an edit near what changes it. A record need not have history, figures or a checklist. Say its state once, unfilled; a filled badge marks only the exception.
   - **Full weight only for what matters now**: the trail, drafts, alternatives and explanations are a fold that says what it holds, a "Show more" or an «i» away; a check shows when it warns or fails. Before taking something off, say where it went.
-- **A message keeps its line breaks** in `customer-note`, `conversation-viewer` or `conversation-viewer`, never in a hand-made `whitespace-pre-wrap`.
+- **A message keeps its line breaks** in `customer-note`, `discussion` or `conversation-viewer`, never in a hand-made `whitespace-pre-wrap`.
 
 ## 4. A report
 

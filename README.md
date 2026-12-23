@@ -21,8 +21,8 @@ Spanish: set `locale: "es"` and e.g. `currency: "EUR"` in `src/app/config.ts`, t
 
 ## Licences
 
-Code: Apache-2.0, except `src/stacks/ui`: 73 components from the free, MIT-licensed set of
-UI Stacks (© Meya Lab Studio), with our changes; the notice is `src/stacks/LICENSE`. Inter: SIL Open Font License 1.1
+Code: Apache-2.0, except `src/stacks/ui`: 73 MIT components with our changes; keep their
+notice, `src/stacks/LICENSE`, in every copy. Inter: SIL Open Font License 1.1
 (`src/assets/fonts/inter/OFL.txt`). Check Nucleo's licence for `nucleo-ui-essential-outline-18`
 before distribution. Builds using MapLibre include `licenses/maplibre-gl.txt`; retain it
 along with any attribution required by your cartography.

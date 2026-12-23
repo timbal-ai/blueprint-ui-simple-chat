@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Badge" of UI Stacks (uistacks.dev/components/badge), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useSyncExternalStore } from "react";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -33,7 +33,7 @@ export interface BadgeProps extends ComponentProps<"span"> {
 
 const spring = { type: "spring", stiffness: 420, damping: 34 } as const;
 
-// Each tone is a set of variables built from the UI Stacks tokens. Text mixes the hue with --fg,
+// Each tone is a set of variables built from the base tokens. Text mixes the hue with --fg,
 // so it reads on the soft fill in light and dark.
 // The fill is the state's text-bearing fill (`--X-chip`) and the word on it, and the dot, its dark shade (`--X-chip-on`), from styles/palette.css; an outline badge writes its word in the shade that reads on the page.
 const hue = (name: string) =>

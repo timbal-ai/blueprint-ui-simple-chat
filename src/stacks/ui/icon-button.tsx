@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Icon button" of UI Stacks (uistacks.dev/components/icon-button), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useSyncExternalStore } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";

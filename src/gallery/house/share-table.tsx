@@ -6,6 +6,7 @@ const features = [
   { label: "Draft reply", amount: 46830, requests: 4200, hits: 1800 },
   { label: "Translate", amount: 27200, requests: 6700, hits: 4300 },
   { label: "Extract", amount: 31150, requests: 2800, hits: 850 },
+  { label: "Rewrite", amount: 14375, requests: 36040, hits: 13609 },
   { label: "Search", amount: 6540, requests: 1430, hits: 1050 },
 ];
 const models = [
@@ -21,7 +22,7 @@ const quotas = [
 export default function Sample() {
   const [view, set] = useState("features");
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-4">
+    <div className="mx-auto w-full max-w-none space-y-4">
       <SegmentedControl
         className="max-sm:h-13 max-sm:*:min-h-11"
         aria-label="Example"
@@ -33,7 +34,7 @@ export default function Sample() {
         ]}
       />
       {view === "features" ? (
-        <ShareTable label="Feature costs" category="Feature" expenses={features} />
+        <ShareTable label="Feature costs · December 1–21" category="Feature" expenses={features} />
       ) : (
         <>
           <QuotaSummary label="Monthly tokens" remaining={284} remainingLabel="messages left · resets in 2 h" quotas={quotas} />

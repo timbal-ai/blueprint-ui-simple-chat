@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Bell button" of UI Stacks (uistacks.dev/components/bell-button), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   useCallback,
   useEffect,

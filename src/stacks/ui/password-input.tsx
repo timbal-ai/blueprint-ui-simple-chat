@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Password input" of UI Stacks (uistacks.dev/components/password-input), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Eye, EyeOff, Lock, Minus } from "lucide-react";

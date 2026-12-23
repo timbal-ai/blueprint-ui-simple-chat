@@ -135,7 +135,7 @@ describe("stacks:find, the implementation shortlist for the chosen interaction",
   test("a formerly hidden interaction can outrank the nouns and the surrounding industry", () => {
     expect(presented("ofrecer plaza cancelada a la lista de espera")[0]).toBe("workshop-waitlist");
     expect(presented("ajustar aforo según disposición del aula y plazas disponibles")[0]).toBe("room-layout-capacity");
-    expect(presented("reparar solapamiento de subtítulos")[0]).toBe("recording-editor");
+    expect(presented("reparar solapamiento de subtítulos")[0]).toBe("caption-timing-repair");
   });
 
   test("a block and a house piece answer together, each ready to import", () => {

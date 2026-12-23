@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Number input" of UI Stacks (uistacks.dev/components/number-input), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { Minus, Plus } from "lucide-react";
@@ -200,7 +200,7 @@ export function NumberInput({
   const atMax = current >= max;
   const shown = draft ?? text;
   const tap = reduce || disabled ? undefined : { scale: 0.9 };
-  const btn = `grid ${s.btn} shrink-0 place-items-center rounded-full bg-surface text-fg shadow-[var(--shadow-btn-secondary)] dark:bg-raised relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--fg)_18%,transparent)] dark:after:opacity-100 transition-opacity disabled:cursor-not-allowed disabled:opacity-40 ${ring}`;
+  const btn = `grid ${s.btn} shrink-0 place-items-center rounded-full bg-surface dark:bg-[color-mix(in_oklab,var(--fg)_16%,var(--surface))] text-fg shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_1px_2px_rgb(0_0_0/0.06),0_2px_4px_rgb(0_0_0/0.04)] transition-opacity dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.4)] disabled:cursor-not-allowed disabled:opacity-40 ${ring}`;
   const edge = invalid ? "shadow-[0_0_0_1px_var(--danger)]" : "shadow-[var(--shadow-control)]";
   const focus = `has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-[var(--bg)] ${
     invalid ? "has-[input:focus-visible]:ring-[var(--danger)]" : "has-[input:focus-visible]:ring-[var(--select)]"
@@ -286,9 +286,11 @@ export function NumberInput({
             input.current?.focus();
           }
         }}
-        className={`flex w-full items-center gap-1 form-field bg-surface transition-[background-color,box-shadow] duration-150 ${s.box} ${edge} ${focus} ${
-          disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:not-focus-within:bg-field-hover"
-        }`}
+        // − value + is a counter, not a text field: the same track and round buttons as QuantityStepper.
+        data-counter={variant === "split" || undefined}
+        className={`flex w-full items-center gap-1 transition-[background-color,box-shadow] duration-150 ${s.box} ${variant === "split" ? "" : focus} ${
+          variant === "split" ? `bg-muted has-[input:focus-visible]:shadow-[0_0_0_1px_var(--select)] ${invalid ? edge : ""}` : `form-field bg-surface ${edge}`
+        } ${disabled ? "cursor-not-allowed opacity-50" : variant === "split" ? "cursor-text" : "cursor-text hover:not-focus-within:bg-field-hover"}`}
       >
         {variant === "split" ? (
           <>

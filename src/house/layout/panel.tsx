@@ -1,3 +1,4 @@
+import { BlockHeader } from "@/house/layout/block-header";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
  */
 export function Panel({
   title,
+  blockTitle,
   hint,
   href,
   aside,
@@ -29,6 +31,7 @@ export function Panel({
   bodyClassName,
 }: {
   title: ReactNode;
+  blockTitle?: boolean;
   /** How the numbers are computed, or what the block is for. Behind the «i». */
   hint?: ReactNode;
   /** The screen the block is a summary of: the title becomes its link. */
@@ -42,7 +45,7 @@ export function Panel({
   className?: string;
   bodyClassName?: string;
 }) {
-  const head = (
+  const head = blockTitle ? <BlockHeader title={title} /> : (
     <div className="flex min-w-0 items-center gap-1">
       <h2 className="text-heading font-semibold text-balance wrap-anywhere text-ink">{title}</h2>
       {href ? <ChevronRight aria-hidden className="size-3.5 shrink-0 text-icon-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" /> : null}

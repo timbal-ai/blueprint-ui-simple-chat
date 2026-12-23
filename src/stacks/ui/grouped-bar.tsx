@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Grouped bar" of UI Stacks (uistacks.dev/components/grouped-bar), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type Ref } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 

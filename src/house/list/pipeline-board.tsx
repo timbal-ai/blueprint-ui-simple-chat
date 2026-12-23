@@ -6,6 +6,7 @@ import { safeHref } from "@/lib/safe-url";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/stacks/ui/avatar";
 import { BoardHeading } from "./board-heading";
+import { KanbanBoard, type KanbanBoardProps, type KanbanCard } from "./kanban-board";
 import { groupBoard, type PipelineItem, type PipelineStage } from "./board-model";
 
 export type { PipelineItem, PipelineStage } from "./board-model";
@@ -19,6 +20,10 @@ export interface PipelineBoardProps<T extends PipelineItem = PipelineItem> {
   items: readonly T[];
   itemHref?: (item: T) => string;
   onNavigate?: MouseEventHandler<HTMLAnchorElement>;
+  /** Editable pipelines share the sortable board and its keyboard movement. */
+  editing?: Pick<KanbanBoardProps, "onAdd" | "onCardsChange" | "onSelectedChange" | "columnWidth"> & {
+    card: (item: T) => Omit<KanbanCard, "id" | "column">;
+  };
 }
 
 function ItemContent({ item }: { item: PipelineItem }) {
@@ -47,8 +52,15 @@ function ItemContent({ item }: { item: PipelineItem }) {
 
 export function PipelineBoard<T extends PipelineItem>({
   label = words.boards.pipeline, className, unit = words.boards.unit, emptyText = words.boards.empty,
-  stages, items, itemHref, onNavigate,
+  stages, items, itemHref, onNavigate, editing,
 }: PipelineBoardProps<T>) {
+  if (editing) {
+    const { card, ...actions } = editing;
+    return <KanbanBoard {...actions} compactFacts addInHeader fill className={className} aria-label={label}
+      columns={stages.map((stage, i) => ({ ...stage, title: stage.label,
+        status: i === stages.length - 1 ? "done" : i === 0 ? "todo" : "in-progress" }))}
+      cards={items.map((item) => ({ ...card(item), id: item.id, column: item.stage }))} />;
+  }
   const groups = groupBoard(items, (item) => item.stage);
   return (
     <SideScroll role="region" aria-label={label} className={cn("pipeline-board flex items-start gap-3", className)}>

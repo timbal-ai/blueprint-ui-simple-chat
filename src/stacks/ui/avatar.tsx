@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Avatar" of UI Stacks (uistacks.dev/components/avatar), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { User } from "lucide-react";

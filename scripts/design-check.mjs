@@ -454,7 +454,7 @@ for (const [shape, routes] of repeatedStructures(mounted, screens)) {
 // A record's own page is the page whose header has `back` (R5). It is read with the files beside it that it imports.
 const RECORD_PAGE = "@/house/record/record-page";
 /** The type a page's own markup may take (R9); the house's table keeps `text-table` for itself. */
-const TYPE_SCALE = "text-xs, text-body, text-sm, text-heading, text-2xl (the title is `PageTitle`'s, never written by a page)";
+const TYPE_SCALE = "text-xs, text-body, text-sm, text-heading, text-title, text-figure, text-2xl, text-display (the page's title is `PageTitle`'s, never written by a page)";
 const OFF_SCALE = /\btext-(?:base|lg|xl|3xl|[4-9]xl)\b|\btext-\(length:/;
 const besideOf = (path, code) =>
   [...code.matchAll(/from\s+"\.\/([\w./-]+)"/g)]

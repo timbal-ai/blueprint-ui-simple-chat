@@ -7,6 +7,7 @@ import { tableEs } from "./table";
 import { conversationEs } from "./conversation";
 import { singleDateEs } from "./single-date";
 import { blocksEs } from "./blocks";
+import { peopleEs } from "./work/people";
 import { stockEs } from "./work/stock";
 import { moneyEs } from "./work/money";
 import { assistantEs } from "./work/assistant";
@@ -35,7 +36,7 @@ export const es: Words = {
   ...readyEs,
   singleDate: singleDateEs,
   blocks: blocksEs,
-  work: { stock: stockEs, money: moneyEs, assistant: assistantEs, usage: usageEs, reliability: reliabilityEs, delivery: deliveryEs, access: accessEs, planning: planningEs, files: filesEs, charts: chartsEs },
+  work: { people: peopleEs, stock: stockEs, money: moneyEs, assistant: assistantEs, usage: usageEs, reliability: reliabilityEs, delivery: deliveryEs, access: accessEs, planning: planningEs, files: filesEs, charts: chartsEs },
   parts: { datagrid: datagridEs, fields: fieldsEs, choice: choiceEs, moving: movingEs, windows: windowsEs, commerce: commerceEs, talk: talkEs },
   boards: boardsEs,
   indicators: indicatorsEs,

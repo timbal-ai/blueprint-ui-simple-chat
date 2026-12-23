@@ -31,6 +31,8 @@ export interface ResourceTimelineProps<T extends TimelineItem = TimelineItem> {
   /** or a choice on this page. */
   selectedId?: string | null;
   onSelect?: (item: T) => void;
+  /** Relabel equal-width columns as slots and outline a shared selection. */
+  axis?: { labels: readonly string[]; selection?: { index: number; length: number } };
   className?: string;
 }
 
@@ -44,7 +46,7 @@ export interface ResourceTimelineProps<T extends TimelineItem = TimelineItem> {
  * `useCalendarKeys`. The arrows go from bar to bar, up and down to the nearest.
  */
 export function ResourceTimeline<T extends TimelineItem>({
-  label, rowsLabel, rows, items, states, from, days, now, itemHref, onNavigate, selectedId, onSelect, className,
+  label, rowsLabel, rows, items, states, from, days, now, itemHref, onNavigate, selectedId, onSelect, className, axis,
 }: ResourceTimelineProps<T>) {
   const root = useRef<HTMLElement>(null);
   const columns = Array.from({ length: days }, (_, index) => addDays(from, index));
@@ -78,7 +80,7 @@ export function ResourceTimeline<T extends TimelineItem>({
       <div aria-hidden className="timeline-row timeline-head">
         <div className="timeline-name text-xs text-ink-secondary">{rowsLabel}</div>
         <div className="timeline-track">
-          {columns.map((date, index) => (
+          {columns.map((date, index) => axis ? <span key={date} className="timeline-day">{axis.labels[index]}</span> : (
             <span key={date} data-today={date === today || undefined} className="timeline-day">
               <span>{index === 0 || date.endsWith("-01") ? monthWord(date) : weekday(date).slice(0, 2)}</span>
               <span className="timeline-number">{num(Number(date.slice(8)))}</span>
@@ -88,8 +90,9 @@ export function ResourceTimeline<T extends TimelineItem>({
       </div>
       <ul className="relative">
         <li aria-hidden className="timeline-ground">
-          <div className="timeline-track">
-            {columns.map((date) => <span key={date} data-weekend={[0, 6].includes(calendarDay(date).getUTCDay()) || undefined} />)}
+          <div className="timeline-track relative">
+            {columns.map((date) => <span key={date} data-weekend={!axis && [0, 6].includes(calendarDay(date).getUTCDay()) || undefined} />)}
+            {axis?.selection && <i className="pointer-events-none absolute inset-y-0 z-1 rounded-lg border border-brand bg-brand-tint/30" style={{left:`${100*axis.selection.index/days}%`,width:`${100*axis.selection.length/days}%`}}/>}
           </div>
           {line === null ? null : <div className="timeline-now-room"><i className="timeline-now" style={{ left: `${line * 100}%` }} /></div>}
         </li>
@@ -102,7 +105,7 @@ export function ResourceTimeline<T extends TimelineItem>({
             <ul data-timeline-track="" aria-label={row.label} className="timeline-track timeline-bars">
               {placed.get(row.id)!.map((place) => (
                 <li key={place.item.id} style={{ gridColumn: `${place.column + 1} / span ${place.span}`, gridRow: place.lane + 1 }}>
-                  <Bar place={place} state={states[place.item.state]} today={today} href={itemHref?.(place.item)} onNavigate={onNavigate} picked={place.item.id === selectedId} onSelect={onSelect && (() => onSelect(place.item))} />
+                  <Bar place={place} axis={axis?.labels} state={states[place.item.state]} today={today} href={itemHref?.(place.item)} onNavigate={onNavigate} picked={place.item.id === selectedId} onSelect={onSelect && (() => onSelect(place.item))} />
                 </li>
               ))}
             </ul>
@@ -125,7 +128,8 @@ export function ResourceTimeline<T extends TimelineItem>({
 
 const hueOf = (state?: TimelineState) => (state?.hue ? ({ "--timeline-hue": state.hue } as CSSProperties) : undefined);
 
-function Bar({ place, state, today, href, onNavigate, picked, onSelect }: {
+function Bar({ place, state, today, href, onNavigate, picked, onSelect, axis }: {
+  axis?: readonly string[];
   place: PlacedItem;
   state?: TimelineState;
   today: string;
@@ -135,7 +139,7 @@ function Bar({ place, state, today, href, onNavigate, picked, onSelect }: {
   onSelect?: () => void;
 }) {
   const { item } = place;
-  const when = formatPeriod({ from: item.start, to: item.end }, today);
+  const when = axis ? axis[place.column] : formatPeriod({ from: item.start, to: item.end }, today);
   const shared = {
     "data-timeline-bar": "",
     "data-look": state?.look ?? "soft",
@@ -148,7 +152,7 @@ function Bar({ place, state, today, href, onNavigate, picked, onSelect }: {
   const face = (
     <>
       <span className="timeline-label" style={{ "--timeline-reach": 1 + place.room / place.span } as CSSProperties}>{item.label}</span>
-      {item.meta && place.span > 3 ? <span className="timeline-meta truncate">{item.meta}</span> : null}
+      {item.meta && (axis || place.span > 3) ? <span className="timeline-meta truncate">{item.meta}</span> : null}
     </>
   );
   const safeLink = safeHref(href);

@@ -15,25 +15,25 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## People (HR)
 
-- Look up contact details: search people in `TablePanel` and open the person's route. Trace reporting lines instead: `org-chart`. A team capability gap may lead directly to assigning training (`cover-grid` by certificate).
-- For coverage by day `CoverGrid` fits. Balancing hours before publication (`cover-grid`), selecting eligible relief (`cover-grid`) and accepting responsibility for checks (`handoff-readback`) need different evidence and controls.
+- Look up contact details: search people in `TablePanel` and open the person's route. Trace reporting lines instead: `org-chart`, `org-directory`. A team capability gap may lead directly to assigning training (`cover-grid` by certificate).
+- For coverage by day `CoverGrid` fits. Balancing hours before publication (`shift-planner`), selecting eligible relief (`substitute-coverage`) and accepting responsibility for checks (`handoff-readback`) need different evidence and controls.
 - Check a payslip: `PayStatement`. Close the run: align the cutoff, unresolved inputs and their impact on the debit. If a signature blocks a start, find who hasn't signed which revision (`document-list`), not every document.
 - Compare candidates' assessments before moving a stage (`pipeline-board`); rearrange an interview loop against each participant's availability (`interview-loop-builder`).
 
 ## Finance (invoices, expenses, cash)
 
-- For bulk reminders use `TablePanel` with ageing and selection; open individual invoices on their routes. `table-panel`. For reimbursement pair each line with the policy and recalculate the split (`receipt-policy-review`). Slide to send, approve money or pay.
+- For bulk reminders use `TablePanel` with ageing and selection; open individual invoices on their routes. `invoices-workspace`. For reimbursement pair each line with the policy and recalculate the split (`receipt-policy-review`). Slide to send, approve money or pay.
 - On that record, use `SheetFacts` for dates and `SheetLines` for itemised amounts inside a `RecordSection`. Show the supplied total once, in `total.value` (use the figure size for the one amount that matters). Do not promote dates to peer `SheetFigures`, join amounts into prose or infer a missing total from partial lines. `AmountBreakdown` calculates a draft from additive minor units instead.
 - Judge affordability against remaining budget (`budget-pace`); match received quantities against the order and invoice (`purchase-order-match`); distribute a transfer across open balances (`payment-allocation`). Only independent requests are a straightforward `DecisionQueue`.
 - Comparing actuals across periods may need `ReportView` (`report-view`). Testing a proposed cost instead needs an adjustable assumption and a visible change in runway (`cash-runway-scenario`).
 
 ## Sales (CRM)
 
-- For stage movement compare deal totals (`pipeline-board`). For follow-up, bring the next close and last customer exchange together (`table-panel`, `record-page`). For handoffs, trace mentions to accounts (`activity-timeline`).
+- For stage movement compare deal totals (`pipeline-board`, `deal-pipeline-board`). For follow-up, bring the next close and last customer exchange together (`deals-closing-soon`, `contact-record`). For handoffs, trace mentions to accounts (`activity-timeline`).
 
 ## Help desk (support)
 
-- If a response target drives work, rank by remaining time (`kanban-board`). For checking replies, pair the draft with the reason and the customer context on the ticket route (`support-inbox`). After sending, show who must act next.
+- If a response target drives work, rank by remaining time (`grouped-list`). For checking replies, pair the draft with the reason and the customer context on the ticket route (`support-inbox`). After sending, show who must act next.
 
 ## Call centre
 
@@ -41,7 +41,7 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## Bookings (studios, rooms, classes)
 
-- A timetable can be the entire job: `team-calendar` for a week of appointments, `ResourceTimeline` with `CalendarBar` for spans by resource. For a joint hold, expose conflicts across selected assets and find a common window (`resource-timeline`).
+- A timetable can be the entire job: `team-calendar` for a week of appointments, `ResourceTimeline` with `CalendarBar` for spans by resource. For a joint hold, expose conflicts across selected assets and find a common window (`equipment-booking-board`).
 - If physical fit decides, change the layout against headcount (`room-layout-capacity`). If arrival decides, match a person to a usable place (`room-layout-capacity`). If a cancellation decides, preserve offer order and advance on a reply (`workshop-waitlist`).
 
 ## Clinic
@@ -50,7 +50,7 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## Rental and fleet (units hired out)
 
-- For dispatch compare availability with the promised return (`ResourceTimeline`, `resource-timeline`). Contrast planned work by stage (`kanban-board`) with checking one vehicle (`checklist`). To locate vehicles and routes use `RouteMap`; regional context alone can be `DottedMap`.
+- For dispatch compare availability with the promised return (`ResourceTimeline`, `equipment-booking-board`). Contrast planned work by stage (`project-hub`) with checking one vehicle (`checklist`). To locate vehicles and routes use `RouteMap`; regional context alone can be `DottedMap`.
 
 ## Field service (dispatch and visits)
 
@@ -58,7 +58,7 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## Projects and work
 
-- Pull work by stage (`kanban-board`), trace the impact of a delay along dependencies (`project-timeline`) or weigh reassignment against both workloads and a qualification (`capacity-tradeoff`).
+- Pull work by stage (`kanban-board`, `project-hub`), trace the impact of a delay along dependencies (`project-timeline`) or weigh reassignment against both workloads and a qualification (`capacity-tradeoff`).
 
 ## Agent operations
 
@@ -75,7 +75,7 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## Wholesale and distribution
 
-- To promise delivery, vary order time across a cutoff (`delivery-promise-cutoff`). To book a pickup, check that the carrier and dock have a common slot (`resource-timeline`).
+- To promise delivery, vary order time across a cutoff (`delivery-promise-cutoff`). To book a pickup, check that the carrier and dock have a common slot (`equipment-booking-board`).
 - To pick, map stops to bins and log short counts (`warehouse-pick-path`). To pack, move contents between parcels against weight limits (`parcel-packing-bench`). To allocate scarce units, preview the effect of changing priority on other orders (`stock-allocation`).
 
 ## Commerce and inventory
@@ -91,7 +91,7 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 ## Admin (members, roles, audit, billing)
 
 - `/settings` is the page this repo ships (`src/pages/settings`); never a second one.
-- Compare permission scope and duration to grants about to expire (`permission-matrix`), or inspect who changed what after the fact (`activity-timeline`). Sign-in and the platform subscription stay with the platform.
+- Compare permission scope and duration to grants about to expire (`permission-matrix`), or inspect who changed what after the fact (`audit-log`). Sign-in and the platform subscription stay with the platform.
 
 ## Assistant products
 

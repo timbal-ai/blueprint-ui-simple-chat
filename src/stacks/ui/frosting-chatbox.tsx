@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Frost UI" of UI Stacks (uistacks.dev/components/frosting-chatbox), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   type CSSProperties,
   type ComponentProps,

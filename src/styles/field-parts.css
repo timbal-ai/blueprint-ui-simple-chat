@@ -19,3 +19,6 @@
   .field-parts :is(button, [role="radio"]) { min-height: 2.75rem; min-width: 2.75rem; }
   .field-parts .choice-segments { height: auto; }
 }
+/* A counter's round buttons stand over their track, in the light and in the dark. */
+.stepper-key { background: var(--card); }
+.dark .stepper-key { background: color-mix(in oklab, var(--ink) 16%, var(--card)); }

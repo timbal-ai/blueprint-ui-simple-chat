@@ -28,6 +28,15 @@ export interface SlotPickerProps {
 
 const CHOICE = "outline-none transition-colors duration-(--duration-quick) focus-visible:shadow-(--shadow-focus) disabled:pointer-events-none disabled:text-ink-disabled";
 
+export function SlotTimes({day,chosen,busy,onPick,format=time,className}:{
+  day:SlotDay;chosen?:string;busy?:boolean;onPick:(instant:string)=>void;format?:(instant:string)=>string;className?:string
+}){
+ return <div role="group" aria-label={longDay(day.date)} className={cn("grid grid-cols-3 gap-2 @md:grid-cols-5",className)}>
+ {day.slots.map(start=><button key={start} type="button" aria-pressed={start===chosen} disabled={busy} onClick={()=>onPick(start)}
+ className={cn(CHOICE,"min-h-9 rounded-full text-body tabular-nums inset-ring max-sm:min-h-11 pointer-coarse:min-h-11",start===chosen?"bg-brand-tint text-ink inset-ring-brand":"bg-card text-ink inset-ring-hairline hover:bg-fill-hover")}>{format(start)}</button>)}
+ </div>
+}
+
 /**
  * Pick a day and an hour that are really free: the days in a row, with how
  * many hours each has left, and the hours of the one picked. It opens on the
@@ -76,20 +85,7 @@ export function SlotPicker({ label, days, duration, onBook, bookLabel = words.bl
         })}
       </div>
       {shown ? (
-        <div role="group" aria-label={longDay(shown.date)} className="grid grid-cols-3 gap-2 @md:grid-cols-5">
-          {shown.slots.map((start) => (
-            <button
-              key={start}
-              type="button"
-              aria-pressed={start === chosen}
-              disabled={busy}
-              onClick={() => setSlot(start)}
-              className={cn(CHOICE, "min-h-9 rounded-full text-body tabular-nums inset-ring pointer-coarse:min-h-11", start === chosen ? "bg-brand-tint text-ink inset-ring-brand" : "text-ink inset-ring-hairline hover:bg-fill-hover")}
-            >
-              {time(start)}
-            </button>
-          ))}
-        </div>
+        <SlotTimes day={shown} chosen={chosen} busy={busy} onPick={setSlot}/>
       ) : (
         <p className="text-body text-ink-secondary">{words.blocks.slots.none}</p>
       )}

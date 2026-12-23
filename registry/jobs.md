@@ -6,7 +6,7 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 
 | Job | Take | Not when |
 |---|---|---|
-| Find, look up and filter records (invoices, customers, orders) by name or state in a long list | `TablePanel` `useTableAddress` | a short set read for context: `kanban-board` |
+| Find, look up and filter records (invoices, customers, orders) by name or state in a long list | `TablePanel` `useTableAddress` | a short set read for context: `grouped-list` |
 | Work through rows in bulk (archive, send, assign) | `TablePanel` (selection) `ConfirmDialog` | each row needs its own reading first: `decision-queue` |
 | Keep a list's filters in a link | `useTableAddress` `TablePanel` | the filters are private to one person's session |
 | Read one record and act on it | `RecordPage` on its own route; lead with what changes the decision | a comparison needs several records: compare first, link to each |
@@ -23,11 +23,11 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 | Clear what waits for me | `decision-queue` | the items need comparing side by side: `TablePanel` with `waiting` |
 | Approve or deny a request | `approval-request` `ConfirmDialog` | it moves money or cannot be undone: `ConfirmButton` |
 | Decide independent requests one at a time | `DecisionQueue` (oldest first) | items draw on one limit: show the effect of each on the rest |
-| Approve purchase requests against remaining budget | `decision-queue` `DecisionQueue` `budget-pace` | checking delivery, not affordability: `purchase-order-match` |
+| Approve purchase requests against remaining budget | `approvals-inbox` `DecisionQueue` `budget-pace` | checking delivery, not affordability: `purchase-order-match` |
 | Review an expense receipt line by line | `receipt-policy-review` | a single yes or no suffices: `DecisionQueue` |
 | Sign off in order (several approvers) | `document-review` | one approver: `approval-request` |
 | See how long each item has waited | `Elapsed` `TablePanel` | the wait is days, not minutes: a date column with `ago` |
-| Triage an inbox of tickets | `support-inbox` `conversation-viewer` on the ticket route | an agent drafts the replies: the copilot with `useCopilot` |
+| Triage an inbox of tickets | `support-inbox` `discussion` on the ticket route | an agent drafts the replies: the copilot with `useCopilot` |
 | Pay, send or delete for good | `ConfirmDialog` | the act can be undone: a `Button` and a `toast` with Undo |
 
 ## Figures and reports
@@ -51,10 +51,10 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 | Job | Take | Not when |
 |---|---|---|
 | See the week and what is booked | `team-calendar` `StateTile` | the rows are people or rooms: `CalendarBar` `ResourceTimeline` |
-| Read a weekly timetable of room bookings | `ResourceTimeline` `CalendarBar` | two resources must be free together: `resource-timeline` |
+| Read a weekly timetable of room bookings | `ResourceTimeline` `CalendarBar` | two resources must be free together: `equipment-booking-board` |
 | See who is away and when | `CalendarBar` `ResourceTimeline` | single days only: `month-calendar` |
-| Check who covers each shift, post or unit day by day | `CoverGrid` `CalendarBar` | balancing hours to publish: `cover-grid`; one post at a time: `cover-grid` |
-| Accept a shift handoff with critical notes | `handoff-readback` | filling a vacancy rather than accepting responsibility: `cover-grid` |
+| Check who covers each shift, post or unit day by day | `CoverGrid` `CalendarBar` | balancing hours to publish: `shift-planner`; one post at a time: `substitute-coverage` |
+| Accept a shift handoff with critical notes | `handoff-readback` | filling a vacancy rather than accepting responsibility: `substitute-coverage` |
 | Locate vehicles, sites and stops | `RouteMap` | operations centre with layers, alerts and replay: `OperationsMap`; regional overview: `DottedMap`; one address: `route-map` |
 | See everyone's certificates or a timesheet at once | `CoverGrid` (a column per kind or per day) | one person's: `DocumentList` |
 | Book the next free slot | `slot-picker` `team-calendar` | someone already has priority: `workshop-waitlist` |
@@ -73,11 +73,11 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 | Pick orders along a warehouse route | `warehouse-pick-path` | constrained by parcel weight instead of location: `parcel-packing-bench` |
 | Pack an order into boxes or parcels under a weight limit | `parcel-packing-bench` | the walk to collect it comes first: `warehouse-pick-path` |
 | Reorder stock before it runs out | `usage-forecast` | deciding who gets today's scarce stock: `stock-allocation` |
-| Move tasks along | `kanban-board` | a dense team reads lines: `kanban-board` |
-| See a task's subtasks and talk | `checklist` `conversation-viewer` | — |
+| Move tasks along | `kanban-board` | a dense team reads lines: `grouped-list` |
+| See a task's subtasks and talk | `checklist` `discussion` | — |
 | Watch agents work and unblock them | `agents-overview` `decision-queue` | one run in detail: `run-trace` |
 | Read one agent run | `run-trace` | a known plan as each step reports progress: `AgentSteps` |
-| Check whether services are up | `health-strip` `uptime-strips` | an incident to work: `kanban-board` with `timeline` |
+| Check whether services are up | `health-strip` `uptime-strips` | an incident to work: `grouped-list` with `timeline` |
 
 ## Money and documents
 
@@ -85,7 +85,7 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 |---|---|---|
 | Pick or create a client while filling in a form | `PickOrCreate` | just choosing from a few values: `select` |
 | Calculate a quote with taxes, discounts and pending charges | `AmountBreakdown` | a single period's pay: `PayStatement` |
-| Chase unpaid invoices | `TablePanel` `useTableAddress` `amount-input` | a few recurring bills: `document-list` |
+| Chase unpaid invoices | `TablePanel` `useTableAddress` `amount-input` | a few recurring bills: `billing-history` |
 | Allocate a payment across invoices | `PaymentAllocation` | goods received decide what is payable: `purchase-order-match` |
 | Write an invoice's lines | `invoice-editor` | — |
 | Track spend against a budget | `budget-pace` `spend-controls` | — |

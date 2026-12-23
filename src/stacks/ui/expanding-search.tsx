@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Expanding search" of UI Stacks (uistacks.dev/components/expanding-search), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   useEffect,
   useId,

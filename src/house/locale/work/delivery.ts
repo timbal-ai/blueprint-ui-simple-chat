@@ -1,5 +1,10 @@
 /** The words of `src/house/delivery`: one key per piece, the same shape in both languages. */
 export const deliveryEn = {
+  payloadView: { search: "Search request fields", source: "Show original JSON" },
+  report: { all: "Show all", less: "Show fewer", review: "Review", events: "Events", issue: "Problem", team: "Owner", rate: "Flake rate", last: "Last failure", test: "Test", since: "Since", failed: "Failures" },
+  hook: { sending:"Sending…", copied:"Copied", policy: "Retry schedule", next: "Next retry", manual: "Manual", auto: "Automatic", payload: "Original request", destination: "Destination", timeout: "Timeout", history: "Attempts", remaining: "Remaining", last: "Final attempt", copy: "Copy", retry: "Resend the original request now" },
+  rules: { title: "Required conditions", accounts: "Account preview", seats: "seats", save: "Apply rules", saved: "Rules applied", and: "and", disabled: "Ignored" },
+  notes: { source: "Merged work", visible: "Public entries", hidden: "Excluded", sections: "Sections", reset: "Reset choices", hint: "Exclude internal changes. Empty sections stay out of the file." },
   gate: { ready: "Ready", hold: "On hold", minimum: "Minimum", maximum: "Maximum", none: "No checks available" },
   usage: { used: "Used", forecast: "Projected", alert: "Alert at", reached: "Alert reached", risk: "Above target at this pace", hint: "Projection uses the daily average so far." },
   log: { done: "Completed", failed: "Failed", reversed: "Rolled back", empty: "No activity" },
@@ -13,6 +18,11 @@ export const deliveryEn = {
 };
 
 export const deliveryEs: typeof deliveryEn = {
+  payloadView: { search: "Buscar campos de la solicitud", source: "Mostrar JSON original" },
+  report: { all: "Ver todo", less: "Ver menos", review: "Revisar", events: "Eventos", issue: "Problema", team: "Responsable", rate: "Inestabilidad", last: "Último fallo", test: "Prueba", since: "Desde", failed: "Fallos" },
+  hook: { sending:"Enviando…", copied:"Copiado", policy: "Plan de reintentos", next: "Próximo intento", manual: "Manual", auto: "Automático", payload: "Solicitud original", destination: "Destino", timeout: "Tiempo límite", history: "Intentos", remaining: "Restantes", last: "Último intento", copy: "Copiar", retry: "Reenviar ahora la solicitud original" },
+  rules: { title: "Condiciones obligatorias", accounts: "Vista previa de cuentas", seats: "plazas", save: "Aplicar reglas", saved: "Reglas aplicadas", and: "y", disabled: "Inactiva" },
+  notes: { source: "Cambios integrados", visible: "Entradas públicas", hidden: "Excluidos", sections: "Secciones", reset: "Restablecer", hint: "Excluye los cambios internos. Las secciones vacías se omiten del archivo." },
   gate: { ready: "Listo", hold: "En espera", minimum: "Mínimo", maximum: "Máximo", none: "Sin comprobaciones" },
   usage: { used: "Consumo", forecast: "Previsión", alert: "Alerta en", reached: "Umbral alcanzado", risk: "A este ritmo se superará el umbral", hint: "La previsión usa la media diaria hasta hoy." },
   log: { done: "Completado", failed: "Fallido", reversed: "Revertido", empty: "Sin actividad" },

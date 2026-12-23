@@ -1,9 +1,19 @@
 import { clock } from "@/house/format";
 
 /** All recording positions are integral milliseconds, exclusive at the right edge. */
-export interface Span { start: number; end: number }
-export interface Cue extends Span { text: string }
-export interface Chapter { start: number; title: string }
+export interface Span {
+  start: number;
+  end: number;
+}
+export interface Cue extends Span {
+  text: string;
+  speaker?: string;
+  number?: number;
+}
+export interface Chapter {
+  start: number;
+  title: string;
+}
 
 export function timestamp(ms: number) {
   return clock(ms) + (ms % 1000 ? `.${String(ms % 1000).padStart(3, "0")}` : "");
@@ -11,7 +21,11 @@ export function timestamp(ms: number) {
 
 export function parseTime(input: string) {
   const parts = input.trim().replace(",", ".").split(":");
-  if (parts.length > 3 || !parts.every((p, i) => (i === parts.length - 1 ? /^\d+(\.\d{1,3})?$/ : /^\d+$/).test(p) && (!i || Number(p) < 60))) return NaN;
+  if (
+    parts.length > 3 ||
+    !parts.every((p, i) => (i === parts.length - 1 ? /^\d+(\.\d{1,3})?$/ : /^\d+$/).test(p) && (!i || Number(p) < 60))
+  )
+    return NaN;
   return Math.round(parts.reduce((sum, part) => sum * 60 + Number(part), 0) * 1000);
 }
 
@@ -29,6 +43,9 @@ export function chapterSpans(marks: readonly Chapter[], duration: number) {
 }
 
 export function firstSentence(lines: readonly Cue[], range: Span) {
-  const text = lines.filter(line => overlap(line, range) > 0).map(line => line.text.trim()).join(" ");
+  const text = lines
+    .filter((line) => overlap(line, range) > 0)
+    .map((line) => line.text.trim())
+    .join(" ");
   return text.match(/^[^.!?]*[.!?]/)?.[0] ?? text;
 }

@@ -38,7 +38,7 @@ describe("portal", () => {
 
 test("only a masked suffix is rendered after key issuance", () => {
   const html = renderToStaticMarkup(<ApiKeys keys={[{ id: "a", label: "Nightly", lastFour: "longsuffix", requests: 0 }]} onCreate={() => "never-render"} onRevoke={noop} />);
-  expect(html).toContain("•••• ffix");
+  expect(html).toContain("••••ffix");
   expect(html).not.toContain("longsuffix");
   expect(html).not.toContain("never-render");
 });

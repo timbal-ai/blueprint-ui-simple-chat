@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Donut chart" of UI Stacks (uistacks.dev/components/donut-chart), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { animate, motion, useInView, useReducedMotion } from "motion/react";
 

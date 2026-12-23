@@ -2,6 +2,7 @@ import { toast } from "@/house/controls/toast";
 import { words } from "@/house/locale";
 
 export interface SeatRequest {
+  joined?: string;
   id: string;
   label: string;
   state: "waiting" | "pending" | "accepted" | "declined";
@@ -14,6 +15,7 @@ export function nextOffer(capacity: number, enrolled: number, requests: readonly
 }
 
 export interface Counter {
+  agent?: string;
   id: string;
   label: string;
   ticket?: string;
@@ -38,6 +40,8 @@ export async function confirmWrite(send: () => void | Promise<void>) {
 }
 
 export interface Seating {
+  detail?: string;
+  desks?: boolean;
   id: string;
   label: string;
   /** Seats per row, front to back. */

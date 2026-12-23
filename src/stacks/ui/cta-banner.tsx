@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "CTA banner" of UI Stacks (uistacks.dev/components/cta-banner), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useId, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { ArrowRight } from "lucide-react";

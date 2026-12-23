@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Waitlist form" of UI Stacks (uistacks.dev/components/waitlist-form), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { Check, Copy, Loader2 } from "lucide-react";
@@ -22,7 +22,7 @@ export interface WaitlistFormProps {
   /** Called with the address once it passes the format check. The button waits on whatever promise this returns:
    *  resolve with a position and link from your backend, or reject to show its message. Without it the form waits a moment. */
   onJoin?: (email: string) => Promise<WaitlistResult | void> | WaitlistResult | void;
-  /** The base of the share link. Default "https://uistacks.dev/waitlist". */
+  /** The base of the share link. Default: this app's own `/waitlist`. */
   shareUrl?: string;
   /** The line under the place number. */
   joinedNote?: ReactNode;
@@ -110,7 +110,7 @@ export function WaitlistForm({
   count = 1283,
   people = ["Maya Collins", "Ethan Brooks", "Ava Thompson"],
   onJoin,
-  shareUrl = "https://uistacks.dev/waitlist",
+  shareUrl = `${window.location.origin}/waitlist`,
   joinedNote = "Every friend who joins with your link moves you up five places.",
   defaultStatus = "idle",
   defaultEmail = "",

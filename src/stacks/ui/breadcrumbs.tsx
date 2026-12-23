@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Breadcrumbs" of UI Stacks (uistacks.dev/components/breadcrumbs), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronRight, Ellipsis } from "lucide-react";

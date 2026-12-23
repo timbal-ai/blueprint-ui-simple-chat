@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Sticky signup" of UI Stacks (uistacks.dev/components/sticky-signup), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "motion/react";
 import { Check, Loader2, X } from "lucide-react";

@@ -3,7 +3,11 @@ import { toast } from "@/house/controls/toast";
 import { words } from "@/house/locale";
 
 export type Write<T> = (value: T) => void | Promise<void>;
-export interface FilePiece { label: string; className?: string }
+export interface FilePiece {
+  label: string;
+  subtitle?: string;
+  className?: string;
+}
 
 /** Serialize writes, including Undo. Only commit the local draft after acknowledgement. */
 export function useFileAction() {

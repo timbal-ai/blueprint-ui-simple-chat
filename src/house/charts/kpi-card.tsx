@@ -1,25 +1,31 @@
 import { useId, useState } from "react";
 import { hasValue, nearestIndex, runsOf } from "@/house/figures/trend-math";
 import { words } from "@/house/locale";
-import { ChartCard } from "./chart-card";
+import { ChartCard, type ChartChange } from "./chart-card";
 import { ChartWash } from "./chart-fill";
 import { chartColor, chartScale, linePaths } from "./chart-math";
 import { metricReading, type Metric } from "./kpi-card-model";
 import { Plot } from "./plot";
 
 export interface KpiCardProps extends Metric {
+  titleMark?: React.ReactNode;
+  actions?: React.ReactNode;
+  note?: string;
+  traceHeight?: number;
+  comparison?: { change: ChartChange; caption: string };
   title: string;
   size?: "small" | "normal";
 }
 
-export function KpiCard({ title, size = "normal", ...metric }: KpiCardProps) {
+export function KpiCard({ title, titleMark, size = "normal", actions, note, traceHeight, comparison, ...metric }: KpiCardProps) {
   const [at, setAt] = useState<number | null>(null);
-  const { figure, change, caption } = metricReading(metric, at);
+  const reading = metricReading(metric, at);
+  const { change, caption } = at === null && comparison ? comparison : reading;
   const small = size === "small";
   return (
-    <ChartCard title={title} figure={figure} change={change} caption={caption ?? "—"}
+    <ChartCard title={title} titleMark={titleMark} actions={actions} note={note} figure={reading.figure} change={change} caption={caption ?? "—"}
       className={small ? "p-4 [&_.chart-figure]:text-2xl [&>div]:mt-2 [&>div:first-child]:mt-0" : undefined}>
-      <MetricTrace {...metric} label={title} at={at} onAt={setAt} height={small ? 32 : 88} />
+      <MetricTrace {...metric} label={title} at={at} onAt={setAt} height={traceHeight??(small ? 32 : 88)} />
     </ChartCard>
   );
 }

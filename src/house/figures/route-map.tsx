@@ -24,6 +24,8 @@ export type RouteMapProps = {
   points?: readonly RouteMapPoint[];
   /** Supply local outlines and names. Without them the map shows a coordinate grid. */
   geography?: RouteMapGeography;
+  /** Single delivery destination: overlay the credit and reserve space for the address. */
+  destination?: boolean;
   /** Optional action beside a tyre warning. Use a confirmation for a real send. */
   driverAction?: (id: string) => ReactNode;
   /** The size of the whole figure, including the selectable legend. */
@@ -37,7 +39,7 @@ export type RouteMapProps = {
 const t = words.routeMap;
 
 /** Routes and independent markers. The same choices work before loading, by keyboard and without WebGL. */
-export function RouteMap({ label, routes, points, geography, focus, onPick, driverAction, className }: RouteMapProps) {
+export function RouteMap({ label, routes, points, geography, focus, onPick, driverAction, className, destination }: RouteMapProps) {
   const { mode } = useTheme();
   const [local, setLocal] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -57,6 +59,7 @@ export function RouteMap({ label, routes, points, geography, focus, onPick, driv
   return (
     <section
       data-slot="route-map"
+      data-destination={destination || undefined}
       data-tracking={tracking}
       aria-label={label}
       onKeyDown={(event) => {
@@ -77,9 +80,11 @@ export function RouteMap({ label, routes, points, geography, focus, onPick, driv
               <Button size="sm" variant="secondary" onClick={() => setFailed(false)}>{words.layout.retry}</Button>
             </div>
           ) : (
-            <MapViewport key={mode} scene={scene} pick={pick} failed={() => setFailed(true)} tracking={tracking} driverAction={driverAction} />
+            <MapViewport key={mode} scene={scene} pick={pick} failed={() => setFailed(true)} tracking={tracking} driverAction={driverAction}>
+              {destination && <div aria-hidden className="route-destination-area" />}
+            </MapViewport>
           )}
-          {!tracking || failed ? <ul className={cn("flex gap-1 overflow-y-auto border-t border-hairline p-2", failed ? "shrink-0 flex-col" : "max-h-32 flex-wrap")}>
+          {(!tracking && !destination) || failed ? <ul className={cn("flex gap-1 overflow-y-auto border-t border-hairline p-2", failed ? "shrink-0 flex-col" : "max-h-32 flex-wrap")}>
             {items.map(({ id, label, hue, path }) => (
               <li key={id} className="min-w-0">
                 <Button
@@ -142,6 +147,14 @@ export function MapViewport(props: ViewportProps) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<ReturnType<typeof mountRouteMap> | null>(null);
   const [ready, setReady] = useState(false);
+  // Embedded galleries can change the root theme without calling the shell's setMode.
+  const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => setDark(root.classList.contains("dark")));
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
   const latest = useRef(props);
   useLayoutEffect(() => { latest.current = props; });
 
@@ -162,8 +175,9 @@ export function MapViewport(props: ViewportProps) {
       window.clearTimeout(timeout);
       map.current?.remove();
       map.current = null;
+      setReady(false);
     };
-  }, []);
+  }, [dark]);
 
   useEffect(() => { map.current?.update(scene); }, [scene]);
 

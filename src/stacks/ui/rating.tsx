@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Rating" of UI Stacks (uistacks.dev/components/rating), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Star } from "lucide-react";

@@ -3,44 +3,20 @@ import { BranchPreview } from "@/house/usage/branch-preview";
 export default function Sample() {
   return (
     <BranchPreview
-      label="First delivery"
-      className="mx-auto max-w-lg"
+      label="First delivery · survey rehearsal"
+      initial={{ score: "2", issue: "The tracking link showed the depot even after the courier had arrived." }}
       steps={[
         {
           id: "score",
-          label: "How was your delivery?",
-          options: [
-            { value: "1", label: "1 · Poor", next: "issue" },
-            { value: "2", label: "2 · Fair", next: "issue" },
-            { value: "3", label: "3 · Fine", next: "improve" },
-            { value: "4", label: "4 · Good", next: "highlight" },
-            { value: "5", label: "5 · Excellent", next: "highlight" },
-          ],
+          label: "How was the handoff?",
+          options: ["Difficult", "Slow", "Fine", "Good", "Excellent"].map((word, i) => ({
+            label: `${i + 1} · ${word}`,
+            value: String(i + 1),
+            next: i < 3 ? "issue" : "praise",
+          })),
         },
-        {
-          id: "issue",
-          label: "What went wrong?",
-          options: [
-            { value: "late", label: "Late arrival" },
-            { value: "damage", label: "Damaged parcel" },
-          ],
-        },
-        {
-          id: "improve",
-          label: "What could we improve?",
-          options: [
-            { value: "tracking", label: "Tracking" },
-            { value: "slots", label: "Delivery windows" },
-          ],
-        },
-        {
-          id: "highlight",
-          label: "What stood out?",
-          options: [
-            { value: "speed", label: "Fast delivery" },
-            { value: "care", label: "Careful handling" },
-          ],
-        },
+        { id: "issue", condition: "Rating 1–3", label: "What could the courier improve?", freeText: true, options: [] },
+        { id: "praise", condition: "Rating 4–5", label: "What made the difference?", freeText: true, options: [] },
       ]}
     />
   );

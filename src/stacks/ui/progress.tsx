@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Progress" of UI Stacks (uistacks.dev/components/progress), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 

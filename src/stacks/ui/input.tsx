@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Input" of UI Stacks (uistacks.dev/components/input), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useId, useImperativeHandle, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CircleAlert, CircleCheck, X } from "lucide-react";

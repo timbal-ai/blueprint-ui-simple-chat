@@ -1,8 +1,11 @@
+import { cn } from "@/lib/utils";
 import { ChartCard } from "@/house/charts/chart-card";
-import { useState } from "react";
+import { ChartWash } from "@/house/charts/chart-fill";
+import { useId, useState } from "react";
 import { Select } from "@/house/controls/select";
 import { Meter } from "@/house/figures/marks";
-import { compact, minorCurrency, num, pct } from "@/house/format";
+import { config } from "@/app/config";
+import { LOCALE, compact, minorCurrency, num, pct } from "@/house/format";
 import { words } from "@/house/locale";
 import type { FigureProps } from "./figure";
 import { ratio } from "./analysis";
@@ -31,7 +34,11 @@ export function QuotaSummary({
               {compact(item.used)} / {compact(item.limit)}
             </span>
           </p>
-          <Meter tone={item.used > item.limit ? "danger" : "info"} className="chart-widen w-full" value={ratio(item.used, item.limit) ?? (item.used ? 1 : 0)} />
+          <Meter
+            tone={item.used > item.limit ? "danger" : "info"}
+            className="chart-widen w-full"
+            value={ratio(item.used, item.limit) ?? (item.used ? 1 : 0)}
+          />
         </div>
       ))}
     </ChartCard>
@@ -51,7 +58,14 @@ export function ShareTable({
   compare?: boolean;
 }) {
   const { shares: say, common } = words.work.usage;
-  const { format } = minorCurrency(currency);
+  const { format, unit } = minorCurrency(currency);
+  const wash = useId();
+  const max = Math.max(1, ...expenses.map((e) => e.amount));
+  const price = new Intl.NumberFormat(LOCALE, {
+    style: "currency",
+    currency: currency ?? config.currency,
+    maximumFractionDigits: 5,
+  });
   const [sort, set] = useState<{ key: ShareColumn; desc: boolean }>({ key: "spend", desc: true });
   const [pair, choose] = useState<string[]>();
   const { total, rows } = breakdown(expenses);
@@ -78,13 +92,18 @@ export function ShareTable({
         return num(row.requests);
       case "unit":
         if (row.unit === null) return num(null);
-        return row.unit > 0 && row.unit < 1 ? `< ${format(1)}` : format(Math.round(row.unit));
+        return price.format(row.unit / unit);
       default:
         return pct(row[key]);
     }
   }
   return (
-    <ChartCard title={props.label} className={props.className} figure={format(total)} caption={say.spend}>
+    <ChartCard
+      title={props.label}
+      className={cn("[&_.chart-figure]:text-display!", props.className)}
+      figure={format(total)}
+      caption={say.spend}
+    >
       {!rows.length ? (
         common.none
       ) : (
@@ -105,7 +124,7 @@ export function ShareTable({
               {ordered.map((row) => (
                 <li key={row.label} className="space-y-2 py-3">
                   <p className="flex justify-between gap-2 font-medium">
-                    <span>{row.label}</span>
+                    <span className="text-sm">{row.label}</span>
                     {format(row.spend)}
                   </p>
                   <Meter tone="info" value={row.share ?? 0} className="chart-widen w-full" />
@@ -128,7 +147,7 @@ export function ShareTable({
                   <th
                     scope="col"
                     key={key}
-                    className="font-normal text-ink-secondary first:text-left"
+                    className="text-xs font-normal text-ink-secondary first:text-left"
                     aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : "none"}
                   >
                     <button
@@ -146,9 +165,19 @@ export function ShareTable({
             <tbody>
               {ordered.map((row) => (
                 <tr key={row.label} className="border-t border-hairline">
-                  <th scope="row" className="py-3 text-left font-medium">
+                  <th scope="row" className="w-1/2 py-2 text-left text-sm font-medium">
                     {row.label}
-                    <Meter tone="info" className="chart-widen mt-2 w-28" value={row.share ?? 0} />
+                    <svg aria-hidden className="mt-1 h-1 w-full">
+                      <defs>
+                        <ChartWash across id={`${wash}-${ordered.indexOf(row)}`} from={1} to={0.55} />
+                      </defs>
+                      <rect
+                        rx="2"
+                        height="100%"
+                        width={`${(100 * row.spend) / max}%`}
+                        fill={`url(#${wash}-${ordered.indexOf(row)})`}
+                      />
+                    </svg>
                   </th>
                   {metrics.map((key) => (
                     <td key={key}>{value(row, key)}</td>
@@ -159,7 +188,7 @@ export function ShareTable({
           </table>
           {compare && left && right && (
             <div className="mt-3 space-y-2 border-t border-hairline pt-3">
-              <p className="font-medium">{say.compare}</p>
+              <p className="text-heading font-medium">{say.compare}</p>
               <div className="grid grid-cols-2 gap-2 @md:grid-cols-3">
                 <span className="hidden @md:block" />
                 {[left, right].map((row, i) => (

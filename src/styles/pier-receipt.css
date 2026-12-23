@@ -1,0 +1,29 @@
+@media print {
+  body:has([data-pier-slip]) * {
+    visibility: hidden;
+  }
+  [data-pier-slip],
+  [data-pier-slip] * {
+    visibility: visible !important;
+  }
+  [data-pier-slip] {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+  }
+  body:has([data-pier-orders]) * {
+    visibility: hidden;
+  }
+  [data-pier-orders] [data-stock],
+  [data-pier-orders] [data-stock] * {
+    visibility: visible;
+  }
+  [data-pier-orders] [data-stock] {
+    position: fixed;
+    inset: 0;
+    box-shadow: none;
+  }
+  [data-pier-orders] [data-stock] button {
+    display: none;
+  }
+}

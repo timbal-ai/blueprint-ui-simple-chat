@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Combobox" of UI Stacks (uistacks.dev/components/combobox), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronsUpDown, CircleAlert } from "lucide-react";

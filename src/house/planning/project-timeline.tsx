@@ -9,9 +9,12 @@ import { useCalendarKeys } from "@/house/time/use-calendar-keys";
 import { cn } from "@/lib/utils";
 import { Button } from "@/stacks/ui/button";
 import { monday } from "./schedule";
+import {ProjectBoard} from "./project-board"
 import "@/styles/project-timeline.css";
 
 export interface ProjectStep {
+  group?:string;
+  progress?:number;
   id: string;
   label: string;
   owner: string;
@@ -21,6 +24,7 @@ export interface ProjectStep {
   after?: readonly string[];
 }
 export interface ProjectTimelineProps {
+  onChange?:(steps:readonly ProjectStep[])=>void|Promise<void>;
   label: string;
   steps: readonly ProjectStep[];
   /** Project-local timestamp, YYYY-MM-DDTHH:mm. */
@@ -28,7 +32,10 @@ export interface ProjectTimelineProps {
   className?: string;
 }
 
-export function ProjectTimeline({ label, steps, now, className }: ProjectTimelineProps) {
+export function ProjectTimeline(props:ProjectTimelineProps) {
+  return props.onChange?<ProjectBoard {...props} onChange={props.onChange}/>:<ReadOnlyTimeline {...props}/>
+}
+function ReadOnlyTimeline({ label, steps, now, className }: ProjectTimelineProps) {
   const say = words.work.planning.project;
   const day = now.slice(0,10);
   const [from,setFrom] = useState(() => monday(day));

@@ -1,3 +1,4 @@
+import { BlockHeader } from "@/house/layout/block-header";
 import { useState, type ReactNode } from "react";
 import { ConfirmButton } from "@/house/confirm/confirm-dialog";
 import { save } from "@/house/confirm/save";
@@ -10,17 +11,17 @@ import { Button } from "@/stacks/ui/button";
 import { Input } from "@/stacks/ui/input";
 import { type Account, type Write, parseUnits } from "./ledger";
 
-export function Sheet({ label, className, children }: Account & { children: ReactNode }) {
+export function Sheet({ label, className, header, children }: Account & { header?: ReactNode; children: ReactNode }) {
   return (
     <section
       aria-label={label}
       className={cn(
-        "@container min-w-0 rounded-(--r-card) bg-card px-4 py-4 text-body text-ink shadow-(--shadow-surface) wrap-anywhere tabular-nums space-y-4",
-        "max-sm:[&_button]:min-h-11! max-sm:[&_.form-field]:min-h-11! max-sm:[&_.choice-segments]:h-12! [&_button]:max-w-full [&_button]:whitespace-normal",
+        "@container min-w-0 rounded-(--r-card) bg-card p-5 text-body text-ink shadow-(--shadow-surface) wrap-anywhere tabular-nums space-y-5",
+        "max-sm:[&_footer_button]:min-h-11! max-sm:[&_.choice-segments]:h-12!",
         className,
       )}
     >
-      <h2 className="text-heading font-medium">{label}</h2>
+      {header ?? <BlockHeader title={label}/>}
       {children}
     </section>
   );
@@ -115,12 +116,12 @@ export function Commit({ act, context, disabled, run }: { act: string; context: 
     </footer>
   );
 }
-export function Change({ label, run, undo, disabled }: { label: string; run: Write; undo?: Write; disabled?: boolean }) {
+export function Change({ label, run, undo, disabled, primary }: { label: string; run: Write; undo?: Write; disabled?: boolean; primary?: boolean }) {
   const [busy, setBusy] = useState(false);
   return (
     <Button
       size="sm"
-      variant="secondary"
+      variant={primary ? "primary" : "secondary"}
       disabled={disabled}
       loading={busy}
       onClick={async () => {

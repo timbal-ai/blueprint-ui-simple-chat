@@ -1,9 +1,9 @@
-// From the free, MIT-licensed "Brand mark" of UI Stacks (uistacks.dev/components/brand-mark), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { createContext, useContext, type ReactNode } from "react";
 
 /**
  * A company or tool's mark in sample data and UI (a connector, a merchant, a sender, an agent's model).
- * UI Stacks ships no brand logo files: pass the logo you are allowed to use as `logo`, or give your app a
+ * No brand logo files are included: pass the logo you are allowed to use as `logo`, or give your app a
  * <BrandLogoProvider logos={…}> once and every <BrandMark name="…"> finds its own. Without one it shows a quiet tile
  * with the name's first letter, so nothing looks broken before you add your logos.
  */

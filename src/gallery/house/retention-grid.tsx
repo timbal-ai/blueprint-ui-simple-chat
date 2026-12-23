@@ -1,16 +1,68 @@
-import { addDays, today } from "@/house/format";
+import { addDays } from "@/house/format";
 import { RetentionGrid } from "@/house/usage/retention-grid";
 
-const names = ["Mara Vela", "Lea Roble", "Noel Orbe", "Iris Nube", "Lino Ríos", "Nina Prado", "Ari Claro", "Leo Roca"];
-const members = Array.from({ length: 6 }, (_, week) =>
-  names.map((name, i) => ({
-    name: `${name} ${String.fromCharCode(65 + week)}.`,
-    plan: i % 2 ? "Studio" : "Solo",
-    joined: addDays(today(), -49 + week * 7),
-    returned: [1, 2, 3, 4, 5, 6].filter((n) => (week * 3 + i + n) % 8 < 8 - n),
+const names = [
+  "Mara",
+  "Lea",
+  "Noel",
+  "Iris",
+  "Lino",
+  "Nina",
+  "Ari",
+  "Leo",
+  "Vera",
+  "Nico",
+  "Ines",
+  "Teo",
+  "Luz",
+  "Gael",
+  "Clio",
+  "Rita",
+  "Saul",
+  "Elia",
+  "Ciro",
+  "Dara",
+  "Cora",
+  "Oli",
+  "Biel",
+  "Uri",
+  "Lena",
+  "Nora",
+  "Eli",
+  "Pia",
+  "Ivo",
+  "Carla",
+  "Max",
+  "Luca",
+  "Dani",
+  "Ana",
+  "Pau",
+  "Pol",
+  "Sia",
+  "Milo",
+  "Ona",
+  "Mia",
+  "Lara",
+  "Raul",
+  "Berta",
+];
+const members = [39, 35, 43, 37].flatMap((size, j) =>
+  names.slice(0, size).map((name, i) => ({
+    name: `${name} ${["Vega", "Mora", "Roca", "Serra", "Loza"][(i + j) % 5]}`,
+    plan: i < 12 ? "Plus" : i < 25 ? "Core" : "Lite",
+    joined: addDays(["2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01"][j], (i * 11) % 30),
+    returned: [1, 2, 3, 4, 5].filter((n) => (i * 7 + j * 3 + n) % size < size * (0.755 - 0.106 * n + 0.024 * j)),
   })),
-).flat();
-
+);
 export default function Sample() {
-  return <RetentionGrid label="Weekly returns" members={members} weeks={6} through={addDays(today(), -1)} className="mx-auto max-w-3xl" />;
+  return (
+    <RetentionGrid
+      label="Weekly activity by intake month"
+      monthly
+      initialCell="2026-10-01/4"
+      members={members}
+      weeks={5}
+      through="2026-12-13"
+    />
+  );
 }

@@ -1,5 +1,8 @@
+import { PriorityMark } from "./grouped-list";
+import { GlyphButton } from "@/house/controls/glyph-button";
 import { DropdownMenu } from "@/house/controls/dropdown-menu";
-import { Calendar, MoreHorizontal, Plus, ProgressComplete, ProgressNone, ProgressPartial } from "@/house/icons";
+import { ListChecks, Calendar, MessageSquare, MoreHorizontal, Plus, ProgressComplete, ProgressNone, ProgressPartial } from "@/house/icons";
+import { num } from "@/house/format";
 import { SideScroll } from "@/house/layout/side-scroll";
 import { words } from "@/house/locale";
 import { cn } from "@/lib/utils";
@@ -17,6 +20,8 @@ export interface KanbanBoardProps {
   cards: readonly KanbanCard[];
   columnWidth?: number;
   fill?: boolean;
+  compactFacts?: boolean;
+  addInHeader?: boolean;
   canAdd?: boolean;
   canSort?: boolean;
   selectedId?: string | null;
@@ -32,13 +37,13 @@ function ColumnMark({ status }: Pick<KanbanColumn, "status">) {
   return <span data-tone={tone} className="shrink-0"><Mark aria-hidden className="size-3.5 text-tone-mark" /></span>;
 }
 
-function CardContent({ card }: { card: KanbanCard }) {
+function CardContent({ card, compact }: { card: KanbanCard; compact?: boolean }) {
   const { code, title, assignee, labels, due, priority } = card;
   return (
     <>
-      {(code || assignee) && (
+      {(code || assignee || (compact && priority)) && (
         <span className="flex items-center justify-between gap-2 text-xs font-medium text-ink-secondary">
-          <span>{code}</span>
+          <span className="inline-flex items-center gap-1">{compact && priority && <PriorityMark priority={priority} />}{code}</span>
           {assignee && <Avatar name={assignee.name} size="xs" />}
         </span>
       )}
@@ -50,10 +55,12 @@ function CardContent({ card }: { card: KanbanCard }) {
           ))}
         </span>
       )}
-      {(priority || due) && (
+      {((priority && !compact) || due || !!card.comments || card.progress) && (
         <span className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-          {priority && <span>{words.boards.priority[priority]}</span>}
+          {priority && !compact && <span>{words.boards.priority[priority]}</span>}
           {due && <span className="flex items-center gap-1"><Calendar aria-hidden className="size-4 shrink-0" />{boardDue(due)}</span>}
+          {!!card.comments && <span className="flex items-center gap-1"><MessageSquare aria-hidden className="size-4"/>{num(card.comments)}</span>}
+          {card.progress && <span className="flex items-center gap-1">{compact ? <ListChecks aria-hidden className="size-4"/> : <ProgressComplete aria-hidden className="size-4"/>}{card.progress.map(n=>num(n)).join("/")}</span>}
         </span>
       )}
     </>
@@ -62,7 +69,7 @@ function CardContent({ card }: { card: KanbanCard }) {
 
 export function KanbanBoard({
   "aria-label": label = words.boards.kanban, className, columns, cards, columnWidth = 256, fill,
-  canSort = true, canAdd = true, onAdd, selectedId, onSelectedChange, onCardsChange,
+  compactFacts, addInHeader, canSort = true, canAdd = true, onAdd, selectedId, onSelectedChange, onCardsChange,
 }: KanbanBoardProps) {
   const groups = groupBoard(cards, (card) => card.column);
   const { root, move, instructions, message, bind, wasDragged } = useBoardMove(columns, cards, groups, onCardsChange);
@@ -78,15 +85,24 @@ export function KanbanBoard({
             <section key={column.id} data-board-column={column.id} aria-label={column.title}
               className={cn("board-lane shrink-0 bg-surface-sunken", fill && "grow")} style={{ flexBasis: columnWidth }}>
               <BoardHeading column={column} name={column.title} size={rows.length}
-                icon={column.icon ?? <ColumnMark status={column.status} />}
-                actions={canSort && onCardsChange && (
+                icon={column.icon ?? (compactFacts ? <span aria-hidden className="people-stage" data-stage={column.status} /> : <ColumnMark status={column.status} />)}
+                actions={<>
+                  {addInHeader && canAdd && onAdd && (
+                    <span className="ml-auto hidden sm:flex">
+                      <GlyphButton size="sm" variant="ghost" label={words.boards.add(column.title)} onClick={() => onAdd(column.id)}>
+                        <Plus />
+                      </GlyphButton>
+                    </span>
+                  )}
+                  {canSort && onCardsChange && (
                   <DropdownMenu trigger={<MoreHorizontal aria-hidden className="size-4.5" />} triggerLabel={words.boards.sort(column.title)}
                     className="ml-auto" triggerClassName="kanban-action" align="end" width={200}
                     groups={[{ items: [
                       { id: "priority", label: words.boards.byPriority, onSelect: () => onCardsChange(sortColumn(cards, column.id, "priority")) },
                       { id: "due", label: words.boards.byDue, onSelect: () => onCardsChange(sortColumn(cards, column.id, "due")) },
                     ] }]} />
-                )}
+                  )}
+                </>}
               />
               <div className="relative flex flex-col gap-2" data-drop-end={target && !before || undefined}>
                 {rows.map((card) => (
@@ -99,14 +115,14 @@ export function KanbanBoard({
                     onClick={(event) => {
                       if (!event.detail || !wasDragged()) onSelectedChange?.(selectedId === card.id ? null : card.id);
                     }}>
-                    <CardContent card={card} />
+                    <CardContent card={card} compact={compactFacts} />
                   </button>
                 ))}
               </div>
               {canAdd && onAdd && (
-                <button type="button" className="kanban-action" aria-label={words.boards.add(column.title)} onClick={() => onAdd(column.id)}>
+                <GlyphButton variant="ghost" size="sm" label={words.boards.add(column.title)} onClick={() => onAdd(column.id)}>
                   <Plus aria-hidden className="size-4" />
-                </button>
+                </GlyphButton>
               )}
             </section>
           );

@@ -32,6 +32,8 @@ export interface KanbanCard {
   priority?: KanbanPriority;
   assignee?: { name: string };
   due?: string;
+  comments?: number;
+  progress?: readonly [number, number];
 }
 
 export interface PipelineStage extends BoardColumn {

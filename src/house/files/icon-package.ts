@@ -1,11 +1,15 @@
 export const sizes = [16, 32, 64] as const;
-export type IconSize = typeof sizes[number];
+export type IconSize = (typeof sizes)[number];
 
 export function manifest(name: string, selected: readonly IconSize[]) {
   const prefix = name.replace(/[^a-z0-9_-]+/gi, "-") || "icon";
-  return sizes.filter(size => selected.includes(size)).map(size => ({
-    name: `${prefix}-${size}.png`, width: size, height: size,
-  }));
+  return sizes
+    .filter((size) => selected.includes(size))
+    .map((size) => ({
+      name: `${prefix}-${size}.png`,
+      width: size,
+      height: size,
+    }));
 }
 
 /** A small STORE archive. PNGs are already compressed. Fixed DOS date: 1980-01-01. */
@@ -16,7 +20,10 @@ export async function iconArchive(files: ReturnType<typeof manifest>, png: (size
   let offset = 0;
   for (const file of [...files, { name: "manifest.json", width: null }]) {
     const name = encoder.encode(file.name);
-    const bytes = file.width === null ? encoder.encode(JSON.stringify(files, null, 2)) : new Uint8Array(await (await png(file.width)).arrayBuffer());
+    const bytes =
+      file.width === null
+        ? encoder.encode(JSON.stringify(files, null, 2))
+        : new Uint8Array(await (await png(file.width)).arrayBuffer());
     let crc = -1;
     for (const byte of bytes) {
       crc ^= byte;
@@ -49,10 +56,10 @@ export async function iconArchive(files: ReturnType<typeof manifest>, png: (size
   return new Blob([...parts, directory, end], { type: "application/zip" });
 }
 
-export function downloadArchive(archive: Blob) {
+export function downloadArchive(archive: Blob, filename = "icons.zip") {
   const anchor = document.createElement("a");
   anchor.href = URL.createObjectURL(archive);
-  anchor.download = "icons.zip";
+  anchor.download = filename;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
 }

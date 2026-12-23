@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Rolling number" of UI Stacks (uistacks.dev/components/rolling-number), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, animate, motion, useReducedMotion, useReducedMotionConfig } from "motion/react";
 

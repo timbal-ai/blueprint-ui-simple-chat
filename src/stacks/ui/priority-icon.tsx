@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Priority icon" of UI Stacks (uistacks.dev/components/priority-icon), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useSyncExternalStore, type ComponentProps } from "react";
 import { motion, useReducedMotion } from "motion/react";
 

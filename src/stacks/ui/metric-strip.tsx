@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Metric strip" of UI Stacks (uistacks.dev/components/metric-strip), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { animate, useInView, useReducedMotion } from "motion/react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
@@ -25,7 +25,7 @@ export interface MetricStripProps {
   paused?: boolean;
   /** BCP 47 locale for the numbers, e.g. "id-ID" for 1.250. Default "en-US". */
   locale?: string;
-  /** An accessible name for the list, e.g. "UI Stacks in numbers". */
+  /** An accessible name for the list, e.g. "The year in numbers". */
   "aria-label"?: string;
   className?: string;
 }

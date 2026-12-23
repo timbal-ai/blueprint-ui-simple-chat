@@ -1,6 +1,8 @@
 export interface RespondentStep {
   id: string;
   label: string;
+  condition?: string;
+  freeText?: boolean;
   options: readonly { value: string; label: string; next?: string }[];
 }
 
@@ -13,6 +15,11 @@ export function trace(steps: readonly RespondentStep[], answers: Record<string, 
     const step = steps.find((item) => item.id === id);
     if (!step || active.has(id)) return { path, active, invalid: true };
     path.push(step);
+    if (step.freeText) {
+      const answer = answers[step.id];
+      if (typeof answer === "string" && answer.trim()) active.set(id, answer);
+      break;
+    }
     const option = step.options.find((item) => item.value === answers[step.id]);
     if (!option) break;
     active.set(id, option.value);
@@ -61,17 +68,18 @@ export function histogram(values: readonly number[], width: number) {
 export interface CohortMember {
   name: string;
   plan: string;
-  /** ISO date of the start of the joining week. */
+  /** ISO joining date, or start of the joining week for weekly data. */
   joined: string;
   returned: readonly number[];
 }
 
-export function cohorts(members: readonly CohortMember[], plan: string) {
+export function cohorts(members: readonly CohortMember[], plan: string, monthly = false) {
   const groups = new Map<string, CohortMember[]>();
   for (const member of members) {
     if (plan && member.plan !== plan) continue;
-    if (!groups.has(member.joined)) groups.set(member.joined, []);
-    groups.get(member.joined)!.push(member);
+    const key = monthly ? `${member.joined.slice(0, 7)}-01` : member.joined;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(member);
   }
   return [...groups].sort(([a], [b]) => a.localeCompare(b));
 }

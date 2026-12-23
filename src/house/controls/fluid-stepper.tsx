@@ -29,12 +29,12 @@ export function FluidStepper({ label, value, min = 0, max = Number.MAX_SAFE_INTE
     const less = direction < 0;
     const Icon = less ? Minus : Plus;
     return <button type="button" aria-label={`${less ? t.less : t.more}: ${label}`}
-      className="field-key grid size-11 place-items-center rounded-full hover:bg-fill aria-disabled:text-ink-tertiary"
+      className="field-key stepper-key grid size-8 place-items-center rounded-full shadow-(--shadow-btn-secondary-face) max-sm:size-11 aria-disabled:opacity-40"
       aria-disabled={less ? value <= min : value >= max} onClick={() => move(direction)}>
       <Icon className="size-4" aria-hidden />
     </button>;
   }
-  return <div role="group" aria-label={label} className="field-part inline-flex items-center rounded-full border border-hairline bg-card text-body text-ink">
+  return <div role="group" aria-label={label} className="field-part inline-flex items-center gap-1 rounded-full bg-muted p-1 text-body text-ink">
     {button(-1)}
     <div tabIndex={0} role="spinbutton" aria-label={label} aria-valuenow={value} aria-valuemin={min} aria-valuemax={max}
       className="min-w-12 rounded-full text-center font-medium tabular-nums"

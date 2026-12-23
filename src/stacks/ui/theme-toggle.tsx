@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Theme toggle" of UI Stacks (uistacks.dev/components/theme-toggle), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { Moon, Sun } from "lucide-react";

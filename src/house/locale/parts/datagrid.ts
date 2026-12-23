@@ -1,5 +1,10 @@
 /** The words of the `datagrid` parts: one key per piece, the same shape in both languages. */
 export const datagridEn = {
+  comment: { remove: "Remove reply", removed: "Reply removed", clearDate: "Clear date" },
+  facts: { title: "Details", none: "Not set", saved: "Change saved", find: "Search", unassigned: "Unassigned" },
+  group: { empty: "No matching records", priority: "Priority", urgent: "Urgent" },
+  thread: { title: "Conversation", reply: "Reply", send: "Send reply", sent: "Reply posted", react: "Add reaction", mention: "Mention someone", resolve: "Resolve", reopen: "Reopen", resolved: "Resolved", reopened: "Reopened", replies: "Replies", copy: "Copy text", copied: "Text copied", empty: "No comments yet", more: "Comment actions", hide: "Hide replies", confirm: "Send this reply?", noMatch: "No matches" },
+  issues: { title: "Issues", team: "Team", mine: "Mine", all: "All", scope: "Show issues", state: "State", priority: "Priority", owner: "Owner", labels: "Labels", due: "Due", estimate: "Estimate", points: "pts", completed: "points complete", left: "days left", ended: "Cycle ended", opened: "Reported by", change: "Linked change", missing: "No change linked", reset: "Clear filters", previous: "Previous issue", next: "Next issue", back: "Back to issues", move: "Browse issues", fold: "Collapse or expand", hint: "Changes update the cycle immediately.", low: "Low", medium: "Normal", high: "High", urgent: "Urgent", none: "No priority", now: "Just now" },
   contact: { email: "Email", call: "Call", tags: "Tags", add: "Add tag", remove: "Remove", local: "local", saved: "Tags updated", copy: "Copy" },
   profile: { verified: "Verified", joined: "Joined", message: "Message", follow: "Follow", following: "Following", followers: "Followers", stopped: "Unfollowed" },
   reviews: { title: "Reviews", empty: "No reviews yet", helpful: "Helpful", removed: "Vote removed", verified: "Verified purchase", more: "Show more", stars: "Stars", shown: "Showing", of: "of" },
@@ -17,6 +22,11 @@ export const datagridEn = {
 };
 
 export const datagridEs: typeof datagridEn = {
+  comment: { remove: "Quitar respuesta", removed: "Respuesta eliminada", clearDate: "Borrar fecha" },
+  facts: { title: "Detalles", none: "Sin definir", saved: "Cambio guardado", find: "Buscar", unassigned: "Sin asignar" },
+  group: { empty: "No hay registros que coincidan", priority: "Prioridad", urgent: "Urgente" },
+  thread: { title: "Conversación", reply: "Responder", send: "Enviar respuesta", sent: "Respuesta publicada", react: "Añadir reacción", mention: "Mencionar a alguien", resolve: "Resolver", reopen: "Reabrir", resolved: "Resuelto", reopened: "Reabierto", replies: "Respuestas", copy: "Copiar texto", copied: "Texto copiado", empty: "Sin comentarios", more: "Acciones del comentario", hide: "Ocultar respuestas", confirm: "¿Enviar esta respuesta?", noMatch: "Sin resultados" },
+  issues: { title: "Incidencias", team: "Equipo", mine: "Mías", all: "Todas", scope: "Ver incidencias", state: "Estado", priority: "Prioridad", owner: "Responsable", labels: "Etiquetas", due: "Vence", estimate: "Estimación", points: "pts", completed: "puntos completados", left: "días restantes", ended: "Ciclo terminado", opened: "Creada por", change: "Cambio vinculado", missing: "Sin cambio vinculado", reset: "Borrar filtros", previous: "Incidencia anterior", next: "Incidencia siguiente", back: "Volver a incidencias", move: "Recorrer incidencias", fold: "Plegar o desplegar", hint: "Los cambios actualizan el ciclo al instante.", low: "Baja", medium: "Normal", high: "Alta", urgent: "Urgente", none: "Sin prioridad", now: "Ahora" },
   contact: { email: "Correo", call: "Llamar", tags: "Etiquetas", add: "Añadir etiqueta", remove: "Quitar", local: "local", saved: "Etiquetas actualizadas", copy: "Copiar" },
   profile: { verified: "Verificado", joined: "Desde", message: "Mensaje", follow: "Seguir", following: "Siguiendo", followers: "Seguidores", stopped: "Ya no sigues este perfil" },
   reviews: { title: "Reseñas", empty: "Aún no hay reseñas", helpful: "Útil", removed: "Voto retirado", verified: "Compra verificada", more: "Ver más", stars: "Estrellas", shown: "Mostrando", of: "de" },

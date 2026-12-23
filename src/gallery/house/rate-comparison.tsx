@@ -1,58 +1,31 @@
-import { useState } from "react";
-import { SegmentedControl } from "@/house/controls/segmented-control";
 import { RateComparison } from "@/house/usage/rate-comparison";
-
 export default function Sample() {
-  const [view, set] = useState("health");
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4">
-      <SegmentedControl
-        className="max-sm:h-13 max-sm:*:min-h-11"
-        aria-label="Example"
-        value={view}
-        onValueChange={set}
-        options={[
-          { value: "health", label: "Providers" },
-          { value: "scores", label: "Evaluations" },
-        ]}
-      />
-      {view === "health" ? (
-        <RateComparison
-          key={view}
-          label="Provider health"
-          columns={["Rate limited", "Server errors"]}
-          summary={{ label: "Requests rerouted", rate: 0.021 }}
-          rows={[
-            { label: "Cove", first: 0.0012, second: 0.0006 },
-            {
-              label: "Ember",
-              first: 0.0345,
-              second: 0.016,
-              degraded: true,
-              history: [0.001, 0.0012, 0.003, 0.012, 0.008, 0.009, 0.017, 0.018, 0.016],
-            },
-            { label: "Vale", first: 0.0008, second: 0.0001 },
-          ]}
-        />
-      ) : (
-        <RateComparison
-          key={view}
-          label="Prompt accuracy"
-          columns={["Version 6", "Version 7"]}
-          direction="higher"
-          rows={[
-            { label: "Citations", first: 0.98, second: 0.96, failures: ["Shipping · source omitted", "Returns · expired policy"] },
-            { label: "Intent", first: 0.94, second: 1 },
-            { label: "Language", first: 1, second: 1 },
-            {
-              label: "Routing",
-              first: 0.98,
-              second: 0.94,
-              failures: ["Billing · wrong queue", "Refund · missed escalation", "Warranty · missing region"],
-            },
-          ]}
-        />
-      )}
-    </div>
+    <RateComparison
+      label="Evaluation results"
+      note="512 checks · December 18, 14:30"
+      columns={["r17", "r18"]}
+      direction="higher"
+      rows={[
+        { label: "Source support", first: 0.834, second: 0.862, format: "score" },
+        { label: "Intent match", first: 0.902, second: 0.918, format: "score" },
+        { label: "Schema fit", first: 0.942, second: 0.957, format: "score" },
+        { label: "Unnecessary handoff", first: 0.023, second: 0.018, lower: true },
+        { label: "Duplicate replies", first: 0.003, second: 0.003, lower: true },
+        {
+          label: "Shipping rules",
+          first: 29,
+          second: 25,
+          outOf: 32,
+          format: "count",
+          failures: [
+            "D-34 · Unavailable weekend offered",
+            "D-41 · Incorrect island surcharge",
+            "D-89 · Missing locker code",
+            "D-96 · Express deadline ignored",
+          ],
+        },
+      ]}
+    />
   );
 }

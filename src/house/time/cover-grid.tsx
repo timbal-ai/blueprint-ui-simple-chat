@@ -95,8 +95,8 @@ export function CoverGrid({ label, columns, rows, cells, groups, today = todayIs
       today={today}
       soon={soon}
       selected={selected?.row === row.id && selected.column === column.id}
-      href={cellHref}
-      onOpen={onOpen}
+      href={byKey.get(coverKey(row.id, column.id))?.readOnly ? undefined : cellHref}
+      onOpen={byKey.get(coverKey(row.id, column.id))?.readOnly ? undefined : onOpen}
       at={at}
     />
   );
@@ -129,7 +129,17 @@ export function CoverGrid({ label, columns, rows, cells, groups, today = todayIs
                       isToday && "font-medium text-brand-ink",
                     )}
                   >
-                    {columnWords(column)}
+                    {column.staffing && column.date ? <>{weekday(column.date)} <span className="text-body font-medium text-ink">{num(Number(column.date.slice(-2)))}</span></> : columnWords(column)}
+                    {column.staffing && (
+                      <span className="mt-1 flex items-center gap-1 tabular-nums">
+                        <span aria-hidden className="flex min-w-0 gap-0.5 overflow-hidden">
+                          {Array.from({ length: Math.min(6, column.staffing.total) }, (_, i) => (
+                            <span key={i} className={cn("size-1 rounded-full", i < column.staffing!.filled ? "bg-ink-secondary" : "bg-dash")} />
+                          ))}
+                        </span>
+                        {num(column.staffing.filled)}/{num(column.staffing.total)}
+                      </span>
+                    )}
                   </span>
                 );
               })}
@@ -193,7 +203,12 @@ function RowHead({ row, grid, className }: { row: CoverRow; grid?: boolean; clas
     <span role={grid ? "rowheader" : undefined} className={cn("flex min-w-0 items-center gap-2 pr-2", className)}>
       {row.person ? <Avatar name={row.label} size="xs" /> : null}
       <span className="flex min-w-0 flex-col">
-        <Truncated text={row.label} className="text-sm text-ink" />
+        <Truncated text={row.label} className={cn("text-sm text-ink",row.workload && "font-medium")} />
+        {row.workload && (
+          <span aria-hidden className="my-0.5 h-1 w-full overflow-hidden rounded-full bg-fill">
+            <span className="block h-full rounded-full bg-ink-secondary" style={{ width: `${Math.min(100, 100 * row.workload.hours / Math.max(1, row.workload.target))}%` }} />
+          </span>
+        )}
         {row.detail ? <Truncated text={row.detail} className="text-xs text-ink-tertiary tabular-nums" /> : null}
       </span>
     </span>
@@ -241,13 +256,13 @@ function CoverCellView({
   const count = cell.need !== undefined ? words.cover.of(num(coveredBy(cell)), num(cell.need)) : undefined;
   const head = tile ? (said?.head ?? state?.label) : (cell.text ?? quietDate ?? (names ? undefined : count));
   const line = tile ? (said?.line ?? names ?? cell.text) : head ? names : undefined;
-  const aria = [row.label, columnLong(column), said?.said ?? state?.label, count, quietDate ? words.cover.until(quietDate) : undefined, cell.text, names]
+  const aria = [row.label, columnLong(column), said?.said ?? state?.label, count, quietDate ? words.cover.until(quietDate) : undefined, cell.text, names, cell.warning]
     .filter(Boolean)
     .join(", ");
 
   const body = (
     <>
-      {head ? <Truncated text={head} className={cn(tile && "font-medium")} /> : null}
+      {cell.warning ? <span className="flex items-center gap-1 font-medium"><span aria-hidden className="size-2 shrink-0 rounded-full bg-warning-fill" />{head}</span> : head ? <Truncated text={head} className={cn(tile && "font-medium")} /> : null}
       {line ? <Truncated text={line} className={cn(!tile && "text-ink-secondary")} /> : null}
       {!head && names ? <span className="min-w-0 wrap-anywhere text-pretty">{names}</span> : null}
     </>
@@ -272,7 +287,7 @@ function CoverCellView({
           {body}
         </button>
       ) : (
-        <span data-tone={tile ? tone : undefined} className={shape}>
+        <span data-tone={tile ? tone : undefined} className={shape} style={cell.hatched ? {backgroundImage:"repeating-linear-gradient(135deg, var(--hairline) 0 1px, transparent 1px 5px)"} : undefined}>
           {body}
         </span>
       )}

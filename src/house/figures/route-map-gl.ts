@@ -62,7 +62,7 @@ function localStyle(token: (name: string) => string, board: boolean): StyleSpeci
       },
       {
         id: "places", type: "symbol", source: "geography", filter: ["==", "$type", "Point"],
-        layout: { ...text, "text-padding": board ? 14 : 5 }, paint: { "text-color": token("route-place"), ...(board ? halo : {}) },
+        layout: { ...text, "text-padding": board ? 14 : 5 }, paint: { "text-color": token("route-place"), ...halo },
       },
       {
         id: "casing", type: "line", source: "tracks", layout: round,
@@ -158,7 +158,7 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
   const current = () => scene.items.find(({ id }) => id === scene.focus);
   // The CSS grid reserves the usable part of the map even with the copilot docked.
   const workArea = () => {
-    const cell = viewport.querySelector<HTMLElement>(".ops-work-area");
+    const cell = viewport.querySelector<HTMLElement>(".ops-work-area, .route-destination-area");
     if (!cell) return null;
     const { offsetTop: top, offsetLeft: left, offsetWidth, offsetHeight } = cell;
     return { top, left, right: container.clientWidth - left - offsetWidth, bottom: container.clientHeight - top - offsetHeight };

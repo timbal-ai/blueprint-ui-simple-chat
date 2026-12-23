@@ -1,28 +1,52 @@
 import { useState } from "react";
-import { CapacityTradeoff, type Member } from "@/house/access/capacity-tradeoff";
+import { CapacityTradeoff } from "@/house/access/capacity-tradeoff";
 
 const tasks = [
-  { id: "a", label: "Chiller inspection", hours: 4, certificate: "F-Gas" },
-  { id: "b", label: "Roof access", hours: 2, certificate: "Heights" },
+  { id: "a", label: "Pump overhaul", hours: 14, certificate: "Service" },
+  { id: "b", label: "Coolant audit", hours: 7, certificate: "F-Gas" },
+  { id: "c", label: "Depot checks", hours: 9, certificate: "Service" },
+  { id: "d", label: "Valve survey", hours: 5, certificate: "Service" },
+  { id: "e", label: "Parts list", hours: 5, certificate: "Service" },
 ];
-const team: Member[] = [
-  { id: "jo", label: "Jo Vale", hours: 46, capacity: 40, certificates: ["F-Gas", "Heights"] },
-  { id: "maya", label: "Maya Webb", hours: 36, capacity: 40, certificates: ["F-Gas"] },
-  { id: "tez", label: "Tez Blake", hours: 32, capacity: 40, certificates: ["Heights"] },
-  { id: "cam", label: "Cam Ridge", hours: 39, capacity: 40, certificates: ["Heights", "F-Gas"] },
+const existing = [
+  { id: "f", label: "Bench tests", hours: 13, certificate: "Service" },
+  { id: "g", label: "Filter kit", hours: 6, certificate: "Service" },
+  { id: "h", label: "Leak checks", hours: 7, certificate: "Service" },
 ];
-
+const team = [
+  { id: "jo", label: "Jo Vale", role: "Technician", hours: 40, capacity: 35, certificates: ["Service", "F-Gas"] },
+  { id: "maya", label: "Maya Webb", role: "Technician", hours: 26, capacity: 35, certificates: ["Service"] },
+];
 export default function CapacitySample() {
   const [moves, setMoves] = useState(new Map<string, string>());
   const [from, ...candidates] = team.map((person) => ({
-    ...person, hours: person.hours + tasks.reduce((delta, task) => {
-      const owner = moves.get(task.id);
-      return delta + (!owner ? 0 : person === team[0] ? -task.hours : owner === person.id ? task.hours : 0);
-    }, 0),
+    ...person,
+    hours:
+      person.hours +
+      tasks.reduce((delta, task) => {
+        const owner = moves.get(task.id);
+        return delta + (!owner ? 0 : person === team[0] ? -task.hours : owner === person.id ? task.hours : 0);
+      }, 0),
   }));
-  return <CapacityTradeoff from={from} candidates={candidates} tasks={tasks.filter(({ id }) => !moves.has(id))}
-    onMove={(task, owner) => {
-      setMoves(new Map(moves).set(task, owner));
-      return () => setMoves((current) => { const next = new Map(current); next.delete(task); return next; });
-    }} />;
+  return (
+    <CapacityTradeoff
+      from={from}
+      initialTask="d"
+      context="Maintenance · Dec 21–27 · 2 technicians"
+      candidates={candidates.map((person) => ({
+        ...person,
+        assignments: [...existing, ...tasks.filter((item) => moves.has(item.id))],
+      }))}
+      tasks={tasks.filter(({ id }) => !moves.has(id))}
+      onMove={(task, owner) => {
+        setMoves(new Map(moves).set(task, owner));
+        return () =>
+          setMoves((current) => {
+            const next = new Map(current);
+            next.delete(task);
+            return next;
+          });
+      }}
+    />
+  );
 }

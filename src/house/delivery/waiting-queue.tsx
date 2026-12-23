@@ -1,6 +1,10 @@
-import { ChartCard } from "@/house/charts/chart-card";
-import { Meter, Sparkline } from "@/house/figures/marks";
-import { minutes } from "@/house/format";
+import { StatusBadge } from "@/house/state/status-badge";
+import { Inbox } from "@/house/icons";
+import { useState } from "react";
+import { Avatar } from "@/stacks/ui/avatar";
+import { Button } from "@/stacks/ui/button";
+import { Bullet, Columns, Frame } from "./frame";
+import { dateTime, minutes, num } from "@/house/format";
 import { PanelEmpty } from "@/house/layout/panel";
 import { words } from "@/house/locale";
 import { safeHref } from "@/lib/safe-url";
@@ -8,41 +12,95 @@ import { waiting, type Timed } from "./model";
 
 export interface WaitingQueueProps {
   label: string;
-  items: readonly (Timed & { detail: string; href?: string })[];
+  items: readonly (Timed & { detail: string; href?: string; author?: string; review?: string })[];
   now: string;
   targetMinutes: number;
   pace?: { label: string; value: string; history: readonly number[] };
+  personal?: string;
   className?: string;
 }
 
-export function WaitingQueue({ label, items, now, targetMinutes, pace, className }: WaitingQueueProps) {
+export function WaitingQueue({ label, items, now, targetMinutes, pace, personal, className }: WaitingQueueProps) {
   const say = words.work.delivery.queue;
   const rows = waiting(items, now, targetMinutes);
+  const [open, setOpen] = useState(false);
+  const first = rows[0]?.item;
+  const report = words.work.delivery.report;
   return (
-    <ChartCard title={label} className={className} note={`${say.target} · ${minutes(targetMinutes)}`}
-      figure={rows[0] && minutes(rows[0].age)} caption={rows[0]?.item.label}>
+    <Frame
+      mark={<Inbox />}
+      title={label}
+      className={className}
+      line={`${say.target} · ${minutes(targetMinutes)}`}
+      state={<StatusBadge>{num(rows.length)}</StatusBadge>}
+    >
+      {" "}
       {!items.length && <PanelEmpty>{say.empty}</PanelEmpty>}
-      <ol className="divide-y divide-hairline">
+      <ol>
         {rows.map(({ item, age, late }) => {
           const safeLink = safeHref(item.href);
           return (
-            <li key={item.id} className="flex flex-col gap-x-4 gap-y-1.5 py-3 @md:flex-row @md:items-center">
-              <div className="min-w-0 flex-1">
-                {safeLink ? <a href={safeLink} className="inline-flex min-h-11 items-center rounded-md font-medium hover:underline focus-visible:shadow-(--shadow-focus)">{item.label}</a> : <p className="font-medium">{item.label}</p>}
-                <p className="text-xs text-ink-secondary">{item.detail}</p>
+            <li
+              key={item.id}
+              className={`grid items-center gap-x-6 gap-y-1 rounded-xl p-2 @lg:grid-cols-2 ${late ? "bg-surface-sunken" : ""}`}
+            >
+              <div className="flex items-center gap-3">
+                {item.author && <Avatar name={item.author} size="sm" />}
+                <div>
+                  {safeLink ? (
+                    <a className="inline-flex min-h-11 items-center text-sm font-medium hover:underline" href={safeLink}>
+                      {item.label}
+                    </a>
+                  ) : (
+                    <p className="text-sm font-medium">{item.label}</p>
+                  )}
+                  <p className="text-xs text-ink-secondary">
+                    #{item.id} · {item.author && `${item.author} · `}
+                    {item.detail}
+                  </p>
+                </div>
               </div>
-              <div className="flex items-center gap-3 @md:w-64">
-                <Meter className="chart-widen flex-1" tone={late ? "warning" : "info"} value={targetMinutes > 0 ? age / targetMinutes : Number(late)} />
-                <span className={`w-40 text-right tabular-nums ${late ? "text-warning" : "text-ink-secondary"}`}>{late && `${say.late} · `}{minutes(age)}</span>
+              <div className="grid grid-cols-3 items-center gap-2 @lg:grid-cols-2">
+                <Bullet late={late} value={targetMinutes > 0 ? Math.min(1, age / targetMinutes) : Number(late)} />
+                <div className="col-span-2 text-right @lg:col-span-1">
+                  <p className={late ? "text-(--tone-warning-fg)" : undefined}>
+                    {late ? (
+                      <StatusBadge tone="warning">
+                        {say.late} · {minutes(age)}
+                      </StatusBadge>
+                    ) : (
+                      minutes(age)
+                    )}
+                  </p>
+                  <p className="text-xs text-ink-secondary">
+                    {report.since} {dateTime(item.at)}
+                  </p>
+                </div>
               </div>
             </li>
           );
         })}
       </ol>
-      {pace && <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline py-3">
-        <div><p className="text-xs text-ink-secondary">{pace.label}</p>{pace.value}</div>
-        <div className="chart-wipe w-24"><Sparkline tone="brand" values={[...pace.history]} /></div>
-      </footer>}
-    </ChartCard>
+      {pace && (
+        <footer className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-hairline py-3">
+          <div>
+            <p className="text-xs text-ink-secondary">{pace.label}</p>
+            {pace.value}
+          </div>
+          <div className="w-20">
+            <Columns values={pace.history} />
+          </div>
+        </footer>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {first?.review && (
+          <Button variant="primary" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {report.review} #{first.id}
+          </Button>
+        )}
+        <span className="text-xs text-ink-secondary">{personal}</span>
+      </div>
+      {open && first?.review && <p className="mt-3 rounded-xl bg-surface-sunken p-3">{first.review}</p>}
+    </Frame>
   );
 }

@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Filter chips" of UI Stacks (uistacks.dev/components/filter-chips), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 

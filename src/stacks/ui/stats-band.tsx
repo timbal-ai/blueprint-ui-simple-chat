@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Stats band" of UI Stacks (uistacks.dev/components/stats-band), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { animate, motion, useInView, useReducedMotion } from "motion/react";
 

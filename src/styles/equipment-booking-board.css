@@ -1,0 +1,25 @@
+.timeline.equipment-hours {
+  min-width: calc(var(--timeline-name) + var(--timeline-days) * 4.5rem);
+  border: none;
+}
+.equipment-hours .timeline-bars { grid-auto-rows: 3.75rem; }
+.equipment-hours .timeline-name {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--card);
+}
+.equipment-hours .timeline-ground i {
+  background: var(--brand-tint);
+}
+.equipment-hours .timeline-bar {
+  height: 100%;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  overflow: hidden;
+}
+.equipment-hours :is(.timeline-label, .timeline-meta) { max-width: 100%; }
+.equipment-hours .timeline-bar[data-look="outline"] {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 3px, var(--hairline) 3px 4px);
+}

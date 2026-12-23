@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Date chip" of UI Stacks (uistacks.dev/components/date-chip), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 

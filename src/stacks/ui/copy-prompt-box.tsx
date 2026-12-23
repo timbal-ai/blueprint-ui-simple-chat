@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Copy-prompt box" of UI Stacks (uistacks.dev/components/copy-prompt-box), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Copy } from "lucide-react";

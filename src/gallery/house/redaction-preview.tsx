@@ -1,15 +1,27 @@
-import { useState } from "react";
-import { RedactionPreview, type Redaction } from "@/house/files/redaction-preview";
+import { RedactionPreview } from "@/house/files/redaction-preview";
 
-const text = "Send the proofs for order P-781 to Ada Vale at ada@example.org before Friday.";
-const ranges = [["P-781","[order]"],["Ada Vale","[name]"],["ada@example.org","[email]"]].map(([value,replacement]) => ({
-  start:text.indexOf(value),end:text.indexOf(value)+value.length,replacement,
+const text =
+  "Ada Vale (ada@example.org) asked to reroute the prints from order P-781 to the waterfront depot. Please hold the parcel for pickup until Friday and confirm the new collection window by email.";
+const ranges = [
+  ["ada@example.org", "Email address"],
+  ["P-781", "Order ID"],
+  ["Ada Vale", "Full name"],
+].map(([value, label], i) => ({
+  start: text.indexOf(value),
+  end: text.indexOf(value) + value.length,
+  label,
+  required: i < 2,
+  replacement: `[${label} hidden]`,
 }));
-
 export default function RedactionSample() {
-  const [request,setRequest] = useState<Redaction[]>([]);
-  return <div className="mx-auto w-full max-w-lg">
-    <RedactionPreview label="Customer note" text={text} ranges={ranges} onRemove={setRequest} />
-    {!!request.length && <p className="mt-3 text-body">Demo only · No server connected. Requested offsets: {request.map(row => `${row.start}–${row.end}`).join(", ")}</p>}
-  </div>;
+  return (
+    <RedactionPreview
+      label="Shipping request"
+      subtitle="Case 862 · Copy for the courier"
+      source="Dispatch desk · Ivo Bell · 12 May 2026"
+      text={text}
+      ranges={ranges}
+      startClear
+    />
+  );
 }

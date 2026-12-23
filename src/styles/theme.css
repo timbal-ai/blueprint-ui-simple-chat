@@ -514,8 +514,11 @@
      text-xs       12 / 16  small: a chip, a badge, a date in a history, a table head
      text-body     13 / 20  body, facts, rows, action labels and fields
      text-sm       14 / 22  longer prose and what a person types at length
-     text-heading  15 / 20  a section's title
-     text-2xl      24 / 32  a figure, a greeting (text-xl to text-3xl)
+     text-heading  16 / 22  a section's title
+     text-title    18 / 24  a block's title, or the name of the thing it is about
+     text-figure   20 / 26  a figure among several
+     text-2xl      24 / 32  the figure that matters, a greeting (text-xl to text-3xl)
+     text-display  32 / 38  the only figure of a block, read from across the room
      text-4xl      28 / 34  a record's title, at the top of its own page (`RecordPage`), weight 500
    The standard names are kept on purpose: the vendored and runtime components
    already use them, and class merging understands them. Weights are 400 and
@@ -550,8 +553,17 @@
   --text-4xl--letter-spacing: -0.022em;
   --text-body: 0.8125rem;
   --text-body--line-height: 1.25rem;
-  --text-heading: 0.9375rem;
-  --text-heading--line-height: 1.25rem;
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.375rem;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.5rem;
+  --text-title--letter-spacing: -0.01em;
+  --text-figure: 1.25rem;
+  --text-figure--line-height: 1.625rem;
+  --text-figure--letter-spacing: -0.012em;
+  --text-display: 2rem;
+  --text-display--line-height: 2.375rem;
+  --text-display--letter-spacing: -0.02em;
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;

@@ -2,6 +2,24 @@
 
 /* The map keeps the house's type, scale and focus ring even when WebGL draws the rest. */
 .route-map-viewport { container: route-map / size; }
+:is([data-slot="route-map"], [data-slot="operations-map"]) {
+  --route-place: var(--ink-secondary);
+}
+[data-slot="route-map"][data-destination]:not(:has(.route-map-viewport)) { position: relative !important; }
+[data-destination] > footer {
+  position: absolute;
+  top: .75rem;
+  right: .75rem;
+  max-width: 36%;
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: .25rem .5rem;
+}
+[data-destination] .route-map-viewport [data-overlay] { top: auto; bottom: .75rem; }
+.route-destination-area { position: absolute; inset: 4rem 12% 4rem 66%; pointer-events: none; }
+@container route-map (min-width: 32rem) {
+  .route-destination-area { left: 55%; top: 3.5rem; }
+}
 @media (prefers-reduced-transparency: reduce) {
   .route-map-viewport[data-look="glass"] { --surface: var(--card); }
   .route-map-viewport[data-look="glass"] :is(.glass-panel, [data-overlay]) {

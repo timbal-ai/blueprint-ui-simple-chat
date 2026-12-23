@@ -6,6 +6,7 @@ import { tableEn } from "./table";
 import { conversationEn } from "./conversation";
 import { singleDateEn } from "./single-date";
 import { blocksEn } from "./blocks";
+import { peopleEn } from "./work/people";
 import { stockEn } from "./work/stock";
 import { moneyEn } from "./work/money";
 import { assistantEn } from "./work/assistant";
@@ -34,7 +35,7 @@ export const en = {
   ...readyEn,
   singleDate: singleDateEn,
   blocks: blocksEn,
-  work: { stock: stockEn, money: moneyEn, assistant: assistantEn, usage: usageEn, reliability: reliabilityEn, delivery: deliveryEn, access: accessEn, planning: planningEn, files: filesEn, charts: chartsEn },
+  work: { people: peopleEn, stock: stockEn, money: moneyEn, assistant: assistantEn, usage: usageEn, reliability: reliabilityEn, delivery: deliveryEn, access: accessEn, planning: planningEn, files: filesEn, charts: chartsEn },
   parts: { datagrid: datagridEn, fields: fieldsEn, choice: choiceEn, moving: movingEn, windows: windowsEn, commerce: commerceEn, talk: talkEn },
   boards: boardsEn,
   indicators: indicatorsEn,

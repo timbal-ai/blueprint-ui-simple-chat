@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Testimonial wall" of UI Stacks (uistacks.dev/components/testimonial-wall), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "motion/react";
 import { createLucideIcon, Play } from "lucide-react";

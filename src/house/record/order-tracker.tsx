@@ -9,27 +9,25 @@ import { cn } from "@/lib/utils";
 import { useTrackingCopy } from "./order-tracker-copy";
 import "@/styles/order-tracker.css";
 
-export interface OrderTrackerStep {
+/** One scan of the parcel: what happened, where and when. */
+export interface ParcelScan {
   id: string;
-  label: string;
-  time?: string;
-}
-
-export interface OrderTrackerEvent {
-  id: string;
-  title: string;
   time: string;
+  title: string;
   location?: string;
 }
+
+/** A point of the journey; its hour appears once the parcel has reached it. */
+export type Milestone = Pick<ParcelScan, "id"> & { label: string; time?: string };
 
 export interface OrderTrackerProps {
   label: string;
   eta: string;
-  steps: readonly OrderTrackerStep[];
+  steps: readonly Milestone[];
   /** Zero-based index of the current milestone. */
   step: number;
   carrier?: { name: string; tracking?: string };
-  events?: readonly OrderTrackerEvent[];
+  events?: readonly ParcelScan[];
   logLabel?: string;
   className?: string;
 }
@@ -49,7 +47,7 @@ function TrackingCopy({ value }: { value: string }) {
   );
 }
 
-function HistoryList({ label, events }: { label: string; events: readonly OrderTrackerEvent[] }) {
+function HistoryList({ label, events }: { label: string; events: readonly ParcelScan[] }) {
   const id = useId();
   const [expanded, setExpanded] = useState(false);
   return (

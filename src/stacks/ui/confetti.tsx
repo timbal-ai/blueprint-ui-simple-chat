@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Confetti" of UI Stacks (uistacks.dev/components/confetti), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 
 /*

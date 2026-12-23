@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Sortable list" of UI Stacks (uistacks.dev/components/sortable-list), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   useId,
   useImperativeHandle,

@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { DropdownMenu } from "@/house/controls/dropdown-menu";
+import { GlyphButton } from "@/house/controls/glyph-button";
 import { num } from "@/house/format";
 import { ChevronDown, X } from "@/house/icons";
 import { useColumnFit } from "@/house/list/table-fit";
@@ -11,6 +12,8 @@ const STEPS = ["@menu", "@count"];
 
 export interface SelectionBarProps {
   count: number;
+  compact?: boolean;
+  glyphs?: boolean;
   total: number;
   onClear: () => void;
   onSelectAll?: () => void;
@@ -20,7 +23,7 @@ export interface SelectionBarProps {
   table?: { style: CSSProperties; ownActs?: ReactNode };
 }
 
-export function SelectionBar({ count, total, actions, onClear, onSelectAll, table, returnTo }: SelectionBarProps) {
+export function SelectionBar({ count, total, actions, onClear, onSelectAll, table, returnTo, compact, glyphs }: SelectionBarProps) {
   const bar = useRef<HTMLDivElement>(null);
   const acts = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
@@ -61,16 +64,19 @@ export function SelectionBar({ count, total, actions, onClear, onSelectAll, tabl
       {short ? <span><span aria-hidden>{num(count)}</span><span className="sr-only">{label}</span></span> : <span>{label}</span>}
     </span>
     <div ref={acts} className="table-bulk-acts">
-      {busy ? <span role="status" className="text-xs">{say.working}</span> : taken.includes("@menu") ?
+      {busy ? <span role="status" className="text-xs">{say.working}</span> : compact || taken.includes("@menu") ?
         <span className="table-bulk-menu shrink-0">
           <DropdownMenu triggerClassName="table-bulk-act" trigger={<>{words.table.actionsMenu}<ChevronDown aria-hidden /></>}
             groups={[{ items: items.map(action => ({ ...action, onSelect: () => void choose(action) })) }]} />
         </span> :
-        items.map(action => <button key={action.id} type="button" className="table-bulk-act" onClick={() => void choose(action)}>{action.label}</button>)}
+        items.map(action => glyphs && "icon" in action && action.icon ?
+          <GlyphButton key={action.id} variant="ghost" label={action.label} onClick={() => void choose(action)}>{action.icon}</GlyphButton> :
+          <button key={action.id} type="button" className="table-bulk-act" onClick={() => void choose(action)}>{action.label}</button>)}
       {table?.ownActs}
     </div>
+    {glyphs ? <GlyphButton variant="ghost" label={words.table.clearSelection} disabled={busy} onClick={clear}><X /></GlyphButton> :
     <button type="button" className="table-bulk-clear" aria-label={words.table.clearSelection} disabled={busy} onClick={clear}>
       <X aria-hidden />
-    </button>
+    </button>}
   </div>;
 }

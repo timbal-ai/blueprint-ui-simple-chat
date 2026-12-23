@@ -1,16 +1,22 @@
 import { LimitBars } from "@/house/reliability/limit-bars";
 
-export default function LimitSamples() {
+export default function Hosts() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-      <LimitBars label="Host load" kind="load" alert={0.8} hosts={[
-        { id: "1", label: "worker-02", cpu: 0.78, memory: 0.93 },
-        { id: "2", label: "search-07", cpu: 0.96, memory: 0.58 },
-        { id: "3", label: "index-01", cpu: 0.64, memory: 0.6 },
-        { id: "4", label: "worker-05", cpu: 0.66, memory: 0.74 },
-      ]} />
-      <LimitBars className="w-full max-w-lg" label="Warehouse · December" kind="spend" spent={845500} budget={1000000} forecast={1194200}
-        workloads={[{ label: "Session attribution", amount: 389100 }, { label: "Stock snapshots", amount: 126450 }, { label: "Daily rollups", amount: 203000 }]} />
-    </div>
+    <LimitBars
+      kind="load"
+      label="Compute pressure"
+      note="Top CPU · 36 machines · 10 min average at 16:00 UTC"
+      alert={0.8}
+      limit={12}
+      sortByCpu
+      hosts={Array.from({ length: 36 }, (_, i) => ({
+        id: String(i),
+        label: `${["ingest", "edge", "disk"][i % 3]}-${String(42 - i).padStart(2, "0")}`,
+        role: (["worker", "edge", "storage"] as const)[i % 3],
+        zone: ["eu-2a", "eu-2b", "na-1b", "na-1a"][i % 4],
+        cpu: i < 2 ? 0.95 - i * 0.11 : (77 - i * 1.9) / 100,
+        memory: (38 + (((i + 3) * 13) % 42)) / 100,
+      }))}
+    />
   );
 }

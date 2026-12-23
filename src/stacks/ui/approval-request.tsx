@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Approval request" of UI Stacks (uistacks.dev/components/approval-request), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CircleAlert, Landmark, ShieldCheck, Timer, TriangleAlert } from "lucide-react";

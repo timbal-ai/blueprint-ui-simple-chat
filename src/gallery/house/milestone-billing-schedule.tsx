@@ -1,19 +1,18 @@
-import { toast } from "@/house/controls/toast";
+import { useState } from "react";
 import { MilestoneBillingSchedule } from "@/house/money/milestone-billing-schedule";
-export default function MilestoneBillingScheduleSample() {
+export default function Sample() {
+  const [rows, set] = useState([
+    { id: "a", label: "Site visit", detail: "Floor plan and lighting survey", date: "2027-03-22", basisPoints: 4500 },
+    { id: "b", label: "Scale model", detail: "Fabrication and review", date: "2027-04-09", basisPoints: 3500 },
+    { id: "c", label: "Installation", detail: "Assembly and safety checks", date: "2027-05-08", basisPoints: 2000 },
+  ]);
   return (
     <MilestoneBillingSchedule
-      className="mx-auto w-full max-w-xl"
-      label="Exhibition design"
-      fee={1250001}
-      milestones={[
-        { id: "1", label: "Brief", basisPoints: 2500 },
-        { id: "2", label: "Prototype", basisPoints: 5000 },
-        { id: "3", label: "Handover", basisPoints: 2500 },
-      ]}
-      onSave={(rows) => {
-        toast.success(String(rows.length) + " milestones scheduled");
-      }}
+      label="Exhibition design · Signed 18 Feb 2027"
+      fee={1450001}
+      saved
+      milestones={rows}
+      onSave={(v) => set(rows.map((r, i) => ({ ...r, basisPoints: v[i].basisPoints })))}
     />
   );
 }

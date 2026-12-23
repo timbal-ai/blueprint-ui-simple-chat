@@ -130,6 +130,9 @@ export interface BulkAction<T> {
  */
 export function TablePanel<T>({
   id,
+  overview,
+  blockTitle,
+  rowDetail,
   title,
   hint,
   aside,
@@ -153,6 +156,7 @@ export function TablePanel<T>({
   itemOne = words.table.row,
   board,
   pageSize = 25,
+  numberedPages,
   page: pageProp,
   onPageChange,
   defaultSort,
@@ -170,6 +174,11 @@ export function TablePanel<T>({
 }: {
   /** Names this table's saved column choice. Defaults to the title, else the rows' noun; give it when two tables share one. */
   id?: string;
+  /** Always-visible figures or controls inside the card, above the rows. */
+  overview?: ReactNode;
+  blockTitle?: boolean;
+  /** Optional inline breakdown, spanning only the columns that fit. */
+  rowDetail?: (row:T)=>ReactNode;
   /** Only for a secondary list, which it puts in a titled card. The screen's list has none: the header names it. */
   title?: ReactNode;
   hint?: ReactNode;
@@ -208,6 +217,8 @@ export function TablePanel<T>({
   /** Another view of the same rows under the same bar (a board), drawn instead of the table. */
   board?: (found: T[]) => ReactNode;
   pageSize?: number;
+  /** Show nearby page numbers in the card footer when there is room. */
+  numberedPages?: boolean;
   /** Give both to keep the page in the address (`useTableAddress` does), so a record opened from page 3 comes back to page 3. */
   page?: number;
   onPageChange?: (page: number) => void;
@@ -232,7 +243,7 @@ export function TablePanel<T>({
    */
   waiting?: (row: T) => boolean;
   /** Rows with a box, and what can be done to the chosen ones. Give `selected` and `onSelectedChange` to keep the choice. */
-  selection?: { actions: BulkAction<T>[]; selected?: string[]; onSelectedChange?: (ids: string[]) => void };
+  selection?: { floating?: boolean; actions: BulkAction<T>[]; selected?: string[]; onSelectedChange?: (ids: string[]) => void };
   /** What the card says with no rows at all. */
   empty?: ReactNode;
   /** Every column stays and the table moves sideways in its frame, with a bar at its end. For a list whose columns are all read, such as orders; otherwise leave the columns to step out. */
@@ -527,11 +538,13 @@ export function TablePanel<T>({
   const bulk =
     selection && selected.length ? (
       <SelectionBar
+        compact={selection.floating && (tight || shownColumns.length < columns.length)}
         count={selected.length}
         total={found.length}
         actions={selection.actions.map(action => ({ id: action.id, label: action.label, onSelect: () => choose(action) }))}
         onClear={() => setSelected([])}
-        table={{
+        onSelectAll={selection.floating ? () => setSelected(foundIds) : undefined}
+        table={selection.floating ? undefined : {
           style: { insetInlineStart: barStart, insetInlineEnd: barEnd },
           ownActs: hasNode(ownActs) ? <span className="flex shrink-0 items-center gap-1">{ownActs}</span> : null,
         }}
@@ -551,7 +564,7 @@ export function TablePanel<T>({
             shift.current = event.shiftKey && Boolean((event.target as HTMLElement).closest("tbody [role=checkbox]"));
           }}
           data-tight={tight || undefined}
-          data-bulk={bulk ? "" : undefined}
+          data-bulk={bulk && !selection?.floating ? "" : undefined}
           className={cn("relative flex min-h-0 flex-1 flex-col", !fill && "px-4")}
         >
           <DataTable
@@ -561,6 +574,7 @@ export function TablePanel<T>({
             label={label}
             columns={shownColumns}
             rows={pageRows}
+            rowDetail={rowDetail}
             getRowId={getRowId}
             pageSize={Math.max(1, pageRows.length)}
             sort={sort}
@@ -571,7 +585,7 @@ export function TablePanel<T>({
             onSelectedChange={onSelected}
             sideways={sideways}
           />
-          {bulk}
+          {bulk && selection?.floating ? <div className="sticky bottom-2 z-10 mx-auto mt-2 w-full max-w-lg">{bulk}</div> : bulk}
           {fill ? (
             <>
               <div aria-hidden data-on={edge.top || undefined} className="table-fade table-fade-top" />
@@ -582,7 +596,7 @@ export function TablePanel<T>({
             </>
           ) : null}
         </div>
-        {fill ? null : <TablePager page={page} pageSize={pageSize} count={found.length} total={all} noun={noun} onPage={setPage} />}
+        {fill ? null : <TablePager numbered={numberedPages} page={page} pageSize={pageSize} count={found.length} total={all} noun={noun} onPage={setPage} />}
       </>
     ) : (
       <div className={cn("flex flex-wrap items-center gap-3 text-sm text-ink-tertiary", fill ? "px-3 py-6" : "px-4 pb-4")}>{none}</div>
@@ -606,6 +620,7 @@ export function TablePanel<T>({
 
   return (
     <Panel
+      blockTitle={blockTitle}
       className={className}
       title={title}
       hint={hint}
@@ -622,6 +637,7 @@ export function TablePanel<T>({
       searchBar={hasBar ? toolbar : undefined}
       toolbar={!hasBar ? toolbar : undefined}
     >
+      {overview}
       {summaryPanel}
       {content}
       {dialog}

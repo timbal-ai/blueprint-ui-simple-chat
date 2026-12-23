@@ -28,6 +28,7 @@ export interface ActivityTimelineProps {
   author?: string;
   /** Events shown before the fold ("Show 12 more"). */
   visible?: number;
+  compact?: boolean;
   /** YYYY-MM-DD the labels count from (Today, Yesterday). */
   today?: string;
   className?: string;
@@ -58,7 +59,16 @@ const TONE: Partial<Record<Tone, TimelineTone>> = { success: "success", warning:
  *
  * @avoid The steps of an agent's run: that is `trace-waterfall`.
  */
-export function ActivityTimeline({ label, events, onNote, author, visible = 8, today = todayIso(), className }: ActivityTimelineProps) {
+export function ActivityTimeline({ compact, label, events, onNote, author, visible = 8, today = todayIso(), className }: ActivityTimelineProps) {
+  const [expanded, expand] = useState(false);
+  if (compact && !onNote && events.length) return <div aria-label={label} className={cn("space-y-3",className)}>
+    <ol>{events.slice(0,expanded ? undefined : visible).map(event=><li key={event.id} className="relative flex items-start gap-2 pb-3 last:pb-0">
+      <span className="relative z-10 shrink-0">{event.who ? <Avatar name={event.who} size="xs" /> : <Check className="size-4" />}</span>
+      <div className="min-w-0 flex-1"><span className="font-medium">{event.who}</span> {event.title} <time className="text-xs text-ink-secondary" dateTime={event.at}>· {event.at.startsWith(today) ? time(event.at) : dayOf(event.at,today)}</time>
+        {event.body && <p className="mt-1 rounded-xl bg-surface-sunken px-3 py-2 text-xs">{event.body}</p>}
+      </div></li>)}</ol>
+    {events.length>visible && <Button size="sm" variant="ghost" onClick={()=>expand(!expanded)}>{expanded ? words.activity.less : words.activity.more(events.length-visible)}</Button>}
+  </div>;
   const shown: TimelineEvent[] = events.map((event) => {
     const known = typeof event.state === "string" && event.state in STATES ? STATES[event.state as StateId] : undefined;
     const tone = TONE[(typeof event.state === "object" ? event.state : known)?.tone ?? "neutral"];

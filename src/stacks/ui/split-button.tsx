@@ -1,4 +1,4 @@
-// From the free, MIT-licensed "Split button" of UI Stacks (uistacks.dev/components/split-button), with changes by Timbal: src/stacks/LICENSE.
+// MIT, with changes by Timbal: src/stacks/LICENSE.
 import {
   useEffect,
   useId,

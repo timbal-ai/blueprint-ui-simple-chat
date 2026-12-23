@@ -57,7 +57,10 @@ export const STACK_WORDS = {
   // Forms
   "setup-wizard": ["wizard", "steps", "new", "sign up a", "multi step form", "asistente", "pasos", "alta", "nuevo", "formulario por pasos", "first run", "setup", "configuración inicial"],
   "vertical-steps": ["steps", "progress", "pasos", "progreso"],
-  "sheet-editor": ["edit in a grid", "prices", "bulk edit", "rejilla", "precios", "edición masiva"],
+  "shift-planner": ["planificar turnos", "planificar", "turnos", "cuadrante", "rota", "schedule shifts"],
+  "invoices-workspace": ["facturas pendientes", "facturas", "cobrar facturas", "unpaid invoices"],
+  "growth-analytics": ["embudo", "embudo de altas", "signup funnel", "adquisición"],
+  "sheet-editor": ["presupuesto en una hoja", "hoja de presupuesto", "hoja de cálculo", "spreadsheet", "budget sheet", "edit in a grid", "prices", "bulk edit", "rejilla", "precios", "edición masiva"],
   "amount-input": ["amount", "importe", "cantidad"],
   "address-autocomplete": ["address", "dirección"],
   // Money
@@ -83,7 +86,7 @@ export const STACK_WORDS = {
   "payment-allocation": ["apply a payment", "allocate", "aplicar cobro", "conciliar", "asignar pago", "repartir ingreso", "facturas pendientes"],
   "cash-runway-scenario": ["runway", "burn", "tesorería", "liquidez", "simular coste", "saldo"],
   "credit-note-composer": ["credit note", "abono", "factura rectificativa"],
-  "warehouse-pick-path": ["picking", "pick route", "preparación de pedidos", "ruta de picking", "pasillos", "ubicación", "estantes"],
+  "warehouse-pick-path": ["preparar un pedido", "preparar pedidos", "picking", "pick route", "preparación de pedidos", "ruta de picking", "pasillos", "ubicación", "estantes"],
   "parcel-packing-bench": ["packing", "parcels", "boxes", "maximum weight", "embalaje", "bultos", "cajas", "repartir peso", "peso máximo", "empaquetar"],
   "delivery-promise-cutoff": ["cut-off", "delivery date", "hora de corte", "fecha de entrega"],
   "installment-rescheduler": ["instalments", "reschedule a payment", "aplazamiento", "plazos"],
