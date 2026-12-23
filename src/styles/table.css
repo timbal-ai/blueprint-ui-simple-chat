@@ -287,6 +287,12 @@
   min-width: 8rem;
   max-width: 11rem;
 }
+/* A wide table has room: a long name need not take four lines beside an empty column. Narrower, the room goes to the other columns first. */
+@container (min-width: 60rem) {
+  .house-table [data-cell-wrap] {
+    max-width: 26cqi;
+  }
+}
 /* A glyph in a cell: the table's 16 px box, in the ink beside its words; a
    glyph of a set that is off is the quiet grey. */
 .table-cell-glyph {

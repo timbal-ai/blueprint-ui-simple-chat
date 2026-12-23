@@ -25,7 +25,7 @@ import { Button } from "@/stacks/ui/button";
 import { DropdownMenu } from "@/house/controls/dropdown-menu";
 import { Check, Copy, Mail, Phone, Building, Inbox, MapPin } from "@/house/icons";
 import { toggle, useAction } from "./actions";
-import { PeoplePanel, Blank, Meter } from "@/house/list/people-parts";
+import { PeoplePanel, Blank, Meter, CountTabs } from "@/house/list/people-parts";
 import { cn } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-url";
 import { RecordLink } from "@/lib/record-link";
@@ -143,6 +143,8 @@ export function SupportInbox({
     Icon: g.icon ?? [UndoArrow, Clock, Archive][i] ?? Inbox,
     messages: destinations.get(g.label)!,
   }));
+  // One line of segments cuts long names in half; past this the reasons wrap as chips.
+  const roomy = classified.reduce((sum, g) => sum + g.label.length, w.all.length) <= 26;
   const visible = classified.filter((g) => !tab || g.label === tab);
   const items = visible.flatMap((g) => g.messages);
   const mail = items.find((m) => m.id === picked) ?? items[0],
@@ -215,7 +217,7 @@ export function SupportInbox({
             </span>
           }
         >
-          {all.length > 0 && (
+          {all.length > 0 && roomy && (
             <SegmentedControl
               size="sm"
               aria-label={label}
@@ -226,6 +228,13 @@ export function SupportInbox({
                 { value: "", label: `${w.all} ${num(all.length)}` },
                 ...classified.map((g) => ({ value: g.label, label: `${g.label} ${num(g.messages.length)}` })),
               ]}
+            />
+          )}
+          {all.length > 0 && !roomy && (
+            <CountTabs
+              value={tab}
+              change={(id) => select("", id)}
+              items={[{ id: "", label: w.all, count: all.length }, ...classified.map((g) => ({ id: g.label, label: g.label, count: g.messages.length }))]}
             />
           )}
           {failed && failed === next?.id && (
@@ -529,9 +538,9 @@ export function SupportInbox({
                   }
                   subtitle={account.detail}
                 >
-                  <dl className="grid grid-cols-3 gap-1 rounded-xl bg-surface-sunken p-1">
+                  <dl className="flex flex-wrap gap-1 rounded-xl bg-surface-sunken p-1">
                     {account.facts.map(([key, value]) => (
-                      <div key={key} className="p-2">
+                      <div key={key} className="min-w-fit grow basis-0 p-2">
                         <dt className="text-xs text-ink-secondary">{key}</dt>
                         <dd className="text-sm font-medium tabular-nums">{value}</dd>
                       </div>

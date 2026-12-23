@@ -427,17 +427,17 @@ for (const path of walk(join(SRC, "pages"))) {
 /* ── R2: check the record against the route, then flag repeated structures for human review ── */
 // Backwards-compatible shorthand, not a closed list. Product-specific objects cite actual JSX.
 const OBJECTS = {
-  list: ["table-panel", "data-table"],
-  board: ["kanban-board", "pipeline-board"],
+  list: ["table-panel", "data-table", "grouped-list", "contact-record", "deals-closing-soon", "accounts-table", "members-table", "orders-workspace", "invoices-workspace", "filterable-table"],
+  board: ["kanban-board", "pipeline-board", "deal-pipeline-board", "project-hub"],
   calendar: ["week-calendar", "month-calendar", "day-agenda", "shift-schedule", "calendar-bar", "cover-grid"],
   timeline: ["resource-timeline", "gantt-chart", "gantt-row"],
-  queue: ["attention-queue", "decision-queue", "agent-inbox", "approval-chain"],
-  inbox: ["list-detail", "card-list-detail", "decision-queue", "agent-inbox", "inbox-triage"],
+  queue: ["decision-queue", "blocked-work", "waiting-queue", "approvals-inbox", "access-requests"],
+  inbox: ["support-inbox", "notifications-inbox", "approvals-inbox", "list-detail", "card-list-detail", "decision-queue"],
   record: ["record-page", "record-fields", "record-detail", "document-list", "activity-timeline", "pay-statement", "checklist"],
   report: ["report-view"],
   form: ["settings-row", "input", "select", "switch", "form-field", "form-wizard", "pick-or-create", "record-fields"],
   map: ["route-map", "operations-map", "dotted-map", "address-map", "seat-map", "floor-plan", "warehouse-map"],
-  conversation: ["copilot-route", "chat-thread-view", "prompt-box"],
+  conversation: ["copilot-route", "chat-thread-view", "prompt-box", "conversation-viewer", "call-transcript", "discussion", "support-inbox"],
   empty: ["empty-state"],
 };
 for (const { route, path } of mounted) {

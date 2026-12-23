@@ -46,7 +46,7 @@ describe("ux:find, before choosing a composition", () => {
   // What a person writes is a sentence, not two keywords: the words no flow uses must not hide the ones it does.
   test("a whole sentence finds its flow, in either language", () => {
     expect(ux("seguimiento de oportunidades comerciales: quién contactar hoy y qué decir")).toContain("sales");
-    expect(ux("actualizar CRM después de una llamada: aceptar cambios propuestos por IA")).toContain("Decide proposed changes");
+    expect(ux("actualizar CRM después de una llamada: aceptar cambios propuestos por IA")).toContain("suggested field changes");
     expect(ux("forecast pipeline review deals at risk before weekly meeting")).toContain("moving deals through stages");
     expect(ux("approve draft and send")).toContain("drafted email");
     expect(ux("firmar un contrato antes de que caduque")).toContain("before it expires");

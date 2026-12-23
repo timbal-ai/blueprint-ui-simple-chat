@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { AppLinks } from "@/house/layout/app-links";
 import { PageSkeleton, type SkeletonName, type SkeletonPage } from "@/house/layout/page-skeleton";
 import { words } from "@/house/locale";
 import type { ApiQuery } from "@/lib/api/use-api-query";
@@ -51,7 +52,7 @@ export function PageState<T>({
     return <PageSkeleton page={skeleton} />;
   }
   if (empty && isEmpty?.(query.data)) {
-    return <EmptyState variant="first-use" className="mx-auto" title={empty.title} description={empty.description} primaryAction={empty.action} />;
+    return <AppLinks><EmptyState variant="first-use" className="mx-auto" title={empty.title} description={empty.description} primaryAction={empty.action} /></AppLinks>;
   }
   return <>{children(query.data)}</>;
 }

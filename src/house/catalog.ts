@@ -764,7 +764,8 @@ export const HOUSE: HousePiece[] = [
     name: "AmountInput",
     from: "@/house/controls/amount-input",
     job: "data",
-    does: "Enter a monetary amount, choose a currency and check against an available balance. The caller owns the payment.",
+    does: "The one amount a screen is about, large and centred: choose its currency and check it against a balance. Among a form's other fields use the base `currency-input`. The caller owns the payment.",
+    instead: ["currency-input"],
     words: ["currency", "amount", "balance", "money field", "importe", "moneda", "saldo"],
   },
   {

@@ -32,7 +32,7 @@ export const STACK_WORDS = {
   "kanban-board": ["board", "tasks", "work orders", "workshop", "tablero", "tareas", "órdenes de trabajo", "taller"],
   "document-review": ["mark location on photo", "annotate image", "pin comments", "mark damage", "anotar imagen", "marcar daños", "comentarios sobre foto", "compare document versions", "restore version", "comparar versiones", "recuperar versión", "review a document", "compare versions", "condition report", "pinned comments", "revisar un documento", "informe de estado", "anotaciones"],
   "compare-slider": ["before after", "compare versions", "comparar cambios", "antes y después"],
-  "decision-queue": ["waiting on me", "to do", "queue", "pending", "needs attention today", "priorities", "lo que espera", "pendientes", "cola", "necesita atención hoy", "prioridades", "approvers", "sign off in order", "cadena de aprobación", "firmas", "queue of work", "cola de trabajo"],
+  "decision-queue": ["suggestions", "proposed changes", "suggested changes", "apply changes", "before and after", "cambios propuestos", "sugerencias", "aplicar cambios", "waiting on me", "to do", "queue", "pending", "needs attention today", "priorities", "lo que espera", "pendientes", "cola", "necesita atención hoy", "prioridades", "approvers", "sign off in order", "cadena de aprobación", "firmas", "queue of work", "cola de trabajo"],
   "approval-request": ["approve", "decline", "sign off", "aprobar", "rechazar", "visto bueno", "autorizar"],
   // Records
   "org-chart": ["org chart", "reporting line", "manager", "organigrama", "jerarquía", "responsable"],
@@ -105,7 +105,7 @@ export const STACK_WORDS = {
 // layout is chosen. Its name stays out of the pre-composition answer.
 export const INTERACTIONS = {
   "home-welcome": "Return to the day's work: what changed since yesterday, what waits and the one thing to do first",
-  "decision-queue": "Decide proposed changes or requests one by one, oldest first, with the evidence beside each and the next one opening by itself",
+  "decision-queue": "Review suggested field changes, before and after, or requests, one by one, oldest first, with the evidence beside each and the next one opening by itself",
   "contact-card": "Prepare a call or a meeting with a customer: who they are, how to reach them and what is agreed",
   "checklist": "Take a visit, an inspection or a process step by step, with what was found, a photo and who signed",
   "cover-grid": "See which shift is left uncovered before approving a leave",

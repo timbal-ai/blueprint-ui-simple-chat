@@ -262,7 +262,7 @@ export const peopleEs = {
   rewriteFailed: "No se pudo reescribir el borrador. Tu texto no ha cambiado.",
   retry: "Reintentar",
   subject: "Asunto",
-  to: "Destinatario",
+  to: "Para",
   discard: "Descartar",
   tags: "Etiquetas",
   short: "Más breve",

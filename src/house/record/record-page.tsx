@@ -3,6 +3,7 @@ import { Children, useId, useState, type ReactNode } from "react";
 import { MetricStrip, type Metric } from "@/house/figures/metric-strip";
 import { FieldAdder } from "@/house/record/record-fields";
 import { ChevronDown, ChevronUp, TriangleAlert } from "@/house/icons";
+import { AppLinks } from "@/house/layout/app-links";
 import { PageState, type PageStateEmpty } from "@/house/layout/page-state";
 import { PageTitle } from "@/house/layout/page-title";
 import { words } from "@/house/locale";
@@ -130,7 +131,7 @@ export function RecordState<T>({
   if (query.data === undefined && missing && query.error instanceof ApiError && query.error.status === 404) {
     return (
       <div data-slot="record-page">
-        <EmptyState variant="no-results" className="mx-auto" title={missing.title} description={missing.description} primaryAction={missing.action} />
+        <AppLinks><EmptyState variant="no-results" className="mx-auto" title={missing.title} description={missing.description} primaryAction={missing.action} /></AppLinks>
       </div>
     );
   }
