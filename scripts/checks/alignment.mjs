@@ -1,0 +1,64 @@
+/**
+ * Runs in the page (`page.evaluate(alignmentProblems)`): the edges a person reads as "almost
+ * aligned". Two regions side by side whose tops differ by a few pixels, or two stacked ones
+ * whose left edges do, look like a mistake; a clear step (a deliberate inset, another row) does not.
+ * The same goes for the lines of text that start a row: 2 to 6 px apart is a slip, not an indent.
+ */
+export function alignmentProblems() {
+  const main = document.querySelector("main") ?? document.body;
+  const clear = "rgba(0, 0, 0, 0)";
+  const view = { bottom: window.innerHeight, right: window.innerWidth };
+  // A surface is what the eye takes for a region: it has an edge, a ground or a shadow of its own.
+  const surfaces = [...main.querySelectorAll("section, article, aside, ul, ol, dl, div, form, header")].filter((element) => {
+    if (element.closest("svg, [role=menu], [role=dialog], [data-slot=copilot-pill], [aria-hidden=true]")) return false;
+    const box = element.getBoundingClientRect();
+    if (box.width < 160 || box.height < 56 || box.top > view.bottom || box.bottom < 0 || box.left > view.right) return false;
+    const style = getComputedStyle(element);
+    const ground = style.backgroundColor !== clear && style.backgroundColor !== getComputedStyle(element.parentElement).backgroundColor;
+    return ground || !/^none$|^(?:rgba\(0, 0, 0, 0\)[^,]*(?:, )?)+$/.test(style.boxShadow) || parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0;
+  });
+  const outer = surfaces.filter((element) => !surfaces.some((other) => other !== element && other.contains(element) && other.getBoundingClientRect().height < view.bottom * 0.9));
+  const boxes = outer.map((element) => ({ element, box: element.getBoundingClientRect() }));
+  const name = ({ element }) => {
+    const words = (element.getAttribute("aria-label") ?? element.querySelector("h1, h2, h3, h4")?.textContent ?? element.textContent ?? "").trim().replace(/\s+/g, " ");
+    return `"${words.slice(0, 32)}"`;
+  };
+  const found = [];
+  for (const [index, a] of boxes.entries()) {
+    for (const b of boxes.slice(index + 1)) {
+      const across = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+      const down = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+      if (across <= 0 && down > Math.min(a.box.height, b.box.height) * 0.6) {
+        const gap = Math.abs(a.box.top - b.box.top);
+        if (gap >= 2 && gap <= 32) found.push(`${name(a)} and ${name(b)} stand side by side with tops ${Math.round(gap)}px apart`);
+      } else if (down <= 0 && down > -64 && across > Math.min(a.box.width, b.box.width) * 0.6) {
+        const gap = Math.abs(a.box.left - b.box.left);
+        if (gap >= 2 && gap <= 16) found.push(`${name(a)} and ${name(b)} stand one over the other with left edges ${Math.round(gap)}px apart`);
+      }
+    }
+  }
+
+  // Where each row of words starts: the first ink on its line, not what follows an avatar or a glyph.
+  const ink = [...main.querySelectorAll("*")].filter((element) => {
+    if (element.closest("svg, [role=menu], [role=dialog], [data-slot=copilot-pill], .sr-only, [aria-hidden=true], button, [role=radio], [role=tab], td, th, pre")) return false;
+    return [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim());
+  }).map((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const box = range.getClientRects()[0];
+    return box && { text: element.textContent.trim().replace(/\s+/g, " ").slice(0, 28), left: box.left, top: box.top, bottom: box.bottom, right: box.right, align: getComputedStyle(element).textAlign };
+  }).filter((line) => line && line.right - line.left > 12 && line.top < view.bottom && line.bottom > 0 && !/center|right|end/.test(line.align));
+  const media = [...main.querySelectorAll("svg, img, button, [role=img]")].map((element) => element.getBoundingClientRect()).filter((box) => box.width);
+  const starts = ink.filter((line) => !ink.some((other) => other !== line && other.left < line.left - 1 && other.right > line.left - 48 && other.top < line.bottom - 4 && other.bottom > line.top + 4)
+    && !media.some((box) => box.right <= line.left && box.right > line.left - 24 && box.top < line.bottom && box.bottom > line.top));
+  for (const [index, a] of starts.entries()) {
+    for (const b of starts.slice(index + 1)) {
+      const gap = Math.abs(a.left - b.left);
+      const apart = Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom);
+      // Figures and dates that meet on their right edge are aligned there.
+      if (Math.abs(a.right - b.right) < 1.5) continue;
+      if (gap >= 3 && gap <= 6 && apart >= 0 && apart < 96) found.push(`"${a.text}" and "${b.text}" start ${Math.round(gap)}px apart`);
+    }
+  }
+  return [...new Set(found)].slice(0, 8);
+}
