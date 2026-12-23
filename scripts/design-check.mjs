@@ -662,20 +662,25 @@ function stacksStamp() {
 }
 
 /* ── 11: the platform's own gate ─────────────────────────────────── */
-// Include the installed runtime's lint regardless of how the host runs its checks.
+// Include the installed runtime's lint regardless of how the host runs its checks. It reads the product's code:
+// the house and the gallery ship with the kit, and paint the colours of their data inline.
 const platformLint = join(ROOT, "node_modules/@timbal-ai/timbal-react/dist/cli/timbal-ui-lint.mjs");
 if (existsSync(platformLint)) {
-  const files = own.filter((path) => path.endsWith(".tsx"));
-  const run = spawnSync(process.execPath, [platformLint, "--strict", "--json", ...files], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  let report;
-  try {
-    report = JSON.parse(run.stdout);
-  } catch {
-    report = undefined;
-  }
-  for (const file of report?.files ?? []) {
-    if (file.passed) continue;
-    for (const finding of file.findings ?? []) fail(file.file, finding.line, `the platform's lint (${finding.rule}): ${String(finding.message).split(". ")[0]}`);
+  const files = own.filter((path) => path.endsWith(".tsx") && !/^src\/(?:house|gallery)\//.test(rel(path)));
+  // It exits before a long answer has left the pipe: a few files at a time, and a cut answer is never a pass.
+  for (let from = 0; from < files.length; from += 100) {
+    const run = spawnSync(process.execPath, [platformLint, "--strict", "--json", ...files.slice(from, from + 100)], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    let report;
+    try {
+      report = JSON.parse(run.stdout);
+    } catch {
+      failures.push(`the platform's lint gave no readable answer (exit ${run.status}): ${String(run.stderr).trim().slice(0, 200) || "cut output"}`);
+      continue;
+    }
+    for (const file of report.files ?? []) {
+      if (file.passed) continue;
+      for (const finding of file.findings ?? []) fail(file.file, finding.line, `the platform's lint (${finding.rule}): ${String(finding.message).split(". ")[0]}`);
+    }
   }
 }
 
