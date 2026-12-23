@@ -20,9 +20,29 @@ export interface DealPipelineBoardProps {
   wonStage: string;
   owners: readonly string[];
   sizes: readonly { label: string; minimum: number }[];
-  create: (stage: string) => SalesDeal;
-  onChange: (next: readonly SalesDeal[]) => void | Promise<void>;
+  /** The board as it is left, and the one deal that moved or was edited: what an API writes. Undo calls it with the deal as it was. */
+  onChange: (
+    next: readonly SalesDeal[],
+    changed?: SalesDeal,
+  ) => void | Promise<void>;
+  /** Each deal's own page: its card is a link, and dragging still moves it. */
+  rowHref?: (deal: SalesDeal) => string;
+  /** Go to the new deal's route, with the stage it starts in. */
+  onNew?: (stage: string) => void;
+  /** Without routes, a new deal and its edits open in a dialog; this gives the blank one. */
+  create?: (stage: string) => SalesDeal;
+  /** The board is the screen: the page's header names it and holds the act that creates. */
+  page?: boolean;
+  /** Keep the filters in the address (`useUrlState`), so Back finds the board as it was. */
+  filters?: DealFilters;
+  onFiltersChange?: (next: DealFilters) => void;
 }
+export interface DealFilters {
+  query: string;
+  owner: string;
+  size: string;
+}
+const NONE: DealFilters = { query: "", owner: "", size: "" };
 export function DealPipelineBoard({
   deals,
   stages,
@@ -31,12 +51,20 @@ export function DealPipelineBoard({
   sizes,
   create,
   onChange,
+  rowHref,
+  onNew,
+  page,
+  filters,
+  onFiltersChange,
 }: DealPipelineBoardProps) {
   const w = words.work.people,
-    [query, search] = useState(""),
-    [owner, setOwner] = useState(""),
-    [size, setSize] = useState(""),
+    [own, keep] = useState(NONE),
     [draft, edit] = useState<SalesDeal>();
+  const { query, owner, size } = filters ?? own,
+    narrow = (change: Partial<DealFilters>) =>
+      (onFiltersChange ?? keep)({ query, owner, size, ...change });
+  const add =
+    onNew ?? (create ? (stage: string) => edit(create(stage)) : undefined);
   const { busy, run } = useAction(),
     { unit } = minorCurrency();
   const bands = [...sizes].sort((a, b) => b.minimum - a.minimum);
@@ -50,43 +78,41 @@ export function DealPipelineBoard({
         .includes(query.trim().toLowerCase()),
   );
   const open = deals.filter((d) => d.stage !== wonStage);
-  function save(next: SalesDeal[]) {
+  function save(next: SalesDeal[], changed?: SalesDeal) {
     void run(
       async () => {
-        await onChange(next);
+        await onChange(next, changed);
         edit(undefined);
       },
       w.saved,
-      () => onChange(deals),
+      () => onChange(deals, deals.find((d) => d.id === changed?.id)),
     );
   }
+  const totals = (
+    <>
+      {w.open} · {num(open.length)} · {dealTotal(open)} · {w.won} ·{" "}
+      {dealTotal(deals.filter((d) => d.stage === wonStage))}
+    </>
+  );
   const options = (names: readonly string[]) =>
     names.map((value) => ({ value, label: value }));
   return (
     <section className="people-work min-w-0 w-full space-y-4 text-body text-ink">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <BlockHeader
-          title={w.pipeline}
-          line={
-            <>
-              {w.open} · {num(open.length)} · {dealTotal(open)} · {w.won} ·{" "}
-              {dealTotal(deals.filter((d) => d.stage === wonStage))}
-            </>
-          }
-        />
+        {!page && <BlockHeader title={w.pipeline} line={totals} />}
         <div className="grid w-full items-center gap-2 sm:w-auto sm:grid-cols-3">
           <Input
             type="search"
             placeholder={w.search}
             aria-label={w.search}
             value={query}
-            onValueChange={search}
+            onValueChange={(query) => narrow({ query })}
           />
           <Select
             aria-label={w.owner}
             options={[{ value: "", label: w.owner }, ...options(owners)]}
             value={owner}
-            onValueChange={setOwner}
+            onValueChange={(owner) => narrow({ owner })}
           />
           <Select
             aria-label={w.size}
@@ -95,33 +121,29 @@ export function DealPipelineBoard({
               ...options(sizes.map((s) => s.label)),
             ]}
             value={size}
-            onValueChange={setSize}
+            onValueChange={(size) => narrow({ size })}
           />
         </div>
-        <Button
-          disabled={!stages.length || busy}
-          leadingIcon={<Plus />}
-          onClick={() => edit(create(stages[0].id))}
-        >
-          {w.newDeal}
-        </Button>
+        {page ? (
+          <p className="text-body text-ink-secondary">{totals}</p>
+        ) : (
+          add && (
+            <Button
+              disabled={!stages.length || busy}
+              leadingIcon={<Plus />}
+              onClick={() => add(stages[0].id)}
+            >
+              {w.newDeal}
+            </Button>
+          )
+        )}
       </header>
       {(query || owner || size) && (
         <div className="flex items-center gap-2 text-xs text-ink-secondary">
           {num(shown.length)}/{num(deals.length)} {w.deals}
-          {(query || owner || size) && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                search("");
-                setOwner("");
-                setSize("");
-              }}
-            >
-              {w.clear}
-            </Button>
-          )}
+          <Button size="sm" variant="ghost" onClick={() => narrow(NONE)}>
+            {w.clear}
+          </Button>
         </div>
       )}
       {!shown.length && <Blank />}
@@ -132,17 +154,23 @@ export function DealPipelineBoard({
           value: dealTotal(shown.filter((d) => d.stage === s.id)),
         }))}
         items={shown}
+        itemHref={rowHref}
         editing={{
           columnWidth: 204,
-          onAdd: (id) => edit(create(id)),
-          onSelectedChange: (id) => edit(deals.find((d) => d.id === id)),
+          onAdd: add,
+          onSelectedChange: rowHref
+            ? undefined
+            : (id) => edit(deals.find((d) => d.id === id)),
           card: (d) => ({
             title: `${d.company} · ${d.name}`,
             code: d.id,
             assignee: { name: d.owner },
-            labels: [dealTotal([d]), d.label].flatMap((label) =>
-              label ? [{ label }] : [],
-            ),
+            labels: [
+              ...[dealTotal([d]), d.label].flatMap((label) =>
+                label ? [{ label }] : [],
+              ),
+              ...(d.signal ? [d.signal] : []),
+            ],
             comments: d.comments,
             progress: d.progress,
             priority: d.priority,
@@ -157,7 +185,10 @@ export function DealPipelineBoard({
                   stage: c.column,
                 }));
                 let i = 0;
-                save(deals.map((d) => (byId.has(d.id) ? ordered[i++] : d)));
+                save(
+                  deals.map((d) => (byId.has(d.id) ? ordered[i++] : d)),
+                  ordered.find((d) => byId.get(d.id)!.stage !== d.stage),
+                );
               },
         }}
       />
@@ -180,6 +211,7 @@ export function DealPipelineBoard({
                   deals.some((d) => d.id === draft.id)
                     ? deals.map((d) => (d.id === draft.id ? draft : d))
                     : [draft, ...deals],
+                  draft,
                 )
               }
             >

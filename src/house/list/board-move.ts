@@ -13,7 +13,7 @@ export function useBoardMove(
   columns: readonly KanbanColumn[],
   cards: readonly KanbanCard[],
   groups: Map<string, KanbanCard[]>,
-  onChange?: (cards: KanbanCard[]) => void,
+  onChange?: (cards: KanbanCard[], movedId: string) => void,
 ) {
   const instructions = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -25,7 +25,7 @@ export function useBoardMove(
 
   useLayoutEffect(() => {
     if (pendingFocus.current === null) return;
-    const buttons = root.current?.querySelectorAll<HTMLButtonElement>("[data-board-card]");
+    const buttons = root.current?.querySelectorAll<HTMLElement>("[data-board-card]");
     Array.from(buttons ?? []).find((el) => el.dataset.boardCard === pendingFocus.current)?.focus();
     pendingFocus.current = null;
   }, [cards, move]);
@@ -47,12 +47,12 @@ export function useBoardMove(
     const next = drop && card && stage && moveCard(cards, card.id, move);
     if (next && card && stage) {
       pendingFocus.current = card.id;
-      onChange?.(next);
+      onChange?.(next, card.id);
       setMessage(words.boards.moved(card.title, stage.title));
     } else setMessage(words.boards.cancelled);
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, card: KanbanCard) {
+  function onKeyDown(event: KeyboardEvent<HTMLElement>, card: KanbanCard) {
     if (!onChange || (move && card.id !== move.id)) return;
     if (event.key === " " || (move && event.key === "Enter")) {
       event.preventDefault();
@@ -79,15 +79,15 @@ export function useBoardMove(
     root.current?.children[at]?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
-  function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
+  function onPointerDown(event: PointerEvent<HTMLElement>, card: KanbanCard) {
     if (!event.isPrimary || event.button !== 0) return;
     dragged.current = false;
-    if (!onChange) return;
+    if (!onChange || (card.href && event.pointerType === "touch")) return;
     start.current = { x: event.clientX, y: event.clientY, pointer: event.pointerId };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
-  function onPointerMove(event: PointerEvent<HTMLButtonElement>, id: string) {
+  function onPointerMove(event: PointerEvent<HTMLElement>, id: string) {
     const from = start.current;
     if (!from || event.pointerId !== from.pointer || !root.current) return;
     const { clientX: x, clientY: y } = event;
@@ -121,11 +121,11 @@ export function useBoardMove(
     bind: (card: KanbanCard) => ({
       "data-board-card": card.id,
       "aria-describedby": onChange ? instructions : undefined,
-      onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => onKeyDown(event, card),
-      onPointerDown,
-      onPointerMove: (event: PointerEvent<HTMLButtonElement>) => onPointerMove(event, card.id),
-      onPointerUp: (event: PointerEvent<HTMLButtonElement>) => { if (event.pointerId === start.current?.pointer) finish(true); },
-      onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => { if (event.pointerId === start.current?.pointer) finish(false); },
+      onKeyDown: (event: KeyboardEvent<HTMLElement>) => onKeyDown(event, card),
+      onPointerDown: (event: PointerEvent<HTMLElement>) => onPointerDown(event, card),
+      onPointerMove: (event: PointerEvent<HTMLElement>) => onPointerMove(event, card.id),
+      onPointerUp: (event: PointerEvent<HTMLElement>) => { if (event.pointerId === start.current?.pointer) finish(true); },
+      onPointerCancel: (event: PointerEvent<HTMLElement>) => { if (event.pointerId === start.current?.pointer) finish(false); },
       onBlur: () => { if (move?.id === card.id) finish(false); },
     }),
     wasDragged: () => dragged.current,

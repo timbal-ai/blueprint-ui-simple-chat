@@ -74,9 +74,9 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   rebuild around what must be compared, its sequence and the effect of acting. Keep similar tasks
   consistent. Changing the skin, adding a widget or counting component types does not fix a mismatch.
 - **R3 Compose by fit.** Compare blocks, house pieces and base components as peers. Import the block that fits, feed
-  it typed product data and make every callback do real work; take it apart into its pieces when the
-  decision differs, and fill only the gaps locally in tokens. A searchable record list uses
-  `TablePanel`; it need not define the surrounding workflow. Never import or copy a gallery sample.
+  it typed product data and make every callback do real work. As a screen it takes `page` and your routes (`rowHref`,
+  `onNew`, `address`), so R5 and R7 never rule it out. Take it apart only when its decision differs; fill gaps locally in
+  tokens. A plain record list is `TablePanel`. Never import or copy a gallery sample.
 - **R4 Every screen is a route** in `src/App.tsx`, under the shell, with its row in
   `src/app/nav.ts`. Never switch screens with state. The copilot's full width is `/chat`.
 - **R5 The shell owns the header.** No `<h1>`, no second `PageHeader` or `Sidebar*`. A page
@@ -89,7 +89,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
 - **R6 States are part of the screen.** `PageState` takes the query and draws the skeleton, the
   error with its retry and the empty state; never a spinner. A notice that stays true is
   `AlertBanner`; the result of an act is `toast` from `@/house/controls/toast`.
-- **R7 Reveal progressively, say a thing once.** Records and editors open by link on their own routes, never in a drawer. Back
+- **R7 Reveal progressively, say a thing once.** Records and editors open by link on their own routes, never in a drawer; a preview beside its list is not one, if its name is that link. Back
   returns to the same list with filters, order, page, scroll and focus intact (`useListReturn`, `useRecordReturn`). How a figure is computed is an
   `InfoTip`; a cut cell is `Truncated`, never a native `title`; an empty group disappears. A list's
   count is in its pager only; a filter is not also a row of tabs. No paragraphs of explanation.
@@ -116,7 +116,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   step out by `priority`, the rail becomes a drawer, a sheet takes the screen. No horizontal bar but the one of a `TablePanel sideways` (orders, every column read): what
   is wide by nature (a month on days) goes in `SideScroll`, which fades at its edge.
 - **R14 The layers import downwards** (the table above), and edits stay local: a `.tsx` exports
-  components and types, formatters, data and hooks go in an adjacent `.ts`. Never edit `src/stacks`:
+  components and types, formatters, data and hooks go in an adjacent `.ts`. Never edit `src/stacks` by hand (`stacks:sync` rewrites its words with the locale):
   a colour or a shape wrong in every piece is a token in `src/styles/stacks.css`; another behaviour is
   a small wrapper beside the page.
 - **R15 One language.** The house, the shell and the chat write no word in their code: their words

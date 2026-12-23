@@ -147,6 +147,14 @@ export function minutes(total: Numeric): string {
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
+/** Minutes as a wait read at a glance, in its largest unit: "40 min", "5 h", "6 d". */
+export function stretch(total: Numeric): string {
+  const m = value(total);
+  if (m === null) return NONE;
+  if (m < 60) return `${Math.round(m)} min`;
+  return m < 1440 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 1440)} d`;
+}
+
 /** Milliseconds as a running clock: "04:12", "1:04:12". */
 export function clock(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));

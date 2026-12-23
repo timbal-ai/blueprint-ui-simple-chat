@@ -20,7 +20,7 @@ Hosted builds: [Composer contract](../../../registry/composer.md). Respect the h
 
 | What | From |
 |---|---|
-| A block: a whole piece of work (allocate a payment, plan shifts) | `@/house/<job>/<piece>`, with typed product data and real callbacks |
+| A block: a whole piece of work (allocate a payment, plan shifts) | `@/house/<job>/<piece>`, with typed product data, real callbacks and your routes (`page`, `rowHref`, `onNew`, `address`) |
 | A piece to build with (list, record, chart, control) | `@/house/<job>/<piece>` |
 | A small base component (button, field, badge) | `@/stacks/ui/<slug>` |
 | A glyph | `@/house/icons`, never an icon package |
@@ -51,7 +51,7 @@ Then review touched routes at 1280 and 375 px, light and dark. If the host withh
 - [ ] Every piece is a house piece, a base component, the shell, or a few lines in tokens
 - [ ] No card inside a card; a row's cards share their top and bottom
 - [ ] A record's own page is `RecordPage`: the name large once, sections titled outside their cards, the history last, the state unfilled, a filled badge only for an exception
-- [ ] Records and editors have real links, never a drawer, dock or dialog (`design:check` R7); keep inline choices, confirmations, the copilot and mobile navigation
+- [ ] Records and editors have real links, never a drawer, dock or dialog (`design:check` R7): a block gets them through `rowHref`, `onNew` and `page`; keep inline choices, confirmations, the copilot and mobile navigation
 - [ ] Test Enter, a new tab, reload, previous/next, browser Back and the header link: `useListReturn` + `useRecordReturn` restore filters, sort, page, scroll and focus; an unknown id has a safe way back, and navigating never writes
 - [ ] No tinted region, no shadow of colour, no sparkle; no labelled button with a decorative glyph
 - [ ] Nothing said twice: a count in the pager only, a state not repeated by its view

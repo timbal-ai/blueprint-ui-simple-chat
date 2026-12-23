@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import { useRef, type CSSProperties, type KeyboardEvent, type MouseEventHandler } from "react";
 
 import { addDays, calendarDay, num, today as todayOf, weekday } from "@/house/format";
@@ -18,6 +19,10 @@ export interface ResourceTimelineProps<T extends TimelineItem = TimelineItem> {
   /** The heading of the first column: "Engineer". */
   rowsLabel: string;
   rows: readonly TimelineRow[];
+  /** Link a row name while keeping its bar selectable. */
+  rowHref?: (row: TimelineRow) => string;
+  /** Internal record routes for bars, with list return. */
+  recordHref?: (item: T) => string;
   items: readonly T[];
   states: Record<string, TimelineState>;
   /** First day on screen, and how many. */
@@ -46,7 +51,7 @@ export interface ResourceTimelineProps<T extends TimelineItem = TimelineItem> {
  * `useCalendarKeys`. The arrows go from bar to bar, up and down to the nearest.
  */
 export function ResourceTimeline<T extends TimelineItem>({
-  label, rowsLabel, rows, items, states, from, days, now, itemHref, onNavigate, selectedId, onSelect, className, axis,
+  label, rowsLabel, rows, rowHref, recordHref, items, states, from, days, now, itemHref, onNavigate, selectedId, onSelect, className, axis,
 }: ResourceTimelineProps<T>) {
   const root = useRef<HTMLElement>(null);
   const columns = Array.from({ length: days }, (_, index) => addDays(from, index));
@@ -99,13 +104,13 @@ export function ResourceTimeline<T extends TimelineItem>({
         {rows.map((row) => (
           <li key={row.id} className="timeline-row">
             <div className="timeline-name">
-              <span className="truncate text-body font-medium">{row.label}</span>
+              <span className="truncate text-body font-medium">{rowHref ? <RecordLink to={rowHref(row)} className="hover:underline">{row.label}</RecordLink> : row.label}</span>
               {row.meta ? <span className="truncate text-xs text-ink-secondary">{row.meta}</span> : null}
             </div>
             <ul data-timeline-track="" aria-label={row.label} className="timeline-track timeline-bars">
               {placed.get(row.id)!.map((place) => (
                 <li key={place.item.id} style={{ gridColumn: `${place.column + 1} / span ${place.span}`, gridRow: place.lane + 1 }}>
-                  <Bar place={place} axis={axis?.labels} state={states[place.item.state]} today={today} href={itemHref?.(place.item)} onNavigate={onNavigate} picked={place.item.id === selectedId} onSelect={onSelect && (() => onSelect(place.item))} />
+                  <Bar place={place} axis={axis?.labels} state={states[place.item.state]} today={today} record={recordHref?.(place.item)} href={itemHref?.(place.item)} onNavigate={onNavigate} picked={place.item.id === selectedId} onSelect={onSelect && (() => onSelect(place.item))} />
                 </li>
               ))}
             </ul>
@@ -128,11 +133,12 @@ export function ResourceTimeline<T extends TimelineItem>({
 
 const hueOf = (state?: TimelineState) => (state?.hue ? ({ "--timeline-hue": state.hue } as CSSProperties) : undefined);
 
-function Bar({ place, state, today, href, onNavigate, picked, onSelect, axis }: {
+function Bar({ place, state, today, record, href, onNavigate, picked, onSelect, axis }: {
   axis?: readonly string[];
   place: PlacedItem;
   state?: TimelineState;
   today: string;
+  record?: string;
   href?: string;
   onNavigate?: MouseEventHandler<HTMLElement>;
   picked: boolean;
@@ -158,7 +164,7 @@ function Bar({ place, state, today, href, onNavigate, picked, onSelect, axis }: 
   const safeLink = safeHref(href);
   return (
     <Tooltip size="md" title={item.label} content={[item.meta, when, state?.label].filter(Boolean).join(" · ")} className="flex w-full min-w-0">
-      {safeLink ? (
+      {record ? <RecordLink {...shared} to={record}>{face}</RecordLink> : safeLink ? (
         <a {...shared} href={safeLink} onClick={onNavigate}>{face}</a>
       ) : onSelect ? (
         <button {...shared} type="button" aria-pressed={picked} onClick={onSelect}>{face}</button>

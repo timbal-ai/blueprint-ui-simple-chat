@@ -4,6 +4,7 @@ import { StatusBadge } from "@/house/state/status-badge";
 import { BlockHeader } from "@/house/layout/block-header";
 
 export function PlanningFrame({
+  page,
   label,
   detail,
   status,
@@ -13,6 +14,8 @@ export function PlanningFrame({
   children,
   className,
 }: {
+  /** Leave the title and frame to the page. */
+  page?: boolean;
   label: string;
   detail?: ReactNode;
   status?: ReactNode;
@@ -27,10 +30,12 @@ export function PlanningFrame({
       aria-label={label}
       className={cn(
         "@container grid min-w-0 grid-cols-1 gap-5 rounded-(--r-card) bg-card p-4 text-body text-ink shadow-(--shadow-surface) sm:p-5 max-sm:[&_button:not([role=switch],[data-counter]_button)]:min-h-11!",
+        page && "rounded-none bg-transparent p-0 shadow-none sm:p-0",
         className,
       )}
     >
       <BlockHeader
+        page={page}
         title={label}
         mark={icon}
         line={detail}

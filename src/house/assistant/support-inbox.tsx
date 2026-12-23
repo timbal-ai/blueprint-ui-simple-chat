@@ -28,6 +28,8 @@ import { toggle, useAction } from "./actions";
 import { PeoplePanel, Blank, Meter } from "@/house/list/people-parts";
 import { cn } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-url";
+import { RecordLink } from "@/lib/record-link";
+import { usePreview } from "@/house/list/use-preview";
 export interface SupportMail {
   id: string;
   subject: string;
@@ -56,7 +58,16 @@ export interface SupportMail {
   accepted?: boolean;
 }
 type Rewrite = "warm" | "plain" | "formal" | "short" | "long";
+export type SupportFilters = { tab: string; picked?: string };
 export interface SupportInboxProps {
+  /** Open the mail's page from its preview subject, or directly from a narrow list. */
+  rowHref?: (mail: SupportMail) => string;
+  /** The page header names the inbox. */
+  page?: boolean;
+  /** Restore the group and previewed mail on Back. */
+  filters?: SupportFilters;
+  /** Save the current group and preview in the address. */
+  onFiltersChange?: (filters: SupportFilters) => void;
   label: string;
   /** Read-only classification. Persist a suggestion only through onMove or onAccept. */
   triage?: (mail: SupportMail, signal: AbortSignal) => Promise<{ group: string; reason: string }>;
@@ -75,6 +86,7 @@ export interface SupportInboxProps {
   onCall?: (mail: SupportMail) => void | Promise<void>;
 }
 export function SupportInbox({
+  page, rowHref, filters, onFiltersChange,
   label,
   triage,
   groups,
@@ -89,8 +101,9 @@ export function SupportInbox({
 }: SupportInboxProps) {
   const w = words.work.people,
     { run, busy } = useAction();
-  const [tab, filter] = useState(""),
-    [picked, pick] = useState(""),
+  const { frame, direct } = usePreview<HTMLDivElement>(!!rowHref, 42);
+  const [own, set] = useState<SupportFilters>({ tab: "" }),
+    { tab, picked = "" } = filters ?? own,
     [paused, pause] = useState(false);
   const [suggestions, suggest] = useState(new Map<string, { group: string; reason: string }>());
   const [failed, fail] = useState("");
@@ -138,8 +151,10 @@ export function SupportInbox({
   const progress = all.length - queue.length;
   const pending = classified.flatMap((g) => g.messages.filter((m) => !m.accepted).map((m) => m.id));
   const reason = (m: SupportMail) => suggestions.get(m.id)?.reason ?? m.reason;
-  function select(id: string) {
-    pick(id);
+  function select(id: string, group = tab) {
+    const next = { tab: group, picked: id };
+    set(next);
+    onFiltersChange?.(next);
     type("");
     add("");
   }
@@ -188,9 +203,10 @@ export function SupportInbox({
       );
   }
   return (
-    <div className={cn("support-work people-work @container w-full min-w-0 text-body text-ink", className)}>
+    <div ref={frame} className={cn("support-work people-work @container w-full min-w-0 text-body text-ink", className)}>
       <div className="grid items-start gap-4 @2xl:grid-cols-2 @4xl:grid-cols-3">
         <PeoplePanel
+          page={page}
           primary={!mail}
           title={
             <span className="flex items-center gap-2">
@@ -205,10 +221,7 @@ export function SupportInbox({
               aria-label={label}
               layout="stretch"
               value={tab}
-              onValueChange={(id) => {
-                filter(id);
-                select("");
-              }}
+              onValueChange={(id) => select("", id)}
               options={[
                 { value: "", label: `${w.all} ${num(all.length)}` },
                 ...classified.map((g) => ({ value: g.label, label: `${g.label} ${num(g.messages.length)}` })),
@@ -231,7 +244,7 @@ export function SupportInbox({
                 </h4>
                 {queue.map((m) => (
                   <div key={m.id} className="p-2">
-                    {summary(m, false)}
+                    {rowHref ? <RecordLink to={rowHref(m)}>{summary(m, false)}</RecordLink> : summary(m, false)}
                   </div>
                 ))}
               </section>
@@ -249,16 +262,20 @@ export function SupportInbox({
                       key={m.id}
                       className={cn(
                         "support-row flex items-center rounded-xl p-1 hover:bg-fill-hover",
-                        mail === m && "bg-surface-sunken",
+                        !direct && mail === m && "bg-surface-sunken",
                       )}
                     >
-                      <button
+                      {direct && rowHref ? (
+                        <RecordLink to={rowHref(m)} className="min-w-0 flex-1 rounded-lg p-1 text-left">
+                          {summary(m, true)}
+                        </RecordLink>
+                      ) : <button
                         className="min-w-0 flex-1 rounded-lg p-1 text-left"
                         aria-pressed={m === mail}
                         onClick={() => select(m.id)}
                       >
                         {summary(m, true)}
-                      </button>
+                      </button>}
                       {onMove && (
                         <DropdownMenu
                           trigger={<g.Icon className="size-4" />}
@@ -328,7 +345,7 @@ export function SupportInbox({
             </div>
           )}
         </PeoplePanel>
-        {mail && (
+        {mail && !direct && (
           <>
             <div className="min-w-0 space-y-3">
               {classified[0]?.messages.includes(mail) && classified[0].messages.length > 1 && (
@@ -353,7 +370,7 @@ export function SupportInbox({
                 primary
                 avatar={customer.name}
                 title={customer.name}
-                subtitle={mail.subject}
+                subtitle={rowHref ? <RecordLink to={rowHref(mail)} className="hover:underline">{mail.subject}</RecordLink> : mail.subject}
                 end={mail.at && <span className="text-xs text-ink-secondary">{time(mail.at)}</span>}
               >
                 {mail.messages?.length ? (

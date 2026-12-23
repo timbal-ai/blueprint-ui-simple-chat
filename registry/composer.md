@@ -37,8 +37,10 @@ For a new product or a key decision:
    before coding. Let good examples improve the plan. No page templates or quotas.
 4. Build in the existing shell following registry/screens.md. Import @/stacks/ui/<slug>,
    @/house/<job>/<piece> and @/house/icons. Import the block that fits and
-   give it typed product data and real callbacks; never copy a gallery sample's data or
-   edit src/stacks. If the decision differs, compose the block's own pieces instead.
+   give it typed product data, real callbacks and your routes (page, rowHref, onNew,
+   address): it is then the screen. A block that opens a dialog or draws a title without
+   them is no reason to rebuild it. Never copy a gallery sample's data or edit src/stacks.
+   Only if the decision differs, compose the block's own pieces instead.
    Keep records and editors on routes. Use useApiQuery and apiSend through @/lib/api.
    One mounted copilot: useCopilot().ask or PromptBox. No custom chat or login.
 5. Check your scope. Report the routes, first gesture, blocker, recovery, visible effect,

@@ -13,6 +13,8 @@ import { Input } from "@/stacks/ui/input";
 import { Plus, Trash } from "@/house/icons";
 import { toast } from "@/house/controls/toast";
 import { TablePanel } from "./table-panel";
+import type { ListAddress } from "./use-table-address";
+import { RecordLink } from "@/lib/record-link";
 import { canInvite } from "./people-model";
 import { Meter, Person } from "./people-parts";
 export interface WorkspaceMember {
@@ -27,15 +29,24 @@ export interface WorkspaceMember {
   invite?: { by: string; at: string; expires: string };
 }
 export interface MembersTableProps {
+  /** The name opens the member's page, independently of role and invite actions. */
+  rowHref?: (member: WorkspaceMember) => string;
+  /** Open the invitation editor on its own route. */
+  onNew?: () => void;
+  /** The page header names the list and holds Invite. */
+  page?: boolean;
+  /** Keep search, role tab (view) and page in the URL. */
+  address?: ListAddress;
   members: readonly WorkspaceMember[];
   roles: readonly string[];
   seats: number;
-  onInvite: (email: string, role: string) => void | Promise<void>;
+  onInvite?: (email: string, role: string) => void | Promise<void>;
   onRole: (member: WorkspaceMember, role: string) => void | Promise<void>;
   onRemove: (member: WorkspaceMember) => void | Promise<void>;
   onResend: (member: WorkspaceMember) => void | Promise<void>;
 }
 export function MembersTable({
+  page, rowHref, onNew, address,
   members,
   roles,
   seats,
@@ -45,8 +56,10 @@ export function MembersTable({
   onResend,
 }: MembersTableProps) {
   const w = words.work.people,
-    [tab, pick] = useState(""),
-    [query, search] = useState(""),
+    [ownTab, pick] = useState(""),
+    [ownQuery, search] = useState(""),
+    tab = address ? address.viewId ?? "" : ownTab,
+    query = address?.query ?? ownQuery,
     [inviting, invite] = useState(false),
     [removing, remove] = useState<string>(),
     [email, type] = useState(""),
@@ -128,19 +141,19 @@ export function MembersTable({
   return (
     <div className="people-work @container w-full min-w-0 space-y-4 text-body text-ink">
       <header className="flex flex-wrap items-center gap-4">
-        <BlockHeader className="grow" title={w.members} line={w.memberHelp} />
+        {!page && <BlockHeader className="grow" title={w.members} line={w.memberHelp} />}
         <div className="min-w-36 space-y-2 text-xs">
           {num(members.length)}/{num(seats)} {w.seats} ·{" "}
           {num(Math.max(0, free))} {w.free}
           <Meter value={members.length} max={seats} />
         </div>
-        <Button
+        {!page && (onNew || onInvite) && <Button
           disabled={free <= 0 || !roles.length}
           leadingIcon={<Plus />}
-          onClick={() => invite(true)}
+          onClick={() => onNew ? onNew() : invite(true)}
         >
           {w.invite}
-        </Button>
+        </Button>}
       </header>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex grow basis-96 flex-wrap gap-1 rounded-xl bg-surface-sunken p-1">
@@ -151,7 +164,7 @@ export function MembersTable({
                 key={id}
                 aria-pressed={tab === id}
                 className="member-filter min-h-11 min-w-24 flex-1 space-y-2 rounded-lg px-3 py-2 hover:bg-fill-hover aria-pressed:bg-card"
-                onClick={() => pick(id)}
+                onClick={() => (address?.onViewChange ?? pick)(id)}
               >
                 <span className="flex justify-between gap-1 text-xs">
                   {id === "@pending" ? w.invited : id || w.all}
@@ -170,11 +183,12 @@ export function MembersTable({
             aria-label={w.search}
             placeholder={w.search}
             value={query}
-            onValueChange={search}
+            onValueChange={address?.onQueryChange ?? search}
           />
         </div>
       </div>
       <TablePanel
+        {...address}
         className="people-table"
         id="workspace-members"
         title={<span className="sr-only">{w.members}</span>}
@@ -191,8 +205,8 @@ export function MembersTable({
           {
             id: "person",
             header: w.name,
-            cell: (m) => (
-              <div className="space-y-2">
+            cell: (m) => {
+              const person = (
                 <Person
                   name={(m.name || m.email) + (m.me ? ` · ${w.you}` : "")}
                   detail={
@@ -201,13 +215,16 @@ export function MembersTable({
                       : m.email
                   }
                 />
+              );
+              return <div className="space-y-2">
+                {rowHref ? <RecordLink to={rowHref(m)} className="block hover:underline">{person}</RecordLink> : person}
                 <div className="flex flex-wrap items-center gap-1 text-xs @3xl:hidden">
                   {last(m)} · {status(m)}
                   {change(m)}
                   {actions(m)}
                 </div>
-              </div>
-            ),
+              </div>;
+            },
           },
           {
             id: "role",
@@ -248,7 +265,7 @@ export function MembersTable({
           onConfirm={() => confirmAction(() => onRemove(target))}
         />
       )}
-      <Dialog
+      {onInvite && !onNew && !page && <Dialog
         open={inviting}
         title={w.invite}
         onOpenChange={invite}
@@ -263,8 +280,11 @@ export function MembersTable({
                 await onInvite(email.trim(), role);
                 type("");
                 invite(false);
-                search("");
-                pick("@pending");
+                if (address) address.onViewChange("@pending");
+                else {
+                  search("");
+                  pick("@pending");
+                }
                 toast.success(w.sent);
               })
             }
@@ -288,7 +308,7 @@ export function MembersTable({
             <p role="alert">{free > 0 ? w.invalid : w.full}</p>
           )}
         </div>
-      </Dialog>
+      </Dialog>}
     </div>
   );
 }

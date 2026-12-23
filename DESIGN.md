@@ -2,7 +2,7 @@
 
 Read at the start of a session. For a new product, replace the prompts and starter rows with
 brief decisions in the product's language. Sketch from the flow and compare the available evidence (`registry/INDEX.md`).
-Keep the record current when a decision changes; small edits need no new design exercise.
+Keep the record current when a decision changes; small edits need no new design exercise. Up to "Decisions" it holds 60 lines.
 
 ## Direction
 

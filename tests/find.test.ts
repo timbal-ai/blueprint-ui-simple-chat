@@ -42,6 +42,15 @@ describe("ux:find, before choosing a composition", () => {
     expect(ux("entrevistas fotosíntesis")).toContain("No matching local flow");
     expect(ux()).toStartWith("Usage:");
   });
+
+  // What a person writes is a sentence, not two keywords: the words no flow uses must not hide the ones it does.
+  test("a whole sentence finds its flow, in either language", () => {
+    expect(ux("seguimiento de oportunidades comerciales: quién contactar hoy y qué decir")).toContain("sales");
+    expect(ux("actualizar CRM después de una llamada: aceptar cambios propuestos por IA")).toContain("Decide proposed changes");
+    expect(ux("forecast pipeline review deals at risk before weekly meeting")).toContain("moving deals through stages");
+    expect(ux("approve draft and send")).toContain("drafted email");
+    expect(ux("firmar un contrato antes de que caduque")).toContain("before it expires");
+  });
 });
 
 describe("stacks:find", () => {
@@ -206,5 +215,19 @@ describe("stacks:find, a fourth domain and what it does not have", () => {
     expect(noticesFor(["plano", "de", "calles"])).toHaveLength(1);
     expect(noticesFor(["pedido de compra"])).toEqual([]);
     expect(noticesFor(["delivery", "route"])).toEqual([]);
+  });
+});
+
+describe("ids a reader guesses", () => {
+  test("the wrong family still opens the piece, under its real id; an unknown name does not", async () => {
+    const { inspect, search } = await import("../scripts/catalogue/registry.mjs");
+    expect(inspect("block:decision-queue").id).toBe("house:decision-queue");
+    expect(inspect("house:cells").id).toBe("house:table-cells");
+    expect(() => inspect("block:nothing-like-it")).toThrow("Unknown piece");
+    // Before importing a block as a screen, a reader sees which routes it takes.
+    const board = search({ query: "tablero de ventas por etapa" }).items[0];
+    expect(board.id).toBe("block:deal-pipeline-board");
+    expect(board.routes).toContain("rowHref");
+    expect(search({ query: "queue of blocked items with age" }).items[0].id).toBe("block:blocked-work");
   });
 });

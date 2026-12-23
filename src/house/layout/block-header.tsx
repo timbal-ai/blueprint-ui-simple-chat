@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export interface BlockHeaderProps {
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
   title: ReactNode;
   /** One line under the title: whose it is, the span, what it covers. */
   line?: ReactNode;
@@ -21,7 +23,14 @@ export interface BlockHeaderProps {
  * in it, with its mark before, its state beside and its acts at the right. On
  * a narrow block the acts go under the title.
  */
-export function BlockHeader({ title, line, mark, bare = false, state, aside, className }: BlockHeaderProps) {
+export function BlockHeader({ page, title, line, mark, bare = false, state, aside, className }: BlockHeaderProps) {
+  if (page) return line || state || aside ? (
+    <header className={cn("flex flex-wrap items-center gap-2 text-body text-ink-secondary", className)}>
+      {line && <div>{line}</div>}
+      {state}
+      {aside && <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">{aside}</div>}
+    </header>
+  ) : null;
   return (
     <header className={cn("flex flex-wrap items-start justify-between gap-x-4 gap-y-3", className)}>
       <div className="flex min-w-0 items-center gap-3">
@@ -32,7 +41,7 @@ export function BlockHeader({ title, line, mark, bare = false, state, aside, cla
         ) : null}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h2 className="text-title font-semibold wrap-anywhere text-ink">{title}</h2>
+            {title !== null && <h2 className="text-title font-semibold wrap-anywhere text-ink">{title}</h2>}
             {state}
           </div>
           {line ? <p className="text-body text-ink-secondary">{line}</p> : null}

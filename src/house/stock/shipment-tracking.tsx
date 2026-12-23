@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Select } from "@/house/controls/select";
 import { SettingsRow } from "@/house/controls/settings-row";
 import { words } from "@/house/locale";
-import { DispatchQueue, ParcelProgress } from "./orders-workspace";
+import { DispatchQueue, ParcelProgress, type DispatchRoutes } from "./orders-workspace";
 import { queue, type Purchase } from "./orders";
 import { Sheet, type Commit } from "./fields";
 import { useCartChange } from "./use-cart-change";
@@ -15,6 +15,12 @@ export interface ShippingRules {
   notify: boolean;
 }
 export interface ShipmentTrackingProps {
+  /** Tracking is the screen: the page's header names it. */
+  page?: boolean;
+  /** Each shipment's own page: the row is its link, and the scans are read there. */
+  rowHref?: DispatchRoutes["rowHref"];
+  /** The search, filters, order and page in the URL (`useTableAddress`). */
+  address?: DispatchRoutes["address"];
   rows: readonly Purchase[];
   carriers: string[];
   rules: ShippingRules;
@@ -22,19 +28,19 @@ export interface ShipmentTrackingProps {
   scope: string;
   onChange: Commit<ShippingRules>;
 }
-export function ShipmentTracking({ rows, carriers, rules, threshold, scope, onChange }: ShipmentTrackingProps) {
+export function ShipmentTracking({ page, address, rowHref, rows, carriers, rules, threshold, scope, onChange }: ShipmentTrackingProps) {
   const t = words.work.stock.orders;
   const [id, pick] = useState(rows.find((r) => queue(r.stage) === "sent")?.id);
   const row = id === "" ? undefined : (rows.find((r) => r.id === id) ?? rows.find((r) => queue(r.stage) === "sent"));
   const { value, change, busy } = useCartChange(rules, onChange);
   return (
     <div className="@container space-y-5 text-body">
-      <BlockHeader mark={<Truck />} title={t.tracking} line={scope} />
+      {!page && <BlockHeader mark={<Truck />} title={t.tracking} line={scope} />}
       <div className="grid items-start gap-4 @3xl:grid-cols-2">
         <div className="min-w-0 @3xl:col-span-2">
-          <DispatchQueue rows={rows} selected={row?.id} onPick={pick} tracking />
+          <DispatchQueue address={address} rowHref={rowHref} rows={rows} selected={rowHref ? undefined : row?.id} onPick={pick} tracking />
         </div>
-        {row && (
+        {!rowHref && row && (
           <div className="min-w-0">
             <ParcelProgress row={row} />
           </div>

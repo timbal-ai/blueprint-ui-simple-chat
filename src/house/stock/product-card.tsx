@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import type { ReactNode } from "react";
 import { minorCurrency, num, pct } from "@/house/format";
 import { Heart, Plus, Star } from "@/house/icons";
@@ -11,6 +12,8 @@ import type { Commit, StockProps } from "./fields";
 import { useCartChange } from "./use-cart-change";
 
 export interface ProductCardProps extends StockProps {
+  /** The product page, linked from the name alone. */
+  href?: string;
   image: ReactNode;
   detail?: string;
   price: number;
@@ -27,6 +30,7 @@ export interface ProductCardProps extends StockProps {
 
 export function ProductCard({
   label,
+  href,
   image,
   detail,
   price,
@@ -98,7 +102,7 @@ export function ProductCard({
         </div>
       </div>
       <div className="space-y-1 p-2 pt-3">
-        <h3 className="text-sm font-medium text-ink">{label}</h3>
+        <h3 className="text-sm font-medium text-ink">{href ? <RecordLink className="hover:underline" to={href}>{label}</RecordLink> : label}</h3>
         {detail && <p className="text-xs text-ink-secondary">{detail}</p>}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <span>

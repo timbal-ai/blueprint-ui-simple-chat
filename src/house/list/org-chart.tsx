@@ -6,6 +6,7 @@ import { Panel } from "@/house/layout/panel";
 import { SideScroll } from "@/house/layout/side-scroll";
 import { words } from "@/house/locale";
 import { cn } from "@/lib/utils";
+import { RecordLink } from "@/lib/record-link";
 import { Avatar } from "@/stacks/ui/avatar";
 import { Button } from "@/stacks/ui/button";
 import { IconButton } from "@/stacks/ui/icon-button";
@@ -21,8 +22,10 @@ export interface OrgChartProps {
   initialSearch?: string;
   embedded?: boolean;
   onPerson?: (id: string) => void;
+  /** Open a person's page while keeping branch expansion separate. */
+  personHref?: (id: string) => string;
 }
-export function OrgChart({ embedded, label, people, initialCollapsed = [], initialSearch = "", onPerson }: OrgChartProps) {
+export function OrgChart({ embedded, label, people, initialCollapsed = [], initialSearch = "", onPerson, personHref }: OrgChartProps) {
   const say = words.parts.datagrid.orgChart;
   const [query, setQuery] = useState(initialSearch);
   const [closed, setClosed] = useState(initialCollapsed);
@@ -96,7 +99,8 @@ export function OrgChart({ embedded, label, people, initialCollapsed = [], initi
               >
                 <Avatar name={person.name} size="sm" className="shrink-0" />
                 <div className="min-w-0 flex-1 wrap-anywhere">
-                  {onPerson ? <button type="button" className="font-medium hover:underline" onClick={() => {
+                  {personHref ? <RecordLink to={personHref(person.id)} className="font-medium hover:underline">{person.name}</RecordLink>
+                  : onPerson ? <button type="button" className="font-medium hover:underline" onClick={() => {
                     search(person.name);
                     onPerson(person.id);
                   }}>{person.name}</button> : <p className="font-medium">{person.name}</p>}
@@ -174,7 +178,7 @@ export function OrgChart({ embedded, label, people, initialCollapsed = [], initi
           className="org-viewport max-h-144 p-3 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           onPointerDown={(e) => {
             const box = e.currentTarget;
-            if (e.pointerType === "touch" || e.button !== 0 || (e.target as Element).closest("button")) return;
+            if (e.pointerType === "touch" || e.button !== 0 || (e.target as Element).closest("button,a")) return;
             drag.current = { x: e.clientX + box.scrollLeft, y: e.clientY + box.scrollTop };
             box.setPointerCapture(e.pointerId);
           }}

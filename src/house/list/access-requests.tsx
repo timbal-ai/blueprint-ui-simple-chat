@@ -1,5 +1,6 @@
 import { StatusBadge } from "@/house/state/status-badge";
 import { useState } from "react";
+import { RecordLink } from "@/lib/record-link";
 import { words } from "@/house/locale";
 import { num, ago } from "@/house/format";
 import { ConfirmButton } from "@/house/confirm/confirm-dialog";
@@ -21,6 +22,14 @@ export interface AccessRequest {
   reviewer?: string;
 }
 export interface AccessRequestsProps {
+  /** The applicant's name opens this request; decisions stay separate. */
+  rowHref?: (request: AccessRequest) => string;
+  /** Leave the title to the page and keep the seat count. */
+  page?: boolean;
+  /** The decision tab to restore on Back. */
+  filters?: { tab: string };
+  /** Save a new decision tab in the address. */
+  onFiltersChange?: (filters: { tab: string }) => void;
   requests: readonly AccessRequest[];
   used: number;
   seats: number;
@@ -28,6 +37,7 @@ export interface AccessRequestsProps {
   onDecide: (request: AccessRequest, grant: boolean) => void | Promise<void>;
 }
 export function AccessRequests({
+  rowHref, page, filters, onFiltersChange,
   requests,
   used,
   seats,
@@ -35,7 +45,8 @@ export function AccessRequests({
   onDecide,
 }: AccessRequestsProps) {
   const w = words.work.people,
-    [tab, pick] = useState("pending");
+    [own, pick] = useState("pending"),
+    tab = filters?.tab ?? own;
   const tabs = (["pending", "approved", "declined"] as const).map((id) => ({
     id,
     label: w[id],
@@ -44,6 +55,7 @@ export function AccessRequests({
   const rows = requests.filter((r) => (r.decision ?? "pending") === tab);
   return (
     <PeoplePanel
+      page={page}
       primary
       title={w.request}
       subtitle={w.accessHelp}
@@ -77,8 +89,8 @@ export function AccessRequests({
         </div>
       }
     >
-      <CountTabs items={tabs} value={tab} change={pick} />
-      <div className="max-h-96 space-y-1 overflow-y-auto">
+      <CountTabs items={tabs} value={tab} change={(tab) => { pick(tab); onFiltersChange?.({ tab }); }} />
+      <div className={page ? "space-y-1" : "max-h-96 space-y-1 overflow-y-auto"}>
         {!rows.length && <Blank />}
         {rows.map((r) => (
           <article
@@ -89,7 +101,9 @@ export function AccessRequests({
               <Avatar name={r.name} size="sm" />
               <div className="space-y-1.5 text-ink-secondary">
                 <p>
-                  <span className="text-sm font-medium text-ink">{r.name}</span>{" "}
+                  <span className="text-sm font-medium text-ink">
+                    {rowHref ? <RecordLink to={rowHref(r)} className="hover:underline">{r.name}</RecordLink> : r.name}
+                  </span>{" "}
                   · {r.scope}
                 </p>
                 <div className="flex flex-wrap items-center gap-2 text-xs">

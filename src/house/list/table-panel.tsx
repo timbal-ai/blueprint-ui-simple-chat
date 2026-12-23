@@ -174,7 +174,7 @@ export function TablePanel<T>({
 }: {
   /** Names this table's saved column choice. Defaults to the title, else the rows' noun; give it when two tables share one. */
   id?: string;
-  /** Always-visible figures or controls inside the card, above the rows. */
+  /** Always-visible figures or controls above the rows, on a page or in a card. */
   overview?: ReactNode;
   blockTitle?: boolean;
   /** Optional inline breakdown, spanning only the columns that fit. */
@@ -611,6 +611,7 @@ export function TablePanel<T>({
     return (
       <div data-table-ground className={cn("flex min-h-96 min-w-0 flex-1 flex-col gap-3", className)}>
         {toolbar}
+        {overview}
         {summaryPanel}
         <div className="flex min-h-0 flex-1 flex-col">{content}</div>
         {dialog}

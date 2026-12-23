@@ -350,6 +350,16 @@ function tagAt(code, start) {
   }
   return code.slice(start);
 }
+/** A tag with what its props hold taken out: a `title` inside a column's cell is not the table's own. */
+function ownProps(tag) {
+  let depth = 0;
+  return [...tag].filter((char) => {
+    if (char === "}") depth -= 1;
+    const own = depth === 0;
+    if (char === "{") depth += 1;
+    return own;
+  }).join("");
+}
 /** Whether a `<Name` is still open at `index` (opened and not yet closed before it). */
 const openAt = (code, index, name) => {
   const before = code.slice(0, index);
@@ -381,7 +391,7 @@ for (const path of walk(join(SRC, "pages"))) {
   const primaryList = first && !record && !openAt(code, first.index, "Cell") && primaryTables.get(path) !== false;
   if (primaryList) {
     const tag = tagAt(code, first.index);
-    if (/\btitle=/.test(tag)) fail(path, lineOf(code, first.index), "the screen's list has a `title`: the header already names it. A `title` is for a secondary list (R7, registry/screens.md §2)");
+    if (/\btitle=/.test(ownProps(tag))) fail(path, lineOf(code, first.index), "the screen's list has a `title`: the header already names it. A `title` is for a secondary list (R7, registry/screens.md §2)");
   }
   if (first && openAt(code, first.index, "Panel")) fail(path, lineOf(code, first.index), "a TablePanel is framed in a `Panel`: let the table own its frame (R8, registry/screens.md §2)");
 
@@ -588,7 +598,8 @@ for (const path of [...own, app, main, ...samples]) {
     const tag = match[0];
     if (/\btarget="_blank"/.test(tag) && !/\brel="[^"]*noopener/.test(tag)) fail(path, at(match), 'a link to a new tab without rel="noopener noreferrer" (S5)');
     const href = /\bhref=\{\s*([^}]*)\}/.exec(tag)?.[1];
-    if (href && !/^(?:safe\w*\b|["'`](?:\/|#|mailto:))/.test(href.trim())) fail(path, at(match), `href={${href.trim().slice(0, 30)}}: a link from data goes through safeHref (@/lib/safe-url) (S5)`);
+    const checked = href && new RegExp(`\\bconst\\s+${href.trim().match(/^\w+/)?.[0] ?? "-"}\\s*=\\s*safeHref\\(`).test(code);
+    if (href && !checked && !/^(?:safe\w*\b|["'`](?:\/|#|mailto:))/.test(href.trim())) fail(path, at(match), `href={${href.trim().slice(0, 30)}}: a link from data goes through safeHref (@/lib/safe-url) (S5)`);
   }
   const opened = /\bwindow\.open\(\s*(?!safe)/.exec(code);
   if (opened) fail(path, at(opened), "window.open with an address not passed through safeHref (@/lib/safe-url) (S5)");

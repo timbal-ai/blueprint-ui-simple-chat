@@ -1,4 +1,5 @@
 import { minorCurrency, moneyShort } from "@/house/format";
+import type { Tone } from "@/house/state/define";
 export interface SalesDeal {
   id: string;
   name: string;
@@ -11,6 +12,8 @@ export interface SalesDeal {
   comments?: number;
   progress?: [number, number];
   priority?: "urgent" | "high" | "medium" | "low";
+  /** What puts it in doubt, in the product's words: "13 days without contact". */
+  signal?: { label: string; tone: Tone };
 }
 export function closingRows(deals: readonly SalesDeal[], month: string) {
   return deals

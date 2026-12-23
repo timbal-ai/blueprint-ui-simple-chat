@@ -25,6 +25,9 @@ import PayrollScreen from "@/gallery/screens/payroll-screen";
 import PayslipScreen from "@/gallery/screens/payslip-screen";
 import PurchaseScreen from "@/gallery/screens/purchase-screen";
 import RenewalScreen from "@/gallery/screens/renewal-screen";
+import SalesScreen from "@/gallery/screens/sales-screen";
+import DealScreen, { NewDealScreen } from "@/gallery/screens/deal-screen";
+import ContactsScreen, { ContactScreen } from "@/gallery/screens/contacts-screen";
 import ShiftScreen from "@/gallery/screens/shift-screen";
 import VisitScreen from "@/gallery/screens/visit-screen";
 import TechnicianScreen from "@/gallery/screens/technician-screen";
@@ -40,6 +43,13 @@ export default function GalleryRoutes() {
       <Route index element={<Navigate to="/gallery/house" replace />} />
       <Route path="house" element={<HouseShelfPage />} />
       <Route path="house/:slug" element={<HousePiecePage />} />
+      <Route path="screens/sales" element={<SalesScreen />} />
+      <Route path="screens/sales/new" element={<NewDealScreen />} />
+      <Route path="screens/sales/OP-584" element={<DealScreen />} />
+      <Route path="screens/sales/:id" element={<DealScreen />} />
+      <Route path="screens/contacts" element={<ContactsScreen />} />
+      <Route path="screens/contacts/tidehouse" element={<ContactScreen />} />
+      <Route path="screens/contacts/:id" element={<ContactScreen />} />
       <Route path="screens/jobs" element={<JobsScreen />} />
       <Route path="screens/jobs/figures" element={<JobsScreenWithFigures />} />
       <Route path="screens/visits" element={<VisitsScreen />} />

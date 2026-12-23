@@ -70,6 +70,8 @@ export const peopleEn = {
   empty: "Nothing matches this view.",
   owner: "Owner",
   closing: "Upcoming closes",
+  doubt: "In doubt",
+
   deal: "Opportunity",
   deals: "opportunities",
   value: "Amount",
@@ -217,6 +219,8 @@ export const peopleEs = {
   empty: "No hay resultados en esta vista.",
   owner: "Responsable",
   closing: "Próximos cierres",
+  doubt: "En duda",
+
   deal: "Oportunidad",
   deals: "oportunidades",
   value: "Importe",

@@ -1,6 +1,7 @@
 import { StatusBadge } from "@/house/state/status-badge";
 import { groupBoard } from "./board-model";
 import { useState } from "react";
+import { RecordLink } from "@/lib/record-link";
 import { num, today, time, addDays, dayMonth } from "@/house/format";
 import { words } from "@/house/locale";
 import { dayOf } from "@/house/record/activity-timeline-model";
@@ -29,22 +30,36 @@ export interface AuditRecord {
   data: JsonValue;
   icon?: IconComponent;
 }
+export type AuditFilters = { area: string; limit: number };
 export interface AuditLogProps {
+  /** The action links to the changed record; raw data still expands here. */
+  rowHref?: (event: AuditRecord) => string;
+  /** Leave the heading to the page and keep the activity figures. */
+  page?: boolean;
+  /** Restore the area and number of events shown on Back. */
+  filters?: AuditFilters;
+  /** Save the area or a longer history in the address. */
+  onFiltersChange?: (filters: AuditFilters) => void;
   events: readonly AuditRecord[];
   subtitle: string;
   retentionDays: number;
   pageSize?: number;
 }
 export function AuditLog({
+  page, rowHref, filters, onFiltersChange,
   events,
   subtitle,
   retentionDays,
   pageSize = 10,
 }: AuditLogProps) {
   const w = words.work.people,
-    [area, pick] = useState(""),
-    [limit, more] = useState(pageSize),
+    [own, set] = useState({ area: "", limit: pageSize }),
+    { area, limit } = filters ?? own,
     [open, show] = useState("");
+  function change(next: AuditFilters) {
+    set(next);
+    onFiltersChange?.(next);
+  }
   const rows = events
     .filter((e) => Number.isFinite(Date.parse(e.at)))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
@@ -58,6 +73,7 @@ export function AuditLog({
   );
   return (
     <PeoplePanel
+      page={page}
       primary
       title={w.audit}
       subtitle={subtitle}
@@ -93,12 +109,11 @@ export function AuditLog({
         items={filterCounts(rows, w.all, (e) => e.area)}
         value={area}
         change={(id) => {
-          pick(id);
-          more(pageSize);
+          change({ area: id, limit: pageSize });
           show("");
         }}
       />
-      <div className="max-h-96 space-y-3 overflow-y-auto">
+      <div className={page ? "space-y-3" : "max-h-96 space-y-3 overflow-y-auto"}>
         {!shown.length && <Blank />}
         {Array.from(groups, ([day, list]) => (
           <section key={day}>
@@ -121,7 +136,7 @@ export function AuditLog({
                       {e.actor}
                     </span>
                     <span className="text-sm font-medium text-ink">
-                      {e.action}
+                      {rowHref ? <RecordLink to={rowHref(e)} className="hover:underline">{e.action}</RecordLink> : e.action}
                     </span>
                     <time className="ml-auto text-xs text-ink-secondary">
                       {time(e.at)}
@@ -168,7 +183,7 @@ export function AuditLog({
           <Button
             size="sm"
             variant="outline"
-            onClick={() => more(limit + pageSize)}
+            onClick={() => change({ area, limit: limit + pageSize })}
           >
             {w.older} · {num(filtered.length - limit)}
           </Button>

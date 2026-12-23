@@ -23,9 +23,10 @@ function find() {
     for (const { word, near } of result.suggestions) console.log(`  ${word}: did you mean ${near.join(", ")}?`);
     return;
   }
-  for (const { id, name, use, purpose, guidance } of result.items) {
+  for (const { id, name, use, purpose, guidance, routes } of result.items) {
     console.log(`${id} · ${use} ${name} — ${purpose.length > 155 ? `${purpose.slice(0, 152)}…` : purpose}`);
     if (guidance) console.log(`  ${guidance}`);
+    if (routes) console.log(`  Works as a screen: ${routes.join(", ")}`);
   }
   for (const job of result.alternatives) {
     console.log(`${job.job} → ${job.take.join(", ")}${job.notWhen && job.notWhen !== "—" ? ` · not when: ${job.notWhen}` : ""}`);

@@ -7,7 +7,10 @@ import { Meter } from "@/house/figures/marks";
 import { dayMonth, dayMonthYear, daysBetween, money, num, pct, pctMoved, signed, today } from "@/house/format";
 import { words } from "@/house/locale";
 import { Avatar } from "@/stacks/ui/avatar";
+import { GlyphButton } from "@/house/controls/glyph-button";
+import { ChevronDown, ChevronRight } from "@/house/icons";
 import { TablePanel } from "./table-panel";
+import type { ListAddress } from "./use-table-address";
 import { type Renewal } from "./portfolio";
 
 export type { Renewal } from "./portfolio";
@@ -92,19 +95,39 @@ export interface AccountsTableProps {
   rows: Renewal[];
   initialOpen?: string;
   onExpand?: (id: string | null) => void;
+  /** Each account's own page: the row opens it and its arrow unfolds the breakdown. */
+  rowHref?: (row: Renewal) => string;
+  /** The search, order and page in the URL (`useTableAddress`). */
+  address?: ListAddress;
+  /** The list is the screen: the page's header names it. */
+  page?: boolean;
 }
-export function AccountsTable({ title, rows, initialOpen, onExpand }: AccountsTableProps) {
+export function AccountsTable({ title, rows, initialOpen, onExpand, rowHref, address, page }: AccountsTableProps) {
   const { portfolio: t, tasks } = words.work.planning;
   const [open, set] = useState<string | null>(initialOpen ?? null);
-  const [sort, order] = useState<DataTableSort>({ id: "annual", dir: "desc" });
+  const [ownSort, orderOwn] = useState<DataTableSort>({ id: "annual", dir: "desc" });
+  const sort = address?.sort ?? ownSort;
+  const order = address?.onSortChange ?? orderOwn;
+  const unfold = (r: Renewal) => {
+    const next = r.id === open ? null : r.id;
+    set(next);
+    onExpand?.(next);
+  };
   const [health, filter] = useState("");
   const total = revenue(rows);
   const groups = [...new Set(rows.map((r) => r.health))].map((label) => ({ label, rows: rows.filter((r) => r.health === label) }));
   return (
     <TablePanel<Renewal>
-      blockTitle
+      {...address}
+      blockTitle={!page}
       id="renewal-accounts"
-      title={title}
+      title={page ? <span className="sr-only">{title}</span> : title}
+      rowHref={rowHref}
+      rowActions={rowHref ? (r) => (
+        <GlyphButton size="sm" variant="ghost" label={`${words.work.people.details} · ${r.name}`} aria-expanded={r.id === open} onClick={() => unfold(r)}>
+          {r.id === open ? <ChevronDown /> : <ChevronRight />}
+        </GlyphButton>
+      ) : undefined}
       itemLabel={t.accounts}
       itemOne={t.account}
       rows={health ? rows.filter((r) => r.health === health) : rows}
@@ -167,11 +190,7 @@ export function AccountsTable({ title, rows, initialOpen, onExpand }: AccountsTa
           </div>
         </div>
       }
-      onOpen={(r) => {
-        const next = r.id === open ? null : r.id;
-        set(next);
-        onExpand?.(next);
-      }}
+      onOpen={unfold}
       openId={open}
       rowDetail={(r) => (r.id === open ? <Breakdown row={r} /> : null)}
       columns={[
@@ -180,7 +199,7 @@ export function AccountsTable({ title, rows, initialOpen, onExpand }: AccountsTa
           header: t.account,
           cell: (r) => (
             <span className="flex items-center gap-3">
-              {open === r.id ? "⌄" : "›"}
+              {!rowHref && (open === r.id ? <ChevronDown aria-hidden className="size-4 text-ink-tertiary" /> : <ChevronRight aria-hidden className="size-4 text-ink-tertiary" />)}
               <span>
                 <span className="text-sm font-medium text-ink">{r.name}</span>
                 <span className="block text-xs text-ink-secondary">

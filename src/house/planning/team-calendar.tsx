@@ -1,3 +1,5 @@
+import { RecordLink } from "@/lib/record-link";
+import { useBlockFilters } from "@/house/list/use-block-filters";
 import { useState } from "react";
 import { config } from "@/app/config";
 import { Select } from "@/house/controls/select";
@@ -15,7 +17,7 @@ import { Button } from "@/stacks/ui/button";
 import { Checkbox } from "@/stacks/ui/checkbox";
 import { localClock, monday } from "./schedule";
 import { SharedWeek,type SharedWeekProps } from "./shared-week";
-export type {SharedWeekProps,TeamMeeting} from "./shared-week"
+export type {SharedWeekProps,TeamMeeting,WeekFilters} from "./shared-week"
 
 const local = localClock(config.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
 // A fixed clock face, independent of skipped/repeated hours on the selected date.
@@ -29,7 +31,18 @@ export interface TeamMember {
   /** Days grouped in the house time zone. Only offer free starts that fit the duration. */
   days: readonly (SlotDay & { events: readonly { start: string; kind: "meeting" | "focus"; label?: string }[] })[];
 }
+export interface TeamFilters { date: string; hidden: string[]; person: string }
 export interface TeamCalendarProps {
+  /** Each member name opens their page. */
+  rowHref?: (row: TeamMember) => string;
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
+  /** Open a booking route for the chosen slot. */
+  onNew?: (member: string, instant: string) => void;
+  /** Keep the day and visible members in the address. */
+  filters?: TeamFilters;
+  /** Receive the updated view for Back. */
+  onFiltersChange?: (next: TeamFilters) => void;
   label: string;
   members: readonly TeamMember[];
   duration: number;
@@ -42,12 +55,10 @@ export interface TeamCalendarProps {
 export function TeamCalendar(props:TeamCalendarProps|SharedWeekProps){
  return "onMeet" in props?<SharedWeek {...props}/>:<IndividualWeek {...props}/>
 }
-function IndividualWeek({ label, members, duration, day = today(), onBook, onCancel, className }: TeamCalendarProps) {
+function IndividualWeek({ rowHref, filters, onFiltersChange, onNew, label, members, duration, day = today(), onBook, onCancel, className }: TeamCalendarProps) {
   const say = words.work.planning.team;
-  const [date,setDate] = useState(day);
+  const [{ date, hidden, person: mobile }, update] = useBlockFilters<TeamFilters>({ date: day, hidden: [], person: "" }, filters, onFiltersChange);
   const from = monday(date);
-  const [hidden,setHidden] = useState<string[]>([]);
-  const [mobile,select] = useState<string>();
   const [choice,setChoice] = useState<{ id: string; instant: string }>();
   const [busy,setBusy] = useState(false);
   const now = local(useNow());
@@ -66,7 +77,7 @@ function IndividualWeek({ label, members, duration, day = today(), onBook, onCan
   const hours = columns.flatMap(col => col.items.map(item => item.hour));
   const first = Math.min(9,...hours);
   const last = Math.max(17,...hours);
-  const jump = (next:string) => { setDate(next); setChoice(undefined); };
+  const jump = (next:string) => { update({ date: next }); setChoice(undefined); };
   const move = { onPrevious: () => jump(addDays(date,-7)), onNext: () => jump(addDays(date,7)), onToday: () => jump(day) };
   const keys = useCalendarKeys(move);
 
@@ -94,16 +105,16 @@ function IndividualWeek({ label, members, duration, day = today(), onBook, onCan
       </div>
       <div className="grid gap-2 @lg:hidden [&_.form-line]:min-h-11!">
         <Select aria-label={label} value={date} onValueChange={jump} options={dates.map(d => ({value:d,label:`${weekday(d)} · ${dayMonth(d)}`}))} />
-        {active && <Select aria-label={say.people} value={active.id} onValueChange={id => {select(id); setChoice(undefined);}} options={members.map(member => ({value:member.id,label:member.label}))} />}
+        {active && <Select aria-label={say.people} value={active.id} onValueChange={id => {update({ person: id }); setChoice(undefined);}} options={members.map(member => ({value:member.id,label:member.label}))} />}
       </div>
       <div role="group" aria-label={say.people} className="hidden flex-wrap gap-x-5 @lg:flex">
         {members.map(member => <Checkbox key={member.id} className="min-h-11 items-center!" checked={shown.includes(member)} label={member.label}
-          onCheckedChange={on => setHidden(on ? hidden.filter(id => id !== member.id) : [...hidden,member.id])} />)}
+          onCheckedChange={on => update({ hidden: on ? hidden.filter(id => id !== member.id) : [...hidden,member.id] })} />)}
       </div>
       {!members.length ? <p>{say.empty}</p> : <SideScroll className="rounded-(--r-card) bg-card shadow-(--shadow-surface)" aria-label={say.choose}>
         <table className="w-full text-left">
           <thead><tr><th className="sticky left-0 w-20 bg-card px-3 py-3 text-xs font-normal whitespace-nowrap text-ink-secondary">{minutes(duration)}</th>
-            {columns.map(({member,visibility,items}) => <th key={member.id} className={cn("min-w-36 px-3 py-3 font-medium",visibility)}>{member.label}
+            {columns.map(({member,visibility,items}) => <th key={member.id} className={cn("min-w-36 px-3 py-3 font-medium",visibility)}>{rowHref ? <RecordLink to={rowHref(member)} className="hover:underline">{member.label}</RecordLink> : member.label}
               <span className="ml-2 text-xs font-normal text-ink-secondary">{say.free} · {num(items.filter(item => item.label === null).length)}</span></th>)}
             {!shown.length && <th className="hidden font-normal @lg:table-cell">{say.empty}</th>}
           </tr></thead>
@@ -121,7 +132,7 @@ function IndividualWeek({ label, members, duration, day = today(), onBook, onCan
                   return label !== null ? <p key={j} className="relative z-1 rounded-lg bg-surface-sunken px-3 py-2 text-xs wrap-anywhere">{label} · {time(start)}</p> :
                     <div key={j} className="space-y-1">
                       <button type="button" className="min-h-11 w-full rounded-lg border border-dashed border-dash text-brand outline-none hover:bg-fill-hover focus-visible:ring-1 focus-visible:ring-brand aria-pressed:border-brand @lg:min-h-9"
-                        disabled={busy} aria-pressed={selected} aria-label={`${member.label}, ${say.free}, ${time(start)}`} onClick={() => setChoice(selected ? undefined : {id:member.id,instant:start})}><span className="relative z-1 rounded bg-card px-2">{say.free} · {time(start)}</span></button>
+                        disabled={busy} aria-pressed={selected} aria-label={`${member.label}, ${say.free}, ${time(start)}`} onClick={() => onNew ? onNew(member.id,start) : setChoice(selected ? undefined : {id:member.id,instant:start})}><span className="relative z-1 rounded bg-card px-2">{say.free} · {time(start)}</span></button>
                       {selected && <Button disabled={busy} className="w-full max-sm:min-h-11!" size="sm" onClick={() => book(member.id,start)}>{say.book}</Button>}
                     </div>;
                 })}

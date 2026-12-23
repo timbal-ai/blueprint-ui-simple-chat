@@ -4,6 +4,7 @@ import { StatusBadge } from "@/house/state/status-badge";
 import { PriorityMark, type Priority } from "@/house/list/grouped-list";
 import { useState, type KeyboardEvent } from "react";
 import { TablePanel } from "@/house/list/table-panel";
+import type { ListAddress } from "@/house/list/use-table-address";
 import { CountTabs, PeoplePanel, Person } from "@/house/list/people-parts";
 import { words } from "@/house/locale";
 import { num, dateTime } from "@/house/format";
@@ -33,6 +34,12 @@ export interface ServiceRequest {
   history: ActivityEvent[];
 }
 export interface RecordSideSheetProps {
+  /** Open each request on its own page instead of in the sheet. */
+  rowHref?: (request: ServiceRequest) => string;
+  /** Leave the heading to the page, keeping open and overdue counts. */
+  page?: boolean;
+  /** Keep the state tab (view) and page in the URL. */
+  address?: ListAddress;
   items: readonly ServiceRequest[];
   states: readonly string[];
   resolved: string;
@@ -44,6 +51,7 @@ export interface RecordSideSheetProps {
   discussion: (item: ServiceRequest) => DiscussionProps;
 }
 export function RecordSideSheet({
+  rowHref, page, address,
   items,
   states,
   resolved,
@@ -54,11 +62,12 @@ export function RecordSideSheet({
   const w = words.work.people,
     phone = useMediaQuery("(max-width: 639px)"),
     [id, pick] = useState<string>(),
-    [tab, set] = useState(""),
+    [ownTab, set] = useState(""),
+    tab = address ? address.viewId ?? "" : ownTab,
     { busy, run } = useAction();
   const rows = items.filter((r) => !tab || r.state === tab),
     at = rows.findIndex((r) => r.id === id),
-    current = rows[at],
+    current = rowHref ? undefined : rows[at],
     open = items.filter((r) => r.state !== resolved);
   function key(e: KeyboardEvent) {
     if (
@@ -91,9 +100,9 @@ export function RecordSideSheet({
           )}
         >
           <header className="flex flex-wrap items-center justify-between gap-2">
-            {current ? (
+            {current || page ? (
               <div>
-                <h3 className="text-heading font-medium">{w.requests}</h3>
+                {!page && <h3 className="text-heading font-medium">{w.requests}</h3>}
                 <p className="text-xs text-ink-secondary">
                   {num(open.length)} {w.open} ·{" "}
                   {num(open.filter((r) => r.late).length)} {w.overdue}
@@ -110,16 +119,16 @@ export function RecordSideSheet({
                 }
               />
             )}
-            {!phone && (
+            {!phone && !rowHref && (
               <span className="text-xs text-ink-secondary">{w.step}</span>
             )}
           </header>
           <CountTabs
             value={tab}
             change={(state) => {
-              set(state);
+              (address?.onViewChange ?? set)(state);
               pick(
-                phone
+                phone || rowHref
                   ? undefined
                   : items.find((r) => !state || r.state === state)?.id,
               );
@@ -131,6 +140,7 @@ export function RecordSideSheet({
             }))}
           />
           <TablePanel
+            {...address}
             className="people-table"
             title={<span className="sr-only">{w.ticket}</span>}
             itemLabel={w.requests}
@@ -138,8 +148,9 @@ export function RecordSideSheet({
             rows={rows}
             pageSize={12}
             getRowId={(r) => r.id}
-            openId={id}
-            onOpen={(r) => pick(r.id)}
+            rowHref={rowHref}
+            openId={rowHref ? undefined : id}
+            onOpen={rowHref ? undefined : (r) => pick(r.id)}
             columns={[
               {
                 id: "request",

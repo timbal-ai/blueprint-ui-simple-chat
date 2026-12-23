@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import { ConfirmButton } from "@/house/confirm/confirm-dialog";
 import { dayMonth, num, time } from "@/house/format";
 import { Avatar } from "@/stacks/ui/avatar";
@@ -10,6 +11,10 @@ import { confirmWrite, nextOffer, type SeatRequest } from "./capacity";
 
 export type { SeatRequest } from "./capacity";
 export interface WorkshopWaitlistProps {
+  /** Each guest name opens their request. */
+  rowHref?: (row: SeatRequest) => string;
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
   detail?: string;
   roster?: readonly string[];
   cancellation?: string;
@@ -26,6 +31,7 @@ export interface WorkshopWaitlistProps {
 
 export function WorkshopWaitlist({
   label,
+  rowHref, page,
   capacity,
   enrolled,
   requests,
@@ -45,6 +51,7 @@ export function WorkshopWaitlist({
   const free = capacity - enrolled - pending.length;
   return (
     <PlanningFrame
+      page={page}
       label={label}
       icon={<Users />}
       detail={detail}
@@ -113,7 +120,7 @@ export function WorkshopWaitlist({
               <span className="text-xs text-ink-secondary tabular-nums">{num(i + 1)}</span>
               <Avatar name={request.label} size="sm" />
               <span className="min-w-20 flex-1 wrap-anywhere">
-                <span className="text-sm font-medium">{request.label}</span>
+                <span className="text-sm font-medium">{rowHref ? <RecordLink to={rowHref(request)} className="hover:underline">{request.label}</RecordLink> : request.label}</span>
                 {request.joined && (
                   <span className="block text-xs text-ink-secondary">
                     {t.since} {dayMonth(request.joined)}

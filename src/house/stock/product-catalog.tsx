@@ -92,12 +92,21 @@ export function Offer({
   );
 }
 
-export type Listing = Omit<ProductCardProps, "onSave" | "onQuantity" | "currency"> & {
+export type Listing = Omit<ProductCardProps, "href" | "onSave" | "onQuantity" | "currency"> & {
   id: string;
   category: string;
   quantity: number;
 };
+export interface CatalogFilters { query: string; category: string }
 export interface ProductCatalogProps extends StockProps {
+  /** Open a product from its name without changing the cart. */
+  rowHref?: (row: Listing) => string;
+  /** Let the page header name the catalog. */
+  page?: boolean;
+  /** Restore the search and category from the URL. */
+  filters?: CatalogFilters;
+  /** Keep the next search and category in the URL. */
+  onFiltersChange?: (next: CatalogFilters) => void;
   description: string;
   products: readonly Listing[];
   currency?: string;
@@ -111,6 +120,10 @@ export interface ProductCatalogProps extends StockProps {
 export function ProductCatalog({
   label,
   description,
+  page,
+  rowHref,
+  filters,
+  onFiltersChange,
   products,
   currency,
   shipping,
@@ -121,8 +134,9 @@ export function ProductCatalog({
   onCheckout,
 }: ProductCatalogProps) {
   const { shop, common } = words.work.stock;
-  const [query, search] = useState("");
-  const [category, filter] = useState("");
+  const [own, setOwn] = useState({ query: "", category: "" });
+  const { query, category } = filters ?? own;
+  const narrow = onFiltersChange ?? setOwn;
   const [selected, apply] = useState<Coupon>();
   const coupon = offers?.find((o) => o.code === selected?.code);
   const [busy, setBusy] = useState(false);
@@ -149,16 +163,16 @@ export function ProductCatalog({
     <div className="@container text-body">
       <div className="grid items-start gap-4 @4xl:grid-cols-3">
         <div className="min-w-0 space-y-4 @4xl:col-span-2">
-          <BlockHeader mark={<Shop />} title={label} line={description} />
+          {!page && <BlockHeader mark={<Shop />} title={label} line={description} />}
           <div className="flex flex-wrap items-center gap-2">
             <div className="w-full max-w-xs">
-              <Input aria-label={shop.search} placeholder={shop.search} value={query} onValueChange={search} />
+              <Input aria-label={shop.search} placeholder={shop.search} value={query} onValueChange={(query) => narrow({ query, category })} />
             </div>
             <div className="w-38">
               <Select
                 aria-label={shop.category}
                 value={category}
-                onValueChange={filter}
+                onValueChange={(category) => narrow({ query, category })}
                 options={[
                   { value: "", label: shop.category },
                   ...Array.from(new Set(products.map((p) => p.category)), (value) => ({ value, label: value })),
@@ -170,8 +184,7 @@ export function ProductCatalog({
             </span>
             {(query || category) && (
               <GlyphButton label={common.reset} variant="ghost" onClick={() => {
-                search("");
-                filter("");
+                narrow({ query: "", category: "" });
               }}><Refresh /></GlyphButton>
             )}
           </div>
@@ -179,6 +192,7 @@ export function ProductCatalog({
             {visible.map((p) => (
               <ProductCard
                 {...p}
+                href={rowHref?.(p)}
                 key={`${p.id}:${p.quantity}`}
                 className="max-w-none"
                 currency={currency}

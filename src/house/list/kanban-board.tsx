@@ -10,6 +10,10 @@ import { Avatar } from "@/stacks/ui/avatar";
 import { BoardHeading } from "./board-heading";
 import { boardDue, groupBoard, sortColumn, type KanbanCard, type KanbanColumn } from "./board-model";
 import { useBoardMove } from "./board-move";
+import { Link } from "react-router-dom";
+import { useRecordClick } from "@/lib/list-return";
+import { safeHref } from "@/lib/safe-url";
+import type { ComponentProps, MouseEvent } from "react";
 
 export type { KanbanCard, KanbanColumn, KanbanLabel, KanbanPriority } from "./board-model";
 
@@ -25,7 +29,8 @@ export interface KanbanBoardProps {
   canAdd?: boolean;
   canSort?: boolean;
   selectedId?: string | null;
-  onCardsChange?: (cards: KanbanCard[]) => void;
+  /** A drop identifies its card; sorting a whole column has no single moved card. */
+  onCardsChange?: (cards: KanbanCard[], movedId?: string) => void;
   onSelectedChange?: (id: string | null) => void;
   onAdd?: (column: string) => void;
 }
@@ -35,6 +40,17 @@ function ColumnMark({ status }: Pick<KanbanColumn, "status">) {
   const Mark = status === "done" ? ProgressComplete : status === "in-progress" ? ProgressPartial : ProgressNone;
   const tone = status === "done" ? "success" : status === "in-progress" ? "info" : status === "in-review" ? "warning" : "neutral";
   return <span data-tone={tone} className="shrink-0"><Mark aria-hidden className="size-3.5 text-tone-mark" /></span>;
+}
+
+/** A card that opens its record. A drop is not a click, and the browser's own drag of a link stays out of the way. */
+function CardLink({ wasDragged, ...props }: ComponentProps<typeof Link> & { wasDragged: () => boolean }) {
+  const open = useRecordClick();
+  return (
+    <Link {...props} draggable={false} onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+      if (event.detail && wasDragged()) event.preventDefault();
+      else open(event);
+    }} />
+  );
 }
 
 function CardContent({ card, compact }: { card: KanbanCard; compact?: boolean }) {
@@ -105,19 +121,30 @@ export function KanbanBoard({
                 </>}
               />
               <div className="relative flex flex-col gap-2" data-drop-end={target && !before || undefined}>
-                {rows.map((card) => (
-                  <button type="button" key={card.id} {...bind(card)}
+                {rows.map((card) => {
+                  const to = safeHref(card.href);
+                  const look = {
+                    ...bind(card),
+                    "data-moving": move?.id === card.id || undefined,
+                    "data-drop-before": before === card.id || undefined,
+                    // A finger on a link scrolls or opens it; the stage then changes on the record's page.
+                    className: cn("kanban-card", onCardsChange && "cursor-grab", onCardsChange && !to && "touch-none"),
+                  };
+                  return to ? (
+                  <CardLink key={card.id} to={to} {...look} wasDragged={wasDragged}>
+                    <CardContent card={card} compact={compactFacts} />
+                  </CardLink>
+                  ) : (
+                  <button type="button" key={card.id} {...look}
                     aria-pressed={onSelectedChange ? selectedId === card.id : undefined}
                     disabled={!onCardsChange && !onSelectedChange}
-                    data-moving={move?.id === card.id || undefined}
-                    data-drop-before={before === card.id || undefined}
-                    className={cn("kanban-card", onCardsChange && "touch-none cursor-grab")}
                     onClick={(event) => {
                       if (!event.detail || !wasDragged()) onSelectedChange?.(selectedId === card.id ? null : card.id);
                     }}>
                     <CardContent card={card} compact={compactFacts} />
                   </button>
-                ))}
+                  );
+                })}
               </div>
               {canAdd && onAdd && (
                 <GlyphButton variant="ghost" size="sm" label={words.boards.add(column.title)} onClick={() => onAdd(column.id)}>

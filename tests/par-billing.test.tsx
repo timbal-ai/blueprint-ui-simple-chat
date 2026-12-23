@@ -1,11 +1,17 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { words } from "@/house/locale";
+import { minorCurrency } from "@/house/format";
 import { delivery, quietHour, type DeliveryPreferences } from "@/house/access/delivery";
 import { validAddress, validHandle } from "@/house/access/preferences";
 import { BillingHistory, type BillingInvoice } from "@/house/money/billing-history";
 import { allocate, credit, trueUp } from "@/house/money/ledger";
 import { ApiKeys } from "@/house/access/api-keys";
 import { ChangePlan } from "@/house/money/change-plan";
+
+// The product's language decides the words and the money: the tests read them from where the pieces do.
+const say = words.work.money.billing;
+const usd = (cents: number) => minorCurrency("USD").format(cents);
 
 test("plan choice separates the bill, savings and unused days from the action", () => {
   const html = renderToStaticMarkup(
@@ -16,11 +22,11 @@ test("plan choice separates the bill, savings and unused days from the action", 
       }))} onChange={() => {}} />,
   );
   expect(html.match(/type="radio"/g)).toHaveLength(2);
-  expect(html).toContain("Billed $10.00 a month");
-  expect(html).toContain("$40.00");
-  expect(html).toContain("Days left: 13");
-  expect(html).toContain("Switch to plus");
-  expect(html).not.toContain("Switch to plus ·");
+  expect(html).toContain(say.billed(usd(1000), false));
+  expect(html).toContain(usd(4000));
+  expect(html).toContain(`${say.remaining}: 13`);
+  expect(html).toContain(`${say.switchPlan} plus`);
+  expect(html).not.toContain(`${say.switchPlan} plus ·`);
 });
 
 const preferences: DeliveryPreferences = {
@@ -63,9 +69,9 @@ test("estimates are selectable but never collected or downloadable", () => {
   const invoice: BillingInvoice = { id: "one", date: "2027-02-01", period: "Feb", seats: 1, status: "estimate",
     lines: [{ id: "plan", label: "Plan", amount: 1800 }], tax: 100, method: "Card" };
   const markup = renderToStaticMarkup(<BillingHistory label="Billing" currency="USD" invoices={[invoice]} onDownload={() => {}} />);
-  expect(markup).toContain("$0.00");
-  expect(markup).toContain("$19.00");
-  expect(markup).not.toContain("Download PDF");
+  expect(markup).toContain(usd(0));
+  expect(markup).toContain(usd(1900));
+  expect(markup).not.toContain(say.download);
   expect(renderToStaticMarkup(<BillingHistory label="Billing" invoices={[]} onDownload={() => {}} />)).not.toContain("NaN");
 });
 test("key detail never prints more than the trailing four characters or divides by zero", () => {

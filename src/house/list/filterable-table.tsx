@@ -1,3 +1,4 @@
+import type { ListAddress } from "@/house/list/use-table-address";
 import { StatusBadge } from "@/house/state/status-badge";
 import { useState } from "react";
 import { Meter } from "@/house/figures/marks";
@@ -11,16 +12,24 @@ import { subscriptionTotals, type Subscription } from "./portfolio";
 
 export type { Subscription } from "./portfolio";
 export interface FilterableTableProps {
+  /** Link each name to its record, independently of selection. */
+  rowHref?: (row: Subscription) => string;
+  /** Keep search, order, page and the current view in the URL. */
+  address?: ListAddress;
+  /** Let the screen header name this list. */
+  page?: boolean;
   title: string;
   description: string;
   updated: string;
   rows: Subscription[];
   onOpen?: (row: Subscription) => void;
 }
-export function FilterableTable({ title, description, updated, rows, onOpen }: FilterableTableProps) {
+export function FilterableTable({ page, rowHref, address, title, description, updated, rows, onOpen }: FilterableTableProps) {
   const { portfolio: t, tasks } = words.work.planning;
-  const [query, searchFor] = useState("");
-  const [status, set] = useState("");
+  const [ownQuery, searchFor] = useState("");
+  const [ownStatus, set] = useState("");
+  const query = address?.query ?? ownQuery;
+  const status = address ? rows.find((row) => row.status === address.viewId)?.status ?? "" : ownStatus;
   const search = { text: (row: Subscription) => [row.id, row.name, row.owner, row.plan].join(" ") };
   const hits = matchRows(rows, { query, search });
   const filtered = status ? rows.filter((x) => x.status === status) : rows;
@@ -40,15 +49,17 @@ export function FilterableTable({ title, description, updated, rows, onOpen }: F
   ] as const;
   return (
     <TablePanel<Subscription>
-      blockTitle
+      {...address}
+      rowHref={rowHref}
+      blockTitle={!page}
       id="subscription-cohort"
-      title={title}
+      title={page ? undefined : title}
       rows={filtered}
       getRowId={(r) => r.id}
       onOpen={onOpen}
       search={search}
       query={query}
-      onQueryChange={searchFor}
+      onQueryChange={address?.onQueryChange ?? searchFor}
       pageSize={8}
       numberedPages
       defaultSort={{ id: "monthly", dir: "desc" }}
@@ -84,7 +95,7 @@ export function FilterableTable({ title, description, updated, rows, onOpen }: F
                 key={s}
                 variant={status === s ? "primary" : "outline"}
                 aria-pressed={status === s}
-                onClick={() => set(s)}
+                onClick={() => (address?.onViewChange ?? set)(s)}
               >
                 {s || t.all} · {num(hits.filter((x) => !s || x.status === s).length)}
               </Button>

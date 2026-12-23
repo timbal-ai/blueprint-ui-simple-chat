@@ -1,3 +1,5 @@
+import { RecordLink } from "@/lib/record-link";
+import { useBlockFilters } from "@/house/list/use-block-filters";
 import { GlyphButton } from "@/house/controls/glyph-button";
 import { BlockHeader } from "@/house/layout/block-header";
 import { useRef, useState } from "react";
@@ -14,7 +16,7 @@ import { useFileAction, withUndo, type Write, type FilePiece } from "./actions";
 import { driveSize, driveUsage, queueStats } from "./drive-model";
 
 export type DriveEntry = { id: string; name: string; owner: string; modified?: string } & (
-  { children: readonly DriveEntry[] } | { bytes: number; href: string; kind?: string }
+  { children: readonly DriveEntry[] } | { bytes: number; href?: string; kind?: string }
 );
 export interface Transfer {
   id: string;
@@ -26,7 +28,18 @@ export interface Transfer {
   folder?: string;
   owner?: string;
 }
+export interface DriveFilters { path: string[] }
 export interface FileBrowserProps extends FilePiece {
+  /** Open a file on its own page; folders still change the current path. */
+  rowHref?: (file: Extract<DriveEntry, { bytes: number }>) => string;
+  /** Open the upload route for the current folder instead of a picker. */
+  onNew?: (folder?: string) => void;
+  /** Leave the title and upload action to the page. */
+  page?: boolean;
+  /** Keep the folder path in the address. */
+  filters?: DriveFilters;
+  /** Receive the path after opening a folder or breadcrumb. */
+  onFiltersChange?: (next: DriveFilters) => void;
   entries: readonly DriveEntry[];
   used: number;
   capacity: number;
@@ -50,6 +63,7 @@ function Meter({ value }: { value: number }) {
 }
 
 export function FileBrowser({
+  rowHref, onNew, page, filters, onFiltersChange,
   entries,
   used,
   capacity,
@@ -67,7 +81,8 @@ export function FileBrowser({
   const labels = words.parts.talk.drive;
   const usage = driveUsage(entries, used, labels.other);
   const shades = ["bg-ink", "bg-ink-secondary", "bg-ink-tertiary", "bg-icon-muted", "bg-ink/30"];
-  const [path, setPath] = useState<string[]>([]);
+  const [{ path }, update] = useBlockFilters<DriveFilters>({ path: [] }, filters, onFiltersChange);
+  const setPath = (path: string[]) => update({ path });
   const picker = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const { busy, run } = useFileAction();
@@ -106,9 +121,10 @@ export function FileBrowser({
       className={cn("@container file-workspace w-full min-w-0 text-body text-ink wrap-anywhere", className)}
     >
       <div className="grid gap-4 @4xl:grid-cols-10">
-        <div className={cn(panel, "flex flex-col @4xl:col-span-7")}>
+        <div className={cn(page ? "min-w-0" : panel, "flex flex-col @4xl:col-span-7")}>
           <BlockHeader
-            className="p-5"
+            page={page}
+            className={page ? "pb-4" : "p-5"}
             title={label}
             mark={<Folder />}
             line={
@@ -120,8 +136,8 @@ export function FileBrowser({
             aside={
               <>
                 {!!people.length && <AvatarGroup people={people.map((name) => ({ name }))} />}
-                {onUpload && (
-                  <Button disabled={busy || free <= 0} leadingIcon={<Plus />} onClick={() => picker.current?.click()}>
+                {!page && (onNew || onUpload) && (
+                  <Button disabled={busy || free <= 0} leadingIcon={<Plus />} onClick={() => onNew ? onNew(current) : picker.current?.click()}>
                     {say.upload}
                   </Button>
                 )}
@@ -228,6 +244,8 @@ export function FileBrowser({
                 >
                   {face}
                 </button>
+              ) : !upload && rowHref ? (
+                <RecordLink key={row.id} className={style} to={rowHref(row)}>{face}</RecordLink>
               ) : href ? (
                 <a key={row.id} className={style} href={safeHref(href) ?? undefined}>
                   {face}
@@ -264,7 +282,7 @@ export function FileBrowser({
                 )}
               </label>
             )}
-            {onSample && (
+            {!page && onSample && (
               <Button
                 className="self-center"
                 variant="ghost"

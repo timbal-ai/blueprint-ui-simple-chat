@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import "@/styles/people-work.css";
 
 export function PeoplePanel({
+  page,
   title,
   primary,
   avatar,
@@ -16,6 +17,8 @@ export function PeoplePanel({
   children,
   className,
 }: {
+  /** Leave the title and outer frame to the page, keeping live figures. */
+  page?: boolean;
   title: ReactNode;
   primary?: boolean;
   avatar?: string;
@@ -27,11 +30,12 @@ export function PeoplePanel({
   return (
     <section
       className={cn(
-        "people-work min-w-0 space-y-4 rounded-(--r-card) bg-card p-4 text-body text-ink shadow-(--shadow-surface) sm:p-5",
+        page ? "people-work min-w-0 space-y-4 text-body text-ink" :
+          "people-work min-w-0 space-y-4 rounded-(--r-card) bg-card p-4 text-body text-ink shadow-(--shadow-surface) sm:p-5",
         className,
       )}
     >
-      {primary ? (
+      {page ? end && <div className="flex justify-end">{end}</div> : primary ? (
         <BlockHeader
           className="items-center [&>div:first-child]:grow [&>div:first-child]:basis-40 [&>div:last-child]:max-w-full"
           bare

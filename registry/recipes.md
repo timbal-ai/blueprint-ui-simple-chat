@@ -29,7 +29,7 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## Sales (CRM)
 
-- For stage movement compare deal totals (`pipeline-board`, `deal-pipeline-board`). For follow-up, bring the next close and last customer exchange together (`deals-closing-soon`, `contact-record`). For handoffs, trace mentions to accounts (`activity-timeline`).
+- For stage movement compare deal totals, with what puts a close in doubt on its card (`deal-pipeline-board`, `signal`). For follow-up, bring the next close and last customer exchange together (`deals-closing-soon`, `contact-record`). For handoffs, trace mentions to accounts (`activity-timeline`).
 
 ## Help desk (support)
 
@@ -54,7 +54,7 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## Field service (dispatch and visits)
 
-- A dispatcher needs feasible assignments: availability and skill against each open job (`capacity-tradeoff`). A technician arriving on a phone needs the current stop, instructions and the evidence still missing to close it (`checklist`, `file-upload`, `signature-pad` as needed).
+- A dispatcher needs feasible assignments: availability and skill against each open job (`capacity-tradeoff`). A technician arriving on a phone needs the current stop, instructions and the evidence still missing to close it (`checklist`, `file-upload`, `signature-pad` as needed). When jobs stop, lead with the longest stopped, why, and the act that frees it (`blocked-work`).
 
 ## Projects and work
 

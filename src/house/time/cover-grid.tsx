@@ -19,6 +19,8 @@ export interface CoverGridProps {
   label: string;
   columns: CoverColumn[];
   rows: CoverRow[];
+  /** Link a row name without changing its cells. */
+  rowHref?: (row: CoverRow) => string | undefined;
   cells: CoverCell[];
   groups?: CoverGroup[];
   /** YYYY-MM-DD: its column is marked, and expiries count from it. */
@@ -79,7 +81,7 @@ function stateOf(state: string | StateDef) {
  * @avoid People against their hours with open shifts to claim: that is
  *   `shift-schedule`. Ranges of leave on a timeline: `resource-timeline`.
  */
-export function CoverGrid({ label, columns, rows, cells, groups, today = todayIso(), soon = 30, selected, cellHref, onOpen, className }: CoverGridProps) {
+export function CoverGrid({ label, columns, rows, cells, groups, today = todayIso(), soon = 30, selected, rowHref, cellHref, onOpen, className }: CoverGridProps) {
   const byKey = useMemo(() => new Map(cells.map((cell) => [coverKey(cell.row, cell.column), cell])), [cells]);
   const sections = useMemo(() => coverSections(rows, groups), [rows, groups]);
   const order = useMemo(() => new Map(sections.flatMap((section) => section.rows).map((row, index) => [row.id, index])), [sections]);
@@ -155,7 +157,7 @@ export function CoverGrid({ label, columns, rows, cells, groups, today = todayIs
                 ) : null}
                 {section.rows.map((row) => (
                   <div key={row.id} role="row" className="contents">
-                    <RowHead row={row} grid className={cn(sticky, "border-b border-hairline py-1.5")} />
+                    <RowHead row={row} href={rowHref?.(row)} grid className={cn(sticky, "border-b border-hairline py-1.5")} />
                     {columns.map((column, c) => cellOf(row, column, { r: order.get(row.id)!, c }))}
                   </div>
                 ))}
@@ -179,7 +181,7 @@ export function CoverGrid({ label, columns, rows, cells, groups, today = todayIs
                     {section.group ? <span className="pt-2 pb-1 text-xs text-ink-tertiary">{section.group.label}</span> : null}
                     {section.rows.map((row) => (
                       <div key={row.id} className="grid grid-cols-2 items-stretch gap-2 py-1">
-                        <RowHead row={row} />
+                        <RowHead row={row} href={rowHref?.(row)} />
                         {cellOf(row, column)}
                       </div>
                     ))}
@@ -198,12 +200,12 @@ function Frame({ wide, children }: { wide: boolean; children: ReactNode }) {
   return wide ? <SideScroll>{children}</SideScroll> : <>{children}</>;
 }
 
-function RowHead({ row, grid, className }: { row: CoverRow; grid?: boolean; className?: string }) {
+function RowHead({ row, grid, className, href }: { href?: string; row: CoverRow; grid?: boolean; className?: string }) {
   return (
     <span role={grid ? "rowheader" : undefined} className={cn("flex min-w-0 items-center gap-2 pr-2", className)}>
       {row.person ? <Avatar name={row.label} size="xs" /> : null}
       <span className="flex min-w-0 flex-col">
-        <Truncated text={row.label} className={cn("text-sm text-ink",row.workload && "font-medium")} />
+        {href ? <RecordLink to={href} className="block truncate text-sm font-medium text-ink hover:underline">{row.label}</RecordLink> : <Truncated text={row.label} className={cn("text-sm text-ink",row.workload && "font-medium")} />}
         {row.workload && (
           <span aria-hidden className="my-0.5 h-1 w-full overflow-hidden rounded-full bg-fill">
             <span className="block h-full rounded-full bg-ink-secondary" style={{ width: `${Math.min(100, 100 * row.workload.hours / Math.max(1, row.workload.target))}%` }} />

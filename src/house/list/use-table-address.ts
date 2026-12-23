@@ -52,3 +52,6 @@ export function useTableAddress(spec: TableAddressSpec = {}) {
     onSortChange: useCallback((sort: DataTableSort) => update({ sort }), [update]),
   };
 }
+
+/** What a block with a list takes as `address`: its search, filters, order and page live in the URL. */
+export type ListAddress = ReturnType<typeof useTableAddress>;

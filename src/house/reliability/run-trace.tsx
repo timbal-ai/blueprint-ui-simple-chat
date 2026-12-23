@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import { Disclosure, Tile } from "./marks";
 import { StatusBadge } from "@/house/state/status-badge";
 import { Layers } from "@/house/icons";
@@ -16,6 +17,10 @@ import { trace, type RunStep } from "./meters";
 
 export type { RunStep } from "./meters";
 export interface RunTraceProps {
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
+  /** Open the step from its name while keeping the chart interactive. */
+  rowHref?: (row: RunStep) => string;
   label: string;
   started: string;
   medianSeconds: number;
@@ -24,7 +29,7 @@ export interface RunTraceProps {
   summary?: { status: string; models: string; peak: number; path: string; held: string; scope: string; window: string };
 }
 
-export function RunTrace({ label, started, medianSeconds, steps, className, summary }: RunTraceProps) {
+export function RunTrace({ page, rowHref, label, started, medianSeconds, steps, className, summary }: RunTraceProps) {
   const { duration, ordered, longest } = trace(steps);
   const t = words.work.reliability.run;
   const { at, mark, reader } = useStateMarks(label, ordered.length, (i) => {
@@ -41,7 +46,7 @@ export function RunTrace({ label, started, medianSeconds, steps, className, summ
   const key = [t.path, c.parallel, t.longest];
   const colors = ["text-ink", "text-ink-tertiary", "text-brand"];
   return (
-    <ChartCard
+    <ChartCard page={page}
       title={label}
       titleMark={<Tile icon={Layers} />}
       className={cn("reliability-actions @container", className)}
@@ -91,7 +96,8 @@ export function RunTrace({ label, started, medianSeconds, steps, className, summ
               {c.finish} · {instant(duration)}
             </span>
           </div>
-          <div {...reader} className="chart-reader touch-pan-y rounded-lg">
+          {rowHref && <div {...reader} className="sr-only focus:not-sr-only">{reader["aria-valuetext"]}</div>}
+          <div {...(rowHref ? { onPointerLeave: reader.onPointerLeave } : reader)} className="chart-reader touch-pan-y rounded-lg">
             <div className="mb-1 flex gap-4 text-xs text-ink-secondary">
               <span className="w-48">{summary?.scope}</span>
               <div className="hidden flex-1 justify-between @2xl:flex">
@@ -114,7 +120,7 @@ export function RunTrace({ label, started, medianSeconds, steps, className, summ
                     step.critical && "font-semibold",
                   )}
                 >
-                  {step.label}
+                  {rowHref ? <RecordLink to={rowHref(step)} className="hover:underline">{step.label}</RecordLink> : step.label}
                   {open && (
                     <p className="text-xs text-ink-secondary">
                       {instant(step.start)} – {instant(step.start + step.duration)} · {step.critical ? t.path : c.parallel}

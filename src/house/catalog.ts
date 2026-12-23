@@ -1084,6 +1084,17 @@ export const HOUSE: HousePiece[] = [
   },
   // pieces: money
   {
+    slug: "blocked-work", name: "BlockedWork", also: ["StoppedWork", "StopReason"], from: "@/house/list/blocked-work", job: "list", sample: true,
+    does: "Work that has stopped, the longest first: what, why, since when, who has to move, and the one act that gets it going. Narrow it by reason; what was already chased waits apart.",
+    words: ["blocked", "stopped", "stuck", "stalled", "on hold", "blocker", "age", "aging", "reason", "waiting on", "unblock", "bloqueado", "parado", "atascado", "detenido", "en pausa", "motivo", "antigüedad", "desbloquear", "trabajo parado"],
+  },
+  {
+    slug: "search-filter-bar", name: "SearchFilterBar", from: "@/house/list/search-filter-bar", job: "list", sample: true,
+    does: "The house's search and filters in one bar, for a board, a map, a calendar or cards: type to search, pick a field and its values as tokens. It holds no rows: `shownRows` applies what it says, `useTableAddress` keeps it in the URL. A table already has it (TablePanel).",
+    words: ["search", "filter", "bar", "tokens", "facets", "board", "cards", "map", "not a table", "buscador", "buscar", "filtros", "barra", "tablero", "tarjetas", "mapa", "sin tabla"],
+    instead: ["search-input", "filter-chips"],
+  },
+  {
     slug: "deals-closing-soon", name: "DealsClosingSoon", from: "@/house/list/deals-closing-soon", job: "list", sample: true,
     does: "Review near-term sales by month and mark an opportunity won alongside recent team notes.",
     words: ["deals", "closing", "owner", "ventas", "cierre", "oportunidades"],

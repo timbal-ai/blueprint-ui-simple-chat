@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import { BlockHeader } from "@/house/layout/block-header";
 import { GlyphButton } from "@/house/controls/glyph-button";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -18,6 +19,14 @@ export interface ColumnLayout {
   hidden: string[];
 }
 export interface ColumnChooserProps<T> {
+  /** Link the fixed first cell to its record. */
+  rowHref?: (row: T) => string;
+  /** The page supplies the title and surrounding surface. */
+  page?: boolean;
+  /** Restore the preview order from the address. */
+  filters?: { sort: DataTableSort };
+  /** Store a new preview order in the address. */
+  onFiltersChange?: (next: { sort: DataTableSort }) => void;
   title: string;
   rows: T[];
   getRowId: (row: T) => string;
@@ -25,12 +34,13 @@ export interface ColumnChooserProps<T> {
   value: ColumnLayout;
   onSave: (value: ColumnLayout) => void | Promise<void>;
 }
-export function ColumnChooser<T>({ title, rows, getRowId, columns, value, onSave }: ColumnChooserProps<T>) {
+export function ColumnChooser<T>({ page, rowHref, filters, onFiltersChange, title, rows, getRowId, columns, value, onSave }: ColumnChooserProps<T>) {
   const t = words.work.planning.portfolio;
   const [draft, set] = useState<ColumnLayout>();
   const [width, measure] = useState(0);
   const [busy, lock] = useState(false);
-  const [sort, orderBy] = useState<DataTableSort>(null);
+  const [ownSort, orderBy] = useState<DataTableSort>(null);
+  const sort = filters ? filters.sort : ownSort;
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = root.current;
@@ -53,9 +63,9 @@ export function ColumnChooser<T>({ title, rows, getRowId, columns, value, onSave
     set({ order: moveColumn(ids, id, target), hidden });
   }
   return (
-    <div ref={root} className="grid min-w-0 grid-cols-1 gap-4 rounded-(--r-card) bg-card p-5 text-body shadow-(--shadow-surface)">
+    <div ref={root} className={page ? "grid min-w-0 grid-cols-1 gap-4 text-body" : "grid min-w-0 grid-cols-1 gap-4 rounded-(--r-card) bg-card p-5 text-body shadow-(--shadow-surface)"}>
       <div className="flex flex-wrap items-center gap-2">
-        <BlockHeader className="mr-auto" title={title} line={t.drag} />
+        {page ? <p className="mr-auto text-ink-secondary">{t.drag}</p> : <BlockHeader className="mr-auto" title={title} line={t.drag} />}
         <ColumnsMenu
           columns={arranged.map((c) => ({ id: c.id, header: c.header, sortable: !!c.sortValue }))}
           hidden={hidden}
@@ -64,7 +74,7 @@ export function ColumnChooser<T>({ title, rows, getRowId, columns, value, onSave
           onToggle={toggle}
           onOrder={(rest) => set({ order: [first, ...rest], hidden })}
           sort={sort}
-          onSortChange={orderBy}
+          onSortChange={onFiltersChange ? (sort) => onFiltersChange({ sort }) : orderBy}
         />
         <GlyphButton label={t.reset} disabled={!dirty || busy} onClick={() => set(undefined)}>
           <UndoArrow />
@@ -100,6 +110,11 @@ export function ColumnChooser<T>({ title, rows, getRowId, columns, value, onSave
         columns={shown.map((c) => ({
           ...c,
           sortValue: undefined,
+          cell: rowHref && c.id === first ? (row) => (
+            <RecordLink className="hover:underline" to={rowHref(row)}>
+              {c.cell ? c.cell(row) : String((row as Record<string, unknown>)[c.id] ?? getRowId(row))}
+            </RecordLink>
+          ) : c.cell,
           className: `${c.className ?? ""} ${c.id === first ? "text-sm font-medium text-ink" : "text-body text-ink-secondary"}`,
         }))}
         renderHeading={(id, label) =>

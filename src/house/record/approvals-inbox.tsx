@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { words } from "@/house/locale";
 import { ago, num, dateTime } from "@/house/format";
 import { GroupedList } from "@/house/list/grouped-list";
+import { usePreview } from "@/house/list/use-preview";
+import { RecordLink } from "@/lib/record-link";
 import { Blank, PeoplePanel } from "@/house/list/people-parts";
 import { Button } from "@/stacks/ui/button";
 import { Switch } from "@/stacks/ui/switch";
@@ -33,20 +35,32 @@ export type ApprovalRule = { id: string; label: string; detail: string } & (
       change: (value: string) => void | Promise<void>;
     }
 );
+export type ApprovalFilters = { selected: string; folded?: string[] };
 export interface ApprovalsInboxProps {
+  /** Open the review from its preview title, or from each narrow row. */
+  rowHref?: (item: ReviewItem) => string;
+  /** Leave the heading to the page, keeping the queue figures. */
+  page?: boolean;
+  /** Restore the preview and folded groups on Back. */
+  filters?: ApprovalFilters;
+  /** Save the current queue view in the address. */
+  onFiltersChange?: (filters: ApprovalFilters) => void;
   items: readonly ReviewItem[];
   events: ActivityEvent[];
   rules: readonly ApprovalRule[];
   onDecide: (item: ReviewItem, choice: Decision) => void | Promise<void>;
 }
 export function ApprovalsInbox({
+  page, rowHref, filters, onFiltersChange,
   items,
   events,
   rules,
   onDecide,
 }: ApprovalsInboxProps) {
+  const { frame, direct } = usePreview<HTMLElement>(!!rowHref, 42);
   const w = words.work.people,
-    [id, pick] = useState(""),
+    [own, set] = useState<ApprovalFilters>({ selected: "" }),
+    { selected: id, folded } = filters ?? own,
     { busy, run } = useAction(),
     [result, finish] = useState<{ subject: ReviewItem; decision: Decision }>(),
     detail = useRef<HTMLDivElement>(null),
@@ -57,6 +71,11 @@ export function ApprovalsInbox({
     ),
     item = ordered.find((i) => i.id === id) ?? result?.subject ?? ordered[0];
   const decided = result?.subject.id === item?.id && result;
+  function pick(selected: string, closed = folded) {
+    const next = { selected, folded: closed };
+    set(next);
+    onFiltersChange?.(next);
+  }
   function open(subject: ReviewItem, reply = false) {
     pick(subject.id);
     requestAnimationFrame(() => {
@@ -90,7 +109,7 @@ export function ApprovalsInbox({
         trailing: (
           <span className="text-xs text-ink-secondary">{ago(i.since)}</span>
         ),
-        actions: (
+        actions: !direct && (
           <div className="flex gap-2 px-3 pb-2">
             {i.discussion && (
               <Button variant="outline" size="xs" onClick={() => open(i, true)}>
@@ -105,11 +124,11 @@ export function ApprovalsInbox({
       })),
   }));
   return (
-    <section className="people-work @container w-full space-y-4 text-body text-ink">
+    <section ref={frame} className="people-work @container w-full space-y-4 text-body text-ink">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        {item ? (
+        {item || page ? (
           <div>
-            <h3 className="text-heading font-medium">{w.reviews}</h3>
+            {!page && <h3 className="text-heading font-medium">{w.reviews}</h3>}
             <p className="text-body text-ink-secondary">
               {num(waiting.length)} {w.approveHelp} ·{" "}
               {waiting.length
@@ -139,7 +158,10 @@ export function ApprovalsInbox({
             <GroupedList
               className="people-approvals"
               groups={groups}
+              rowHref={direct && rowHref ? (row) => rowHref(ordered.find((i) => i.id === row.id)!) : undefined}
               selected={item?.id}
+              folded={folded}
+              onFoldChange={(closed) => pick(id, closed)}
               onSelect={pick}
               empty={words.queue.clear}
             />
@@ -176,11 +198,11 @@ export function ApprovalsInbox({
           )}
         </div>
         <div ref={detail} tabIndex={-1} className="min-w-0 space-y-4">
-          {item ? (
+          {!direct && (item ? (
             <PeoplePanel
               key={item.id}
               primary
-              title={item.title}
+              title={rowHref ? <RecordLink to={rowHref(item)} className="hover:underline">{item.title}</RecordLink> : item.title}
               subtitle={item.who}
               end={
                 item.urgent && (
@@ -238,7 +260,7 @@ export function ApprovalsInbox({
             </PeoplePanel>
           ) : (
             <Blank />
-          )}
+          ))}
           {!!rules.length && (
             <div
               tabIndex={-1}

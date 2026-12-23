@@ -1,7 +1,8 @@
 import { GlyphButton } from "@/house/controls/glyph-button";
 import { ChevronDown, ChevronUp } from "@/house/icons";
 import { StatusBadge } from "@/house/state/status-badge";
-import { useState } from "react";
+import { RecordLink } from "@/lib/record-link";
+import { useBlockFilters } from "@/house/list/use-block-filters";
 import { SegmentedControl } from "@/house/controls/segmented-control";
 
 import { num, time, minorCurrency, clock } from "@/house/format";
@@ -12,16 +13,31 @@ export type Outcome = { id: string; label: string; at: string; steps?: number; d
   { failed: true; reason: string } | { failed: false }
 );
 
+export interface FailureFilters { status: "failed" | "all"; expanded: boolean }
+export interface FailureLogProps extends FigureProps {
+  entries: readonly Outcome[];
+  subject: string;
+  currency?: string;
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
+  /** Open the outcome from either layout. */
+  rowHref?: (row: Outcome) => string;
+  /** Keep the status and expanded list in the address. */
+  filters?: FailureFilters;
+  /** Receive the updated list view. */
+  onFiltersChange?: (next: FailureFilters) => void;
+}
 export function FailureLog({
+  rowHref, filters, onFiltersChange,
   entries,
   subject,
   currency,
   ...props
-}: FigureProps & { entries: readonly Outcome[]; subject: string; currency?: string }) {
+}: FailureLogProps) {
   const { outcomes: say, common } = words.work.usage;
-  const [filter, set] = useState("failed");
+  const [{ status: filter, expanded: all }, update] = useBlockFilters<FailureFilters>({ status: "failed", expanded: false }, filters, onFiltersChange);
+  const name = (row: Outcome) => rowHref ? <RecordLink to={rowHref(row)} className="hover:underline">{row.label}</RecordLink> : row.label;
   const t = words.work.usage.reports;
-  const [all, expand] = useState(false);
   const failed = entries.filter((e) => e.failed);
   const reasons = new Map<string, number>();
   for (const row of failed) if (row.failed) reasons.set(row.reason, (reasons.get(row.reason) ?? 0) + 1);
@@ -49,8 +65,7 @@ export function FailureLog({
           aria-label={say.status}
           value={filter}
           onValueChange={(v) => {
-            set(v);
-            expand(false);
+            update({ status: v === "all" ? "all" : "failed", expanded: false });
           }}
           options={[
             { value: "all", label: common.all },
@@ -101,7 +116,7 @@ export function FailureLog({
                 <tr key={item.id} className="border-t border-hairline">
                   <td className="py-3 pr-3 whitespace-nowrap">{time(item.at)}</td>
                   <th scope="row" className="pr-3 text-sm font-medium">
-                    {item.label}
+                    {name(item)}
                     <span className="block text-xs font-normal text-ink-secondary">{item.id}</span>
                   </th>
 
@@ -122,7 +137,7 @@ export function FailureLog({
               <li key={item.id} className="space-y-1 py-3">
                 <p className="flex justify-between gap-2">
                   <span className="text-sm font-medium">
-                    {item.label}
+                    {name(item)}
                     <span className="block text-xs font-normal text-ink-secondary">{item.id}</span>
                   </span>
                   {status(item)}
@@ -144,7 +159,7 @@ export function FailureLog({
               className="mx-auto flex"
               label={all ? t.less : `${t.more} (${num(filtered.length)})`}
               aria-expanded={all}
-              onClick={() => expand(!all)}
+              onClick={() => update({ expanded: !all })}
             >
               {all ? <ChevronUp /> : <ChevronDown />}
             </GlyphButton>

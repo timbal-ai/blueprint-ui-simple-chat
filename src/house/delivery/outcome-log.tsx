@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import { StatusBadge } from "@/house/state/status-badge";
 import { Avatar } from "@/stacks/ui/avatar";
 import { clock, dateTime, time } from "@/house/format";
@@ -15,12 +16,15 @@ export interface Outcome extends Timed {
   status: "done" | "failed" | "reversed";
 }
 export interface OutcomeRowsProps {
+  /** Link the operation name in both compact and full rows. */
+  rowHref?: (row: Outcome) => string;
   items: readonly Outcome[];
   compact?: boolean;
   sameDay?: boolean;
 }
 
-export function OutcomeRows({ items, compact, sameDay }: OutcomeRowsProps) {
+export function OutcomeRows({ rowHref, items, compact, sameDay }: OutcomeRowsProps) {
+  const name = (row: Outcome) => rowHref ? <RecordLink to={rowHref(row)} className="hover:underline">{row.label}</RecordLink> : row.label;
   const say = words.work.delivery.log;
   if (!items.length) return <PanelEmpty>{say.empty}</PanelEmpty>;
   return (
@@ -30,7 +34,7 @@ export function OutcomeRows({ items, compact, sameDay }: OutcomeRowsProps) {
           <li key={row.id} className="flex flex-wrap justify-between gap-2 py-1 text-xs">
             <span>
               <code className="text-ink-secondary">{row.reference}</code> ·{" "}
-              <span className="text-sm font-medium">{row.label}</span>
+              <span className="text-sm font-medium">{name(row)}</span>
             </span>
             <span>
               {row.resolution ?? say[row.status]} · {dateTime(row.at)}
@@ -41,7 +45,7 @@ export function OutcomeRows({ items, compact, sameDay }: OutcomeRowsProps) {
             <div className="flex w-full items-center gap-3 @xl:flex-1">
               <Avatar name={row.author} size="sm" />
               <div>
-                <p className="text-sm font-medium">{row.label}</p>
+                <p className="text-sm font-medium">{name(row)}</p>
                 <p className="text-xs text-ink-secondary">
                   <code>{row.reference}</code> · {row.author}
                 </p>

@@ -1,6 +1,9 @@
+import { previewOnReturn, useBeside } from "@/house/list/use-beside";
+import { RecordLink } from "@/lib/record-link";
 import { Receipt, CreditCard, Download, ChevronLeft, ChevronRight } from "@/house/icons";
 import { StatusBadge } from "@/house/state/status-badge";
-import { BlockHeader } from "@/house/layout/block-header";
+import { Head, PreviewRow } from "./finance-ui";
+import { cn } from "@/lib/utils";
 
 import { useState } from "react";
 import { dayMonthYear, dayMonth, monthName, minorCurrency, num } from "@/house/format";
@@ -24,18 +27,30 @@ export interface BillingInvoice {
   note?: string;
 }
 export interface BillingHistoryProps extends Account {
+  /** Open the record from its preview title, or directly from a narrow list. */
+  rowHref?: (row: BillingInvoice) => string;
+  /** Let the screen name this block, keeping its totals. */
+  page?: boolean;
+  /** Restore the selected invoice and its six-row page. */
+  filters?: { id: string };
+  /** Keep the selection and page in the URL. */
+  onFiltersChange?: (next: { id: string }) => void;
   invoices: readonly BillingInvoice[];
   onDownload: Action<BillingInvoice>;
 }
 const amount = (r: BillingInvoice) => total(r.lines) + r.tax;
-export function BillingHistory({ invoices, onDownload, currency, ...sheet }: BillingHistoryProps) {
+export function BillingHistory({ rowHref, page, filters, onFiltersChange, invoices, onDownload, currency, ...sheet }: BillingHistoryProps) {
+  const { grid, beside } = useBeside(!!rowHref && !!invoices.length);
   const { billing: b, common: c, usage: u } = words.work.money,
     { format } = minorCurrency(currency);
   const rows = [...invoices].sort((a, b) => b.date.localeCompare(a.date));
-  const [id, set] = useState(""),
+  const [ownId, setOwn] = useState(() => previewOnReturn(rows, rowHref) ?? ""),
     [downloading, wait] = useState(false);
+  const id = filters?.id ?? ownId;
+  const set = (id: string) => onFiltersChange ? onFiltersChange({ id }) : setOwn(id);
+  const frame = page ? { ...sheet, className: cn("rounded-none bg-transparent p-0 shadow-none", sheet.className) } : sheet;
   const r = rows.find((x) => x.id === id) ?? rows.find((x) => x.status !== "estimate") ?? rows[0];
-  if (!r) return <Sheet {...sheet}>{c.empty}</Sheet>;
+  if (!r) return <Sheet {...frame} header={page ? false : undefined}>{c.empty}</Sheet>;
   const index = rows.indexOf(r),
     start = Math.floor(index / 6) * 6,
     prev = rows[index + 1];
@@ -44,13 +59,14 @@ export function BillingHistory({ invoices, onDownload, currency, ...sheet }: Bil
   const max = Math.max(1, ...year.map(amount));
   return (
     <Sheet
-      {...sheet}
+      {...frame}
       header={
-        <BlockHeader
+        <Head
+          page={page}
           title={b.historyTitle}
-          line={`${sheet.label} · ${r.date.slice(0, 4)} · ${num(paid.length)} ${b.paid} · ${num(year.length - paid.length)} ${b.estimate}`}
-          mark={<Receipt />}
-          aside={
+          note={`${sheet.label} · ${r.date.slice(0, 4)} · ${num(paid.length)} ${b.paid} · ${num(year.length - paid.length)} ${b.estimate}`}
+          icon={Receipt}
+          actions={
             <div className="flex max-w-full flex-wrap items-center gap-3">
               {" "}
               <div className="text-end">
@@ -84,10 +100,11 @@ export function BillingHistory({ invoices, onDownload, currency, ...sheet }: Bil
             </button>
           ))}
       </div>
-      <div className="grid gap-5 @2xl:grid-cols-2">
+      <div ref={grid} className="grid gap-5 @2xl:grid-cols-2">
         <div>
           {rows.slice(start, start + 6).map((x) => (
-            <button
+            <PreviewRow
+              href={beside ? undefined : rowHref?.(x)}
               key={x.id}
               aria-pressed={x === r}
               onClick={() => set(x.id)}
@@ -105,7 +122,7 @@ export function BillingHistory({ invoices, onDownload, currency, ...sheet }: Bil
                   <StatusBadge progress={x.status === "estimate" ? "none" : "complete"}>{b[x.status]}</StatusBadge>
                 </div>
               </span>
-            </button>
+            </PreviewRow>
           ))}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-1 border-t border-hairline pt-3 text-xs">
             <span>
@@ -121,12 +138,12 @@ export function BillingHistory({ invoices, onDownload, currency, ...sheet }: Bil
             </span>{" "}
           </div>
         </div>
-        <div aria-live="polite" className="flex flex-col gap-3 rounded-xl bg-surface-sunken p-4">
+        {beside && <div aria-live="polite" className="flex flex-col gap-3 rounded-xl bg-surface-sunken p-4">
           <Row
             label={
               <strong className="text-heading font-medium text-ink">
                 <Receipt className="mr-1 inline size-5" />
-                {r.id}
+                {rowHref ? <RecordLink to={rowHref(r)} className="hover:underline">{r.id}</RecordLink> : r.id}
               </strong>
             }
             detail={r.period}
@@ -177,7 +194,7 @@ export function BillingHistory({ invoices, onDownload, currency, ...sheet }: Bil
               </Button>
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </Sheet>
   );

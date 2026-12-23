@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { words } from "@/house/locale";
 import { recipients } from "@/house/access/model";
 import { documentMatches, projectCsv, type SearchDocument } from "@/house/access/recovery-model";
 import { moveColumn, subscriptionTotals, type Subscription } from "@/house/list/portfolio";
@@ -28,12 +29,12 @@ describe("start and recovery", () => {
         onSend={() => {}}
       />,
     );
-    expect(markup).toContain("Not enough seats");
+    expect(markup).toContain(words.work.access.start.limit);
     expect(markup).toContain("disabled");
   });
   test("an empty integration catalogue is safe", () => {
     expect(renderToStaticMarkup(<ConnectTools tools={[]} onConnect={() => () => {}} onFinish={() => {}} />)).toContain(
-      "Nothing here yet",
+      words.work.access.common.empty,
     );
   });
   test("quoted commas, Spanish headings and missing required titles", () => {

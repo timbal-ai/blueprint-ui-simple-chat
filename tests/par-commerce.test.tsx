@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { words } from "@/house/locale";
 import { adjustPrices, bill, cutoffOptions, promiseDates } from "@/house/stock/commerce";
 import { OrderCheckout } from "@/house/stock/order-checkout";
 import { holdState, queue, runningTotals, type Purchase } from "@/house/stock/orders";
@@ -83,7 +84,7 @@ test("a held lot is not consumed, and the user requests the preview before confi
   const html = renderToStaticMarkup(
     <StockAllocation label="Pick" today="2027-01-07" mode="lots" rows={rows} units={2} onConfirm={() => {}} />,
   );
-  expect(html).toContain("Suggest picks");
+  expect(html).toContain(words.work.stock.tools.suggest);
 });
 test("a recorded short pick advances the route without losing the missing quantity", () => {
   const stops = ["A", "B"].map((id, i) => ({ id, aisle: i, shelf: 1, units: 3, bay: id, label: id }));

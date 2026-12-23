@@ -21,6 +21,7 @@ export function ReliabilityBlock({ children, className, ...header }: BlockHeader
     <section
       className={cn(
         "reliability-actions @container flex min-w-0 flex-col gap-4 rounded-(--r-card) bg-card p-5 text-body text-ink shadow-(--shadow-surface)",
+        header.page && "rounded-none bg-transparent p-0 shadow-none sm:p-0",
         className,
       )}
     >

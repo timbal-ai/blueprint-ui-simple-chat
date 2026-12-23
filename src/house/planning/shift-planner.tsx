@@ -1,3 +1,4 @@
+import { useBlockFilters } from "@/house/list/use-block-filters";
 import { useState } from "react";
 import { CalendarDays, UndoArrow, X } from "@/house/icons";
 import { GlyphButton } from "@/house/controls/glyph-button";
@@ -15,20 +16,35 @@ import { candidates, hours, openLanes, range, staffing, type Duty, type Worker }
 import { StatusBadge } from "@/house/state/status-badge";
 export type { Duty, Worker } from "./roster";
 
+export interface ShiftFilters { day: string }
 export interface ShiftPlannerProps {
+  /** Each worker name opens their record; shifts remain selectable. */
+  rowHref?: (row: Worker) => string;
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
+  /** Keep the day on a phone in the address. */
+  filters?: ShiftFilters;
+  /** Receive the updated view for Back. */
+  onFiltersChange?: (next: ShiftFilters) => void;
   label: string;
   from: string;
   people: readonly Worker[];
   shifts: readonly Duty[];
   minimumRest?: number;
-  onPublish: (draft: readonly Duty[]) => void | Promise<void>;
+  /** Publish the full plan and the duties whose assignments changed. */
+  onPublish: (draft: readonly Duty[], changed: readonly Duty[]) => void | Promise<void>;
 }
-export function ShiftPlanner({ label, from, people, shifts, minimumRest = 11, onPublish }: ShiftPlannerProps) {
+export function ShiftPlanner({ rowHref, page, filters, onFiltersChange, label, from, people, shifts, minimumRest = 11, onPublish }: ShiftPlannerProps) {
   const t = words.work.planning.rota;
   const c = words.work.planning.calendar;
   const [history, setHistory] = useState<readonly (readonly Duty[])[]>([]);
   const [selected, pick] = useState<string>();
-  const [mobileDay, setDay] = useState(from);
+  const [{ day: mobileDay }, update] = useBlockFilters({ day: from }, filters, onFiltersChange);
+  const setDay = (day: string) => update({ day });
+  const workerHref = rowHref && ((row: { id: string }) => {
+    const worker = people.find((p) => p.id === row.id);
+    return worker && rowHref(worker);
+  });
   const [published, publish] = useState(false);
   const plan = history.at(-1) ?? shifts;
   const dates = Array.from({ length: 7 }, (_, i) => addDays(from, i));
@@ -97,6 +113,7 @@ export function ShiftPlanner({ label, from, people, shifts, minimumRest = 11, on
   );
   return (
     <PlanningFrame
+      page={page}
       label={label}
       icon={<CalendarDays />}
       state={<StatusBadge progress={published ? "complete" : "partial"}>{published ? t.live : t.draft}</StatusBadge>}
@@ -118,7 +135,7 @@ export function ShiftPlanner({ label, from, people, shifts, minimumRest = 11, on
             disabled={published || !plan.length}
             onConfirm={() =>
               confirmWrite(async () => {
-                await onPublish(plan);
+                await onPublish(plan, plan.filter((d) => d.worker !== shifts.find((s) => s.id === d.id)?.worker));
                 publish(true);
                 setHistory([]);
                 pick(undefined);
@@ -171,7 +188,7 @@ export function ShiftPlanner({ label, from, people, shifts, minimumRest = 11, on
             <CoverGrid
               label={label}
               columns={[{ id: mobileDay, date: mobileDay }]}
-              rows={rows}
+              rows={rows} rowHref={workerHref}
               cells={cells.map((cell) =>
                 cell.row === "hours"
                   ? {
@@ -197,7 +214,7 @@ export function ShiftPlanner({ label, from, people, shifts, minimumRest = 11, on
                 total: plan.filter((s) => s.date === date).length,
               },
             }))}
-            rows={rows}
+            rows={rows} rowHref={workerHref}
             cells={cells}
             selected={active && { row: rowOf(active), column: active.date }}
             onOpen={({ row, column }) => {

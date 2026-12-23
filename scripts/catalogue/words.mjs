@@ -26,6 +26,8 @@ export const STACK_WORDS = {
   "slot-picker": ["slot", "book", "appointment", "hueco", "cita", "reservar"],
   "permission-matrix": ["skills", "certificates by person", "training", "qualifications", "matrix", "competencias", "formación", "carnés por persona", "titulaciones", "matriz"],
   // Work
+  "deal-pipeline-board": ["sales board", "stages", "board", "opportunities", "tablero de ventas", "etapas", "tablero", "oportunidades", "comercial"],
+  "contact-record": ["contacts", "people", "crm", "ficha de contacto", "contactos", "clientes"],
   "pipeline-board": ["stages", "board", "candidates", "hiring", "joiners", "leavers", "etapas", "fases", "tablero", "candidatos", "altas", "bajas"],
   "kanban-board": ["board", "tasks", "work orders", "workshop", "tablero", "tareas", "órdenes de trabajo", "taller"],
   "document-review": ["mark location on photo", "annotate image", "pin comments", "mark damage", "anotar imagen", "marcar daños", "comentarios sobre foto", "compare document versions", "restore version", "comparar versiones", "recuperar versión", "review a document", "compare versions", "condition report", "pinned comments", "revisar un documento", "informe de estado", "anotaciones"],
@@ -102,6 +104,13 @@ export const STACK_WORDS = {
 // Where a smaller piece has its own interaction worth borrowing before a
 // layout is chosen. Its name stays out of the pre-composition answer.
 export const INTERACTIONS = {
+  "home-welcome": "Return to the day's work: what changed since yesterday, what waits and the one thing to do first",
+  "decision-queue": "Decide proposed changes or requests one by one, oldest first, with the evidence beside each and the next one opening by itself",
+  "contact-card": "Prepare a call or a meeting with a customer: who they are, how to reach them and what is agreed",
+  "checklist": "Take a visit, an inspection or a process step by step, with what was found, a photo and who signed",
+  "cover-grid": "See which shift is left uncovered before approving a leave",
+  "document-list": "Renew or sign a document before it expires, the soonest first",
+  "resource-timeline": "Place visits or bookings on technicians, rooms or vehicles over the days and see clashes",
   "prompt-box": "Ask about the current work without losing the current selection; stop or follow up while keeping the conversation",
   "call-transcript": "Link findings to transcript moments so opening a quote can take the reader back to its source",
   "since-visit": "Compare the current reading with the user's last visit and let them mark individual changes as seen",

@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import { StatusBadge } from "@/house/state/status-badge";
 import { Refresh } from "@/house/icons";
 import { Frame } from "./frame";
@@ -11,6 +12,10 @@ import { rankedCosts, type RetryCost } from "./model";
 
 export type { RetryCost } from "./model";
 export interface RetryCostsProps {
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
+  /** Open the test without pausing retries. */
+  rowHref?: (row: RetryCost) => string;
   label: string;
   items: readonly RetryCost[];
   context?: string;
@@ -19,7 +24,7 @@ export interface RetryCostsProps {
   className?: string;
 }
 
-export function RetryCosts({ label, items, context, pauseLabel, onPause, className }: RetryCostsProps) {
+export function RetryCosts({ page, rowHref, label, items, context, pauseLabel, onPause, className }: RetryCostsProps) {
   const say = words.work.delivery.retries;
   const rows = rankedCosts(items);
   const [busy, setBusy] = useState<string>();
@@ -40,7 +45,7 @@ export function RetryCosts({ label, items, context, pauseLabel, onPause, classNa
   const report = words.work.delivery.report;
 
   return (
-    <Frame
+    <Frame page={page}
       mark={<Refresh />}
       title={label}
       className={className}
@@ -73,7 +78,7 @@ export function RetryCosts({ label, items, context, pauseLabel, onPause, classNa
               <li key={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-right">
                 <div className="w-full text-left @2xl:flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                    {row.label} {row.paused && <StatusBadge>{say.paused}</StatusBadge>}
+                    {rowHref ? <RecordLink to={rowHref(row)} className="hover:underline">{row.label}</RecordLink> : row.label} {row.paused && <StatusBadge>{say.paused}</StatusBadge>}
                   </p>{" "}
                   <p className="text-xs text-ink-secondary">
                     {row.file} · {num(row.recovered)}/{num(row.runs)} · {minutes(row.minutes)}

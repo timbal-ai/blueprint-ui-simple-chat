@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import { ConfirmButton } from "@/house/confirm/confirm-dialog";
 import { num, time } from "@/house/format";
 import { Avatar } from "@/stacks/ui/avatar";
@@ -9,6 +10,10 @@ import { confirmWrite, type Counter, type CounterAction } from "./capacity";
 
 export type { Counter, CounterAction } from "./capacity";
 export interface ServiceWalkInQueueProps {
+  /** Each ticket number opens its record. */
+  rowHref?: (row: string) => string;
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
   detail?: string;
   tickets?: Record<string, { service: string; since: string }>;
   history?: readonly (CounterAction & { at: string })[];
@@ -22,6 +27,7 @@ export interface ServiceWalkInQueueProps {
 
 export function ServiceWalkInQueue({
   label,
+  rowHref, page,
   counters,
   waiting,
   onAction,
@@ -33,9 +39,11 @@ export function ServiceWalkInQueue({
   const say = words.work.planning.queue;
   const t = words.work.planning.detail;
   const c = words.work.planning.calendar;
+  const number = (ticket: string) => rowHref ? <RecordLink to={rowHref(ticket)} className="hover:underline">{ticket}</RecordLink> : ticket;
   const idle = counters.find((d) => !d.ticket);
   return (
     <PlanningFrame
+      page={page}
       label={label}
       icon={<Ticket />}
       className={className}
@@ -76,7 +84,7 @@ export function ServiceWalkInQueue({
                       : "text-heading font-medium text-ink-secondary"
                   }
                 >
-                  {desk.ticket ?? c.ready}
+                  {desk.ticket ? number(desk.ticket) : desk.ticket ?? c.ready}
                 </p>
                 <p className="text-xs text-ink-secondary">
                   {desk.ticket
@@ -116,7 +124,7 @@ export function ServiceWalkInQueue({
               {waiting.map((ticket, i) => (
                 <li key={ticket} className="flex items-center justify-between rounded-lg bg-card px-3 py-2">
                   <div>
-                    <span className="font-mono text-sm font-medium">{ticket}</span>
+                    <span className="font-mono text-sm font-medium">{number(ticket)}</span>
                     <p className="text-xs text-ink-secondary">{tickets[ticket]?.service}</p>
                   </div>
                   <div className="text-right text-xs">
@@ -146,7 +154,7 @@ export function ServiceWalkInQueue({
             return (
               <div key={i} className="border-l border-dash pl-3 text-xs">
                 <span className="float-right">{time(a.at)}</span>
-                {a.ticket} · {desk?.label} · {say[a.type]}
+                {number(a.ticket)} · {desk?.label} · {say[a.type]}
                 <p className="mt-1 text-ink-secondary">
                   {tickets[a.ticket]?.service} · {desk?.agent}
                 </p>

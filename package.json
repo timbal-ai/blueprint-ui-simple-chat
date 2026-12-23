@@ -32,7 +32,8 @@
     "smoke": "node scripts/screenshots.mjs --smoke --showcase",
     "dev:ui": "VITE_DATA=stand-in vite",
     "dev:showcase": "VITE_DATA=stand-in VITE_SHOWCASE=1 vite",
-    "test": "TZ=UTC bun test"
+    "test": "TZ=UTC bun test",
+    "test:locale": "node scripts/check-locale.mjs"
   },
   "dependencies": {
     "@assistant-ui/react": "^0.12.10",

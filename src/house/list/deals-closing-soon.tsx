@@ -1,6 +1,8 @@
 import { GlyphButton } from "@/house/controls/glyph-button";
 import { useState } from "react";
 import { TablePanel } from "./table-panel";
+import type { ListAddress } from "./use-table-address";
+import { StatusBadge } from "@/house/state/status-badge";
 import { type SalesDeal, closingRows, dealTotal } from "./sales-model";
 import { PeoplePanel, Person, CountTabs } from "./people-parts";
 import { words } from "@/house/locale";
@@ -16,15 +18,26 @@ import { useMediaQuery } from "@/lib/use-media-query";
 export type { SalesDeal } from "./sales-model";
 export interface DealsClosingSoonProps {
   deals: readonly SalesDeal[];
-  activity: ActivityEvent[];
+  /** The team's last notes, beside the list. */
+  activity?: ActivityEvent[];
   currency?: string;
-  onWon: (deal: SalesDeal, won: boolean) => void | Promise<void>;
+  /** Mark it won from the row, with Undo. */
+  onWon?: (deal: SalesDeal, won: boolean) => void | Promise<void>;
+  /** Each deal's own page. */
+  rowHref?: (deal: SalesDeal) => string;
+  /** The search, filters, order and page in the URL (`useTableAddress`). */
+  address?: ListAddress;
+  /** The list is the screen: the page's header names it. */
+  page?: boolean;
 }
 export function DealsClosingSoon({
   deals,
   activity,
   currency,
   onWon,
+  rowHref,
+  address,
+  page,
 }: DealsClosingSoonProps) {
   const w = words.work.people,
     [filter, setFilter] = useState(""),
@@ -45,6 +58,12 @@ export function DealsClosingSoon({
       }))}
     />
   );
+  const doubtful = rows.some((d) => d.signal);
+  const count = (
+    <>
+      {num(rows.length)} {w.deals} · {dealTotal(rows, currency)}
+    </>
+  );
   const win = (d: SalesDeal) => (
     <GlyphButton
       variant="ghost"
@@ -52,9 +71,9 @@ export function DealsClosingSoon({
       disabled={busy}
       onClick={() =>
         void run(
-          () => onWon(d, true),
+          () => onWon?.(d, true),
           w.win,
-          () => onWon(d, false),
+          () => onWon?.(d, false),
         )
       }
     >
@@ -63,24 +82,28 @@ export function DealsClosingSoon({
   );
   return (
     <div className="people-work @container w-full min-w-0">
-      <div className="grid items-start gap-4 @4xl:grid-cols-3">
+      <div className={activity ? "grid items-start gap-4 @4xl:grid-cols-3" : undefined}>
         <div className="min-w-0 space-y-3 @4xl:col-span-2">
           <TablePanel
-            blockTitle
+            {...address}
+            blockTitle={!page}
             id="closing"
+            rowHref={rowHref}
             title={
-              <span>
-                {w.closing}
-                <span className="mt-1 block text-body font-normal text-ink-secondary">
-                  {num(rows.length)} {w.deals} · {dealTotal(rows, currency)}
+              page ? (
+                <span className="text-body font-normal text-ink-secondary">{count}</span>
+              ) : (
+                <span>
+                  {w.closing}
+                  <span className="mt-1 block text-body font-normal text-ink-secondary">{count}</span>
                 </span>
-              </span>
+              )
             }
             aside={narrow ? undefined : filters}
             overview={
               narrow ? <div className="px-4 pb-2">{filters}</div> : undefined
             }
-            rowActions={narrow ? win : undefined}
+            rowActions={narrow && onWon ? win : undefined}
             rows={rows}
             itemLabel={w.deals}
             getRowId={(d) => d.id}
@@ -98,11 +121,22 @@ export function DealsClosingSoon({
                           {dealTotal([d], currency)} · {dayMonth(d.close)} ·{" "}
                           {d.owner}
                         </span>
+                        {d.signal && <span className="mt-1 block @xl:hidden"><StatusBadge tone={d.signal.tone}>{d.signal.label}</StatusBadge></span>}
                       </>
                     }
                   />
                 ),
               },
+              ...(doubtful
+                ? [
+                    {
+                      id: "signal",
+                      header: w.doubt,
+                      priority: 2,
+                      cell: (d: SalesDeal) => d.signal && <StatusBadge tone={d.signal.tone}>{d.signal.label}</StatusBadge>,
+                    },
+                  ]
+                : []),
               {
                 id: "owner",
                 header: w.owner,
@@ -124,7 +158,7 @@ export function DealsClosingSoon({
                   </span>
                 ),
               },
-              ...(!narrow
+              ...(!narrow && onWon
                 ? [
                     {
                       id: "won",
@@ -137,9 +171,11 @@ export function DealsClosingSoon({
             ]}
           />
         </div>
-        <PeoplePanel title={w.activity}>
-          <ActivityTimeline compact label={w.activity} events={activity} />
-        </PeoplePanel>
+        {activity && (
+          <PeoplePanel title={w.activity}>
+            <ActivityTimeline compact label={w.activity} events={activity} />
+          </PeoplePanel>
+        )}
       </div>
     </div>
   );

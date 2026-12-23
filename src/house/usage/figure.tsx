@@ -40,11 +40,14 @@ export function Figure({
   mark,
   state,
   line,
+  page,
   section,
 }: FigureProps & {
   mark?: ReactNode;
   state?: ReactNode;
   line?: ReactNode;
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
   section?: boolean;
   children: ReactNode;
   action?: ReactNode;
@@ -54,6 +57,7 @@ export function Figure({
       aria-label={label}
       className={cn(
         "@container w-full min-w-0 space-y-4 rounded-(--r-card) bg-card p-5 text-body text-ink tabular-nums shadow-(--shadow-surface) wrap-anywhere",
+        page && "rounded-none bg-transparent p-0 shadow-none",
         className,
       )}
     >
@@ -69,7 +73,7 @@ export function Figure({
           {action}
         </header>
       ) : (
-        <BlockHeader title={label} line={line} mark={mark} state={state} aside={action} />
+        <BlockHeader page={page} title={label} line={line} mark={mark} state={state} aside={action} />
       )}
       {children}
     </section>

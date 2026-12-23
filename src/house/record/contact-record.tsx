@@ -16,6 +16,9 @@ import { Mail, Phone } from "@/house/icons";
 import { useAction } from "@/house/assistant/actions";
 import { ActivityTimeline, type ActivityEvent } from "./activity-timeline";
 import { PropertiesPanel } from "./properties-panel";
+import type { ListAddress } from "@/house/list/use-table-address";
+import { RecordLink } from "@/lib/record-link";
+import { useMediaQuery } from "@/lib/use-media-query";
 function Company({ name }: { name: string }) {
   return (
     <span className="inline-flex items-center gap-2">
@@ -44,6 +47,10 @@ export interface Contact {
 }
 export interface ContactRecordProps {
   contacts: readonly Contact[];
+  /** Each contact's own page. The panel beside the list is then a preview with its link; where it does not fit, the row opens the page. */
+  rowHref?: (contact: Contact) => string;
+  /** The search, filters, order and page in the URL (`useTableAddress({ filters: { owner: "owner", stage: "stage" } })`). */
+  address?: ListAddress;
   owners: readonly string[];
   stages: readonly string[];
   tags: readonly string[];
@@ -63,15 +70,27 @@ export function ContactRecord({
   tags,
   onChange,
   onReach,
+  rowHref,
+  address,
 }: ContactRecordProps) {
   const w = words.work.people,
     [id, pick] = useState(contacts[0]?.id),
     { run, busy } = useAction();
   const detail = useRef<HTMLElement>(null);
-  const [query, searchFor] = useState("");
-  const [filters, filter] = useState<TableFilter[]>([]);
-  const [sort, order] = useState<DataTableSort>(null);
-  const [page, turn] = useState(1);
+  const beside = useMediaQuery("(min-width: 1024px)");
+  const [ownQuery, searchFor] = useState("");
+  const [ownFilters, filter] = useState<TableFilter[]>([]);
+  const [ownSort, order] = useState<DataTableSort>(null);
+  const [ownPage, turn] = useState(1);
+  const {
+    query = "", filters, sort = null, page, onQueryChange, onFiltersChange, onSortChange, onPageChange,
+  } = address ?? {
+    query: ownQuery, filters: ownFilters, sort: ownSort, page: ownPage,
+    onQueryChange: (q: string) => { searchFor(q); turn(1); },
+    onFiltersChange: (next: TableFilter[]) => { filter(next); turn(1); },
+    onSortChange: (next: DataTableSort) => { order(next); turn(1); },
+    onPageChange: turn,
+  };
   const search = {
     text: (r: Contact) => [r.name, r.company, r.email, r.position].join(" "),
   };
@@ -138,12 +157,11 @@ export function ContactRecord({
                       },
                     ]}
                     value={active?.values ?? []}
-                    onValueChange={(values) => {
-                      filter(
+                    onValueChange={(values) =>
+                      onFiltersChange(
                         withFilter(filters, field.id, values, active?.not),
-                      );
-                      turn(1);
-                    }}
+                      )
+                    }
                   />
                 );
               })}
@@ -157,6 +175,7 @@ export function ContactRecord({
           itemLabel={w.contacts}
           getRowId={(r) => r.id}
           openId={c?.id}
+          rowHref={beside ? undefined : rowHref}
           onOpen={(r) => {
             pick(r.id);
             if (window.matchMedia("(max-width: 639px)").matches)
@@ -167,22 +186,13 @@ export function ContactRecord({
           search={search}
           fields={fields}
           page={page}
-          onPageChange={turn}
+          onPageChange={onPageChange}
           query={query}
-          onQueryChange={(q) => {
-            searchFor(q);
-            turn(1);
-          }}
+          onQueryChange={onQueryChange}
           filters={filters}
-          onFiltersChange={(f) => {
-            filter(f);
-            turn(1);
-          }}
+          onFiltersChange={onFiltersChange}
           sort={sort}
-          onSortChange={(s) => {
-            order(s);
-            turn(1);
-          }}
+          onSortChange={onSortChange}
           columns={[
             {
               id: "name",
@@ -217,15 +227,21 @@ export function ContactRecord({
             },
           ]}
         />
-        {c && (
+        {c && (beside || !rowHref) && (
           <aside ref={detail} tabIndex={-1} className="min-w-0 space-y-3">
             <PeoplePanel
               primary
               avatar={c.name}
-              title={c.name}
+              title={
+                rowHref ? (
+                  <RecordLink to={rowHref(c)} className="hover:underline">{c.name}</RecordLink>
+                ) : (
+                  c.name
+                )
+              }
               subtitle={`${c.position} · ${c.company}`}
               end={
-                <div className="flex gap-1">
+                <div className="flex items-center gap-1">
                   {(["email", "phone"] as const).map((key) => {
                     const Icon = key === "email" ? Mail : Phone;
                     return (

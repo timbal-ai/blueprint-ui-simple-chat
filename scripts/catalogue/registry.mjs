@@ -17,10 +17,13 @@ const relativePath = (file) => relative(root, file).replaceAll("\\", "/");
 // Never take a file or route from a tool argument. A slug can name both a
 // house piece and a base component, each with its own contract.
 export function resolveEntry(value) {
-  const id = value.toLowerCase();
-  if (ids.has(id)) return ids.get(id);
-  const bySlug = entries.filter((entry) => entry.slug === id);
-  const matches = bySlug.length ? bySlug : entries.filter((entry) => entry.aliases.includes(identifier(id)));
+  const asked = value.toLowerCase();
+  if (ids.has(asked)) return ids.get(asked);
+  // The family is easy to guess wrong ("block:decision-queue" is a house piece): the name decides, the answer carries the real id.
+  const id = asked.replace(/^(?:block|house|component):/, "");
+  const file = (entry) => entry.row.from?.split("/").at(-1);
+  const tries = [(entry) => entry.slug === id, (entry) => entry.aliases.includes(identifier(id)), (entry) => file(entry) === id];
+  const matches = tries.map((test) => entries.filter(test)).find((found) => found.length) ?? [];
   if (matches.length === 1) return matches[0];
   if (matches.length) throw new Error(`Ambiguous name. Choose ${matches.map((entry) => entry.id).join(" or ")}.`);
   throw new Error(`Unknown piece: ${value}. Search by action or browse a category.`);
@@ -42,6 +45,27 @@ function guidance(entry) {
   if (["side-sheet", "bottom-sheet", "record-detail"].includes(entry.slug)) return "Records and editors have their own routes. Do not put them in a sheet.";
 }
 
+/** What lets a piece be a real screen or link to one, read from its own props. */
+const SCREEN = {
+  page: "`page` when it is the screen: the page's header names it",
+  rowHref: "`rowHref` links each record to its own route",
+  itemHref: "`itemHref` links each record to its own route",
+  cellHref: "`cellHref` links each cell to its own route",
+  onNew: "`onNew` goes to the route that creates",
+  onEdit: "`onEdit` goes to the route that edits",
+  address: "`address` keeps search, filters, order and page in the URL (useTableAddress)",
+  onFiltersChange: "`filters` and `onFiltersChange` keep the filters in the URL (useUrlState)",
+};
+const screens = new Map();
+function screenOf(entry) {
+  if (entry.kind === "component") return [];
+  if (!screens.has(entry.id)) {
+    const code = read(paths(entry).source) ?? "";
+    screens.set(entry.id, Object.keys(SCREEN).filter((prop) => new RegExp(`^\\s+${prop}\\?:`, "m").test(code)));
+  }
+  return screens.get(entry.id);
+}
+
 function summary(entry, hit) {
   const { id, name, kind, slug, category, text } = entry;
   return {
@@ -49,6 +73,7 @@ function summary(entry, hit) {
     use: (kind === "block" && BLOCKS[slug]?.reserved) || /^(sidebar-|app-switcher$|page-header$|bottom-tab-bar$|copilot-pill$)/.test(slug) ? "reference" : "reuse",
     purpose: (kind === "block" && BLOCKS[slug]?.job) || text,
     guidance: guidance(entry),
+    routes: entry.kind === "block" && screenOf(entry).length ? screenOf(entry) : undefined,
     preview: galleryPath(entry),
     matched: hit?.matches,
   };
@@ -86,7 +111,7 @@ export function search({ query = "", kind, category, limit = 10, offset = 0, use
   // A long brief matching only one generic term isn't evidence of fit. Offer
   // narrower searches rather than filling the answer with false positives.
   const partial = best && (!best.primary || best.primary * 2 < result.terms.length || (best.primary === 1 && unmatched.length));
-  const shortlist = partial && best.matched * 3 < result.terms.length ? [] : candidates;
+  const shortlist = partial && best.matched < 2 && result.terms.length > 3 ? [] : candidates;
   if (!shortlist.length) notes.push("No reliable match. Retry with a shorter action, or compose the missing interaction locally.");
   else if (partial) notes.push("Partial match only. Check the missing constraints before using this. Split the request into smaller actions.");
   const hits = shortlist.slice(offset, offset + limit);
@@ -181,7 +206,7 @@ export function inspect(id, section = "contract", offset = 0) {
     model: model && modelTypes(files.model, model),
     samplePath: sample && relativePath(files.sample),
     example: sample?.slice(0, 4000),
-    integration: kind === "block" ? "Import it and pass typed product data and real callbacks; the sample shows the shape. Records and editors keep their own routes." : undefined,
+    integration: kind === "block" ? ["Import it and pass typed product data and real callbacks; the sample shows the shape. Records and editors keep their own routes", ...screenOf(entry).map((prop) => SCREEN[prop])].join(". ") + "." : undefined,
   };
 }
 

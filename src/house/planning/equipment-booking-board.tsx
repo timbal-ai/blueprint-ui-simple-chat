@@ -1,3 +1,4 @@
+import { useBlockFilters } from "@/house/list/use-block-filters";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ConfirmButton } from "@/house/confirm/confirm-dialog";
 import { Select } from "@/house/controls/select";
@@ -14,7 +15,16 @@ import { PlanningFrame } from "./planning-frame";
 import { commonStart, range, type Reservation } from "./roster";
 import "@/styles/equipment-booking-board.css";
 export type { Reservation } from "./roster";
+export interface BookingFilters { start: number; end: number; need: number }
 export interface EquipmentBookingBoardProps {
+  /** Each booking bar opens its reservation. */
+  rowHref?: (row: Reservation) => string;
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
+  /** Keep the requested window and duration in the address. */
+  filters?: BookingFilters;
+  /** Receive the updated view for Back. */
+  onFiltersChange?: (next: BookingFilters) => void;
   label: string;
   date: string;
   request: string;
@@ -30,6 +40,7 @@ export interface EquipmentBookingBoardProps {
 export function EquipmentBookingBoard({
   label,
   date,
+  rowHref, page, filters, onFiltersChange,
   request,
   items,
   bookings,
@@ -40,9 +51,7 @@ export function EquipmentBookingBoard({
   onReserve,
 }: EquipmentBookingBoardProps) {
   const { kit: t, loop, team } = words.work.planning;
-  const [start, setStart] = useState(initialStart),
-    [end, setEnd] = useState(initialEnd),
-    [need, setNeed] = useState(1);
+  const [{ start, end, need }, update] = useBlockFilters({ start: initialStart, end: initialEnd, need: 1 }, filters, onFiltersChange);
   const [done, setDone] = useState(false);
   const relevant = bookings.filter((b) => items.some((i) => i.id === b.item));
   const clashes = relevant.filter((r) => r.start < end && r.end > start);
@@ -69,12 +78,12 @@ export function EquipmentBookingBoard({
     return () => observer.disconnect();
   }, [start, end, from, to]);
   const change = (a: number, b: number) => {
-    setStart(a);
-    setEnd(b);
+    update({ start: a, end: b });
     setDone(false);
   };
   return (
     <PlanningFrame
+      page={page}
       label={label}
       icon={<Box />}
       attention={!done && invalid}
@@ -104,7 +113,7 @@ export function EquipmentBookingBoard({
             options={[1, 2].map((n) => ({ value: String(n), label: `${num(n)} h` }))}
             value={String(need)}
             onValueChange={(v) => {
-              setNeed(Number(v));
+              update({ need: Number(v) });
               setDone(false);
             }}
           />
@@ -134,6 +143,7 @@ export function EquipmentBookingBoard({
           label={label}
           rowsLabel={t.window}
           rows={items}
+          recordHref={rowHref ? (bar) => rowHref(relevant[Number(bar.id)]) : undefined}
           from={date}
           days={to - from}
           axis={{ labels: options.map((o) => o.label), selection: { index: start - from, length: end - start } }}

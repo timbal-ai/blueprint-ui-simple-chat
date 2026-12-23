@@ -59,7 +59,7 @@ export function PipelineBoard<T extends PipelineItem>({
     return <KanbanBoard {...actions} compactFacts addInHeader fill className={className} aria-label={label}
       columns={stages.map((stage, i) => ({ ...stage, title: stage.label,
         status: i === stages.length - 1 ? "done" : i === 0 ? "todo" : "in-progress" }))}
-      cards={items.map((item) => ({ ...card(item), id: item.id, column: item.stage }))} />;
+      cards={items.map((item) => ({ href: itemHref?.(item), ...card(item), id: item.id, column: item.stage }))} />;
   }
   const groups = groupBoard(items, (item) => item.stage);
   return (

@@ -65,17 +65,28 @@ let flows;
 export function flowNotes(words) {
   const terms = termsOf(words);
   if (!terms.length) return [];
-  flows ??= [...stacksRows(), ...HOUSE].flatMap(({ slug, words: tags }) => {
-    const jobs = BLOCKS[slug] ? [BLOCKS[slug].job, ...(BLOCKS[slug].also ?? [])] : INTERACTIONS[slug] ? [INTERACTIONS[slug]] : [];
+  flows ??= [...stacksRows(), ...HOUSE].flatMap((row) => {
+    const { slug, words: tags } = row;
+    const jobs = BLOCKS[slug] ? [BLOCKS[slug].job, ...(BLOCKS[slug].also ?? [])] : INTERACTIONS[slug] ? [INTERACTIONS[slug]] : row.does && isBlock(row) ? [row.does.replace(/\.$/, "")] : [];
     return jobs.map((job) => ({ job, cues: wordsOf([job, ...(tags ?? []), ...(STACK_WORDS[slug] ?? [])].join(" ")) }));
   });
-  return flows.map(({ job, cues }) => ({
-    job, count: terms.filter(({ alts }) => hits(cues, alts)).length,
-    direct: terms.filter(({ alts }) => hits(cues, alts.slice(0, 1))).length,
-  }))
-    .filter(({ count }) => count >= Math.min(terms.length, Math.max(2, Math.ceil(terms.length / 2))))
-    .sort((a, b) => b.count - a.count || b.direct - a.direct)
-    .slice(0, 5).map(({ job }) => job);
+  // A whole sentence always brings words no flow uses ("CRM", "weekly"): they neither help nor
+  // count against. A word few flows share ("signature") says more than one they all do ("review").
+  const known = terms.map(({ alts }) => {
+    const using = flows.filter(({ cues }) => hits(cues, alts)).length;
+    return { alts, weight: using ? Math.log(1 + flows.length / using) : 0 };
+  }).filter(({ weight }) => weight);
+  const found = flows.map(({ job, cues }) => {
+    const mine = known.filter(({ alts }) => hits(cues, alts));
+    const direct = mine.filter(({ alts }) => hits(cues, alts.slice(0, 1))).length;
+    return { job, count: mine.length, direct, score: mine.reduce((sum, { weight }) => sum + weight, 0) };
+  })
+    .filter(({ count }) => count >= Math.min(known.length, 2) && count > 0)
+    .sort((a, b) => b.score - a.score || b.direct - a.direct);
+  const enough = (found[0]?.score ?? 0) * 0.6;
+  // One generic word in a long sentence is not an analogy.
+  if (known.length === 1 && terms.length > 1) return [];
+  return found.filter(({ score }) => score >= enough).slice(0, 5).map(({ job }) => job);
 }
 
 /**

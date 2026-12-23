@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { num } from "@/house/format";
 import { apportion, cohorts, distribute, forecast, histogram, ratio, trace } from "../src/house/usage/analysis";
 import { groupAllowances, usageCharges } from "../src/house/usage/usage-model";
 import { breakdown, orderRows, stackDays } from "../src/house/usage/shares";
@@ -112,7 +113,7 @@ describe("analytics windows", () => {
       />,
     );
     expect(html).toContain("5 / 10");
-    expect(html).toContain("0.91");
+    expect(html).toContain(num(0.91, 2));
     expect(html).not.toContain("91%");
   });
 });

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RecordLink } from "@/lib/record-link";
 import { cn } from "@/lib/utils";
 import { type IconComponent, FileLines, EyeOn, EyeSlash } from "@/house/icons";
 import { words } from "@/house/locale";
@@ -27,18 +28,43 @@ export function Surface({ className, children }: { className?: string; children:
 }
 export function Head({
   title,
+  page,
+  className,
   note,
   icon: Icon = FileLines,
   children,
   actions,
 }: {
-  title: string;
+  title: ReactNode;
+  /** Keep the period and actions when the screen supplies the title. */
+  page?: boolean;
+  className?: string;
   note?: ReactNode;
   icon?: IconComponent;
   children?: ReactNode;
   actions?: ReactNode;
 }) {
-  return <BlockHeader title={title} mark={<Icon />} line={note} state={children} aside={actions} />;
+  if (page) return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-body text-ink-secondary">{note}</p>
+      <div className="flex items-center gap-2">{actions}</div>
+    </div>
+  );
+  return <BlockHeader className={className} title={title} mark={<Icon />} line={note} state={children} aside={actions} />;
+}
+
+/** The row opens the page directly where the preview cannot sit beside it. */
+export function PreviewRow({ href, children, ...props }: {
+  href?: string;
+  type?: "button";
+  children: ReactNode;
+  className: string;
+  "aria-pressed": boolean;
+  onClick: () => void;
+}) {
+  return href
+    ? <RecordLink to={href} className={props.className}>{children}</RecordLink>
+    : <button {...props}>{children}</button>;
 }
 const decimal = new Intl.NumberFormat(LOCALE).formatToParts(1.1).find((part) => part.type === "decimal")?.value;
 /** One size for the whole amount: only its cents step back, by colour. */

@@ -1,3 +1,5 @@
+import { RecordLink } from "@/lib/record-link";
+import { useBlockFilters } from "@/house/list/use-block-filters";
 import { GlyphButton } from "@/house/controls/glyph-button";
 import { useId, useState } from "react";
 import { ConfirmButton } from "@/house/confirm/confirm-dialog";
@@ -36,7 +38,16 @@ export interface PinnedNote {
   reactions?: readonly Reaction[];
   resolved?: boolean;
 }
+export interface ReviewFilters { tab: string; version: string; selected: string }
 export interface DocumentReviewProps extends FilePiece {
+  /** Link each revision while keeping comparison a separate action. */
+  rowHref?: (revision: Revision) => string;
+  /** Leave the document title to the page. */
+  page?: boolean;
+  /** Keep the discussion tab, note and comparison in the address. */
+  filters?: ReviewFilters;
+  /** Receive the updated review view. */
+  onFiltersChange?: (next: ReviewFilters) => void;
   current: Revision;
   history: readonly Revision[];
   /** Notes for the current revision only. */
@@ -53,6 +64,7 @@ export interface DocumentReviewProps extends FilePiece {
 }
 
 export function DocumentReview({
+  rowHref, filters, onFiltersChange,
   current,
   history,
   notes,
@@ -70,14 +82,12 @@ export function DocumentReview({
   const { common, review: say } = words.work.files;
   const labels = words.parts.talk.review;
   const prefix = useId();
-  const [version, setVersion] = useState("");
+  const [{ version, tab, selected }, update] = useBlockFilters({ version: "", tab: "open", selected: "" }, filters, onFiltersChange);
   const [drafts, setDrafts] = useState(new Map<string, string>());
   const [pin, setPin] = useState<string>();
   const { busy, run } = useFileAction();
   const old = history.find((item) => item.id === version);
   const describe = (item: Revision) => `${item.author} · ${dateTime(item.date)}`;
-  const [tab, setTab] = useState("open");
-  const [selected, setSelected] = useState("");
   const [replies, setReplies] = useState(new Map<string, string>());
   const visible = notes.filter((note) => !!note.resolved === (tab === "resolved"));
   const active = visible.find((note) => note.id === selected) ?? visible[0];
@@ -92,9 +102,7 @@ export function DocumentReview({
     { value: "history", label: `${say.history} ${num(history.length)}` },
   ];
   function focusNote(note: PinnedNote) {
-    setSelected(note.id);
-    setVersion("");
-    setTab(note.resolved ? "resolved" : "open");
+    update({ selected: note.id, version: "", tab: note.resolved ? "resolved" : "open" });
     requestAnimationFrame(() => document.getElementById(`${prefix}-${note.id}`)?.focus());
   }
   function passage(text: string, id: string) {
@@ -146,7 +154,9 @@ export function DocumentReview({
           {...props}
           className="@4xl:col-span-2 self-stretch"
           busy={busy}
-          subtitle={`${say.version} ${current.id} · ${describe(current)}`}
+          subtitle={rowHref ? (
+            <RecordLink to={rowHref(current)} className="hover:underline">{say.version} {current.id} · {describe(current)}</RecordLink>
+          ) : `${say.version} ${current.id} · ${describe(current)}`}
           attention={!!onApprove && !mine}
           action={
             onApprove &&
@@ -240,7 +250,7 @@ export function DocumentReview({
                               await onComment({ version: current.id, paragraph: id, text: draft.trim() });
                               setDrafts(new Map(drafts).set(id, ""));
                               setPin(undefined);
-                              setTab("open");
+                              update({ tab: "open" });
                             }, true)
                           }
                         />
@@ -287,20 +297,27 @@ export function DocumentReview({
             options={options}
             value={tab}
             onValueChange={(value) => {
-              setTab(value);
-              setVersion("");
+              update({ tab: value, version: "" });
             }}
           />
           {tab === "history" ? (
             <div className="space-y-3">
               <p className="text-xs text-ink-secondary">{say.compare}</p>
-              {history.map((item) => (
+              {history.map((item) => rowHref ? (
+                <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-sunken p-3">
+                  <RecordLink className="text-sm font-medium hover:underline" to={rowHref(item)}>
+                    {say.version} {item.id}
+                    <span className="block text-xs font-normal text-ink-secondary">{describe(item)}</span>
+                  </RecordLink>
+                  <Button size="sm" variant="outline" aria-pressed={version === item.id} onClick={() => update({ version: item.id })}>{say.compare}</Button>
+                </div>
+              ) : (
                 <button
                   type="button"
                   key={item.id}
                   className="min-h-11 w-full rounded-xl bg-surface-sunken p-3 text-left aria-pressed:inset-ring aria-pressed:inset-ring-brand"
                   aria-pressed={version === item.id}
-                  onClick={() => setVersion(item.id)}
+                  onClick={() => update({ version: item.id })}
                 >
                   <span className="text-sm font-medium text-ink">
                     {say.version} {item.id}
@@ -316,10 +333,9 @@ export function DocumentReview({
                   onConfirm={() =>
                     run(async () => {
                       await onRestore(old.id);
-                      setVersion("");
+                      update({ version: "", tab: "open" });
                       setPin(undefined);
                       setDrafts(new Map());
-                      setTab("open");
                       setReplies(new Map());
                     }, true)
                   }

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { words } from "@/house/locale";
 import { CallTranscript } from "@/house/conversation/call-transcript";
 import { ConversationViewer, type Conversation } from "@/house/conversation/conversation-viewer";
 import { activeLine, matches, recordingPath, results } from "@/house/conversation/model";
@@ -30,7 +31,7 @@ test("return one matching line per conversation, most recent first inside the th
 });
 test("private notes are distinct, attachments use safe links and one match is active",()=>{
   const html = renderToStaticMarkup(<ConversationViewer conversation={thread} initialQuery="A+" initialId="2" />);
-  expect(html).toContain("Internal note");
+  expect(html).toContain(words.parts.talk.viewer.note);
   expect(html).not.toContain("javascript:");
   expect(html).toContain('href="/guide"');
   expect(html).toContain("noopener noreferrer");
@@ -42,7 +43,7 @@ test("recordings accept only root-relative paths, even with control characters",
   expect(recordingPath("/api/audio/123")).toBe("/api/audio/123");
   const html = renderToStaticMarkup(<CallTranscript label="Call" lines={[]} src="//host/audio" />);
   expect(html).not.toContain("host/audio");
-  expect(html).toContain("Recording unavailable");
+  expect(html).toContain(words.parts.talk.transcript.unavailable);
 });
 test("the playhead respects leading silence, ties and the last line",()=>{
   const lines = [{seconds:2},{seconds:5},{seconds:5}];

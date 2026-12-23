@@ -36,6 +36,16 @@ export interface ProjectTask extends KanbanCard {
   steps: readonly WorkStep[];
 }
 export interface ProjectHubProps {
+  /** Cards open the task page instead of selecting an editor. */
+  rowHref?: (task: ProjectTask) => string;
+  /** Open the new task route with its column and current team. */
+  onNew?: (column: string, team: string) => void;
+  /** The page names the project and holds the main create action. */
+  page?: boolean;
+  /** Restore the selected team on Back. */
+  filters?: { team: string };
+  /** Save the selected team in the address. */
+  onFiltersChange?: (filters: { team: string }) => void;
   name: string;
   path: string;
   status: string;
@@ -46,12 +56,14 @@ export interface ProjectHubProps {
   tasks: readonly ProjectTask[];
   columns: readonly KanbanColumn[];
   initialTask?: string;
-  create: (title: string, column: string, team: string) => ProjectTask;
-  onChange: (tasks: readonly ProjectTask[]) => void | Promise<void>;
+  create?: (title: string, column: string, team: string) => ProjectTask;
+  /** Includes the changed task, except for a bulk sort or undoing creation. */
+  onChange: (tasks: readonly ProjectTask[], changed?: ProjectTask) => void | Promise<void>;
   onShare: () => void | Promise<void>;
   discussion?: (task: ProjectTask) => DiscussionProps;
 }
 export function ProjectHub({
+  rowHref, onNew, page, filters, onFiltersChange,
   name,
   path,
   status,
@@ -68,7 +80,8 @@ export function ProjectHub({
   discussion,
 }: ProjectHubProps) {
   const w = words.work.people,
-    [team, filter] = useState(""),
+    [ownTeam, filter] = useState(""),
+    team = filters?.team ?? ownTeam,
     [id, pick] = useState<string | null>(initialTask ?? ""),
     [title, type] = useState(""),
     [column, add] = useState(""),
@@ -78,15 +91,16 @@ export function ProjectHub({
   const shown = tasks.filter((t) => !team || t.team === team),
     task = shown.find((t) => t.id === id) ?? shown[0];
   const done = (t: ProjectTask) => t.steps.filter((s) => s.done).length;
-  const update = (next: readonly ProjectTask[]) => onChange(next);
-  function save(next: ProjectTask[], then?: () => void) {
+  const start = onNew ? (column: string) => onNew(column, team) : create ? add : undefined;
+  const update = (next: readonly ProjectTask[]) => onChange(next, next.find((t) => t.id === task.id));
+  function save(next: ProjectTask[], then?: () => void, changedId: string | null = task?.id) {
     void run(
       async () => {
-        await update(next);
+        await onChange(next, next.find((t) => t.id === changedId));
         then?.();
       },
       w.saved,
-      () => update(tasks),
+      () => onChange(tasks, tasks.find((t) => t.id === changedId)),
     );
   }
   function patch(values: Partial<ProjectTask>) {
@@ -96,8 +110,8 @@ export function ProjectHub({
     <section className="people-work @container w-full min-w-0 space-y-4 text-body text-ink">
       <p className="text-xs text-ink-secondary">{path}</p>
       <BlockHeader
-        mark={<Folder />}
-        title={name}
+        mark={!page && <Folder />}
+        title={page ? null : name}
         state={<StatusBadge progress="partial">{status}</StatusBadge>}
         line={
           <>
@@ -119,17 +133,17 @@ export function ProjectHub({
             >
               <Link />
             </GlyphButton>
-            <Button
+            {!page && start && <Button
               leadingIcon={<Plus />}
               disabled={!columns.length}
-              onClick={() => add(columns[0].id)}
+              onClick={() => start(columns[0].id)}
             >
               {w.newTask}
-            </Button>
+            </Button>}
           </>
         }
       />
-      {column && (
+      {column && create && !onNew && !page && (
         <form
           className="flex gap-2"
           onSubmit={(e) => {
@@ -140,7 +154,7 @@ export function ProjectHub({
               pick(t.id);
               type("");
               add("");
-            });
+            }, t.id);
           }}
         >
           <Input
@@ -167,6 +181,7 @@ export function ProjectHub({
         value={team}
         change={(v) => {
           filter(v);
+          onFiltersChange?.({ team: v });
           write("");
           showEntry(false);
         }}
@@ -179,21 +194,22 @@ export function ProjectHub({
             fill
             columnWidth={148}
             columns={columns}
-            selectedId={task?.id}
-            onSelectedChange={(v) => {
+            selectedId={rowHref ? undefined : task?.id}
+            onSelectedChange={rowHref ? undefined : (v) => {
               if (v) pick(v);
               showEntry(false);
               write("");
             }}
-            onAdd={add}
+            onAdd={page ? undefined : start}
             cards={shown.map((t) => ({
               ...t,
+              href: rowHref ? rowHref(t) : t.href,
               progress: [done(t), t.steps.length],
             }))}
             onCardsChange={
               busy
                 ? undefined
-                : (cards) => {
+                : (cards, movedId) => {
                     const map = new Map(shown.map((t) => [t.id, t]));
                     let i = 0;
                     save(
@@ -202,6 +218,8 @@ export function ProjectHub({
                         const c = cards[i++];
                         return { ...map.get(c.id)!, column: c.column };
                       }),
+                      undefined,
+                      movedId ?? null,
                     );
                   }
             }
@@ -218,7 +236,7 @@ export function ProjectHub({
               ))}
             </div>
           </PeoplePanel>
-          {task ? (
+          {!rowHref && (task ? (
             <PeoplePanel
               title={task.title}
               subtitle={`${task.code ?? task.id} · ${task.team}`}
@@ -380,7 +398,7 @@ export function ProjectHub({
             </PeoplePanel>
           ) : (
             <Blank />
-          )}
+          ))}
         </div>
       </div>
     </section>

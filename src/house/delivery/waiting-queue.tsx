@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import { StatusBadge } from "@/house/state/status-badge";
 import { Inbox } from "@/house/icons";
 import { useState } from "react";
@@ -11,6 +12,10 @@ import { safeHref } from "@/lib/safe-url";
 import { waiting, type Timed } from "./model";
 
 export interface WaitingQueueProps {
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
+  /** Open each request on its own page instead of its supplied link. */
+  rowHref?: (row: WaitingQueueProps["items"][number]) => string;
   label: string;
   items: readonly (Timed & { detail: string; href?: string; author?: string; review?: string })[];
   now: string;
@@ -20,14 +25,14 @@ export interface WaitingQueueProps {
   className?: string;
 }
 
-export function WaitingQueue({ label, items, now, targetMinutes, pace, personal, className }: WaitingQueueProps) {
+export function WaitingQueue({ page, rowHref, label, items, now, targetMinutes, pace, personal, className }: WaitingQueueProps) {
   const say = words.work.delivery.queue;
   const rows = waiting(items, now, targetMinutes);
   const [open, setOpen] = useState(false);
   const first = rows[0]?.item;
   const report = words.work.delivery.report;
   return (
-    <Frame
+    <Frame page={page}
       mark={<Inbox />}
       title={label}
       className={className}
@@ -47,7 +52,9 @@ export function WaitingQueue({ label, items, now, targetMinutes, pace, personal,
               <div className="flex items-center gap-3">
                 {item.author && <Avatar name={item.author} size="sm" />}
                 <div>
-                  {safeLink ? (
+                  {rowHref ? (
+                    <RecordLink className="inline-flex min-h-11 items-center text-sm font-medium hover:underline" to={rowHref(item)}>{item.label}</RecordLink>
+                  ) : safeLink ? (
                     <a className="inline-flex min-h-11 items-center text-sm font-medium hover:underline" href={safeLink}>
                       {item.label}
                     </a>

@@ -14,6 +14,8 @@ import { useAction } from "@/house/assistant/actions";
 import { Blank, Meter, PeoplePanel, Person } from "./people-parts";
 import { reportPath } from "./people-model";
 import { PropertiesPanel } from "@/house/record/properties-panel";
+import { RecordLink } from "@/lib/record-link";
+import { usePreview } from "./use-preview";
 export interface DirectoryPerson {
   id: string;
   manager?: string;
@@ -25,17 +27,31 @@ export interface DirectoryPerson {
   start: string;
   email: string;
 }
+export type DirectoryFilters = { query: string; mode: string; selected?: string; whole?: boolean };
 export interface OrgDirectoryProps {
+  /** Link the preview name, or each person where the preview would stack. */
+  rowHref?: (person: DirectoryPerson) => string;
+  /** Keep the directory counts under the page's own heading. */
+  page?: boolean;
+  /** Restore the search, view and focused branch on Back. */
+  filters?: DirectoryFilters;
+  /** Save the directory view in the address. */
+  onFiltersChange?: (filters: DirectoryFilters) => void;
   people: readonly DirectoryPerson[];
   initialId?: string;
   now: string;
 }
-export function OrgDirectory({ people, initialId, now }: OrgDirectoryProps) {
+export function OrgDirectory({ people, initialId, now, page, rowHref, filters, onFiltersChange }: OrgDirectoryProps) {
+  const { frame, direct } = usePreview<HTMLElement>(!!rowHref, 56);
   const w = words.work.people,
-    [selected, pick] = useState(initialId),
-    [query, search] = useState(""),
-    [mode, set] = useState("team"),
+    [own, set] = useState<DirectoryFilters>({ query: "", mode: "team" }),
+    { selected = initialId, query, mode, whole = false } = filters ?? own,
     { run } = useAction();
+  function change(patch: Partial<DirectoryFilters>) {
+    const next = { query, mode, selected, whole, ...patch };
+    set(next);
+    onFiltersChange?.(next);
+  }
   const matched = people.filter((p) =>
     [p.name, p.role, p.team, p.location, p.email]
       .join(" ")
@@ -49,7 +65,6 @@ export function OrgDirectory({ people, initialId, now }: OrgDirectoryProps) {
   );
   const peers = (id: string) => people.filter((p) => p.manager === id);
   const line = reportPath(people, person?.id);
-  const [whole, showWhole] = useState(false);
   function tree(p: DirectoryPerson, seen: string[] = []): OrgPerson {
     return {
       ...p,
@@ -66,15 +81,19 @@ export function OrgDirectory({ people, initialId, now }: OrgDirectoryProps) {
     return manager ? [{ ...manager, reports: [branch] }] : [branch];
   }
   function view(id: string) {
-    search("");
-    showWhole(false);
-    pick(id);
+    change({ query: rowHref && matched.some((p) => p.id === id) ? query : "", whole: false, selected: id });
   }
   function row(p: DirectoryPerson) {
+    const look = "block min-h-11 w-full rounded-xl px-2 py-2 text-left hover:bg-fill-hover aria-pressed:bg-fill";
+    if (direct && rowHref) return (
+      <RecordLink key={p.id} to={rowHref(p)} className={look}>
+        <Person name={p.name} detail={p.role} />
+      </RecordLink>
+    );
     return (
       <button
         key={p.id}
-        className="block min-h-11 w-full rounded-xl px-2 py-2 text-left hover:bg-fill-hover aria-pressed:bg-fill"
+        className={look}
         aria-pressed={p === person}
         onClick={() => view(p.id)}
       >
@@ -94,10 +113,10 @@ export function OrgDirectory({ people, initialId, now }: OrgDirectoryProps) {
     }
   }
   return (
-    <section className="people-work @container w-full min-w-0 space-y-5 text-body text-ink">
+    <section ref={frame} className="people-work @container w-full min-w-0 space-y-5 text-body text-ink">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-heading font-medium">{w.directory}</h3>
+          {!page && <h3 className="text-heading font-medium">{w.directory}</h3>}
           <p className="text-xs text-ink-secondary">
             {w.people} {num(matched.length)} · {w.teams} {num(teams.size)} ·{" "}
             {w.zones} {num(new Set(matched.map((p) => p.zone)).size)}
@@ -109,16 +128,13 @@ export function OrgDirectory({ people, initialId, now }: OrgDirectoryProps) {
             aria-label={w.find}
             placeholder={w.find}
             value={query}
-            onValueChange={search}
+            onValueChange={(query) => change({ query })}
           />
         </div>
         <SegmentedControl
           aria-label={w.directory}
           value={mode}
-          onValueChange={(value) => {
-            set(value);
-            showWhole(false);
-          }}
+          onValueChange={(mode) => change({ mode, whole: false })}
           options={[
             { value: "team", label: w.teams },
             { value: "chart", label: w.chart },
@@ -146,11 +162,12 @@ export function OrgDirectory({ people, initialId, now }: OrgDirectoryProps) {
                     )
                     .map((p) => p.id)}
                   onPerson={view}
+                  personHref={direct && rowHref ? (id) => rowHref(people.find((p) => p.id === id)!) : undefined}
                 />
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => showWhole(!whole)}
+                  onClick={() => change({ whole: !whole })}
                 >
                   {whole
                     ? person.name
@@ -194,19 +211,16 @@ export function OrgDirectory({ people, initialId, now }: OrgDirectoryProps) {
               </>
             )}
           </div>
-          <PeoplePanel
+          {!direct && <PeoplePanel
             primary
-            title={person.name}
+            title={rowHref ? <RecordLink to={rowHref(person)} className="hover:underline">{person.name}</RecordLink> : person.name}
             avatar={person.name}
             subtitle={`${person.team} · ${person.role}`}
           >
             <div className="flex flex-wrap gap-2">
               <Button
                 size="sm"
-                onClick={() => {
-                  showWhole(false);
-                  set(mode === "team" ? "chart" : "team");
-                }}
+                onClick={() => change({ whole: false, mode: mode === "team" ? "chart" : "team" })}
               >
                 {mode === "team" ? w.chart : w.teams}
               </Button>
@@ -297,7 +311,7 @@ export function OrgDirectory({ people, initialId, now }: OrgDirectoryProps) {
                 </div>
               </div>
             )}
-          </PeoplePanel>
+          </PeoplePanel>}
         </div>
       )}
     </section>

@@ -1,3 +1,6 @@
+import type { ListAddress } from "@/house/list/use-table-address";
+import { previewOnReturn, useBeside } from "@/house/list/use-beside";
+import { RecordLink } from "@/lib/record-link";
 import { useState } from "react";
 import { ConfirmButton } from "@/house/confirm/confirm-dialog";
 import { dayMonth, daysBetween, minorCurrency, num, pctMoved, today as now } from "@/house/format";
@@ -23,18 +26,27 @@ export interface Receivable {
   history: readonly { date: string; label: string }[];
 }
 export interface InvoicesWorkspaceProps extends Account {
+  /** Open the record from its preview title, or directly from a narrow list. */
+  rowHref?: (row: Receivable) => string;
+  /** Let the screen name this block, keeping its totals. */
+  page?: boolean;
+  /** Keep search, state and account filters, sort and page in the URL. */
+  address?: ListAddress;
   rows: Receivable[];
   today?: string;
   initialId?: string;
   previous?: { paid: number; late: number };
   onAction: Action<{ action: "send" | "remind" | "pay"; ids: string[] }>;
 }
-export function InvoicesWorkspace({ rows, today = now(), previous, currency, initialId, onAction, ...desk }: InvoicesWorkspaceProps) {
+export function InvoicesWorkspace({ rowHref, page, address, rows, today = now(), previous, currency, initialId, onAction, ...desk }: InvoicesWorkspaceProps) {
+  const { grid, beside } = useBeside(!!rowHref);
   const { desk: s, common: c, send } = words.work.money,
     { format } = minorCurrency(currency);
-  const [id, pick] = useState(initialId),
-    [filters, filter] = useState<TableFilter[]>([]),
-    [query, searchFor] = useState("");
+  const [id, pick] = useState(() => previewOnReturn(rows, rowHref) ?? initialId),
+    [ownFilters, filter] = useState<TableFilter[]>([]),
+    [ownQuery, searchFor] = useState("");
+  const filters = address?.filters ?? ownFilters;
+  const query = address?.query ?? ownQuery;
   const state = (r: Receivable) => (r.state === "sent" && r.due < today ? "late" : r.state);
   const amount = (r: Receivable) => total(r.lines);
   const sum = (list: Receivable[]) => list.reduce((v, r) => v + amount(r), 0);
@@ -56,7 +68,7 @@ export function InvoicesWorkspace({ rows, today = now(), previous, currency, ini
   const [selected, select] = useState<string[]>([]);
   return (
     <Desk {...desk}>
-      <Head title={desk.label} />
+      {!page && <Head title={desk.label} />}
       <div className="grid gap-4 @xl:grid-cols-3">
         <Surface>
           <Fact label={s.open} value={format(sum(open))} note={`${s.invoice} · ${num(open.length)}`} />
@@ -68,19 +80,21 @@ export function InvoicesWorkspace({ rows, today = now(), previous, currency, ini
           <Fact label={s.paid} value={format(paid)} note={comparison(paid, previous?.paid)} />
         </Surface>
       </div>
-      <div className="grid items-start gap-4 @4xl:grid-cols-3">
+      <div ref={grid} className="grid items-start gap-4 @4xl:grid-cols-3">
         <div className="min-w-0 wrap-normal @4xl:col-span-2">
           <TablePanel
+            {...address}
+            rowHref={beside ? undefined : rowHref}
             rows={rows}
             search={search}
             fields={fields}
             filters={filters}
-            onFiltersChange={filter}
+            onFiltersChange={address?.onFiltersChange ?? filter}
             query={query}
-            onQueryChange={searchFor}
+            onQueryChange={address?.onQueryChange ?? searchFor}
             getRowId={(r) => r.id}
             pageSize={7}
-            openId={item?.id}
+            openId={beside ? item?.id : undefined}
             onOpen={(r) => pick(r.id)}
             columns={[
               {
@@ -134,9 +148,9 @@ export function InvoicesWorkspace({ rows, today = now(), previous, currency, ini
             }}
           />
         </div>
-        {item && (
+        {beside && item && (
           <Surface key={item.id} className="space-y-4">
-            <Head title={item.id}>
+            <Head title={rowHref ? <RecordLink to={rowHref(item)} className="hover:underline">{item.id}</RecordLink> : item.id}>
               <Flag alert={state(item) === "late"}>{s[state(item)]}</Flag>
             </Head>
             <Fact

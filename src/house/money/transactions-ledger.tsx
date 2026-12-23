@@ -1,3 +1,5 @@
+import { previewOnReturn, useBeside } from "@/house/list/use-beside";
+import { RecordLink } from "@/lib/record-link";
 import { useState } from "react";
 import { dayMonth, dayMonthYear, minorCurrency, num } from "@/house/format";
 import { GlyphButton } from "@/house/controls/glyph-button";
@@ -6,7 +8,7 @@ import { exportCsv } from "@/house/list/export-csv";
 import { words } from "@/house/locale";
 import { Button } from "@/stacks/ui/button";
 import { cn } from "@/lib/utils";
-import { Desk, Surface, Head, Fact, Flag } from "./finance-ui";
+import { PreviewRow, Desk, Surface, Head, Fact, Flag } from "./finance-ui";
 import { flowTotals } from "./finance-model";
 import { type Account, type Action, type Due, type Entry, total } from "./ledger";
 import { Row, Gauge, Change } from "./parts";
@@ -21,19 +23,29 @@ export interface Movement extends Due {
   shipping?: number;
   steps?: readonly { label: string; date: string; done: boolean }[];
 }
+export interface LedgerFilters { state: string; direction: string; account: string }
 export interface TransactionsLedgerProps extends Account {
+  /** Open the record from its preview title, or directly from a narrow list. */
+  rowHref?: (row: Movement) => string;
+  /** Let the screen name this block, keeping its totals. */
+  page?: boolean;
+  /** Restore the three filters from the address. */
+  filters?: LedgerFilters;
+  /** Send the next filters to the page in one update. */
+  onFiltersChange?: (next: LedgerFilters) => void;
   rows: readonly Movement[];
   initialId?: string;
   onReceipt: Action<Movement>;
   onTrack?: Action<Movement>;
 }
-export function TransactionsLedger({ rows, currency, initialId, onReceipt, onTrack, ...desk }: TransactionsLedgerProps) {
+export function TransactionsLedger({ rowHref, page, filters, onFiltersChange, rows, currency, initialId, onReceipt, onTrack, ...desk }: TransactionsLedgerProps) {
+  const { grid, beside } = useBeside(!!rowHref);
   const { desk: s, common: c } = words.work.money,
     { format, unit } = minorCurrency(currency);
-  const [id, pick] = useState(initialId ?? rows[0]?.id),
-    [state, status] = useState(""),
-    [direction, flow] = useState(""),
-    [account, choose] = useState("");
+  const [id, pick] = useState(() => previewOnReturn(rows, rowHref) ?? initialId ?? rows[0]?.id),
+    [own, setOwn] = useState({ state: "", direction: "", account: "" });
+  const { state, direction, account } = filters ?? own;
+  const narrow = onFiltersChange ?? setOwn;
   const accounts = [...new Set(rows.map((r) => r.account))];
   const states = ["pending", "settled", "declined"] as const;
   const directions = ["incoming", "outgoing"] as const;
@@ -61,13 +73,12 @@ export function TransactionsLedger({ rows, currency, initialId, onReceipt, onTra
     );
   }
   const reset = () => {
-    status("");
-    flow("");
-    choose("");
+    narrow({ state: "", direction: "", account: "" });
   };
   return (
     <Desk {...desk}>
       <Head
+        page={page}
         title={desk.label}
         note={days.length ? `${dayMonth(days[days.length - 1])} – ${dayMonth(days[0])} · ${s.account}: ${account || s.all}` : c.empty}
         icon={CreditCard}
@@ -103,22 +114,22 @@ export function TransactionsLedger({ rows, currency, initialId, onReceipt, onTra
               s[v],
               rows.filter((r) => r.state === v && (!direction || sign(r) === direction) && (!account || r.account === account)).length,
               v === state,
-              () => status(v === state ? "" : v),
+              () => narrow({ state: v === state ? "" : v, direction, account }),
             ),
           )}
         </div>
         <div className="flex flex-wrap gap-1">
           {directions.map((v) =>
             chip(s[v], found.filter((r) => sign(r) === v && (!account || r.account === account)).length, v === direction, () =>
-              flow(v === direction ? "" : v),
+              narrow({ direction: v === direction ? "" : v, state, account }),
             ),
           )}
         </div>
         <div className="flex flex-wrap gap-1">
-          {accounts.map((v) => chip(v, signed.filter((r) => r.account === v).length, v === account, () => choose(v === account ? "" : v)))}
+          {accounts.map((v) => chip(v, signed.filter((r) => r.account === v).length, v === account, () => narrow({ account: v === account ? "" : v, state, direction })))}
         </div>
       </div>
-      <div className="grid items-start gap-4 @3xl:grid-cols-3">
+      <div ref={grid} className="grid items-start gap-4 @3xl:grid-cols-3">
         <div className="min-w-0 space-y-4 @3xl:col-span-2">
           <Surface className="grid gap-4 @lg:grid-cols-3">
             {[incoming, outgoing, net].map((v, i) => (
@@ -139,14 +150,15 @@ export function TransactionsLedger({ rows, currency, initialId, onReceipt, onTra
                 {selected
                   .filter((r) => r.date === day)
                   .map((r) => (
-                    <button
+                    <PreviewRow
                       type="button"
+                      href={beside ? undefined : rowHref?.(r)}
                       key={r.id}
                       aria-pressed={id === r.id}
                       onClick={() => pick(id === r.id ? "" : r.id)}
                       className={cn(
                         "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-2 py-3 text-left hover:bg-fill focus-visible:outline-brand",
-                        r.id === id && "bg-surface-sunken",
+                        beside && r.id === id && "bg-surface-sunken",
                       )}
                     >
                       <span className="grid size-8 place-items-center rounded-lg border border-hairline">{r.label[0]}</span>
@@ -172,7 +184,7 @@ export function TransactionsLedger({ rows, currency, initialId, onReceipt, onTra
                           <Flag alert={r.state === "declined"}>{s[r.state]}</Flag>
                         )}
                       </span>
-                    </button>
+                    </PreviewRow>
                   ))}
               </div>
             ))}
@@ -196,7 +208,7 @@ export function TransactionsLedger({ rows, currency, initialId, onReceipt, onTra
             </Surface>
           )}
         </div>
-        <Surface className="space-y-4">
+        {beside && <Surface className="space-y-4">
           {!item ? (
             <div className="space-y-2">
               <Receipt className="mb-3 size-6 text-ink-secondary" />
@@ -205,7 +217,7 @@ export function TransactionsLedger({ rows, currency, initialId, onReceipt, onTra
             </div>
           ) : (
             <>
-              <Head title={item.label} note={item.details} />
+              <Head title={rowHref ? <RecordLink to={rowHref(item)} className="hover:underline">{item.label}</RecordLink> : item.label} note={item.details} />
               <Fact
                 size="display"
                 label={<Flag alert={item.state === "declined"}>{s[item.state]}</Flag>}
@@ -253,7 +265,7 @@ export function TransactionsLedger({ rows, currency, initialId, onReceipt, onTra
               </div>
             </>
           )}
-        </Surface>
+        </Surface>}
       </div>
     </Desk>
   );

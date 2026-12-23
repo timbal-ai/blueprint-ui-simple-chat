@@ -1,3 +1,5 @@
+import { useBlockFilters } from "@/house/list/use-block-filters";
+import { RecordLink } from "@/lib/record-link";
 import { Fragment, useRef, useState } from "react";
 import { Check, ArrowLeft, ArrowRight, Calendar } from "@/house/icons";
 import { GlyphButton } from "@/house/controls/glyph-button";
@@ -11,11 +13,12 @@ import { Avatar } from "@/stacks/ui/avatar";
 import { cn } from "@/lib/utils";
 import { Meter, PlanningFrame } from "./planning-frame";
 import { durationOf, finish, projectFacts, reschedule } from "./project-plan";
-import type { ProjectTimelineProps, ProjectStep } from "./project-timeline";
+import type { ProjectTimelineProps, ProjectStep, ProjectFilters } from "./project-timeline";
 import { monday } from "./schedule";
 
 export function ProjectBoard({
   label,
+  rowHref, page, filters, onFiltersChange,
   steps: source,
   now,
   className,
@@ -24,9 +27,7 @@ export function ProjectBoard({
   const { project: t, detail: d, tasks, calendar: c } = words.work.planning;
   const [preview, show] = useState<ProjectStep[] | null>(null);
   const steps = preview ?? source;
-  const [picked, pick] = useState(""),
-    [group, filter] = useState(""),
-    [zoom, set] = useState("month");
+  const [{ picked, group = "", zoom = "month" }, update] = useBlockFilters<ProjectFilters>({}, filters, onFiltersChange);
   const [busy, lock] = useState(false);
   const drag = useRef<number | null>(null);
   const today = now.slice(0, 10),
@@ -67,14 +68,14 @@ export function ProjectBoard({
   );
   const late = work.filter((f) => f.late);
   function select(s: ProjectStep) {
-    if (!visible.includes(s)) filter("");
-    pick(s.id);
+    update({ picked: s.id, group: visible.includes(s) ? group : "" });
   }
   async function move(s: ProjectStep, delta: number, translate = false) {
     const next = reschedule(source, s.id, delta, translate);
     if (!next || !delta || busy) return;
     lock(true);
-    await save({ send: async () => onChange(next), undo: async () => onChange(source), done: tasks.saved });
+    const index = source.findIndex((step) => step.id === s.id);
+    await save({ send: async () => onChange(next, next[index]), undo: async () => onChange(source, source[index]), done: tasks.saved });
     lock(false);
   }
   const links = (title: string, items: ProjectStep[]) =>
@@ -89,7 +90,7 @@ export function ProjectBoard({
       </div>
     );
   return (
-    <PlanningFrame
+    <PlanningFrame page={page}
       label={label}
       className={className}
       icon={<Calendar />}
@@ -137,7 +138,7 @@ export function ProjectBoard({
             aria-pressed={group === g}
             variant="outline"
             className="aria-pressed:bg-brand-tint aria-pressed:text-brand-ink"
-            onClick={() => filter(g)}
+            onClick={() => update({ group: g })}
           >
             {g || d.all} · {num(steps.filter((s) => !g || (s.group ?? t.work) === g).length)}
           </Button>
@@ -150,7 +151,7 @@ export function ProjectBoard({
             { value: "week", label: d.week },
             { value: "month", label: d.month },
           ]}
-          onValueChange={set}
+          onValueChange={(zoom) => update({ zoom })}
         />
       </div>
       <div className="flex flex-col gap-4 @3xl:flex-row">
@@ -221,7 +222,12 @@ export function ProjectBoard({
                     </div>
                   )}
                   <div key={s.id} className="flex h-11 items-center text-xs">
-                    <button
+                    {rowHref ? (
+                      <RecordLink to={rowHref(s)} className="flex h-11 w-28 shrink-0 items-center gap-1 text-left hover:underline @xl:w-44">
+                        {s.end ? <Avatar size="xs" name={s.owner} /> : "◇"}
+                        <span className="text-body font-medium">{s.label}</span>
+                      </RecordLink>
+                    ) : <button
                       type="button"
                       aria-pressed={s === task}
                       className="flex h-11 w-28 shrink-0 items-center gap-1 text-left hover:underline aria-pressed:text-brand-ink @xl:w-44"
@@ -229,7 +235,7 @@ export function ProjectBoard({
                     >
                       {s.end ? <Avatar size="xs" name={s.owner} /> : "◇"}
                       <span className="text-body font-medium">{s.label}</span>
-                    </button>
+                    </button>}
                     <div className="relative h-11 flex-1 overflow-hidden">
                       <button
                         type="button"
@@ -303,14 +309,14 @@ export function ProjectBoard({
             })}
           </div>
         </div>
-        <aside className="space-y-3 rounded-xl bg-surface-sunken p-4 text-xs @3xl:w-68">
+        <aside className={cn("space-y-3 rounded-xl bg-surface-sunken p-4 text-xs @3xl:w-68", rowHref && "@max-3xl:hidden")}>
           <p className="flex flex-wrap items-center justify-between gap-1 text-ink-secondary">
             {task.group} · {task.end ? t.task : t.milestone}
             <StatusBadge tone={active.late ? "warning" : "neutral"}>
               {active.late ? d.late : active.progress === 100 ? d.progress : c.track}
             </StatusBadge>
           </p>
-          <h4 className="text-heading font-medium">{task.label}</h4>
+          <h4 className="text-heading font-medium">{rowHref ? <RecordLink to={rowHref(task)} className="hover:underline">{task.label}</RecordLink> : task.label}</h4>
           <div className="flex flex-wrap items-center gap-2">
             <Avatar name={task.owner} size="xs" />
             <span className="text-sm font-medium">{task.owner}</span>

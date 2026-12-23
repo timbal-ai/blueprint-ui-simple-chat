@@ -11,6 +11,7 @@ import { JOINERS } from "./screens/joiners-data";
 import { STATEMENTS } from "./screens/payroll-data";
 import { TECHNICIAN } from "./screens/technician-data";
 import { ORDERS } from "./screens/orders-data";
+import { CONTACTS, DEALS } from "./screens/sales-data";
 import { VISITS } from "./screens/visits-data";
 
 /** What the shelf's whole-screen examples read, answered in the browser in a showcase build with no API. */
@@ -34,4 +35,6 @@ export const GALLERY_STAND_IN: StandInRoute[] = [
   ...collection("/api/gallery/statements", STATEMENTS),
   ...collection("/api/gallery/runs", []),
   ...collection("/api/gallery/joiners", JOINERS),
+  ...collection("/api/gallery/deals", DEALS),
+  ...collection("/api/gallery/contacts", CONTACTS),
 ];

@@ -1,3 +1,7 @@
+import type { ListAddress } from "@/house/list/use-table-address";
+import { matchesWords } from "@/house/list/table-filter";
+import { previewOnReturn, useBeside } from "@/house/list/use-beside";
+import { RecordLink } from "@/lib/record-link";
 import { SegmentedControl } from "@/house/controls/segmented-control";
 import { SideScroll } from "@/house/layout/side-scroll";
 import { StatusBadge } from "@/house/state/status-badge";
@@ -52,14 +56,30 @@ function SalesTrace({ values }: { values: number[] }) {
     </svg>
   );
 }
+function dispatchView(address?: ListAddress, tracking = false) {
+  const view = address?.viewId;
+  return view && ["all", "queue", "sent", "done"].includes(view) ? view : tracking ? "sent" : "all";
+}
+const orderText = (r: Purchase) => [r.id, r.customer, r.tracking, r.carrier].join(" ");
+
+export interface DispatchRoutes {
+  /** Link to the order from the preview, or from each row when stacked. */
+  rowHref?: (row: Purchase) => string;
+  /** Keep the queue view, search, order and page in the URL. */
+  address?: ListAddress;
+  /** The screen supplies the title. */
+  page?: boolean;
+}
 export function DispatchQueue({
+  rowHref,
+  address,
   rows,
   tracking,
   actions,
   selected,
   onPick,
   currency,
-}: {
+}: DispatchRoutes & {
   rows: readonly Purchase[];
   tracking?: boolean;
   actions?: BulkAction<Purchase>[];
@@ -67,7 +87,8 @@ export function DispatchQueue({
   onPick: (id: string) => void;
   currency?: string;
 }) {
-  const [view, setView] = useState(tracking ? "sent" : "all");
+  const [ownView, setView] = useState(tracking ? "sent" : "all");
+  const view = address ? dispatchView(address, tracking) : ownView;
   const { format } = minorCurrency(currency);
   return (
     <div className="min-w-0 space-y-2">
@@ -84,13 +105,15 @@ export function DispatchQueue({
           ]}
           value={view}
           onValueChange={(id) => {
-            setView(id);
+            (address?.onViewChange ?? setView)(id);
             const first = rows.find((r) => id === "all" || queue(r.stage) === id);
             onPick(first?.id ?? "");
           }}
         />
       </SideScroll>
       <TablePanel<Purchase>
+        {...address}
+        rowHref={rowHref}
         key={view}
         id={tracking ? "parcels" : "purchases"}
         title={t.order}
@@ -99,7 +122,7 @@ export function DispatchQueue({
         openId={selected}
         onOpen={(r) => onPick(r.id)}
         getRowId={(r) => r.id}
-        search={{ text: (r) => [r.id, r.customer, r.tracking, r.carrier].join(" ") }}
+        search={{ text: orderText }}
         selection={actions ? { actions } : undefined}
         columns={[
           {
@@ -188,7 +211,7 @@ export function PurchaseLines({ row, currency }: { row: Purchase; currency?: str
     </ul>
   );
 }
-export interface OrdersWorkspaceProps {
+export interface OrdersWorkspaceProps extends DispatchRoutes {
   rows: readonly Purchase[];
   days: string[];
   prior: { orders: number; revenue: number };
@@ -196,19 +219,22 @@ export interface OrdersWorkspaceProps {
   actions: BulkAction<Purchase>[];
   onPrint: Commit<Purchase>;
 }
-export function OrdersWorkspace({ rows, days, prior, currency, actions, onPrint }: OrdersWorkspaceProps) {
-  const [id, pick] = useState(rows[0]?.id);
-  const row = id === "" ? undefined : (rows.find((r) => r.id === id) ?? rows[0]);
+export function OrdersWorkspace({ page, address, rowHref, rows, days, prior, currency, actions, onPrint }: OrdersWorkspaceProps) {
+  const { grid, beside } = useBeside(!!rowHref);
+  const [id, pick] = useState(() => previewOnReturn(rows, rowHref) ?? rows[0]?.id);
+  const view = dispatchView(address);
+  const visible = address ? rows.filter((r) => (view === "all" || queue(r.stage) === view) && matchesWords(orderText(r), address.query)) : rows;
+  const row = !beside || (!address && id === "") ? undefined : (visible.find((r) => r.id === id) ?? visible[0]);
   const series = runningTotals(rows, days);
   return (
     <div className="@container space-y-5 text-body">
-      <BlockHeader
+      {!page && <BlockHeader
         mark={<Box />}
         title={t.workspace}
         line={days.length ? `${dayMonth(days[0])} – ${dayMonth(days[days.length - 1])}` : undefined}
-      />
-      <div className="grid gap-4">
-        <div className="min-w-0 space-y-4">
+      />}
+      <div ref={grid} className={rowHref ? "grid items-start gap-4 @4xl:grid-cols-3" : "grid gap-4"}>
+        <div className={rowHref ? "min-w-0 space-y-4 @4xl:col-span-2" : "min-w-0 space-y-4"}>
           <div className="grid gap-4 @md:grid-cols-2">
             {(["orders", "revenue"] as const).map((key) => {
               const value = series.at(-1)?.[key] ?? 0;
@@ -231,7 +257,7 @@ export function OrdersWorkspace({ rows, days, prior, currency, actions, onPrint 
               );
             })}
           </div>
-          <DispatchQueue rows={rows} selected={row?.id} onPick={pick} actions={actions} currency={currency} />
+          <DispatchQueue address={address} rowHref={beside ? undefined : rowHref} rows={rows} selected={row?.id} onPick={pick} actions={actions} currency={currency} />
         </div>
         {row && (
           <Sheet
@@ -262,7 +288,7 @@ export function OrdersWorkspace({ rows, days, prior, currency, actions, onPrint 
             <div className="space-y-2 p-4">
               <p className="flex justify-between gap-2">
                 <span className="text-ink-secondary">{t.order}</span>
-                {row.id}
+                {rowHref ? <RecordLink className="hover:underline" to={rowHref(row)}>{row.id}</RecordLink> : row.id}
               </p>
               <p className="flex justify-between gap-2">
                 <span className="text-ink-secondary">{words.parts.commerce.checkout.payment}</span>

@@ -1,3 +1,4 @@
+import { RecordLink } from "@/lib/record-link";
 import { GlyphButton } from "@/house/controls/glyph-button";
 import { ReliabilityBlock, Disclosure } from "./marks";
 import { StatusBadge } from "@/house/state/status-badge";
@@ -111,6 +112,10 @@ export function DutyRoster({ label, slots, onCall, note, pages, schedule, classN
 }
 
 export interface ResponseLogProps {
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
+  /** Link each event title to its own record. */
+  rowHref?: (row: ActivityEvent) => string;
   label: string;
   severity: string;
   incident?: { id: string; summary: string; scope: string; open: number; closed: string; details: string; role: string; note: string };
@@ -118,12 +123,13 @@ export interface ResponseLogProps {
   phase: string;
   commander: string;
   events: readonly ActivityEvent[];
-  onPost: (text: string) => void | Promise<void>;
+  /** Post the update with the incident it belongs to. */
+  onPost: (text: string, incidentId?: string) => void | Promise<void>;
   className?: string;
 }
 
 /** Key by incident so drafts never follow a change of incident. */
-export function ResponseLog({ label, severity, phase, commander, incident, onCall, events, onPost, className }: ResponseLogProps) {
+export function ResponseLog({ page, rowHref, label, severity, phase, commander, incident, onCall, events, onPost, className }: ResponseLogProps) {
   const [draft, edit] = useState("");
   const [writing, write] = useState(!incident);
   const [details, show] = useState(false);
@@ -132,6 +138,7 @@ export function ResponseLog({ label, severity, phase, commander, incident, onCal
   return (
     <ReliabilityBlock
       title={label}
+      page={page}
       mark={<Bell />}
       line={incident?.note}
       state={
@@ -160,7 +167,7 @@ export function ResponseLog({ label, severity, phase, commander, incident, onCal
         </div>
         {onCall && <Call name={commander} onCall={onCall} />}
       </div>
-      {incident ? (
+      {incident || rowHref ? (
         <ol className="rounded-xl border border-hairline px-3 py-2">
           {ordered.map((event) => {
             const Icon =
@@ -176,7 +183,7 @@ export function ResponseLog({ label, severity, phase, commander, incident, onCal
                 <time className="w-16 shrink-0 text-xs text-ink-secondary tabular-nums">{time(event.at)}</time>
                 <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-secondary" />
                 <div className="min-w-0 wrap-anywhere whitespace-pre-wrap">
-                  {event.title} {event.who && <span className="text-ink-secondary">· {event.who}</span>}
+                  {rowHref ? <RecordLink to={rowHref(event)} className="hover:underline">{event.title}</RecordLink> : event.title} {event.who && <span className="text-ink-secondary">· {event.who}</span>}
                   {event.body && <p>{event.body}</p>}
                 </div>
               </li>
@@ -226,7 +233,7 @@ export function ResponseLog({ label, severity, phase, commander, incident, onCal
               title={t.ask(incident?.id ?? label)}
               disabled={!draft.trim()}
               onConfirm={async () => {
-                await commit(() => onPost(draft.trim()));
+                await commit(() => onPost(draft.trim(), incident?.id));
                 edit("");
                 write(!incident);
               }}

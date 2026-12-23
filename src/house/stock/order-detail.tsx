@@ -19,6 +19,8 @@ import { holdState, balance, type Purchase } from "./orders";
 import { Fact, Line, Sheet, type Commit } from "./fields";
 
 export interface OrderDetailProps {
+  /** Pass the routed order as the first row. The page names it and owns previous/next. */
+  page?: boolean;
   rows: readonly Purchase[];
   currency?: string;
   onPrint: Commit<Purchase>;
@@ -49,11 +51,11 @@ function Copy({ text }: { text: string }) {
     </GlyphButton>
   );
 }
-export function OrderDetail({ rows, currency, onChange, onPrint }: OrderDetailProps) {
+export function OrderDetail({ page, rows, currency, onChange, onPrint }: OrderDetailProps) {
   const [id, set] = useState(rows[0]?.id);
   const [confirm, ask] = useState<"email" | "refund" | "ship">();
   const [busy, lock] = useState(false);
-  const index = Math.max(
+  const index = page ? 0 : Math.max(
     0,
     rows.findIndex((r) => r.id === id),
   );
@@ -77,6 +79,14 @@ export function OrderDetail({ rows, currency, onChange, onPrint }: OrderDetailPr
   const phrase = until ? note?.holdWords || dayMonth(until) : "";
   const start = phrase && note ? note.text.indexOf(phrase) : -1;
   const ready = row.stage < 2 && !row.refunded;
+  const status = (
+    <StatusBadge
+      tone={blocked ? "warning" : "neutral"}
+      progress={row.refunded || row.stage === 4 ? "complete" : "partial"}
+    >
+      {row.refunded ? t.refunded : blocked ? held : [t.queue, t.packed, t.sent, t.final, t.done][row.stage]}
+    </StatusBadge>
+  );
   async function adjust(action: "hold" | "gift" | "label", active: boolean, undo = false) {
     lock(true);
     try {
@@ -96,20 +106,18 @@ export function OrderDetail({ rows, currency, onChange, onPrint }: OrderDetailPr
       <RecordPage
         headingAs="h2"
         className="gap-4! [&>[data-area=main]]:gap-4! @4xl/page:[&>header]:col-span-full! @4xl/page:[&>aside]:row-start-2!"
-        title={
+        title={page ? (
+          <div className="flex flex-wrap items-center gap-2 text-ink-secondary">
+            {status}
+            {dateTime(row.placed)} · {row.channel}
+          </div>
+        ) : (
           <BlockHeader
             className="[&>div:last-child]:ml-auto"
             mark={<Box />}
             title={`${t.order} ${row.id}`}
             line={`${dateTime(row.placed)} · ${row.channel}`}
-            state={
-              <StatusBadge
-                tone={blocked ? "warning" : "neutral"}
-                progress={row.refunded || row.stage === 4 ? "complete" : "partial"}
-              >
-                {row.refunded ? t.refunded : blocked ? held : [t.queue, t.packed, t.sent, t.final, t.done][row.stage]}
-              </StatusBadge>
-            }
+            state={status}
             aside={
               <div className="ml-auto flex items-center gap-2">
                 <span className="text-xs text-ink-secondary" aria-live="polite">
@@ -129,7 +137,7 @@ export function OrderDetail({ rows, currency, onChange, onPrint }: OrderDetailPr
               </div>
             }
           />
-        }
+        )}
         aside={
           <div className="space-y-4">
             <div className="space-y-3 rounded-2xl border border-hairline bg-card p-4">

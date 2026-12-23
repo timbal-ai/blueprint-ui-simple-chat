@@ -1,3 +1,4 @@
+import type { ListAddress } from "@/house/list/use-table-address";
 import { useState } from "react";
 import { save } from "@/house/confirm/save";
 import { DatePicker } from "@/house/controls/date-picker";
@@ -24,6 +25,12 @@ export interface PlanningTask {
 
 type Field = "owner" | "status" | "due";
 export interface BulkEditListProps {
+  /** Link each name to its record, independently of selection. */
+  rowHref?: (row: PlanningTask) => string;
+  /** Keep search, order, page and the current view in the URL. */
+  address?: ListAddress;
+  /** Let the screen header name this list. */
+  page?: boolean;
   label: string;
   tasks: PlanningTask[];
   owners: readonly SelectOption[];
@@ -33,7 +40,7 @@ export interface BulkEditListProps {
   onUpdate: (field: Field, values: Record<string, string>) => void | Promise<void>;
 }
 
-export function BulkEditList({ label, tasks, owners, statuses, onUpdate, sprint }: BulkEditListProps) {
+export function BulkEditList({ page, rowHref, address, label, tasks, owners, statuses, onUpdate, sprint }: BulkEditListProps) {
   const say = words.work.planning.tasks;
   const [editing, setEditing] = useState<{ field: Field; rows: PlanningTask[] }>();
   const [value, setValue] = useState("");
@@ -65,8 +72,10 @@ export function BulkEditList({ label, tasks, owners, statuses, onUpdate, sprint 
   return (
     <>
       <TablePanel<PlanningTask>
-        blockTitle
-        title={label}
+        {...address}
+        rowHref={rowHref}
+        blockTitle={!page}
+        title={page ? undefined : label}
         itemLabel={say.tasks}
         itemOne={say.task}
         rows={tasks}

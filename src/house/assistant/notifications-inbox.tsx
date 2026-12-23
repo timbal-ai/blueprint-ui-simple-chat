@@ -15,12 +15,22 @@ import {
   PeoplePanel,
 } from "@/house/list/people-parts";
 import { cn } from "@/lib/utils";
+import { RecordLink } from "@/lib/record-link";
 export type { Notice } from "./model";
+export type NoticeFilters = { tab: string; limit: number };
 export interface NotificationsInboxProps {
+  /** Each notice opens its subject, independently of marking it read. */
+  rowHref?: (notice: Notice) => string;
+  /** Leave the title to the page and keep the unread count. */
+  page?: boolean;
+  /** Restore the unread tab and number shown on Back. */
+  filters?: NoticeFilters;
+  /** Save the next tab and number shown in the address. */
+  onFiltersChange?: (filters: NoticeFilters) => void;
   kinds: readonly (Choice & { icon?: IconComponent })[];
   notices: readonly Notice[];
   muted: readonly string[];
-  onMute: (ids: readonly string[]) => void | Promise<void>;
+  onMute: (ids: readonly string[], changed: string) => void | Promise<void>;
   onRead: (id: string, read: boolean) => void | Promise<void>;
   className?: string;
   onReadMany?: (ids: readonly string[], read: boolean) => void | Promise<void>;
@@ -33,6 +43,7 @@ export interface NotificationsInboxProps {
   subtitle?: string;
 }
 export function NotificationsInbox({
+  rowHref, page, filters, onFiltersChange,
   kinds,
   notices,
   muted,
@@ -47,8 +58,12 @@ export function NotificationsInbox({
   const w = words.work.people,
     say = words.work.assistant.notices,
     { run, busy } = useAction(),
-    [tab, pick] = useState(""),
-    [limit, more] = useState(10);
+    [own, set] = useState({ tab: "", limit: 10 }),
+    { tab, limit } = filters ?? own;
+  function change(next: NoticeFilters) {
+    set(next);
+    onFiltersChange?.(next);
+  }
   const all = byDay(notices).flatMap(([, rows]) => rows);
   const unread = all.filter((n) => !n.read),
     filtered = tab ? unread : all,
@@ -56,6 +71,7 @@ export function NotificationsInbox({
   const ids = unread.map((n) => n.id);
   return (
     <PeoplePanel
+      page={page}
       primary
       className={cn("@container w-full", className)}
       title={w.inbox}
@@ -72,8 +88,7 @@ export function NotificationsInbox({
         <CountTabs
           value={tab}
           change={(id) => {
-            pick(id);
-            more(id ? 5 : 10);
+            change({ tab: id, limit: id ? 5 : 10 });
           }}
           items={[
             { id: "", label: w.all, count: all.length },
@@ -98,7 +113,7 @@ export function NotificationsInbox({
         )}
       </div>
       <div className="grid gap-5 @2xl:grid-cols-4">
-        <div className="max-h-112 space-y-3 overflow-y-auto @2xl:col-span-3">
+        <div className={page ? "space-y-3 @2xl:col-span-3" : "max-h-112 space-y-3 overflow-y-auto @2xl:col-span-3"}>
           {!shown.length && <Blank />}
           {byDay(shown).map(([day, list]) => (
             <section key={day}>
@@ -112,20 +127,15 @@ export function NotificationsInbox({
                 const option = kinds.find((k) => k.id === n.kind),
                   kind = option?.label ?? n.kind,
                   Icon = option?.icon ?? Bell;
-                return (
-                  <button
-                    key={n.id}
-                    className="flex min-h-14 w-full items-start gap-3 rounded-xl px-2 py-3 text-left hover:bg-fill-hover"
-                    disabled={busy}
-                    aria-label={`${n.actor ?? kind} · ${n.text} · ${n.read ? say.unread : say.read}`}
-                    onClick={() =>
-                      void run(
-                        () => onRead(n.id, !n.read),
-                        w.saved,
-                        () => onRead(n.id, n.read),
-                      )
-                    }
-                  >
+                const label = `${n.actor ?? kind} · ${n.text} · ${n.read ? say.unread : say.read}`;
+                const mark = () => void run(
+                  () => onRead(n.id, !n.read),
+                  w.saved,
+                  () => onRead(n.id, n.read),
+                );
+                const look = "flex min-h-14 w-full items-start gap-3 rounded-xl px-2 py-3 text-left hover:bg-fill-hover";
+                const content = (
+                  <>
                     <span className="relative shrink-0">
                       <Avatar name={n.actor ?? kind} size="sm" />
                       <span className="absolute -bottom-1 -right-1 grid size-4 place-items-center rounded-full border border-hairline bg-card">
@@ -172,7 +182,17 @@ export function NotificationsInbox({
                         !n.read && "bg-ink",
                       )}
                     />
-                  </button>
+                  </>
+                );
+                return rowHref ? (
+                  <div key={n.id} className="flex flex-wrap items-center gap-2">
+                    <RecordLink to={rowHref(n)} className={cn(look, "min-w-48 flex-1")}>{content}</RecordLink>
+                    <Button variant="outline" size="xs" disabled={busy} aria-label={label} onClick={mark}>
+                      {n.read ? say.unread : say.read}
+                    </Button>
+                  </div>
+                ) : (
+                  <button key={n.id} className={look} disabled={busy} aria-label={label} onClick={mark}>{content}</button>
                 );
               })}
             </section>
@@ -202,9 +222,9 @@ export function NotificationsInbox({
                     disabled={busy}
                     onCheckedChange={() =>
                       void run(
-                        () => onMute(toggle(muted, k.id)),
+                        () => onMute(toggle(muted, k.id), k.id),
                         w.saved,
-                        () => onMute(muted),
+                        () => onMute(muted, k.id),
                       )
                     }
                   />
@@ -252,7 +272,7 @@ export function NotificationsInbox({
           {retentionDays && ` · ${w.retention} ${num(retentionDays)} ${w.days}`}
         </span>
         {shown.length < filtered.length && (
-          <Button variant="outline" size="sm" onClick={() => more(limit + 10)}>
+          <Button variant="outline" size="sm" onClick={() => change({ tab, limit: limit + 10 })}>
             {w.older}
           </Button>
         )}

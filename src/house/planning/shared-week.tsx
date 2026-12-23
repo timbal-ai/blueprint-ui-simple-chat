@@ -1,3 +1,5 @@
+import { RecordLink } from "@/lib/record-link";
+import { useBlockFilters } from "@/house/list/use-block-filters";
 import { useState } from "react";
 import { ConfirmButton } from "@/house/confirm/confirm-dialog";
 import { SegmentedControl } from "@/house/controls/segmented-control";
@@ -25,7 +27,18 @@ export interface TeamMeeting {
   venue?: string;
   people: string[];
 }
+export interface WeekFilters { date: string; hidden: string[]; person: string; duration: number; protect: boolean }
 export interface SharedWeekProps {
+  /** Each member name opens their page. */
+  rowHref?: (row: SharedWeekProps["members"][number]) => string;
+  /** Leave the title to the page and keep the live figures. */
+  page?: boolean;
+  /** Open the meeting editor with the chosen time and attendees. */
+  onNew?: (meeting: TeamMeeting) => void;
+  /** Keep the day, members and availability preferences in the address. */
+  filters?: WeekFilters;
+  /** Receive the updated view for Back. */
+  onFiltersChange?: (next: WeekFilters) => void;
   label: string;
   from: string;
   zone: string;
@@ -40,17 +53,15 @@ export interface SharedWeekProps {
 }
 const stamp = (n: number) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
 const span = (a: number, b: number) => `${stamp(a)}–${stamp(b)}`;
-export function SharedWeek({ label, from, zone, now, start, end, members, events, onMeet, venue }: SharedWeekProps) {
+export function SharedWeek({ rowHref, page, filters, onFiltersChange, onNew, label, from, zone, now, start, end, members, events, onMeet, venue }: SharedWeekProps) {
   const { team: t, detail: d } = words.work.planning;
-  const [hidden, hide] = useState<string[]>([]),
-    [filter, toggle] = useState(false),
-    [protect, keep] = useState(true);
-  const [duration, length] = useState(30),
-    [date, jump] = useState(from),
-    [draft, edit] = useState<number>(),
+  const [{ hidden, protect, duration, date, person }, update] = useBlockFilters<WeekFilters>(
+    { hidden: [], protect: true, duration: 30, date: from, person: "" }, filters, onFiltersChange,
+  );
+  const [filter, toggle] = useState(false);
+  const [draft, edit] = useState<number>(),
     [title, write] = useState("");
   const shown = members.filter((m) => !hidden.includes(m.id));
-  const [person, view] = useState("");
   const current = shown.find((m) => m.id === person) ?? shown[0];
   const week = Array.from({ length: 5 }, (_, i) => {
     const day = addDays(from, i);
@@ -79,11 +90,16 @@ export function SharedWeek({ label, from, zone, now, start, end, members, events
     height: `${((b - a) / (end - start)) * 100}%`,
   });
   const begin = (day: string, n?: number) => {
-    jump(day);
+    if (onNew && n !== undefined) {
+      onNew({ date: day, from: n, to: n + duration, people: shown.map((m) => m.id), title: "", venue });
+      return;
+    }
+    update({ date: day });
     edit(n);
   };
   return (
     <PlanningFrame
+      page={page}
       label={label}
       icon={<CalendarDays />}
       detail={`${dayMonth(from)} – ${dayMonth(week[4].day)} · ${zone}`}
@@ -106,7 +122,7 @@ export function SharedWeek({ label, from, zone, now, start, end, members, events
               label={m.name}
               checked={shown.includes(m)}
               onCheckedChange={(v) => {
-                hide(v ? hidden.filter((id) => id !== m.id) : [...hidden, m.id]);
+                update({ hidden: v ? hidden.filter((id) => id !== m.id) : [...hidden, m.id] });
                 edit(undefined);
               }}
             />
@@ -139,7 +155,7 @@ export function SharedWeek({ label, from, zone, now, start, end, members, events
               options={[30, 45, 60].map((n) => ({ value: String(n), label: minutes(n) }))}
               value={String(duration)}
               onValueChange={(s) => {
-                length(+s);
+                update({ duration: +s });
                 edit(undefined);
               }}
             />
@@ -147,7 +163,7 @@ export function SharedWeek({ label, from, zone, now, start, end, members, events
               checked={protect}
               label={d.protect}
               onCheckedChange={(v) => {
-                keep(v);
+                update({ protect: v });
                 edit(undefined);
               }}
             />
@@ -166,7 +182,7 @@ export function SharedWeek({ label, from, zone, now, start, end, members, events
                     aria-label={t.people}
                     value={current.id}
                     options={shown.map((m) => ({ value: m.id, label: m.name }))}
-                    onValueChange={view}
+                    onValueChange={(person) => update({ person })}
                   />
                 </div>
               )}
@@ -182,7 +198,7 @@ export function SharedWeek({ label, from, zone, now, start, end, members, events
                     <div key={m.id} className={cn("text-xs", m !== current && "@max-md:hidden")}>
                       <div className="flex flex-wrap items-center gap-1">
                         <Avatar size="xs" name={m.name} />
-                        <span className="text-sm font-medium">{m.name.split(" ")[0]}</span>
+                        <span className="text-sm font-medium">{rowHref ? <RecordLink to={rowHref(m)} className="hover:underline">{m.name.split(" ")[0]}</RecordLink> : m.name.split(" ")[0]}</span>
                       </div>
                       <span className="text-ink-secondary">{minutes(used)}</span>
                       <Meter value={used} max={end - start} />
@@ -239,7 +255,7 @@ export function SharedWeek({ label, from, zone, now, start, end, members, events
                     key={f.from}
                     type="button"
                     style={position(f.from, f.to)}
-                    onClick={() => edit(f.from)}
+                    onClick={() => onNew ? begin(active.day, valid === f && draft !== undefined ? draft : f.from) : edit(f.from)}
                     onKeyDown={(event) => {
                       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
                       event.preventDefault();
@@ -283,7 +299,7 @@ export function SharedWeek({ label, from, zone, now, start, end, members, events
             selected && "@max-3xl:order-first",
           )}
         >
-          {selected ? (
+          {selected && !onNew ? (
             <>
               <h4 className="flex items-center gap-2">
                 <span className="text-heading font-medium">{t.meeting}</span>

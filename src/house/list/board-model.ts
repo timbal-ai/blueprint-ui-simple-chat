@@ -25,6 +25,8 @@ export interface KanbanColumn extends BoardColumn {
 
 export interface KanbanCard {
   id: string;
+  /** The record's own page: the card is then a link, and dragging still moves it. */
+  href?: string;
   column: string;
   title: string;
   code?: string;
