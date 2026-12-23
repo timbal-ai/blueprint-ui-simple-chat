@@ -77,7 +77,12 @@ button:is(
   min-height: min-content;
   padding-block: 0.25rem;
   white-space: normal;
-  overflow-wrap: anywhere;
+  /* Not `anywhere`: that lets a table squeeze the button to one letter a line. */
+  overflow-wrap: break-word;
+}
+/* In a row the label stays whole: the other cells give up the room. */
+.house-table :is([data-action-face="primary"], [data-action-face="label"]) {
+  white-space: nowrap;
 }
 @media (pointer: coarse) {
   /* 36px of label plus the two 4px insets. Larger buttons still keep

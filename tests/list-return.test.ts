@@ -23,6 +23,15 @@ describe("dedicated records", () => {
     expect(readOrigin({ origin: { ...origin, scroll: [null, { top: Infinity, left: "10" }] } }, "/things")?.scroll).toEqual([{ top: 0, left: 0 }, { top: 0, left: 0 }]);
   });
 
+  // R1 opens `/` on the work, so the product's main list is often the root itself.
+  test("a list at the root keeps its place too, and never takes another site for a record", () => {
+    const root = { list: "/", search: "?q=orbea", opened: "/repairs/r-7", scroll: [] };
+    expect(readOrigin({ origin: root }, "/")).toEqual(root);
+    for (const opened of ["/", "//outside.invalid", "https://outside.invalid"]) expect(readOrigin({ origin: { ...root, opened } }, "/")).toBeUndefined();
+    const editor = { list: "/repairs/r-7", search: "", opened: "/repairs/r-7/edit", scroll: [] };
+    expect(readOrigin(backState({ origin: editor, parent: root }, "/repairs/r-7"), "/")).toEqual(root);
+  });
+
   test("nested editors keep the record's original list, while a fresh tab has no inherited state", () => {
     const child = { list: origin.opened, search: "", opened: `${origin.opened}/edit`, scroll: [] };
     const state = backState({ origin: child, parent: origin }, origin.opened);

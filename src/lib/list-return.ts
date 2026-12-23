@@ -19,12 +19,15 @@ export function cleanSearch(value: unknown): string | undefined {
   return value;
 }
 
+/** What sits under a list. The one at `/` holds the records of the whole product. */
+const under = (list: string, path: string) => path !== list && path.startsWith(list === "/" ? list : `${list}/`) && !path.startsWith("//");
+
 const scrollersNow = () => SCROLLERS.map((selector) => document.querySelector<HTMLElement>(`${COLUMN} ${selector}`));
 
 /** Each history entry has its own origin. No global "last list", stored records or arbitrary return URL. */
 export function readOrigin(state: unknown, list: string): Left | undefined {
   const value = (state as { origin?: Partial<Left> } | null)?.origin;
-  if (!value || value.list !== list || typeof value.opened !== "string" || !value.opened.startsWith(`${list}/`)) return;
+  if (!value || value.list !== list || typeof value.opened !== "string" || !under(list, value.opened)) return;
   const search = cleanSearch(value.search);
   if (search === undefined || !Array.isArray(value.scroll)) return;
   const scroll = value.scroll.slice(0, SCROLLERS.length).map((frame) => ({
@@ -41,6 +44,7 @@ function parentOrigin(state: unknown, pathname: string): Left | undefined {
     const origin = readOrigin(state, pathname.slice(0, end));
     if (origin) return origin;
   }
+  return pathname === "/" ? undefined : readOrigin(state, "/");
 }
 
 /** Called only by a plain click on a record link. Keep the old entry for browser Back, and the same position on the new entry for its own Back. */
@@ -63,7 +67,7 @@ export function useRecordClick() {
   return (event: MouseEvent<HTMLElement>) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const to = event.currentTarget.getAttribute("href");
-    if (!to?.startsWith(`${location.pathname}/`) || to.startsWith("//")) return;
+    if (!to || !under(location.pathname, to)) return;
     event.preventDefault();
     navigate(to, { state: leaveList(location, to) });
   };
@@ -94,7 +98,7 @@ export function useListReturn() {
     let frame = 0;
     const settle = () => {
       frame = 0;
-      const links = [...column.querySelectorAll<HTMLAnchorElement>("a[href]")].filter((link) => link.getAttribute("href")?.startsWith(`${pathname}/`) && link.getClientRects().length);
+      const links = [...column.querySelectorAll<HTMLAnchorElement>("a[href]")].filter((link) => under(pathname, link.getAttribute("href") ?? "") && link.getClientRects().length);
       if (!links.length) return;
       cancel();
       scrollersNow().forEach((element, index) => {
