@@ -134,7 +134,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   every page, a panel docked at the right (its rail row, ⌘J), full width by its own button or at
   `/chat`, a "Recent" view of past chats. A screen never mounts a chat of its own:
   `useCopilot().ask(question)` (`@/house/agent/copilot-state`) opens it, and the agent is told
-  which screen asked; put the record's facts in the question. **It recommends nothing on screen**: no suggested questions, example prompts or cards of what it proposes. What it read is a value on its record, with its source, confirmed there.
+  which screen asked; put the record's facts in the question. **It recommends nothing on screen**: no suggested questions, example prompts or cards of what it proposes. What it read is a value on its record, with its source, confirmed there or beside the case that uses it.
 - **The thread** is the house's conversation on the runtime (`src/chat/thread`): `PromptInput`, `Message`,
   `ThinkingState` for reasoning and tools (`ToolCall` each with `toolCalls="detail"`), a tool's
   chart, table or JSON as a house chart, `DataTable` or `JsonViewer`.

@@ -23,8 +23,8 @@ precise. Do not block other owners on a file a sibling has not written yet.
 ## 3. Short builder instructions (replace old kit guidance)
 
 ```text
-Read AGENTS.md, .claude/skills/blueprint-ui-design/SKILL.md, registry/INDEX.md and
-DESIGN.md from the UI directory. Respect platform security, scope and ownership.
+Read AGENTS.md, .claude/skills/blueprint-ui-design/SKILL.md, registry/INDEX.md,
+registry/screens.md and DESIGN.md from the UI directory. Respect platform security, scope and ownership.
 For a small change, preserve the existing flow and check the affected behaviour.
 For a new product or a key decision:
 1. Trace the user's task from evidence to gesture, result and recovery. Use find_flows

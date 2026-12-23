@@ -462,7 +462,7 @@ for (const { route, path } of mounted) {
       fail(path, 0, `DESIGN.md says \`${route}\` is a ${object}, but its code draws none (${OBJECTS[object].join(", ")}). Correct the row or name the actual domain object and its rendered piece (R2)`);
     }
   } else if (!showsPiece(screen, row)) {
-    fail(designPath, 0, `\`${route}\`: for "${row.object}", name a rendered component (local JSX name or component slug) in Main object or Pieces, not just a reference or a frame (R2)`);
+    fail(designPath, 0, `\`${route}\`: for "${row.object}", name a rendered component (local JSX name or component slug) in Main object or Pieces, not just a reference, a frame or a basic control such as Input or Select (R2)`);
   }
 }
 // R3: a screen starts from a block. Forms, records, a plain register, settings and the conversation have contracts of their own.
