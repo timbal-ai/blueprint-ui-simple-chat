@@ -154,7 +154,7 @@ export function CryptoSwap(props: CryptoSwapProps & { allocation?: ReactNode; na
                 formatAxis={(n) => compact(n / fiat.unit)}
               />
               {!props.allocation && (
-                <Surface className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
+                <Surface className="grid grid-cols-2 px-5 gap-4 @3xl:grid-cols-4">
                   {[d.high, d.low, d.volume, c.balance].map((label, i) => (
                     <div key={label}>
                       <div className="mb-1 text-xs text-ink-secondary">{label}</div>
@@ -179,14 +179,14 @@ export function CryptoSwap(props: CryptoSwapProps & { allocation?: ReactNode; na
               )}
             </>
           ) : (
-            <Surface>
+            <Surface className="px-5">
               <Head title={props.label} note={rate} />
               <History points={props.history} currency={target} />
             </Surface>
           )}
         </div>
         <div className={props.allocation ? "contents" : "min-w-0 space-y-4 @3xl:col-span-2"}>
-          <Surface className="flex flex-col gap-3 [&_footer>button]:w-full @3xl:row-span-2 [&_input]:min-h-11 [&_input]:text-heading!">
+          <Surface className="flex flex-col gap-3 px-5 [&_footer>button]:w-full @3xl:row-span-2 [&_input]:min-h-11 [&_input]:text-heading!">
             <div className="flex items-center justify-between">
               <h3 className="font-medium text-heading">{s.act}</h3>
               {props.network && <Flag>{props.network}</Flag>}
@@ -274,7 +274,7 @@ export function CryptoSwap(props: CryptoSwapProps & { allocation?: ReactNode; na
             />
           </Surface>
           {props.allocation}
-          <Surface>
+          <Surface className="px-5">
             <h3 className="mb-2 text-heading font-medium">{props.allocation ? d.recent : s.recent}</h3>
             {!props.recent.length && c.empty}
             {props.recent.map((r) => {

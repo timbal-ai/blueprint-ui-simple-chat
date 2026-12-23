@@ -1,4 +1,6 @@
 .plan-sheet {
+  /* Keep absolutely positioned field labels inside the scrolling grid. */
+  position: relative;
   scroll-padding: 3rem 0 3rem 11rem;
   overscroll-behavior-inline: contain;
 }

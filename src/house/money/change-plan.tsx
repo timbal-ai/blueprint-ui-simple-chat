@@ -114,12 +114,12 @@ export function ChangePlan({
             <div className="mt-2">
               {labels.map((x, i) => (
                 <div key={i} className="flex flex-wrap gap-1 @xl:flex-nowrap">
-                  <div className="w-full self-center pt-2 text-sm font-medium @xl:w-1/4 @xl:py-2">
+                  <div className="w-full self-center px-1 pt-2 text-sm font-medium @xl:w-1/4 @xl:px-0 @xl:py-2">
                     {x.label}
                     <p className="text-xs font-normal text-ink-secondary">{x.detail}</p>
                   </div>
                   {plans.map((plan) => (
-                    <div key={plan.id} className="min-w-0 flex-1 px-2 py-3">
+                    <div key={plan.id} className="min-w-0 flex-1 px-1 py-3 @xl:px-2">
                       {plan.features[i] ?? "—"}{" "}
                       {plan.gains?.includes(i) && <ArrowUp aria-label={b.gains} className="inline size-3.5 text-success-text" />}
                     </div>
@@ -132,7 +132,7 @@ export function ChangePlan({
         <div aria-live="polite" className="flex flex-col gap-3 rounded-2xl border border-hairline p-4 [&_footer]:mt-auto">
           <h3 className="text-heading font-medium">{b.summary}</h3>
           <div className="flex items-stretch gap-1.5">
-            <div className="flex-1 rounded-xl bg-surface-sunken p-2 text-xs text-ink-secondary">
+            <div className="flex-1 rounded-xl bg-surface-sunken px-3 py-2 text-xs text-ink-secondary">
               {s.current}
               <p className="my-1 text-body font-medium text-ink">
                 {old?.label} · {s[current.cycle]}
@@ -140,7 +140,7 @@ export function ChangePlan({
               {old && format(old[current.cycle].price * seats)}
             </div>
             <ArrowRight className="size-4 self-center text-ink-secondary" />
-            <div className="flex-1 rounded-xl border border-hairline p-2 text-xs text-ink-secondary">
+            <div className="flex-1 rounded-xl border border-hairline px-3 py-2 text-xs text-ink-secondary">
               {b.selection}
               <p className="my-1 text-body font-medium text-ink">
                 {selected.label} · {s[cycle]}

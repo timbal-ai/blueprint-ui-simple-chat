@@ -90,7 +90,7 @@ export function InterviewLoopBuilder({
       )}
     >
       <BlockHeader
-        className="p-5"
+        className="items-center p-5"
         mark={<Users />}
         title={candidate}
         line={[
@@ -183,7 +183,7 @@ export function InterviewLoopBuilder({
             </li>
           ))}
         </ol>
-        <div className="space-y-3 rounded-xl bg-surface-sunken p-3 text-xs">
+        <div className="space-y-3 rounded-xl bg-surface-sunken px-4 py-3 text-xs">
           <div className="flex justify-between">
             <span className="text-heading font-medium">{say.free}</span>
             <span className="text-ink-secondary">
@@ -261,7 +261,7 @@ export function InterviewLoopBuilder({
             })}
         </div>
       </div>
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline px-4 py-3">
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline px-5 py-3">
         <p className="text-xs">
           {clock(Date.parse(chosen)).time} – {clock(Date.parse(end)).time} ·{" "}
           {conflicts.length ? `${say.conflict}: ${conflicts.map((p) => p.session.interviewer).join(", ")}` : say.free}

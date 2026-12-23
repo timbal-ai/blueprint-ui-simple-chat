@@ -40,9 +40,9 @@
 .workspace-body[data-flush] {
   padding: 0;
 }
-/* A block's own inset is a little wider on a big screen: here it follows the pane's header. */
-.workspace-body[data-flush] > .p-4 {
-  padding: var(--pane-inset);
+/* Rows with a rounded ground of their own: the words in them start where the header's do. */
+.workspace-rows {
+  padding: 0.375rem calc(var(--pane-inset) - 0.625rem);
 }
 .workspace-section {
   padding-block: 1rem;
@@ -78,6 +78,13 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
   gap: 0.75rem 1.25rem;
+}
+
+/* The blocks' own card inset from this width: a block in a pane starts where its header does. */
+@media (min-width: 40rem) {
+  .workspace {
+    --pane-inset: 1.25rem;
+  }
 }
 
 @container page (min-width: 56rem) {

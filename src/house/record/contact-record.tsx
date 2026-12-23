@@ -262,7 +262,7 @@ export function ContactRecord({
             />
             <PropertiesPanel
               key={c.id}
-              className="bg-card! shadow-(--shadow-surface) [&_h3]:text-heading"
+              className="bg-card! shadow-(--shadow-surface) sm:px-5 [&_h3]:text-heading"
               title={w.details}
               reference={c.company}
               fields={[

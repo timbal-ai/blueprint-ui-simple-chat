@@ -56,7 +56,7 @@ function Summary({ cycle, issues, states, page, today: now = today() }: IssueSpl
   const { done, total, fraction, parts } = cycleProgress(issues, states);
   const remaining = daysBetween(now, cycle.to);
   return <BlockHeader title={page ? null : cycle.name}
-    className="items-center border-b border-hairline p-4 @3xl/split:px-6 @3xl/split:py-5 [&_p]:mt-1 [&>div:last-child]:max-w-full @max-3xl/split:[&>div:last-child]:w-full"
+    className="items-center border-b border-hairline px-5 py-4 @3xl/split:py-5 [&_p]:mt-1 [&>div:last-child]:max-w-full @max-3xl/split:[&>div:last-child]:w-full"
     line={<>{cycle.project} · {dayMonth(cycle.from)} – {dayMonth(cycle.to)} · {remaining < 0 ? t.ended : `${num(remaining)} ${t.left}`}</>}
     aside={
     <div className="w-full space-y-2 text-xs tabular-nums @3xl/split:w-auto @3xl/split:min-w-80">
@@ -164,7 +164,7 @@ export function IssueSplit(props: IssueSplitProps) {
             rows: g.issues.map(i => ({ id: i.id, title: i.title, priority: i.priority, reference: i.id, person: i.owner })) }))}
           empty={<>{words.parts.datagrid.group.empty}{(filter.length > 0 || scope !== "team") && <button type="button" className="mx-auto block min-h-11 text-brand-ink" onClick={reset}>{t.reset}</button>}</>} />
       </div>
-      {current && !direct && <div className={cn("min-w-0 flex-1 p-4 @3xl/split:block @3xl/split:p-6", !open && "hidden")}>
+      {current && !direct && <div className={cn("min-w-0 flex-1 px-5 py-4 @3xl/split:block @3xl/split:py-6", !open && "hidden")}>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
           <div className="flex items-center gap-2">
             <span className="@3xl/split:hidden"><GlyphButton ref={back} label={t.back} size="xs" onClick={() => {
@@ -203,7 +203,7 @@ export function IssueSplit(props: IssueSplitProps) {
         </div>
       </div>}
     </div>
-    <footer className="hidden items-center gap-1.5 border-t border-hairline px-6 py-3 text-xs text-ink-secondary @3xl/split:flex [&_kbd]:grid [&_kbd]:size-5 [&_kbd]:place-items-center [&_kbd]:rounded-md [&_kbd]:border [&_kbd]:border-hairline">
+    <footer className="hidden items-center gap-1.5 border-t border-hairline px-5 py-3 text-xs text-ink-secondary @3xl/split:flex [&_kbd]:grid [&_kbd]:size-5 [&_kbd]:place-items-center [&_kbd]:rounded-md [&_kbd]:border [&_kbd]:border-hairline">
       <kbd><ArrowUp className="size-3" /></kbd><kbd><ArrowDown className="size-3" /></kbd>{t.move}
       <kbd className="ml-3"><ArrowLeft className="size-3" /></kbd><kbd><ArrowRight className="size-3" /></kbd>{t.fold}
       <span className="ml-auto">{t.hint}</span>

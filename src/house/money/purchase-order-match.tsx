@@ -71,7 +71,7 @@ export function PurchaseOrderMatch({ line, currency, documents, previewMissing, 
               </div>
             ))}
           </div>
-          <div className="grid gap-4 rounded-xl border border-hairline p-5 @lg:grid-cols-2">
+          <div className="grid gap-4 rounded-xl border border-hairline px-4 py-5 @lg:grid-cols-2">
             <Fact
               size="display"
               label={words.work.money.finance.dueNow}

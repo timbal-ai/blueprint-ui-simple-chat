@@ -89,7 +89,7 @@ export function PaymentAllocation({
           </Surface>
         )}
         <Surface className={cn("p-0 @md:p-0", transfer ? "@3xl:col-span-2" : "@3xl:col-span-3")}>
-          <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-5">
+          <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-5 @md:px-5">
             <div aria-live="polite">
               <Fact
                 size="large"
@@ -112,7 +112,7 @@ export function PaymentAllocation({
           </header>
           <ul className="divide-y divide-hairline">
             {invoices.map((invoice) => (
-              <li key={invoice.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
+              <li key={invoice.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 @md:px-5">
                 <div className="min-w-32 flex-1">
                   <p className="text-sm font-medium text-ink wrap-anywhere">{invoice.label}</p>
                   <p className="text-xs text-ink-secondary">
@@ -153,7 +153,7 @@ export function PaymentAllocation({
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap justify-between gap-2 border-t border-hairline px-4 py-4 font-medium">
+          <div className="flex flex-wrap justify-between gap-2 border-t border-hairline px-4 py-4 font-medium @md:px-5">
             <span>
               {s.open} · {format(total)}
             </span>
@@ -161,7 +161,7 @@ export function PaymentAllocation({
               {s.remaining} · {format(total - applied)}
             </span>
           </div>
-          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-3">
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-3 @md:px-5">
             <p aria-live="polite" className={cn("text-body tabular-nums", left < 0 ? "text-destructive" : "text-ink-secondary")}>
               {left < 0 ? say.exceeds(format(-left)) : left ? say.left(format(left)) : say.all}
             </p>

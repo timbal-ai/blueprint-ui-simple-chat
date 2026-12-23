@@ -20,10 +20,8 @@ export default function WorkspaceSample() {
   return (
     <div className="@container/page flex h-120 w-full flex-col overflow-hidden rounded-xl border border-hairline bg-card">
       <Workspace className="border-t-0">
-        <Pane size="list" title="To assess" count={claims.length} flush>
-          <div className="p-1.5">
-            <GroupedList selected={id} onSelect={open} groups={[{ id: "open", label: "This week", rows: claims.map((item) => ({ id: item.id, title: item.who, description: item.what })) }]} />
-          </div>
+        <Pane size="list" title="To assess" count={claims.length}>
+          <GroupedList selected={id} onSelect={open} groups={[{ id: "open", label: "This week", rows: claims.map((item) => ({ id: item.id, title: item.who, description: item.what })) }]} />
         </Pane>
         <Pane title={claim.who} line={claim.id} acts={<><GlyphButton size="sm" variant="ghost" label="Later" onClick={() => toast("Moved to tomorrow")}><Clock /></GlyphButton><GlyphButton size="sm" variant="ghost" label="Call" onClick={() => toast(`Calling ${claim.who}`)}><Phone /></GlyphButton></>}>
           <PaneSection><PaneFacts facts={[["Claimed", claim.sum], ["Waiting", claim.since]]} /></PaneSection>

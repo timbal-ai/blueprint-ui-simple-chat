@@ -37,7 +37,7 @@ export interface PaneProps {
   acts?: ReactNode;
   /** `list` is who is next, `side` what goes with the case. One pane without a size takes the rest: it leads. */
   size?: "list" | "side";
-  /** The content brings its own inset to the edges (a list, a table, a block). */
+  /** The content brings its own inset to the edges (a table, a block). A `GroupedList` goes in without it: `list` panes seat its rows. */
   flush?: boolean;
   /** Where one column fits, this pane is not drawn: the case has its own route, or the list is the page. */
   narrow?: "hide";
@@ -56,7 +56,7 @@ export function Pane({ title, count, line, acts, size, flush = false, narrow, ch
         </div>
         {acts ? <div className="flex shrink-0 items-center gap-1.5">{acts}</div> : null}
       </header>
-      <div data-slot="pane-body" data-flush={flush || undefined} className="workspace-body">{children}</div>
+      <div data-slot="pane-body" data-flush={flush || undefined} className={cn("workspace-body", size === "list" && !flush && "workspace-rows")}>{children}</div>
     </section>
   );
 }

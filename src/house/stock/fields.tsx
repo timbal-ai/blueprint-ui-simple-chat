@@ -40,7 +40,7 @@ export function Sheet({
     >
       {block ? (
         <BlockHeader
-          className="p-5"
+          className="items-center px-4 py-5"
           mark={mark}
           title={label}
           line={subtitle}

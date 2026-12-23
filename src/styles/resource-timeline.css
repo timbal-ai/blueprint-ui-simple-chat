@@ -189,6 +189,9 @@
   .timeline-name {
     padding-inline: 0.75rem 0.5rem;
   }
+  .timeline-key {
+    padding-inline: 0.75rem;
+  }
 }
 @media (forced-colors: active) {
   .timeline-bar {

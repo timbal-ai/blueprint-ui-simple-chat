@@ -95,7 +95,7 @@ export function RulePreview(props: RulePreviewProps) {
               </div>
               <dl className="grid max-w-2xl grid-cols-3 gap-1 @md:gap-3">
                 {metrics.map(([title, value, detail]) => (
-                  <div key={title} className="rounded-lg bg-card p-1.5 text-xs text-ink-secondary @md:p-3">
+                  <div key={title} className="rounded-lg bg-card px-3 py-1.5 text-xs text-ink-secondary @md:py-3">
                     <dt>{title}</dt>
                     <dd className="font-medium tabular-nums text-ink">
                       <span className={title === e.drop ? "text-2xl" : "text-figure"}>{num(value)}</span>
@@ -141,11 +141,11 @@ export function RulePreview(props: RulePreviewProps) {
                 </div>
               </div>
             </section>
-            <section className="rounded-xl border border-hairline p-3">
+            <section className="rounded-xl border border-hairline px-2 py-3 @md:px-4">
               <h3 className="mb-2 text-heading font-medium">
                 {w.arrivals} · {num(events.length)}
               </h3>
-              <div className="hidden grid-cols-12 gap-2 px-2 py-2 text-xs text-ink-secondary @2xl:grid">
+              <div className="hidden grid-cols-12 gap-2 py-2 text-xs text-ink-secondary @2xl:grid">
                 <span>#</span>
                 <span className="col-span-2">{w.received}</span>
                 <span className="col-span-2">{w.id}</span>
@@ -162,7 +162,7 @@ export function RulePreview(props: RulePreviewProps) {
                     <li
                       key={row.id}
                       className={cn(
-                        "grid grid-cols-2 items-center gap-2 rounded-lg p-2 text-body wrap-anywhere tabular-nums @2xl:grid-cols-12",
+                        "-mx-2 grid grid-cols-2 items-center gap-2 rounded-lg p-2 text-body wrap-anywhere tabular-nums @2xl:grid-cols-12",
                         !row.keep && "bg-surface-sunken text-ink-secondary",
                       )}
                     >

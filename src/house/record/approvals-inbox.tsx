@@ -217,7 +217,7 @@ export function ApprovalsInbox({
             >
               <p className="text-ink-secondary">{item.detail}</p>
               {item.warning && (!decided || decided.decision.final) && (
-                <p className="flex items-center gap-2 rounded-xl border border-hairline px-3 py-2">
+                <p className="flex items-center gap-2 rounded-xl border border-hairline px-4 py-2">
                   <TriangleAlert className="size-4 shrink-0" />
                   {item.warning}
                 </p>

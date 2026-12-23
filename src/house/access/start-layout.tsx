@@ -31,7 +31,7 @@ export function StartLayout({
           className={cn(
             split
               ? "contents min-w-0 flex-col gap-4 md:flex"
-              : "flex min-w-0 flex-col gap-5 rounded-b-(--r-card) bg-surface-sunken p-5 md:rounded-l-none md:rounded-r-(--r-card)",
+              : "flex min-w-0 flex-col gap-5 rounded-b-(--r-card) bg-surface-sunken px-4 py-5 sm:px-6 md:rounded-l-none md:rounded-r-(--r-card)",
             wide ? "md:w-2/5" : "md:w-64",
           )}
         >

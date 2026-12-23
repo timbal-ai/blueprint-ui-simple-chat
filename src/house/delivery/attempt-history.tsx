@@ -196,7 +196,7 @@ export function AttemptHistory({ label, eventId, request, schedule, attempts, on
         </div>
       )}
       {request && (
-        <details className="rounded-xl bg-surface-sunken px-3">
+        <details className="rounded-xl bg-surface-sunken px-4">
           <summary className="cursor-pointer list-inside rounded-lg py-3.5 text-sm font-medium focus-visible:shadow-(--shadow-focus)">
             {hook.payload}
           </summary>

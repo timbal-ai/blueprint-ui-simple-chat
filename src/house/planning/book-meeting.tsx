@@ -177,7 +177,7 @@ export function BookMeeting({
         {stage === "time" ? (
           date ? (
             <>
-              <div ref={calendar} className="flex min-w-0 flex-col gap-3 p-4">
+              <div ref={calendar} className="flex min-w-0 flex-col gap-3 px-5 py-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-heading font-medium">{monthName(month)}</span>
@@ -233,7 +233,7 @@ export function BookMeeting({
                   </div>
                 </div>
               </div>
-              <div className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface-sunken p-4">
+              <div className="flex min-w-0 flex-col gap-4 rounded-xl bg-surface-sunken px-5 py-4">
                 <div>
                   <h3 className="text-heading font-medium">{longDay(date)}</h3>
                   <p className="text-xs text-ink-secondary">
@@ -293,7 +293,7 @@ export function BookMeeting({
               </div>
             </>
           ) : (
-            <p className="p-4">{words.blocks.slots.none}</p>
+            <p className="px-5 py-4">{words.blocks.slots.none}</p>
           )
         ) : stage === "cancelled" ? (
           <div className="flex flex-col items-start gap-4 p-5 @3xl:col-span-2">

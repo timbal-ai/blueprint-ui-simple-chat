@@ -151,7 +151,7 @@ export function PreferencePanel({
         }
       }}
     >
-      <BlockHeader title={title} mark={mark} line={detail} aside={actions} />{" "}
+      <BlockHeader className="items-center" title={title} mark={mark} line={detail} aside={actions} />{" "}
       <div className="rounded-2xl bg-card shadow-(--shadow-surface)">
         <div className="flex min-w-0 flex-col @2xl:flex-row">
           {tabs && select && (
@@ -202,7 +202,7 @@ export function PreferencePanel({
             {!saveInAside && saveBar}
           </div>
         </div>
-        {footer && <div className="border-t border-hairline p-5">{footer}</div>}
+        {footer && <div className="border-t border-hairline px-4 py-5 @2xl:px-6">{footer}</div>}
       </div>
     </section>
   );

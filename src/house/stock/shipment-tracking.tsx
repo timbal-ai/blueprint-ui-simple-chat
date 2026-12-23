@@ -62,7 +62,7 @@ export function ShipmentTracking({ page, address, rowHref, rows, carriers, rules
               />
             </div>
           </div>
-          <div className="divide-y divide-hairline [&_.settings-choice]:flex-nowrap">
+          <div className="divide-y divide-hairline [&_.settings-choice]:flex-nowrap [&_.settings-choice]:px-4">
             <SettingsRow
               variant="switch"
               label={t.free}

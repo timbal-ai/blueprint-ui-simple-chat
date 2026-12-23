@@ -82,7 +82,7 @@ export function PanelEmpty({ children }: { children: ReactNode }) {
 /** A chapter of a long page: a small title over a run of panels. */
 export function SectionHeading({ title, hint, children }: { title: string; hint?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="flex items-end justify-between gap-4 px-1 pt-2">
+    <div className="flex items-center justify-between gap-4 pt-2">
       <div className="flex min-w-0 items-center gap-1.5">
         <h2 className="text-heading font-semibold text-ink">{title}</h2>
         {hint ? <InfoTip label={title}>{hint}</InfoTip> : null}

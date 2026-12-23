@@ -63,7 +63,7 @@ export function SupportReply({
   }
   return (
     <section className="support-sheet rounded-(--r-card) bg-card shadow-(--shadow-surface)" aria-label={w.draft}>
-      <div className="flex items-center gap-2 border-b border-hairline px-4 py-3">
+      <div className="flex items-center gap-2 border-b border-hairline px-4 sm:px-5 py-3">
         <span className="w-16 shrink-0 text-xs text-ink-secondary">{w.to}</span>
         <Tooltip content={mail.customer.email}>
           <span tabIndex={0} className="inline-flex items-center gap-1 rounded-full bg-fill pr-2 text-xs">
@@ -73,7 +73,7 @@ export function SupportReply({
         </Tooltip>
         <span className="ml-auto text-xs text-ink-secondary">{w.draft}</span>
       </div>
-      <div className="flex items-center gap-2 border-b border-hairline px-4 py-1">
+      <div className="flex items-center gap-2 border-b border-hairline px-4 sm:px-5 py-1">
         <span className="w-16 shrink-0 text-xs text-ink-secondary">{w.subject}</span>
         <Input
           aria-label={w.subject}
@@ -82,7 +82,7 @@ export function SupportReply({
           onValueChange={(subject) => change({ ...reply, subject })}
         />
       </div>
-      <div className="p-4 text-sm leading-5" aria-busy={busy}>
+      <div className="p-4 text-sm leading-5 sm:px-5" aria-busy={busy}>
         {!editing && parts.some((part) => part.source) ? (
           <div className="relative">
             <button
@@ -123,7 +123,7 @@ export function SupportReply({
         )}
       </div>
       {rewrite && (
-        <div className="flex flex-wrap items-center justify-between gap-1 px-3 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-1 px-4 pb-3 sm:px-5">
           <SegmentedControl
             aria-label={w.tone}
             size="sm"
@@ -158,14 +158,14 @@ export function SupportReply({
         </div>
       )}
       {failure && (
-        <div role="alert" className="px-4 pb-2 text-body">
+        <div role="alert" className="px-4 pb-2 text-body sm:px-5">
           {w.rewriteFailed}{" "}
           <Button size="xs" variant="outline" onClick={() => revise(failure)}>
             {w.retry}
           </Button>
         </div>
       )}
-      <footer className="flex items-center justify-between border-t border-hairline px-4 py-3">
+      <footer className="flex items-center justify-between border-t border-hairline px-4 sm:px-5 py-3">
         <GlyphButton
           label={w.discard}
           size="sm"

@@ -34,7 +34,7 @@ export function MarkdownLadder({ price, currency, today = todayOf(), initial, on
       state={<StatusBadge>{words.work.stock.tools.draft}</StatusBadge>}
       detail={<span className="text-2xl font-medium">{format(price)}</span>}
     >
-      <div className="m-3 flex items-end gap-1 rounded-xl bg-surface-sunken px-2 py-3 @md:m-4 @md:gap-2 @md:px-3">
+      <div className="m-4 flex items-end gap-1 rounded-xl bg-surface-sunken p-3 @md:gap-2">
         {[{ date: today, price }, ...lines].map((s, i) => (
           <div className="min-w-0 flex-1 space-y-1" key={i}>
             <p className="text-xs font-medium @md:text-sm @xl:text-figure">{Number.isFinite(s.price) ? format(s.price) : "—"}</p>

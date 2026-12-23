@@ -37,6 +37,7 @@ import { createServer } from "node:net";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { hoverCornerProblems } from "./checks/hover-corners.mjs";
+import { alignmentProblems } from "./checks/alignment.mjs";
 import { headerLineProblems } from "./checks/header-line.mjs";
 import { floatLineProblems } from "./checks/sheet-foot.mjs";
 
@@ -234,7 +235,9 @@ for (const route of ROUTES) {
       const inspect = async (prefix = "") => {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (overflow > 0) problems.push(`${prefix}horizontal overflow ${overflow}px`);
-        const issues = [...(await page.evaluate(sidewaysProblems)), ...(await page.evaluate(floatLineProblems)), ...(await page.evaluate(headerLineProblems)), ...(width >= 1024 ? await hoverCornerProblems(page) : [])];
+        const issues = [...(await page.evaluate(sidewaysProblems)), ...(await page.evaluate(floatLineProblems)), ...(await page.evaluate(headerLineProblems)), ...(width >= 1024 ? await hoverCornerProblems(page) : []),
+          // Whole screens only: a sample on the shelf can show a miniature or a clock column on its own edges.
+          ...(width >= 1024 && !/^\/gallery\/(?:house|components)/.test(route) ? await page.evaluate(alignmentProblems) : [])];
         problems.push(...issues.map((issue) => prefix + issue));
       };
       await inspect();

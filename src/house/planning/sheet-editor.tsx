@@ -121,7 +121,7 @@ export function SheetEditor({ label, columns, rows, onSave, className, plan }: S
       className={cn("min-w-0 rounded-(--r-card) bg-card text-body text-ink shadow-(--shadow-surface)", className)}
     >
       <BlockHeader
-        className="p-5"
+        className="items-center px-4 py-5"
         title={label}
         line={
           plan ? (

@@ -92,6 +92,7 @@ export function CashRunwayScenario({
         <div className="min-w-0 @3xl:col-span-2">
           {ok ? (
             <ChartCard
+              className="px-4 @md:px-5"
               title={s.cash}
               note={`${monthName(start)} – ${monthName(months[12])}`}
               legend={<ChartKey items={series.map((r) => ({ color: r.color, label: `${r.label} · ${depletion(r.end)}` }))} />}
