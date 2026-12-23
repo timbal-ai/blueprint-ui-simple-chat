@@ -3,6 +3,7 @@
  * aligned". Two regions side by side whose tops differ by a few pixels, or two stacked ones
  * whose left edges do, look like a mistake; a clear step (a deliberate inset, another row) does not.
  * The same goes for the lines of text that start a row: 2 to 6 px apart is a slip, not an indent.
+ * And words that touch the edge of their own region have lost its inset.
  */
 export function alignmentProblems() {
   const main = document.querySelector("main") ?? document.body;
@@ -41,12 +42,15 @@ export function alignmentProblems() {
   // Where each row of words starts: the first ink on its line, not what follows an avatar or a glyph.
   const ink = [...main.querySelectorAll("*")].filter((element) => {
     if (element.closest("svg, [role=menu], [role=dialog], [data-slot=copilot-pill], .sr-only, [aria-hidden=true], button, [role=radio], [role=tab], td, th, pre")) return false;
+    // A label starts at its own ground, not at the word inside it.
+    const style = getComputedStyle(element);
+    if (style.backgroundColor !== clear && parseFloat(style.borderTopLeftRadius) > 0 && element.getBoundingClientRect().height < 32) return false;
     return [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim());
   }).map((element) => {
     const range = document.createRange();
     range.selectNodeContents(element);
     const box = range.getClientRects()[0];
-    return box && { text: element.textContent.trim().replace(/\s+/g, " ").slice(0, 28), left: box.left, top: box.top, bottom: box.bottom, right: box.right, align: getComputedStyle(element).textAlign };
+    return box && { element, text: element.textContent.trim().replace(/\s+/g, " ").slice(0, 28), left: box.left, top: box.top, bottom: box.bottom, right: box.right, align: getComputedStyle(element).textAlign };
   }).filter((line) => line && line.right - line.left > 12 && line.top < view.bottom && line.bottom > 0 && !/center|right|end/.test(line.align));
   const media = [...main.querySelectorAll("svg, img, button, [role=img]")].map((element) => element.getBoundingClientRect()).filter((box) => box.width);
   const starts = ink.filter((line) => !ink.some((other) => other !== line && other.left < line.left - 1 && other.right > line.left - 48 && other.top < line.bottom - 4 && other.bottom > line.top + 4)
@@ -58,6 +62,16 @@ export function alignmentProblems() {
       // Figures and dates that meet on their right edge are aligned there.
       if (Math.abs(a.right - b.right) < 1.5) continue;
       if (gap >= 3 && gap <= 6 && apart >= 0 && apart < 96) found.push(`"${a.text}" and "${b.text}" start ${Math.round(gap)}px apart`);
+    }
+  }
+  for (const { element, text, left } of starts) {
+    for (let region = element.parentElement; region && region !== main; region = region.parentElement) {
+      const box = region.getBoundingClientRect();
+      const style = getComputedStyle(region);
+      const edge = parseFloat(style.borderLeftWidth) > 0 || style.boxShadow !== "none" && style.boxShadow.includes("px") && style.backgroundColor !== clear;
+      if (box.width < 160 || box.height < 56 || !edge) continue;
+      if (left - box.left < 6 && left - box.left > -1) found.push(`"${text}" touches the left edge of its region`);
+      break;
     }
   }
   return [...new Set(found)].slice(0, 8);

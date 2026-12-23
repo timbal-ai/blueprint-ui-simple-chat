@@ -21,7 +21,7 @@ export interface PipelineBoardProps<T extends PipelineItem = PipelineItem> {
   itemHref?: (item: T) => string;
   onNavigate?: MouseEventHandler<HTMLAnchorElement>;
   /** Editable pipelines share the sortable board and its keyboard movement. */
-  editing?: Pick<KanbanBoardProps, "onAdd" | "onCardsChange" | "onSelectedChange" | "columnWidth"> & {
+  editing?: Pick<KanbanBoardProps, "onAdd" | "onCardsChange" | "onSelectedChange" | "columnWidth" | "addInHeader"> & {
     card: (item: T) => Omit<KanbanCard, "id" | "column">;
   };
 }
@@ -56,7 +56,7 @@ export function PipelineBoard<T extends PipelineItem>({
 }: PipelineBoardProps<T>) {
   if (editing) {
     const { card, ...actions } = editing;
-    return <KanbanBoard {...actions} compactFacts addInHeader fill className={className} aria-label={label}
+    return <KanbanBoard addInHeader {...actions} compactFacts fill className={className} aria-label={label}
       columns={stages.map((stage, i) => ({ ...stage, title: stage.label,
         status: i === stages.length - 1 ? "done" : i === 0 ? "todo" : "in-progress" }))}
       cards={items.map((item) => ({ href: itemHref?.(item), ...card(item), id: item.id, column: item.stage }))} />;

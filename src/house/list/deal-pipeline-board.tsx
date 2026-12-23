@@ -1,5 +1,6 @@
 import { BlockHeader } from "@/house/layout/block-header";
 import { useState } from "react";
+import { boardDue } from "./board-model";
 import { PipelineBoard, type PipelineStage } from "./pipeline-board";
 import { type SalesDeal, dealTotal } from "./sales-model";
 import { words } from "@/house/locale";
@@ -157,11 +158,21 @@ export function DealPipelineBoard({
         itemHref={rowHref}
         editing={{
           columnWidth: 204,
+          addInHeader: !page,
           onAdd: add,
           onSelectedChange: rowHref
             ? undefined
             : (id) => edit(deals.find((d) => d.id === id)),
-          card: (d) => ({
+          // A board that is the screen says who, how much and by when, and the one thing in doubt; the rest is on the deal's page.
+          card: page ? (d) => ({
+            title: d.company,
+            detail: [dealTotal([d]), d.close && boardDue(d.close)].filter(Boolean).join(" · "),
+            assignee: { name: d.owner },
+            labels: d.signal ? [d.signal] : d.label ? [{ label: d.label }] : [],
+            quiet: true,
+            priority: d.priority,
+            due: d.close,
+          }) : (d) => ({
             title: `${d.company} · ${d.name}`,
             code: d.id,
             assignee: { name: d.owner },

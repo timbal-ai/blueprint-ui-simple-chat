@@ -54,17 +54,23 @@ function CardLink({ wasDragged, ...props }: ComponentProps<typeof Link> & { wasD
 }
 
 function CardContent({ card, compact }: { card: KanbanCard; compact?: boolean }) {
-  const { code, title, detail, assignee, labels, due, priority } = card;
+  const { code, title, detail, assignee, labels } = card;
+  const { due, priority } = card.quiet ? {} as Partial<KanbanCard> : card;
+  // With nothing over the title, the person stands on its line.
+  const over = !!code || (compact && !!priority);
   return (
     <>
-      {(code || assignee || (compact && priority)) && (
+      {over && (
         <span className="flex items-center justify-between gap-2 text-xs font-medium text-ink-secondary">
           <span className="inline-flex items-center gap-1">{compact && priority && <PriorityMark priority={priority} />}{code}</span>
           {assignee && <Avatar name={assignee.name} size="xs" />}
         </span>
       )}
       <span className="flex flex-col gap-0.5">
-        <span className="kanban-title text-sm leading-5 font-medium">{title}</span>
+        <span className="flex items-start justify-between gap-2">
+          <span className="kanban-title text-sm leading-5 font-medium">{title}</span>
+          {!over && assignee && <Avatar name={assignee.name} size="xs" className="shrink-0" />}
+        </span>
         {detail && <span className="text-body text-ink-secondary">{detail}</span>}
       </span>
       {!!labels?.length && (

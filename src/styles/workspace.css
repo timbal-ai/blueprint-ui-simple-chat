@@ -44,12 +44,12 @@
 .workspace-rows {
   padding: 0.375rem calc(var(--pane-inset) - 0.625rem);
 }
+/* A section seats its own words, whatever the pane is: only a `flush` section goes to the edge. */
 .workspace-section {
-  padding-block: 1rem;
+  padding: 1rem var(--pane-inset);
 }
 .workspace-body:not([data-flush]) > .workspace-section {
   margin-inline: calc(-1 * var(--pane-inset));
-  padding-inline: var(--pane-inset);
 }
 .workspace-body > .workspace-section:first-child {
   margin-top: -1rem;
@@ -101,6 +101,9 @@
   }
   .workspace-pane[data-size="side"] {
     flex: 0 0 24rem;
+  }
+  .workspace-pane[data-size="facts"] {
+    flex: 0 0 18.5rem;
   }
   .workspace-pane[data-narrow="hide"] {
     display: flex;

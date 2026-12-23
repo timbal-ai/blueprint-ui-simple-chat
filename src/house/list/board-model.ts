@@ -38,6 +38,8 @@ export interface KanbanCard {
   priority?: KanbanPriority;
   assignee?: { name: string };
   due?: string;
+  /** Its words already say when and why: the date and the priority then only order the column. */
+  quiet?: boolean;
   comments?: number;
   progress?: readonly [number, number];
 }
