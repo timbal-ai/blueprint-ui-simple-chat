@@ -4,11 +4,13 @@
  * whose left edges do, look like a mistake; a clear step (a deliberate inset, another row) does not.
  * The same goes for the lines of text that start a row: 2 to 6 px apart is a slip, not an indent.
  * And words that touch the edge of their own region have lost its inset.
- * Controls that share a row (a search and its filters) share a height and a corner.
+ * Controls that share a row (a search and its filters) share a height, a corner and a kind of edge.
+ * A surface close inside another follows its curve: the outer corner is the inner one plus the gap.
  */
 export function alignmentProblems() {
   const main = document.querySelector("main") ?? document.body;
   const clear = "rgba(0, 0, 0, 0)";
+  const visible = (shadow) => shadow !== "none" && !/^(?:rgba\(0, 0, 0, 0\)[^,]*(?:, )?)+$/.test(shadow);
   const view = { bottom: window.innerHeight, right: window.innerWidth };
   // A surface is what the eye takes for a region: it has an edge, a ground or a shadow of its own.
   const surfaces = [...main.querySelectorAll("section, article, aside, ul, ol, dl, div, form, header")].filter((element) => {
@@ -81,7 +83,8 @@ export function alignmentProblems() {
       if (style.boxShadow === "none" && style.backgroundColor === clear && !(parseFloat(style.borderTopWidth) > 0)) continue;
       const box = face.getBoundingClientRect();
       const text = (element.placeholder || element.getAttribute("aria-label") || element.textContent || "").trim().slice(0, 28);
-      return box.height > 20 && box.height < 60 && box.top < view.bottom ? [{ box, text, corner: Math.min(parseFloat(style.borderTopLeftRadius) || 0, box.height / 2) }] : [];
+      const edge = visible(style.boxShadow) ? "raised" : parseFloat(style.borderTopWidth) > 0 ? "line" : "fill";
+      return box.height > 20 && box.height < 60 && box.top < view.bottom ? [{ box, text, edge, corner: Math.min(parseFloat(style.borderTopLeftRadius) || 0, box.height / 2) }] : [];
     }
     return [];
   });
@@ -90,7 +93,27 @@ export function alignmentProblems() {
       const row = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > a.box.height / 2;
       const apart = Math.max(a.box.left, b.box.left) - Math.min(a.box.right, b.box.right);
       if (row && apart >= 0 && apart < 24 && (Math.abs(a.box.height - b.box.height) > 1 || Math.abs(a.corner - b.corner) > 3)) found.push(`"${a.text}" and "${b.text}" share a row with different heights or corners`);
+      else if (row && apart >= 0 && apart < 24 && a.edge !== b.edge) found.push(`"${a.text}" and "${b.text}" share a row, one ${a.edge} and one ${b.edge}: neighbours wear one face`);
     }
+  }
+  const curved = [...main.querySelectorAll("section, article, aside, div, a, button, ul, form")].filter((element) => {
+    if (element.closest("svg, [role=menu], [role=dialog], [data-slot=copilot-pill], [aria-hidden=true]")) return false;
+    const box = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const corner = parseFloat(style.borderTopLeftRadius) || 0;
+    return corner > 0 && corner < box.height / 2 - 1 && box.width > 60 && box.height > 40 && box.top < view.bottom && box.bottom > 0
+      && (style.backgroundColor !== clear || parseFloat(style.borderTopWidth) > 0 || visible(style.boxShadow));
+  });
+  for (const inner of curved) {
+    const outer = curved.filter((element) => element !== inner && element.contains(inner)).at(-1);
+    if (!outer) continue;
+    const [a, b] = [outer.getBoundingClientRect(), inner.getBoundingClientRect()];
+    const [wide, tight] = [outer, inner].map((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius));
+    const across = [b.left - a.left, a.right - b.right];
+    const down = [b.top - a.top, a.bottom - b.bottom];
+    // Only a corner that sits in a corner: the same small gap both ways.
+    const gap = across.flatMap((x) => down.filter((y) => x >= 2 && x <= 12 && Math.abs(x - y) <= 2).map(() => x))[0];
+    if (gap && Math.abs(wide - tight - gap) > 3) found.push(`"${(inner.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 28)}" sits ${Math.round(gap)}px inside a ${wide}px corner with one of ${tight}px: ${Math.round(wide - gap)}px inside, or ${Math.round(tight + gap)}px outside, runs parallel`);
   }
   return [...new Set(found)].slice(0, 8);
 }

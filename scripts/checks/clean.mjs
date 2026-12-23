@@ -36,6 +36,16 @@ export function cluttered() {
   const long = texts.filter((element) => !element.closest("li, tr, textarea, [data-slot=message], blockquote") && /secondary|tertiary/.test(String(element.className)) && element.textContent.trim().length > 110);
   if (long.length) found.push(`a paragraph of explanation ("${long[0].textContent.trim().slice(0, 48)}…"): cut it, or an InfoTip`);
 
+  const shouted = texts.filter((element) => {
+    const style = getComputedStyle(element);
+    return style.textTransform === "uppercase" && parseFloat(style.fontSize) <= 13 && element.textContent.replace(/[^\p{L}]/gu, "").length > 4;
+  });
+  if (shouted.length) found.push(`a small label in capitals ("${words(shouted[0]).slice(0, 24)}"): a title says it, or nothing does`);
+
+  // What a row, a fact list or a control says is content; what floats beside it, small and grey, is noise.
+  const print = texts.filter((element) => parseFloat(getComputedStyle(element).fontSize) <= 12 && /secondary|tertiary/.test(String(element.className)) && !element.closest("li, tr, dl, table, button, a, time, [role=row], [data-board-column]"));
+  if (print.length > 9) found.push(`${print.length} loose lines of small print ("${words(print[0]).slice(0, 24)}", "${words(print[1]).slice(0, 24)}"…): most can wait behind a press or go`);
+
   const heads = texts.filter((element) => /^H[1-4]$/.test(element.tagName)).map((element) => words(element).toLowerCase());
   const bar = document.querySelector("[data-slot=shell-title]");
   const title = bar && seen(bar) && Number(getComputedStyle(bar).opacity) > 0.1 ? words(bar).toLowerCase() : undefined;

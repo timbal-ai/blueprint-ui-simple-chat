@@ -48,7 +48,8 @@ For a new product or a key decision:
    Only if the decision differs, compose the block's own pieces instead.
    Keep records and editors on routes. Use useApiQuery and apiSend through @/lib/api.
    One mounted copilot: useCopilot().ask. No question box, custom chat or login.
-5. Check your scope. Report the routes, first gesture, blocker, recovery, visible effect,
+5. Take the last look (the skill's own section) on the finished screens, or leave it to the
+   reviewer by name. Check your scope. Report the routes, first gesture, blocker, recovery, visible effect,
    block IDs used and remaining gaps. Static review is not a visual verdict.
    If browser access is withheld, do not start one. Hand off to the product reviewer.
 ```
@@ -67,6 +68,10 @@ For a new product or a key decision:
   The starter page is a placeholder, not a finished product.
 
 ## 5. Visual acceptance
+
+The reviewer follows "the last look" in the skill, with `registry/avoid/` open, and measures with
+`scripts/checks/` (`alignment`, `clipped`, `clean`: each is a function to evaluate in the page).
+Send back what fails with its picture; review the fixed screens again until a pass finds nothing.
 
 Ask what the person notices first, why it matters, where to act and what changes. Check
 the real product at 1280 and 375, light, dark and with the copilot docked where available.

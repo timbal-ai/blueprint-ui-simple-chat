@@ -15,6 +15,8 @@ Read `AGENTS.md` and `DESIGN.md` first; for a new product or a core flow, [INDEX
 4. **One primary act.** The others are quiet or in «…».
 5. **Take out.** Look at the screen as someone who has never seen it. Remove the least useful thing, look again, and stop only when the next removal would hurt the decision.
 
+Before you build, open the three sheets in `registry/avoid/`: our own screens, wrong and then right.
+
 ## What to take out first
 
 - A greeting, a question box, suggested questions, a band of counts, a summary of other screens.
@@ -29,13 +31,20 @@ Read `AGENTS.md` and `DESIGN.md` first; for a new product or a core flow, [INDEX
 A block or a piece: `@/house/<job>/<piece>`. A small control: `@/stacks/ui/<slug>`. A glyph: `@/house/icons`. Columns: `Workspace`; cards: `Row` and `Cell`.
 Never install, never edit `src/stacks` by hand, never copy a gallery sample. If nothing fits, a small piece beside the page, in tokens, and one line in `DESIGN.md` saying why.
 
-## Before you deliver
+## Before you deliver: the last look
 
-`bun run lint && bun run build && bun run test`, then each screen at 1280 and 375, light and dark, or hand the routes to the reviewer and say what was not seen.
+`bun run lint && bun run build && bun run test`, then each screen at 1280 and 375, light and dark, or hand the routes to the reviewer and say what was not seen. Working is not finished: the difference is in the last details, and nobody finds them from memory.
+
+1. **Read again.** Open `AGENTS.md` and `registry/avoid/` with the finished pictures in front, and go rule by rule over what is seen, not over what was meant.
+2. **Side by side.** Put each screen beside the picture of the block it came from. What did it lose? What does it have that the block did not need?
+3. **From near.** Enlarge the corners, the first row and the end of each list. Curves run parallel (the outer corner is the inner one plus the gap), the gap is the same on every side, neighbours share height, corner and edge, nothing is cut.
+4. **In every state.** Empty, one row, many, a long name, a refused act, a button that is off.
+5. **Again.** Fix, take the picture again and compare. Stop when a whole pass changes nothing.
 
 - [ ] In three seconds: what is this, what do I do?
 - [ ] Something was taken out of every screen since it first worked
-- [ ] Edges meet: one inset, headers on one line, nothing floats
+- [ ] Edges meet: one inset, headers on one line, nothing floats, nothing is cut
+- [ ] The last look was done on the final pictures, and its last pass changed nothing
 - [ ] Every act does something real; records open by link and Back returns to the same place
 - [ ] Loading, empty and failed are as clean as the rest
 - [ ] It works with the keyboard, on a phone and with the copilot open

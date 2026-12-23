@@ -4,7 +4,8 @@
   min-width: 0;
   gap: var(--board-inset);
   padding: var(--board-inset);
-  border-radius: var(--panel-radius);
+  /* Its cards sit one inset inside: the lane's curve is theirs plus that inset, so the two run parallel. */
+  border-radius: calc(var(--r-card) + var(--board-inset));
   overflow-wrap: anywhere;
 }
 
