@@ -14,6 +14,7 @@ import { Tooltip } from "@/stacks/ui/tooltip";
 import { useAction } from "./actions";
 import { draftParts, editDraft, type SupportDraft } from "./support-draft";
 import type { SupportInboxProps, SupportMail } from "./support-inbox";
+import "@/styles/people-work.css";
 
 type Style = Parameters<NonNullable<SupportInboxProps["rewrite"]>>[1];
 export interface ReplyState extends SupportDraft {

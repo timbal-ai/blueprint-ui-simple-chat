@@ -22,7 +22,7 @@ Keep the record current when a decision changes; small edits need no new design 
 Give each literal product route its own row. Name the actual work in Main object.
 Fill Pieces with rendered JSX names or slugs. Distinguish a block used as it is
 (`block:slug`), one taken apart (what was kept), and an original composition.
-For entry and key tasks, name the closest alternative and why it lost. Separate observed previews from inferred behaviour.
+Without one write `no block: <closest slug>, <what it lacks>`. For entry and key tasks, name the closest alternative and why it lost. Separate observed previews from inferred behaviour.
 
 | Route | Job | Main object | Pieces |
 |---|---|---|---|

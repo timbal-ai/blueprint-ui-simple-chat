@@ -1,0 +1,115 @@
+/* Working columns on one frame (`house/layout/workspace.tsx`). One inset, one
+   header height and one hairline, so edges meet across the panes. */
+.workspace {
+  --pane-inset: 1rem;
+  --pane-head: 3.25rem;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+}
+.workspace-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* The pane is the card: what it holds has no edge, corner or shadow of its own. */
+  --shadow-surface: 0 0 #0000;
+  --r-card: 0px;
+}
+.workspace-pane + .workspace-pane {
+  border-top: 1px solid var(--border);
+}
+.workspace-pane[data-narrow="hide"] {
+  display: none;
+}
+.workspace-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: var(--pane-head);
+  padding-inline: var(--pane-inset);
+  border-bottom: 1px solid var(--border);
+}
+.workspace-body {
+  padding: 1rem var(--pane-inset);
+}
+.workspace-body[data-flush] {
+  padding: 0;
+}
+/* A block's own inset is a little wider on a big screen: here it follows the pane's header. */
+.workspace-body[data-flush] > .p-4 {
+  padding: var(--pane-inset);
+}
+.workspace-section {
+  padding-block: 1rem;
+}
+.workspace-body:not([data-flush]) > .workspace-section {
+  margin-inline: calc(-1 * var(--pane-inset));
+  padding-inline: var(--pane-inset);
+}
+.workspace-body > .workspace-section:first-child {
+  margin-top: -1rem;
+}
+.workspace-body[data-flush] > .workspace-section:first-child {
+  margin-top: 0;
+}
+.workspace-section + .workspace-section {
+  border-top: 1px solid var(--border);
+}
+.workspace-section[data-flush] {
+  padding-inline: 0 !important;
+}
+.workspace-section[data-flush] > .workspace-label {
+  padding-inline: var(--pane-inset);
+}
+.workspace-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.workspace-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+
+@container page (min-width: 56rem) {
+  .workspace {
+    flex-direction: row;
+    overflow: hidden;
+  }
+  .workspace-pane {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .workspace-pane[data-size="list"] {
+    flex: 0 0 17.5rem;
+  }
+  .workspace-pane[data-size="side"] {
+    flex: 0 0 24rem;
+  }
+  .workspace-pane[data-narrow="hide"] {
+    display: flex;
+  }
+  .workspace-pane + .workspace-pane {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+  .workspace-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding-bottom: var(--page-end);
+  }
+  .workspace-body[data-flush] {
+    padding-bottom: var(--page-end);
+  }
+}

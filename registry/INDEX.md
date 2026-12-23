@@ -31,12 +31,23 @@ needs width? Would the same arrangement work unchanged for a different decision?
 call large, the rest after it. *One case open*, the next behind it, when decisions come one by one. *The whole set on
 its axis* (stages, places, dates, people), when balance rules. *One measure and its cause*, when a deviation starts the
 work. *The thing being made* (a quote, a rota), when making it is the job. Record which leads, the runner-up and what left.
+
+| What leads | Blocks that can be the whole screen (`page`); look at them before drawing your own |
+|---|---|
+| The day in order | `team-calendar` `shift-planner` `equipment-booking-board` `service-walk-in-queue` `project-timeline` |
+| One case open | `support-inbox` `approvals-inbox` `issues-split-view` `invoices-workspace` `transactions-ledger`, or yours in `workspace` |
+| The set on its axis | `deal-pipeline-board` `project-hub` `orders-workspace` `accounts-table` `contact-record` `operations-map` |
+| What is stuck | `blocked-work` `waiting-queue` `workshop-waitlist` |
+| A measure and its cause | `revenue-overview` `growth-analytics` `budget-pace` `period-scorecard` |
+| The thing being made | `invoice-editor` `sheet-editor` `document-review` `workflow-studio` |
+
+At most two supporting blocks may share that screen, under it or beside it on the same grid, if they serve the same decision.
 A greeting over a question box and cards fits any product, so it says nothing.
 
 ## 3. Compare real candidates before committing
 
-Search per region in English or Spanish. Compare **blocks, components and house pieces**
-together. Preview where permitted, inspect contracts and callbacks, and try the same case.
+**Look first**: `preview` the two or three closest blocks where images are available; a name does not show a layout.
+Search per region in English or Spanish, inspect contracts and callbacks, and try the same case.
 `registry/jobs.md` and `registry/recipes.md` give trade-offs. A stronger example can change
 the plan. No template, family priority or usage quota. Record the outcome, grouping, width
 and closest alternative in `DESIGN.md`; keep the reason, not a design diary.

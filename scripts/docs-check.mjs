@@ -23,7 +23,7 @@ const rel = (path) => relative(ROOT, path).split("\\").join("/");
 const BUDGETS = {
   "AGENTS.md": 190,
   "README.md": 30,
-  "registry/INDEX.md": 70,
+  "registry/INDEX.md": 86,
   "registry/mcp.md": 60,
   "registry/compositions.md": 50,
   "registry/jobs.md": 120,
@@ -95,7 +95,7 @@ for (const path of new Set(citing)) {
 const SLUGGED = ["registry/INDEX.md", "registry/compositions.md", "registry/jobs.md", "registry/recipes.md"];
 const slugs = new Set([
   ...readdirSync(join(ROOT, "src/stacks/ui")).map((file) => file.replace(/\.tsx$/, "")),
-  ...[...read("src/house/catalog.ts").matchAll(/slug: "([^"]+)"/g)].map((match) => match[1]),
+  ...[...read("src/house/catalog.ts").matchAll(/slug:\s*"([^"]+)"/g)].map((match) => match[1]),
   "kebab-case",
 ]);
 for (const doc of SLUGGED) {

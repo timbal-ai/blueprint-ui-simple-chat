@@ -1064,6 +1064,12 @@ export const HOUSE: HousePiece[] = [
   },
   // pieces: money
   {
+    slug: "workspace", name: "Workspace", also: ["Pane", "PaneSection", "PaneFacts"], from: "@/house/layout/workspace", job: "layout", sample: true,
+    does: "Two or three working columns on one frame: who is next, the case, what goes with it. Every header is one line, every edge a hairline from top to bottom, each column scrolls inside itself. It fills the sheet in `<PageFill bleed>`.",
+    words: ["columns", "split", "panes", "three columns", "master detail", "inbox layout", "case", "beside", "side by side", "columnas", "paneles", "tres columnas", "caso abierto", "al lado"],
+    instead: ["list-detail", "resizable-panels"],
+  },
+  {
     slug: "blocked-work", name: "BlockedWork", also: ["StoppedWork", "StopReason"], from: "@/house/list/blocked-work", job: "list", sample: true,
     does: "Work that has stopped, the longest first: what, why, since when, who has to move, and the one act that gets it going. Narrow it by reason; what was already chased waits apart.",
     words: ["blocked", "stopped", "stuck", "stalled", "on hold", "blocker", "age", "aging", "reason", "waiting on", "unblock", "bloqueado", "parado", "atascado", "detenido", "en pausa", "motivo", "antigüedad", "desbloquear", "trabajo parado"],

@@ -57,6 +57,8 @@ Check props with `stacks:show` before writing JSX. This snippet is for a searcha
 
 ## 3. A record
 
+- **Columns on a page** are `Workspace` with its `Pane`s in `<PageFill bleed>`: one header line, hairlines from top to bottom, the case in the pane without a size. Inside a pane nothing is a card: parts are `PaneSection`, facts `PaneFacts`. The one primary act is at the right of a header or at the end of what it sends.
+
 - **A record and its editor have dedicated routes**, never drawers: `/<things>/:id`, `/<things>/:id/edit`, `/<things>/new`, each a `RecordPage`. Use `RecordLink` (`@/lib/record-link`), `RecordRows href`, `DecisionQueue rowHref` or `CoverGrid cellHref`. **A block takes the same routes**: `page` (the header names it), `rowHref`, `onNew`, `onEdit`, and `address` or `filters` for the URL; a detail beside its list is then a preview whose name is the link, and on a phone the row is. `stacks:show` says which it has. See `/gallery/screens/sales` and `/gallery/screens/contacts`. Only short inline choices and confirmations stay on the page. For an exceptional short sheet give `@sheet <reason>` (R7).
 - Use `useListReturn()` and `const way = useRecordReturn("/things")` (`@/lib/list-return`): the list path is fixed, never from data. `way.back` preserves the query. Same-tab Back, even after reload, restores scroll and focus; a new tab starts fresh. Use `HeaderActions step={way.state && { previous, next, state: way.state }}` in `shownRows` order.
 - Use `RecordViews` with `useUrlState` for sections of that record. Changing a section keeps the originating list. A new record, an editor or a document gets its own link, not a tab. For a short irreversible act, `ConfirmButton` opens the question; it never commits on opening.

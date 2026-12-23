@@ -465,6 +465,21 @@ for (const { route, path } of mounted) {
     fail(designPath, 0, `\`${route}\`: for "${row.object}", name a rendered component (local JSX name or component slug) in Main object or Pieces, not just a reference or a frame (R2)`);
   }
 }
+// R3: a screen starts from a block. Forms, records, a plain register, settings and the conversation have contracts of their own.
+if (!placeholder) for (const { route, path } of mounted) {
+  const row = declared.get(route);
+  const own = /(?::\w+|\/(?:new|edit|nuev[oa]|editar)|^\/chat|^\/settings)/.test(route) || screens.get(path)?.rendered.has("recordpage") || (route !== "/" && screens.get(path)?.rendered.has("tablepanel"));
+  if (!row || own || /\bblock:[\w-]+/.test(row.pieces)) continue;
+  const closest = /\bno block:\s*`?([\w-]+)`?\s*,\s*\S/.exec(row.pieces)?.[1];
+  if (!closest) fail(designPath, 0, `\`${route}\` starts from no block. Mount the closest one as the page and cite it (\`block:slug\`), or write \`no block: <closest slug>, <what it lacks>\` in Pieces (R3)`);
+  else if (!blockSlugs.has(closest)) fail(designPath, 0, `\`${route}\`: \`${closest}\` is not a block. Name the closest one you looked at (R3)`);
+}
+// R8: columns measured on the page are the kit's, or their tops and edges drift apart.
+for (const path of walk(join(SRC, "pages"))) {
+  const code = stripComments(readFileSync(path, "utf8"));
+  const loose = /@\w+\/page:(?:grid-cols-|flex-row|basis-|w-\d)/.exec(code);
+  if (loose) fail(path, lineOf(code, loose.index), `${loose[0]}…: columns of the page's own. Working columns are \`Workspace\`, cards are \`Row\` and \`Cell\` (R8)`);
+}
 for (const [shape, routes] of repeatedStructures(mounted, screens)) {
   warn(designPath, 0, `repeated body in ${routes.join(", ")}: ${shape.slice(0, 160)}. Swap test: hide labels. If the decisions differ, change the evidence, its order or the next action; keep shared structure for the same work (registry/design.md §1, R2)`);
 }

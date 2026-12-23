@@ -93,6 +93,20 @@ const app = <Routes>
     expect(pass).not.toContain("repeated body");
     expect(pass).not.toContain("list-page.tsx imports only generic base controls");
     expect(pass).toContain("edit-page.tsx imports only generic base controls");
+    // R3 and R8: a screen that is no register starts from a block, and never draws the page's columns itself.
+    const pieces = design.replace("| Route | Main object |\n|---|---|", "| Route | Main object | Pieces |\n|---|---|---|");
+    write("src/pages/items/rows.tsx", `import { GroupedList } from "@/house/list/grouped-list";\nexport const Rows = () => <GroupedList />;`);
+    const cite = (text: string) => write("DESIGN.md", pieces.replace("| `/items` | list |", `| \`/items\` | items to pack | \`GroupedList\` ${text} |`));
+    cite("");
+    expect(check(1)).toContain("`/items` starts from no block");
+    cite("no block: made-up, no totals");
+    expect(check(1)).toContain("`made-up` is not a block");
+    cite("no block: blocked-work, no totals");
+    expect(check()).not.toContain("starts from no block");
+    write("src/pages/items/rows.tsx", `import { GroupedList } from "@/house/list/grouped-list";\nexport const Rows = () => <div className="grid @4xl/page:grid-cols-4"><GroupedList /></div>;`);
+    expect(check(1)).toContain("columns of the page's own");
+    write("src/pages/items/rows.tsx", `import { TablePanel } from "@/house/list/table-panel";\nexport const Rows = () => <TablePanel />;`);
+
     write("DESIGN.md", design.replace("| `/items/:id` | record |\n", ""));
     expect(check(1)).toContain("`/items/:id` names no main object");
     write("DESIGN.md", design.replace("| `/items/:id/history` | record |\n", ""));
@@ -122,7 +136,7 @@ const app = <Routes>
 | Entry | Follow demand through the grid |
 | Route | Main object | Pieces |
 |---|---|---|
-| \`/\` | balance de energía | \`NodeFlow\` |
+| \`/\` | balance de energía | \`NodeFlow\`, no block: budget-pace, no flow between sources |
 | \`/limits\` | Límites de carga | \`Comparison\` |
 | \`/limits/:mode\` | node-flow | |
 | \`/items\` | list | |

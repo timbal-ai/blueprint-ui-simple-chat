@@ -34,9 +34,9 @@ For a new product or a key decision:
    greeting, question box, suggested questions or band of counts. Don't reuse the usual home
    of that kind of product; say in DESIGN.md what leads, the runner-up and what left.
    Choose width according to the evidence.
-3. Use blueprint-design or the CLI in registry/mcp.md. Compare blocks, house
-   pieces and base components as peers. Preview where permitted. Inspect contracts
-   before coding. Let good examples improve the plan. No page templates or quotas.
+3. Use blueprint-design or the CLI in registry/mcp.md. Start each screen from the closest
+   block, mounted whole as the page; look at its preview where one is available. Compose
+   pieces only when no block decides the same thing, and write which came closest.
 4. Build in the existing shell following registry/screens.md. Import @/stacks/ui/<slug>,
    @/house/<job>/<piece> and @/house/icons. Import the block that fits and
    give it typed product data, real callbacks and your routes (page, rowHref, onNew,

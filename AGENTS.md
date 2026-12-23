@@ -73,10 +73,10 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   Hide names and labels on the entry and core paths. Could a different job use them unchanged? If so,
   rebuild around what must be compared, its sequence and the effect of acting. Keep similar tasks
   consistent. Changing the skin, adding a widget or counting component types does not fix a mismatch.
-- **R3 Compose by fit.** Compare blocks, house pieces and base components as peers. Import the block that fits, feed
-  it typed product data and make every callback do real work. As a screen it takes `page` and your routes (`rowHref`,
-  `onNew`, `address`), so R5 and R7 never rule it out. Take it apart only when its decision differs; fill gaps locally in
-  tokens. A plain record list is `TablePanel`. Never import or copy a gallery sample.
+- **R3 Start from a block.** For each screen take the block whose decision is closest and mount it whole as the page (`page`, `rowHref`,
+  `onNew`, `address`), with typed product data and callbacks that do real work. A missing field is no reason to rebuild it: leave
+  its slot out or put the extra beside it. Only when none decides the same thing compose pieces, and say which came closest in
+  `DESIGN.md` (`no block: <slug>, <what it lacks>`). A plain register is `TablePanel`. Never import or copy a gallery sample.
 - **R4 Every screen is a route** in `src/App.tsx`, under the shell, with its row in
   `src/app/nav.ts`. Never switch screens with state. The copilot's full width is `/chat`.
 - **R5 The shell owns the header.** No `<h1>`, no second `PageHeader` or `Sidebar*`. A page
@@ -94,8 +94,8 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   `InfoTip`; a cut cell is `Truncated`, never a native `title`; an empty group disappears. A list's
   count is in its pager only; a filter is not also a row of tabs. No paragraphs of explanation.
 - **R8 Everything lines up.** A block or a figure is a card of its own: never a card in a card;
-  `className="max-w-none!"` lets it fill its column. Cards are laid out with `Row` and `Cell`
-  (`@/house/layout/grid`), so a row shares its top and bottom and its charts one height, but a record
+  `className="max-w-none!"` lets it fill its column. A page never draws its own columns: working ones (who is next, the case, the answer)
+  are `Workspace` (`@/house/layout/workspace`), cards are `Row` and `Cell` (`@/house/layout/grid`), so tops, bottoms and edges meet; but a record
   is never a `Row` of `Panel`s. A titled region is `Panel`; the controls over a view that is not a table are `Toolbar`.
 - **R9 Tokens only, the ground neutral.** Your markup takes `text-ink`, `text-ink-secondary`, `text-ink-tertiary`, `bg-card`,
   `bg-surface-sunken`, `bg-fill`, `border-hairline`, `border-dash`, merged with `cn` (`@/lib/utils`). Type is a role: `text-xs` a

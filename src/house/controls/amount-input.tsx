@@ -1,3 +1,4 @@
+import { config } from "@/app/config";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
@@ -134,7 +135,8 @@ export function AmountInput({
   const id = useId();
   const field = layout === "field";
   const available = supplied?.length ? supplied : currencies;
-  const [code, setCode] = useState(available[0].code);
+  // The product's own currency, where the list has it.
+  const [code, setCode] = useState((available.find((item) => item.code === config.currency) ?? available[0]).code);
   const unit = available.find((item) => item.code === (currency ?? code)) ?? available[0];
   const digits = unit.code === "JPY" ? 0 : 2;
   const [local, setLocal] = useState<number | null>(null);
