@@ -38,6 +38,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { hoverCornerProblems } from "./checks/hover-corners.mjs";
 import { alignmentProblems } from "./checks/alignment.mjs";
+import { cluttered } from "./checks/clean.mjs";
 import { headerLineProblems } from "./checks/header-line.mjs";
 import { floatLineProblems } from "./checks/sheet-foot.mjs";
 
@@ -241,6 +242,8 @@ for (const route of ROUTES) {
         problems.push(...issues.map((issue) => prefix + issue));
       };
       await inspect();
+      // Less is more: said, never a failure. Taking something out is a judgement.
+      if (width >= 1024 && !/^\/gallery/.test(route)) for (const note of await page.evaluate(cluttered)) console.log(`  note  ${route}: ${note}`);
       // The copilot docked takes the page's room: the same checks again on what is left.
       if (docked && width >= 1024 && !route.startsWith("/chat")) {
         await page.keyboard.press("Control+j");

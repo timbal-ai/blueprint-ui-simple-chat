@@ -12,6 +12,7 @@ Keep the record current when a decision changes; small edits need no new design 
 | Device | _Where is the first decision made?_ | What must remain together on the other screen size and when the copilot opens? |
 | First job | _What just happened, what must someone decide or do, and what follows?_ | What evidence changes their move? What is at stake? |
 | Entry | _Which one object leads `/`, and its one primary act?_ | The runner-up, why it lost, and what left the first viewport so this could lead |
+| Left out | _What a product like this usually shows and this one does not_ | Less is more: say what you removed so the lead could lead |
 | Density | Compact by default | Match the volume and conditions of use |
 | Language | English (`locale: "en"` in `src/app/config.ts`) | |
 | Places | Home · Settings (showcase: House shelf, Components, Blocks) | |

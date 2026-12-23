@@ -1,61 +1,41 @@
 ---
 name: blueprint-ui-design
-description: Designs and reviews product screens in this blueprint. Uses UX evidence to compose the work before selecting blocks and pieces. Use for UI briefs, screen changes, component selection and interaction reviews.
+description: Designs and reviews product screens in this blueprint, clean and with one thing leading. Use for UI briefs, new screens, screen changes, block selection and visual reviews.
 ---
 
 # Blueprint UI design
 
-Read `AGENTS.md` and `DESIGN.md` from the UI root (`ui/` in a hosted project). For a small fix preserve the flow, inspect the affected contract and verify the change. For a new product, entry or core flow follow [registry/INDEX.md](../../../registry/INDEX.md):
+**Less is more. Everything clean.** A screen is finished when there is nothing left to take out. Every step below serves that.
 
-Use the [blueprint-design MCP or equivalent CLI](../../../registry/mcp.md). The index is the same in English and Spanish, independent of product locale.
-Hosted builds: [Composer contract](../../../registry/composer.md). Respect the host's permissions and assigned files. Only the integrator edits shared direction, routes and locale. Other owners return their proposed rows and changed paths.
+Read `AGENTS.md` and `DESIGN.md` first; for a new product or a core flow, [INDEX](../../../registry/INDEX.md) too. Hosted builds follow the [Composer contract](../../../registry/composer.md).
 
-1. **Trace the experience.** Start with user material, observed practices and `find_flows` for analogies. Establish evidence, gesture, effect and recovery. Distinguish assumptions from observations.
-2. **Imagine.** For entry and decisive steps only, sketch three brief alternatives without naming pieces. Vary focus, reading order or interaction. Each lets a different object lead (`registry/INDEX.md` §2); keep the one a newcomer reads in three seconds. No greeting, question box or band of counts. Test the same case, blocker and phone constraint.
-3. **Challenge the sketch before choosing.** `compose` by region or `search` by intent. Compare blocks via `explore_blocks` with single pieces and their contracts. **Look** at viable candidates with `preview` when available; otherwise inspect source, props and transitions with `inspect` and flag missing visual evidence. Change the sketch if a better interaction emerges. No quotas, prescribed layout, templates or second copilot.
-4. **Decide and build.** In `DESIGN.md` keep the outcome, grouping, width, best alternative and which blocks it uses. A block is more than the controls it uses. If none fits, say why briefly. Follow [screen contracts](../../../registry/screens.md).
-5. **Check.** `review` flags structural risks; it cannot judge appeal. Replay the case and use [visual review and independent handoff](../../../registry/design.md) §1. Fix, recapture and compare. Report any missing verification.
+1. **One question.** Write what the person decides on this screen, and with what evidence. What does not change the answer is not on it.
+2. **One thing leads.** Sketch three ways in, each led by a different object. Keep the one a newcomer reads in three seconds.
+3. **One block.** Look at the pictures of the closest ones (`preview`, [MCP or CLI](../../../registry/mcp.md)) and mount one whole. Leave empty the slots you do not need.
+4. **One primary act.** The others are quiet or in «…».
+5. **Take out.** Look at the screen as someone who has never seen it. Remove the least useful thing, look again, and stop only when the next removal would hurt the decision.
 
-## What to import, and from where
+## What to take out first
 
-| What | From |
-|---|---|
-| A block: a whole piece of work (allocate a payment, plan shifts) | `@/house/<job>/<piece>`, with typed product data, real callbacks and your routes (`page`, `rowHref`, `onNew`, `address`) |
-| A piece to build with (list, record, chart, control) | `@/house/<job>/<piece>` |
-| A small base component (button, field, badge) | `@/stacks/ui/<slug>` |
-| A glyph | `@/house/icons`, never an icon package |
+- A greeting, a question box, suggested questions, a band of counts, a summary of other screens.
+- A subtitle or label that repeats what is above it; a second place that says the same state or number.
+- An explanation. If it needs one, the screen is wrong; if it is a term, an `InfoTip`.
+- A third line in a row, a third column of figures, a filter nobody asked for, an icon beside a word.
+- A card around something that space already separates; a tint, a badge on what is normal.
+- Example data nobody needs to see the point: six good rows, not thirty.
 
-Nothing is installed and there is no key. Outside kits, their MCPs and `npx shadcn add` do not apply here.
-The gallery's samples show the shape of the data a piece takes; they are never imported or copied as data (R3).
+## Where things come from
 
-## When the catalogue does not cover the need
+A block or a piece: `@/house/<job>/<piece>`. A small control: `@/stacks/ui/<slug>`. A glyph: `@/house/icons`. Columns: `Workspace`; cards: `Row` and `Cell`.
+Never install, never edit `src/stacks` by hand, never copy a gallery sample. If nothing fits, a small piece beside the page, in tokens, and one line in `DESIGN.md` saying why.
 
-- **A piece behaves almost right**: wrap it beside the page (as `src/chat/prompt-box.tsx` wraps `PromptInput`). Never edit `src/stacks` (R14).
-- **A colour or a shape is wrong in every piece**: a token in `src/styles/stacks.css`. Never a `className` per screen.
-- **Changing language or currency**: set `locale` and `currency` in `src/app/config.ts`, then `bun run stacks:sync`. Write the product's own words in its language.
-- **Nothing close exists** (e.g. a PDF viewer): a small component beside the page, in tokens, with its loading, empty and error states, noted in `DESIGN.md`. Do not force the nearest match.
+## Before you deliver
 
-## Checklist
+`bun run lint && bun run build && bun run test`, then each screen at 1280 and 375, light and dark, or hand the routes to the reviewer and say what was not seen.
 
-```
-bun run lint && bun run build && bun run test
-```
-
-Then review touched routes at 1280 and 375 px, light and dark. If the host withholds browser access, do not launch a browser or screenshot script. Hand the reviewer concrete URLs, steps, blockers and outcomes; report what was not checked. The checklist applies to the integrated result:
-
-- [ ] Every prop used exists (checked with `inspect` or `stacks:show`); every callback does something real
-- [ ] Nothing was installed, nothing in `src/stacks` edited, no key in any file or message
-- [ ] `@job`, `@see` and `@act` agree with the working path; `/` earns its first screenful
-- [ ] The first viewport and the outcome hold together on a phone and with the copilot docked
-- [ ] Previewed and compared actual candidates, or reported what was unavailable. No table or KPI strip merely to fill the start
-- [ ] Every piece is a house piece, a base component, the shell, or a few lines in tokens
-- [ ] No card inside a card; a row's cards share their top and bottom
-- [ ] A record's own page is `RecordPage`: the name large once, sections titled outside their cards, the history last, the state unfilled, a filled badge only for an exception
-- [ ] Records and editors have real links, never a drawer, dock or dialog (`design:check` R7): a block gets them through `rowHref`, `onNew` and `page`; keep inline choices, confirmations, the copilot and mobile navigation
-- [ ] Test Enter, a new tab, reload, previous/next, browser Back and the header link: `useListReturn` + `useRecordReturn` restore filters, sort, page, scroll and focus; an unknown id has a safe way back, and navigating never writes
-- [ ] No tinted region, no shadow of colour, no sparkle; no labelled button with a decorative glyph
-- [ ] Nothing said twice: a count in the pager only, a state not repeated by its view
-- [ ] Nothing clipped (shadows, focus rings, menus); the page never moves sideways and draws no horizontal bar but a `TablePanel sideways`'s (what is wide by nature is `SideScroll`); it reads in dark
-- [ ] Loading, empty and failed were each looked at
-- [ ] Every control is reached with Tab and shows its focus; a glyph-only button has an `aria-label`
-- [ ] A changed fact leads to the right next action on the actual screen, including at 375 px
+- [ ] In three seconds: what is this, what do I do?
+- [ ] Something was taken out of every screen since it first worked
+- [ ] Edges meet: one inset, headers on one line, nothing floats
+- [ ] Every act does something real; records open by link and Back returns to the same place
+- [ ] Loading, empty and failed are as clean as the rest
+- [ ] It works with the keyboard, on a phone and with the copilot open

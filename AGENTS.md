@@ -7,27 +7,31 @@ pieces every product here shares, over a small open-source base (`src/stacks/ui`
 Share the shell, controls, accessibility, type, spacing and tokens, **not a page plan**:
 one menu face, a near-black rail, quiet states with a word and mark, one blue, the system typeface, no sparkle.
 
+## Less is more
+
+The rule above every other: a screen is finished when there is nothing left to take out. Clean, always.
+- **One question per screen, one primary act.** What does not change the answer goes to its own route, behind a fold, or nowhere.
+- **A row is a name, one line and one figure or state.** The rest is on its page.
+- **Say it once, in the fewest words.** No subtitle that repeats a title, no explanation, no act that few people use.
+- **Space separates.** A line only where space cannot; a card only for what is picked up as one; colour only for an exception.
+- **Before you deliver, take something out of every screen** and look again. Adding needs a reason in `DESIGN.md`; removing never does.
+
 ## Order of work
 
-These paths are relative to the UI root. In hosted projects read `registry/composer.md` and respect the assigned scope.
-For new flows follow `registry/INDEX.md` and `.claude/skills/blueprint-ui-design/SKILL.md`. Small edits keep the existing choice.
-1. **Understand.** User evidence, then `find_flows` (`bun run ux:find <action and constraint>`). Label assumptions.
-2. **Imagine.** Sketch three ways in, each led by a **different object** (`registry/INDEX.md` §2), not three skins. Keep the one
-   a newcomer reads in three seconds. The kind of product (a CRM, an ERP) never settles it: the work does.
-3. **Compare before committing.** `blueprint-design` MCP or CLI (`registry/mcp.md`): search, compose, explore blocks, preview when permitted and inspect real
-   examples with the sketches. A stronger interaction can change the plan. Record the choice in `DESIGN.md`.
-4. **Build and review.** `registry/screens.md`, then `review` and the visual handoff in `registry/design.md` §1.
+Paths are relative to the UI root; hosted projects start at `registry/composer.md`. A small edit keeps the existing choice.
+1. **Understand** who arrives, with what evidence, to decide what. Label assumptions.
+2. **Imagine** three ways in, each led by a different object (`registry/INDEX.md` §2). Keep the one a newcomer reads in three seconds.
+3. **Look** at the closest blocks (`registry/mcp.md`), mount one, and record the choice in `DESIGN.md`.
+4. **Build** with `registry/screens.md`, look at the result, take out, look again (`registry/design.md` §1).
 
 ## Project conventions
 
 **This file and `registry/` describe the UI kit.** Host security, authentication, browser policy and write scope still apply.
 
 - **It is not a "legacy kit" project**, though it has no `dna.json`. No UI from
-  `@timbal-ai/timbal-react` (`AppShell`, `Page`, `DataTable`, `Button`, `AppCopilot`): a screen
-  takes only hooks and types from it, and the API through `@/lib/api` (S1).
-- **There is no BoardUI**, `components/base`, `SidebarShell`, `tokens.css`, `src/ui` or
-  `@/ui/button`. A button is `@/stacks/ui/button`, a house piece `@/house/<job>/<piece>`, a
-  glyph `@/house/icons` (never `lucide-react` or `meya-icons`).
+  `@timbal-ai/timbal-react`: a screen takes only hooks and types from it, and the API through `@/lib/api` (S1).
+- **There is no BoardUI**, `components/base`, `tokens.css`, `src/ui` or `@/ui/button`. A button is `@/stacks/ui/button`,
+  a house piece `@/house/<job>/<piece>`, a glyph `@/house/icons` (never `lucide-react` or `meya-icons`).
 - Use `@/house/controls/<slug>` for select, segmented-control, dropdown-menu, dialog, side-sheet, toast, data-table, settings-row, json-viewer, multi-line, date-range-picker, date-picker, amount-input, file-upload, slider, toggle-group and tabs-overflow.
 - **Nothing to download and no key**: use this repo's MCP, never an outside kit, its MCP or `npx shadcn add`.
 
@@ -39,17 +43,15 @@ bun run dev:showcase            # the same, with every block and piece running u
 bun run dev                     # the real API (VITE_API_PROXY_TARGET, or `timbal start`) and the platform's sign-in
 ```
 
-A screen's code is the same in both modes: `useApiQuery("/api/…")` reads a typed stand-in under
-`dev:ui` (`src/domain/stand-in/index.ts`) and the API otherwise. Only use stand-ins for UI-only work;
-never replace an API error with simulated success. Hosted builders use platform services, not local servers.
+A screen's code is the same in both: `useApiQuery("/api/…")` reads a typed stand-in under `dev:ui` and the API otherwise.
+Never replace an API error with simulated success. Hosted builders use platform services, not local servers.
 
 ## Where things are
 
 | Folder | What it is | Who imports it |
 |---|---|---|
 | `src/stacks/ui` | The base: 73 small open-source components (MIT) in the house skin | Everyone: `@/stacks/ui/<slug>`. Never edited |
-| `src/house/<job>` | Blocks: whole pieces of work, typed props in, callbacks out | Pages import them with product data. Never copy a gallery sample's fixtures |
-| `src/house` | Reusable controls, compositions and helpers with specific contracts (`src/house/catalog.ts`), `format`, `locale` and `icons` | Pages, shell, chat. It takes only `config`, `states` and `brand` from `src/app` |
+| `src/house` | Blocks (whole pieces of work), pieces and controls (`src/house/catalog.ts`), `format`, `locale` and `icons` | Pages, shell, chat. It takes only `config`, `states` and `brand` from `src/app` |
 | `src/shell` | The rail, the header, the page frames, the scrollbars | Pages take `page-body` and `screen-header` |
 | `src/chat` | The house's conversation on the runtime: thread, composer, approvals, voice, dictation | The copilot, never a page |
 | `src/styles` | The tokens and the faces a utility cannot draw; hex lives here and nowhere else | The stylesheet |
@@ -71,8 +73,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   Give each page `@job` (verb and object in the brief's language), `@see` (evidence) and `@act` (move).
 - **R2 Fit the work.** Name each route's main object in `DESIGN.md`, in domain terms when appropriate.
   Hide names and labels on the entry and core paths. Could a different job use them unchanged? If so,
-  rebuild around what must be compared, its sequence and the effect of acting. Keep similar tasks
-  consistent. Changing the skin, adding a widget or counting component types does not fix a mismatch.
+  rebuild around what must be compared, its sequence and the effect of acting. Keep similar tasks consistent.
 - **R3 Start from a block.** For each screen take the block whose decision is closest and mount it whole as the page (`page`, `rowHref`,
   `onNew`, `address`), with typed product data and callbacks that do real work. A missing field is no reason to rebuild it: leave
   its slot out or put the extra beside it. Only when none decides the same thing compose pieces, and say which came closest in
@@ -185,6 +186,5 @@ bun run lint && bun run build && bun run test   # eslint, design:check, docs:che
 bun run smoke                                    # every route and house sample loads (Playwright, where installed)
 ```
 
-In hosted builds, the integrator runs shared checks. Browserless owners skip `smoke` and screenshot scripts;
-hand off routes, actions, blockers and expected outcomes to the reviewer. Check 1280 and 375, light and dark
-where permitted. State any gaps: passing code checks cannot establish that a screen works for the person.
+Look at 1280 and 375, light and dark. Without a browser, hand the routes, acts and expected outcomes to the reviewer and
+say what was not seen: passing code checks cannot establish that a screen works for the person.

@@ -1,5 +1,7 @@
 # Start from the moment of use
 
+**Less is more.** Every choice below ends with the same question: what can go?
+
 For a small edit keep the existing decision, check the affected contract and test the change.
 For a new product, entry or consequential flow use the local MCP or CLI (`registry/mcp.md`).
 

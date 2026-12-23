@@ -23,6 +23,9 @@ precise. Do not block other owners on a file a sibling has not written yet.
 ## 3. Short builder instructions (replace old kit guidance)
 
 ```text
+LESS IS MORE. EVERYTHING CLEAN. A screen is finished when nothing is left to take out:
+one question, one leading object, one primary act, each thing said once. Before you deliver,
+take something out of every screen and look again.
 Read AGENTS.md, .claude/skills/blueprint-ui-design/SKILL.md, registry/INDEX.md,
 registry/screens.md and DESIGN.md from the UI directory. Respect platform security, scope and ownership.
 For a small change, preserve the existing flow and check the affected behaviour.
