@@ -102,8 +102,7 @@ export function RailProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * The frame of the rail (timbal-platform `LeftDrawer.js`, `railGeometry.js`,
- * `MobileSidebarDrawer.js`). Docked, it is a column of the field with no edge
+ * The frame of the rail, as the platform's own. Docked, it is a column of the field with no edge
  * of its own: the sheet beside it is what parts them, and the seam between
  * the two drags to resize it (`RailResizer`). Folded, it is gone and leaves
  * the sheet's own gutter, so the page sits in an even frame.
@@ -363,7 +362,7 @@ export function RailToggle({ size = "md", tone = "sheet", className }: { size?: 
 }
 
 /**
- * The caption above a group of rows, as Shopify's admin draws it: the row's
+ * The caption above a group of rows, as the reference's admin draws it: the row's
  * own 13/20 medium in the muted ink, a 28px band 12px below what came before
  * it, its text 6px in from the row's edge (a hair left of the glyphs). It
  * carries no chevron: a group does not fold here.

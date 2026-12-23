@@ -27,7 +27,7 @@ type Item =
   | { kind: "option"; key: string; option: TableOption; on: boolean }
   | { kind: "operator"; key: string; not: boolean; label: string; on: boolean };
 
-/** The key hint on the row Enter would act on, as Shopify shows it: a small keycap with the return arrow and its name. */
+/** The key hint on the row Enter would act on, as the reference shows it: a small keycap with the return arrow and its name. */
 function Hint() {
   return (
     <span aria-hidden className="table-key hidden shrink-0 sm:inline-flex">

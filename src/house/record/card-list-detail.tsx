@@ -16,7 +16,7 @@ export interface CardListItem {
 }
 
 /**
- * A short list and the chosen item's detail inside one card, as Shopify's
+ * A short list and the chosen item's detail inside one card, as the reference's
  * product editor holds its variants: the items in a column at the left, the
  * one picked read or edited at the right, nothing sent to another page. `head`
  * is a grey band over both for what the items are made of (option chips, an

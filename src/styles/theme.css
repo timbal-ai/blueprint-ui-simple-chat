@@ -79,7 +79,7 @@
   --brand-tint: color-mix(in srgb, var(--brand) 9%, transparent);
 
   /* Surfaces: the page is --background, a sheet inset in the shell's field
-     (--sidebar, below). In light it is white, as Shopify's admin is: the
+     (--sidebar, below). In light it is white, as the reference's admin is: the
      paper that lies on it (--card) is white too and is told apart by its fine
      edge and its soft halo (--shadow-surface), never by a step of grey. Dark
      keeps its ladder, a layer one step up. */
@@ -114,7 +114,7 @@
 
   /* The shell. The chrome is one field, --sidebar: near-black in both themes
      unless `config.rail` picks another ground for the light one
-     (measured from Shopify's admin: #0a0a0a): the rail sits on it and the page
+     (measured from the reference's admin: #0a0a0a): the rail sits on it and the page
      is a sheet inset in it, so the gap around the sheet is the rail's own
      ground. Hover on the field is white at 7%; --sidebar-selected is the
      current row, white at 12%. */
@@ -130,7 +130,7 @@
 
   /* The sheet: a card on the frame, 4px from the top, the right edge and the
      bottom, flush against the rail, rounded on all four corners (10px). The
-     measure is Shopify's admin (1024px screenshot of a 1280px window: a 3px
+     measure is the reference's admin (1024px screenshot of a 1280px window: a 3px
      gap, an 8px corner, so 4px and 10px). The docked copilot is the same card
      beside it, the same gap between. Its edge is a ring drawn inside the box,
      so the sheet never takes a border. */
@@ -140,15 +140,15 @@
   --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.02), 0 4px 24px rgb(0 0 0 / 0.04);
   /* Vertical breathing room is independent of the page's horizontal inset.
      The rail toggle takes up space only when it is present. */
-  /* The header row: Shopify's admin centres its title 25 px under the sheet's top, its glyph a 15 px drawing
+  /* The header row: the reference's admin centres its title 25 px under the sheet's top, its glyph a 15 px drawing
      10 px before 14 px semibold words, its buttons 28 tall (the discounts and orders screenshots at 0.785). */
   --sheet-bar: 3.125rem;
   --sheet-title: 0.875rem;
-  /* The title form's title, at the top of a centred column: Shopify's users page. */
+  /* The title form's title, at the top of a centred column: the reference's users page. */
   --page-title: 1.75rem;
   --page-title-leading: 2.125rem;
   /* The gutter between the sheet's edge and a page's first and last ink, the
-     header's included. Shopify's admin, measured on a wide monitor against its
+     header's included. The reference's admin, measured on a wide monitor against its
      16px checkbox and its 33px row (a 0.59 ratio): 16.6px on the left. One
      measure at every width. */
   --sheet-pad: 1rem;
@@ -163,7 +163,7 @@
   /* Behind the drawer the rail becomes below `lg`. */
   --scrim: rgb(0 0 0 / 0.32);
 
-  /* The rail, measured from Shopify's admin (screenshot at 125%, so every
+  /* The rail, measured from the reference's admin (screenshot at 125%, so every
      value is the measured px / 1.25): 216px wide (209 measured; a count of two
      digits beside a long label needs the 7px), a 13px gutter, rows 28px
      tall with a 0.5px gap (a 28.5px pitch) and a 10px cut, the search field
@@ -282,7 +282,7 @@
      lift is there to be felt, not seen. If a shadow can be pointed at, it is
      too strong. A lift never carries colour. */
   --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--brand) 34%, transparent);
-  /* Paper on the white sheet, measured off Shopify's admin cards: a 1 px edge
+  /* Paper on the white sheet, measured off the reference's admin cards: a 1 px edge
      a little deeper at the foot (7 % at the top, 11 % at the bottom, where the
      halo joins it) and a halo that falls about 14 px from 5 %. */
   --shadow-surface: 0 0 0 1px rgb(0 0 0 / 0.065), 0 4px 14px -3px rgb(0 0 0 / 0.1);
@@ -708,7 +708,7 @@
 /* The header's two forms (`ShellHeader` in `shell/app-shell.tsx`). A page in a
    centred column has the title form: the bar keeps the way back, the parent's
    name and the acts, and the title moves to the top of the column, large
-   (`PageTitle`). Shopify's users page, measured at 0.84: 28 px medium, its
+   (`PageTitle`). The reference's users page, measured at 0.84: 28 px medium, its
    cap 65 px under the sheet's top, 36 px from its baseline to what follows. */
 [data-slot="page-sheet"]:has(> div > [data-slot="page"]:is([data-width="column"], [data-width="reading"], [data-width="form"])) :is([data-slot="shell-heading"], [data-slot="shell-crumb-slash"]) {
   display: none;
@@ -717,7 +717,7 @@
    too: it draws the house's title (`PageTitle`) at the top of its own column,
    so the bar keeps the way back, the parent's name and the acts. The record
    being edited (`data-form="edit"`) keeps its name small in the bar instead,
-   as Shopify's product editor keeps its breadcrumb over the name it edits. */
+   as the reference's product editor keeps its breadcrumb over the name it edits. */
 [data-slot="page-sheet"]:has([data-page-scroll] > div > [data-slot="record-page"]:not([data-form="edit"])) :is([data-slot="shell-heading"], [data-slot="shell-crumb-slash"]) {
   display: none;
 }
@@ -853,7 +853,7 @@
   --rail-child-pl: calc(var(--rail-row-pl) + var(--rail-row-icon) + 0.5rem);
 }
 /* A menu opened from a row (the delegations) is wider than the rail and
-   reaches over the sheet's edge, as Shopify's store menu does: while one is
+   reaches over the sheet's edge, as the reference's store menu does: while one is
    open the rail stops clipping. It is never open while the rail folds. */
 [data-slot="rail"]:has([aria-haspopup="menu"][aria-expanded="true"]) {
   overflow: visible;

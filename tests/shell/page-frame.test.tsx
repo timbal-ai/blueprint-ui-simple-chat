@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 
-import { PageBody, PageFill } from "../src/shell/page-body";
+import { PageBody, PageFill } from "@/shell/page-body";
 
 test("both scrolling modes move the title and measure children inside a centred column", () => {
   for (const Frame of [PageBody, PageFill]) {

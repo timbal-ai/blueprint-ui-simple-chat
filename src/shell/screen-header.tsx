@@ -68,7 +68,7 @@ export function ScreenHeader({ title, description, back, hint, actions, status }
 
 /**
  * The header's lead: on a record's page the way back (a pill with a chevron
- * and the place's glyph, measured off Shopify's admin: 28 px tall, a capsule),
+ * and the place's glyph, measured off the reference's admin: 28 px tall, a capsule),
  * the place's name and a slash; then the title, its «i» and the line of live
  * values. The shell draws it; a page sets it through `ScreenHeader`.
  */
@@ -77,7 +77,7 @@ export function ScreenHeaderLead({ title }: { title: string }) {
   const { values } = useScreenHeaderState();
   const back = values?.back;
   const Glyph = back ? activeNavItem(back.to.split(/[?#]/, 1)[0])?.icon : undefined;
-  // A place's own page leads with its rail row's glyph, as Shopify's admin does; a record's page leads with the way back instead.
+  // A place's own page leads with its rail row's glyph, as the reference's admin does; a record's page leads with the way back instead.
   const Place = !back && values?.title === undefined ? activeNavItem(pathname)?.icon : undefined;
   const heading = (
     <h1

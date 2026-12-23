@@ -23,7 +23,7 @@ const say = words.shell;
 const FADE = "after:pointer-events-none after:absolute after:inset-x-0 after:content-['']";
 
 /**
- * What the rail holds, top to bottom, in Shopify's admin's order: the
+ * What the rail holds, top to bottom, in the reference's admin's order: the
  * product's mark (`app/brand.tsx`) and the fold control, the search field
  * (⌘K), the places from `app/nav.ts` in their groups (the copilot, ⌘J, closes
  * the first), each with what waits there, whatever the app adds under them
@@ -123,7 +123,7 @@ function KeyHint({ children }: { children: ReactNode }) {
 }
 
 /**
- * The search, drawn as the filled field at the top of Shopify's rail: 28px,
+ * The search, drawn as the filled field at the top of the reference's rail: 28px,
  * a 10px cut, the glyph and the placeholder where a row's glyph and label
  * go, the key at the right. It is a button: it opens the app's search.
  */
@@ -210,7 +210,7 @@ function ThemeIcon({ mode, className }: { mode: "light" | "dark"; className?: st
   return mode === "dark" ? <Moon className={className} /> : <Sun className={className} />;
 }
 
-/** Where Shopify has "Settings": the theme, a row like any other. It switches to the one it is not in. */
+/** Where the reference has "Settings": the theme, a row like any other. It switches to the one it is not in. */
 function ThemeRow() {
   const { mode, setMode } = useTheme();
   const next = mode === "dark" ? "light" : "dark";

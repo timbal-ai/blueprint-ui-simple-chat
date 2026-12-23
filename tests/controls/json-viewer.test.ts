@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { jsonEntries, jsonMove, jsonView } from "../src/house/controls/json-tree";
+import { jsonEntries, jsonMove, jsonView } from "@/house/controls/json-tree";
 
 describe("JSON artifact tree", () => {
   const entries = jsonEntries({ invoice: { lines: [{ sku: "AX" }] }, "invoice.lines": false, note: null });

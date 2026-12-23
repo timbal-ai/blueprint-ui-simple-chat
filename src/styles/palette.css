@@ -159,7 +159,7 @@
  *   success  #a9fa6a / #1a3600                       done, available, covered
  *   warning  #ffe431 / #392c00                       attention: a person is due, or it went wrong
  *   danger   #fe564d  chip #ff796d / #3a0002         an act that destroys only; a state takes warning's
- *   info     #0295fe  chip #80e4ff / #00495f         in progress (Shopify's sky badge)
+ *   info     #0295fe  chip #80e4ff / #00495f         in progress (the reference's sky badge)
  */
 :root {
   --state-success-fill: #a9fa6a;
@@ -195,7 +195,7 @@
   --state-orange-on: #3a1a00;
   /* Grey, for a state with no hue (set aside): the neutral's fill and its word. */
   --state-neutral-on: #1d1d1f;
-  /* The neutral badge: Shopify's grey and its word. */
+  /* The neutral badge: the reference's grey and its word. */
   --state-neutral-chip: #f2f2f2;
   --state-neutral-chip-on: #434343;
 }

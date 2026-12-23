@@ -66,12 +66,12 @@ describe("the session goes only to this origin's /api/ (S1)", () => {
 describe("links and images from data (S5)", () => {
   test("a link is http, https, mailto or a path", () => {
     for (const href of ["https://example.com/a", "http://x.y", "mailto:a@b.c", "/records/7", "#part", "page?x=1"]) expect(safeHref(href)).toBe(href);
-    for (const href of ["javascript:alert(1)", " JaVaScRiPt:alert(1)", "java\tscript:alert(1)", "data:text/html,<b>", "blob:https://x/y", "vbscript:x", "//evil.example", "\\\\evil", "/\\evil", "", null]) expect(safeHref(href)).toBeNull();
+    for (const href of ["javascript:alert(1)", " JaVaScRiPt:alert(1)", "java\tscript:alert(1)", "data:text/html,<b>", "blob:https://x/y", "vbscript:x", "//evil.example", "\\\\evil", "/\\evil", "\\/evil", "\\\t/evil", "", null]) expect(safeHref(href)).toBeNull();
   });
 
   test("an image loads by itself only from this origin, data or blob", () => {
     for (const src of ["/logo.png", `${ORIGIN}/a.png`, "data:image/png;base64,AAAA", "blob:https://app.example/1"]) expect(isLocalImage(src)).toBe(true);
-    for (const src of ["https://tracker.example/p.png?u=secret", "//tracker.example/p.png", "data:text/html,x", "javascript:x", ""]) expect(isLocalImage(src)).toBe(false);
+    for (const src of ["https://tracker.example/p.png?u=secret", "//tracker.example/p.png", "\\/tracker.example/p.png", "data:text/html,x", "javascript:x", ""]) expect(isLocalImage(src)).toBe(false);
   });
 });
 

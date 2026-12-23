@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { designRows, pageUsage, repeatedStructures, showsPiece } from "../scripts/checks/product-pages.mjs";
+import { designRows, pageUsage, repeatedStructures, showsPiece } from "../../scripts/checks/product-pages.mjs";
 
 test("the swap hint follows rendered regions, not labels, justifications, imports or shared frames", () => {
   const src = mkdtempSync(join(tmpdir(), "design-shape-"));
@@ -63,7 +63,7 @@ import { Badge } from "@/stacks/ui/badge";`;
   const page = (body: string) => `/** @job Use the fixture. */\nexport default function Page() { return <>${body}</>; }`;
   try {
     for (const path of ["scripts", "node_modules/typescript", "src/stacks", "registry/stacks.md", "src/app/config.ts", "src/house/catalog.ts", "src/chat/thread/slots.ts", "src/chat/thread/chat-thread-view.tsx"]) {
-      cpSync(join(import.meta.dir, "..", path), join(root, path), { recursive: true });
+      cpSync(join(import.meta.dir, "../..", path), join(root, path), { recursive: true });
     }
     mkdirSync(join(root, "src/pages/items"), { recursive: true });
     write("src/app/nav.ts", "");

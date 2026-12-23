@@ -8,7 +8,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 
 import { preview, savedPreview } from "./catalogue/preview.mjs";
-import { compose, inspect, search } from "./catalogue/registry.mjs";
+import { compose, inspect, root, search } from "./catalogue/registry.mjs";
 import { review } from "./catalogue/review.mjs";
 import { flowNotes } from "./catalogue/search.mjs";
 
@@ -26,6 +26,8 @@ const visualPolicy = {
 const server = new McpServer({ name: "blueprint-design", version: "1.1.0" }, {
   instructions: `Start with the user's decision, evidence and recovery. Use find_flows before choosing a composition. Search in English or Spanish. ${visualPolicy[visualMode]} Blocks, pieces and components are all this project's: import them with typed product data. Keep one shell and copilot.`,
 });
+/** An error reaches a model and its log: it names the file, never where this machine keeps it. */
+const quiet = (error) => new Error(String(error?.message ?? error).replaceAll(root, ".").replaceAll(directory ?? root, "."));
 const intent = z.string().trim().min(1).max(360);
 const id = z.string().trim().min(1).max(100).regex(/^[a-z0-9][a-z0-9 :_-]*$/i)
   .describe("Catalogue ID such as block:payment-allocation, house:route-map or component:button. Not a path.");
@@ -39,7 +41,7 @@ const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint
 
 function register(name, description, shape, handler) {
   server.registerTool(name, { description, annotations, inputSchema: z.strictObject(shape) }, async (args, extra) => {
-    const { image, ...result } = await handler(args, extra);
+    const { image, ...result } = await Promise.resolve().then(() => handler(args, extra)).catch((error) => { throw quiet(error); });
     const content = [{ type: "text", text: JSON.stringify(result) }];
     if (image) content.push({ type: "image", mimeType: "image/png", data: image.toString("base64") });
     return { content, structuredContent: result };

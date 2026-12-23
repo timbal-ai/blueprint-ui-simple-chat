@@ -52,7 +52,7 @@ const TIP_GAP = 23;
 const TIP_WIDTH = 196;
 
 /**
- * A series over time, read as Shopify reads one: quiet rules with the scale
+ * A series over time, read as the reference reads one: quiet rules with the scale
  * at the left, the dates under the plot, the current period as a solid line
  * in the accent and the earlier one dotted in its lighter tint, and a
  * centred legend. Under the pointer (or the arrow keys) a hairline marks the

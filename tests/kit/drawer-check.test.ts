@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { drawerProblems, isCheckedPage } from "../scripts/checks/drawer.mjs";
+import { drawerProblems, isCheckedPage } from "../../scripts/checks/drawer.mjs";
 
 const page = (body: string) => `import { RecordPage } from "@/house/record/record-page";\n${body}\nexport default function Page() { return null; }\n`;
 

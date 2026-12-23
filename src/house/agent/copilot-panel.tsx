@@ -16,12 +16,12 @@ import { EmptyState } from "@/stacks/ui/empty-state";
 import { IconButton } from "@/stacks/ui/icon-button";
 import { Tooltip } from "@/stacks/ui/tooltip";
 
-/** The reading column of the thread and its composer in full width (Shopify's, 610px). */
+/** The reading column of the thread and its composer in full width (the reference's, 610px). */
 const FULL_COLUMN = "38rem";
 const say = words.agent;
 
 /**
- * What is inside the copilot's sheet, after Shopify's Sidekick: a header, and
+ * What is inside the copilot's sheet, after the reference's copilot: a header, and
  * under it one of two views that swap in place.
  *
  * The thread view is the runtime's thread (`ChatThreadView`) with its composer
@@ -108,7 +108,7 @@ export function CopilotPanel({ copilot }: { copilot: CopilotConfig }) {
       {agent.id ? (
         <ConversationSync key={attempt} conversationId={conversationId ?? undefined} workforceId={agent.id} onHistory={setLoaded} onStart={adoptConversation} />
       ) : null}
-      {/* 10px from the card's edge on three sides and 28px controls: Shopify's header. The left control and the right ones keep their places in both views. */}
+      {/* 10px from the card's edge on three sides and 28px controls: the reference's header. The left control and the right ones keep their places in both views. */}
       <header onKeyDown={closeOnEscape} className="flex shrink-0 items-center justify-between gap-2 p-(--copilot-inset)">
         <div key={`left-${view}`} data-slot="copilot-header-part" className="flex min-w-0 items-center gap-2.5">
           {view === "chats" ? (

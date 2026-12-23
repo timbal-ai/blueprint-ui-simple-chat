@@ -69,7 +69,7 @@ describe("DataTable", () => {
   });
 });
 
-// Run against dev:showcase with TABLE_TEST_URL=http://127.0.0.1:5251 bun test tests/data-table.test.tsx
+// Run against dev:showcase with TABLE_TEST_URL=http://127.0.0.1:5251 bun test tests/controls/data-table.test.tsx
 const baseURL = process.env.TABLE_TEST_URL;
 for (const width of [1280, 375]) {
   test.skipIf(!baseURL)(`TablePanel keyboard order and page selection at ${width}px`, () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { gutter, lineChange, lineCurve, lineKey, lineScale, makePlot, toggleLine } from "../src/house/controls/line-plot";
+import { gutter, lineChange, lineCurve, lineKey, lineScale, makePlot, toggleLine } from "@/house/controls/line-plot";
 
 describe("Line chart", () => {
   test("legend toggles do not hide the last visible line", () => {

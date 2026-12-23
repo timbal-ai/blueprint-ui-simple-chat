@@ -1,5 +1,5 @@
 /* The trend card (`trend-card.tsx`): a figure's whole series, opened from the
- * figure. Measured off Shopify's home, 1 image px per CSS px, anchored on its
+ * figure. Measured off the reference's home, 1 image px per CSS px, anchored on its
  * 13 px description: the card, the chart and the dark card under the
  * pointer. Colours are the house's roles; the face is the menus'
  * (`--menu-bg`, `--menu-shadow`) and it opens with their motion (`menu-pop`).

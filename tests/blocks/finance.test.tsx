@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { bestQuote, flowTotals, funding, noticeWindow, payoutDays } from "../src/house/money/finance-model";
-import { classify, matchLine, parseUnits, runway, total, trade, windowFor } from "../src/house/money/ledger";
-import { checkSplit, oldestFirst } from "../src/house/record/payment-split";
+import { bestQuote, flowTotals, funding, noticeWindow, payoutDays } from "@/house/money/finance-model";
+import { classify, matchLine, parseUnits, runway, total, trade, windowFor } from "@/house/money/ledger";
+import { checkSplit, oldestFirst } from "@/house/record/payment-split";
 
 test("quote comparison accounts for flat fees, ties and invalid routes", () => {
   const a = { id: "a", from: 10, to: 12, fee: 1 };

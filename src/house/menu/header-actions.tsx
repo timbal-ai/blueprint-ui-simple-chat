@@ -64,7 +64,7 @@ const RAISED = "rounded-full bg-[var(--btn-raised-bg)] shadow-(--shadow-btn-seco
 const GLYPH = "grid size-7 shrink-0 place-items-center rounded-full text-ink outline-none transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-fill-hover focus-visible:shadow-(--shadow-focus) aria-expanded:bg-fill-hover pointer-coarse:size-11 [&_svg]:size-4";
 
 /**
- * A page's acts in the header, as Shopify's admin sets them: a few named
+ * A page's acts in the header, as the reference's admin sets them: a few named
  * buttons, the rest behind one «…» (grouped, searched when the list is long,
  * every row with its muted glyph), the primary at the right, and previous and
  * next as one pair at the end when the record was opened from a list. The

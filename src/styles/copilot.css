@@ -11,11 +11,11 @@
   /* The docked panel's width until a person drags its seam: a third of the
      window, held between a phone-sized column and a reading width. */
   --copilot-width: clamp(23rem, 31vw, 30rem);
-  /* Shopify's inset: the header's controls, the composer's sides and bottom,
+  /* The reference's inset: the header's controls, the composer's sides and bottom,
      and the chats column's sides all keep this far from the panel's edge. */
   --copilot-inset: 0.625rem;
 
-  /* The pill's height: 1.36 of the 36px bar, Sidekick's in the same
+  /* The pill's height: 1.36 of the 36px bar, the reference's in the same
      screenshot. It stands on `--sheet-float-end`. */
   --copilot-pill-h: 3.125rem;
 
@@ -24,14 +24,14 @@
   --page-end: 2.5rem;
   --page-end-fill: 1rem;
 
-  /* The pill floats over the page it belongs to, as Sidekick's does: a fine
+  /* The pill floats over the page it belongs to, as the reference's does: a fine
      ring (8 % at the top) and a soft halo that falls about 16 px from 5 %, so
      it reads as a piece of its own over a table without a drop that can be
      pointed at. */
   --shadow-pill: 0 0 0 1px rgb(0 0 0 / 0.06), 0 3px 16px -2px rgb(0 0 0 / 0.09);
   /* Its words: the admin's 13 px, a step under the body. */
   --copilot-pill-text: 0.8125rem;
-  /* At rest, as wide as Sidekick's (370 at 1280); narrower where a pager shares its line. */
+  /* At rest, as wide as the reference's (370 at 1280); narrower where a pager shares its line. */
   --copilot-pill-rest: 23rem;
 }
 .dark {
@@ -271,7 +271,7 @@
   }
 }
 
-/* The thread's composer as a card, after Shopify's: a soft edge and shadow, a
+/* The thread's composer as a card, after the reference's: a soft edge and shadow, a
    20px corner, the placeholder on top, and a row under it with the assistant's
    mark at the left (`PromptBox mark`) and plain 32px glyph buttons at the
    right, none of them in a circle: attach (when the upload route exists), the

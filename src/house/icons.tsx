@@ -1,7 +1,7 @@
 /**
  * The icon surface. Every glyph in the app is imported from here.
  *
- * The set is timbal-platform's: Nucleo UI Essential Outline 18
+ * The set is the platform's: Nucleo UI Essential Outline 18
  * (`nucleo-ui-essential-outline-18`, the version the platform pins), a 1.5
  * stroke on an 18 grid, plus the glyphs the platform draws itself where the
  * pack has none, path for path, so a mark here is the platform's mark.

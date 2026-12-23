@@ -49,7 +49,7 @@ const SIZE = {
  * follows, so no figure is covered. A change against another period, with no
  * series, is said there too: "Up 12 % on November". A figure with a `trend`
  * opens its whole series instead, the change worked out from the earlier
- * period, as Shopify's home does (`TrendHoverCard`). With more figures than the width
+ * period, as the reference's home does (`TrendHoverCard`). With more figures than the width
  * holds, they wrap onto a second line in the same columns: the row never moves sideways.
  *
  * `size="compact"` fits up to four figures in the header's status slot,
@@ -93,7 +93,7 @@ export function MetricStrip({
   return (
     <div data-metric-size={size} data-active={active !== null ? "" : undefined} className={cn("group/strip relative min-w-0", size === "compact" && "@container/figures", className)} onPointerLeave={() => setActive(null)}>
       {lead ? <div className={cn("flex", look.lead)}>{lead}</div> : null}
-      {/* A figure on a page is 14rem at most, as Shopify's strip (226 px a figure), so a few do not stretch over the row; the wallboard fills it. */}
+      {/* A figure on a page is 14rem at most, as the reference's strip (226 px a figure), so a few do not stretch over the row; the wallboard fills it. */}
       <dl aria-label={label} className={cn("grid min-w-0 gap-y-1", look.row)} style={size === "md" ? { maxWidth: `${shown.length * 14}rem` } : undefined}>
         {shown.map((metric, index) => {
           const on = active === index;
@@ -201,7 +201,7 @@ export function MetricSummary(props: ComponentProps<typeof MetricStrip>) {
 }
 
 /**
- * The change against the earlier period beside the figure, as Shopify's
+ * The change against the earlier period beside the figure, as the reference's
  * strip says it: an arrow and a percent, in the success tone when the change
  * is good and grey otherwise (the card says how bad). Only where the trend
  * has an earlier period and a change.

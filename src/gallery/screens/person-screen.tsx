@@ -63,7 +63,7 @@ function tenure(from: string) {
  * @job Keep a technician cleared to work.
  * @see The certificates, with the one to renew.
  * @act Open a certificate or a payslip.
- * @why A person is read for many facts at once (contact, contract, manager, leave); the side column keeps them out of the main column's way, as Shopify's customer page does.
+ * @why A person is read for many facts at once (contact, contract, manager, leave); the side column keeps them out of the main column's way.
  */
 export default function PersonScreen() {
   const { id = "p-014" } = useParams();

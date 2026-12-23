@@ -30,9 +30,9 @@ interface Place {
 }
 
 /**
- * The rail's foot, as Shopify's store row: the scope every screen is narrowed
+ * The rail's foot, as the reference's store row: the scope every screen is narrowed
  * to (`config.scope`: its square of initials and its name), and one menu
- * shaped like Shopify's store menu. The options in their groups, the current
+ * shaped like the reference's store menu. The options in their groups, the current
  * one on the grey fill with its check; then, signed in, the person (initials,
  * name, e-mail) and "Sign out". Choosing an option narrows every scoped read
  * to it and is kept between visits (`ScopeProvider`). With no scope the row
@@ -85,7 +85,7 @@ export function ScopeMenu() {
       const vw = document.documentElement.clientWidth || window.innerWidth;
       const vh = window.innerHeight;
       const width = Math.min(WIDTH, vw - EDGE * 2);
-      // Its ring sits a pixel outside the row's edge, as Shopify's does.
+      // Its ring sits a pixel outside the row's edge, as the reference's does.
       const left = Math.min(Math.max(rect.left - 1, EDGE), vw - EDGE - width);
       const above = rect.top - OFFSET - EDGE;
       const below = vh - rect.bottom - OFFSET - EDGE;

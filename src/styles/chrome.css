@@ -1,5 +1,5 @@
 /* The chrome: the one face every menu wears, the search palette, the small
- * controls and the shell's motion, measured off Shopify's admin. Tokens
+ * controls and the shell's motion, measured off the reference's admin. Tokens
  * first, then the rules a utility cannot express. Hex only in the tokens.
  *
  * The menu face reaches the base's own menus (DropdownMenu, Select,
@@ -13,7 +13,7 @@
  */
 
 :root {
-  /* ── The menu face (Shopify's store menu, 2 image px per CSS px) ──── */
+  /* ── The menu face (the reference's store menu, 2 image px per CSS px) ──── */
   --menu-bg: #ffffff;
   --menu-ink: #101010;
   /* A second line, a group's heading and a row's glyph: the admin's actions
@@ -43,7 +43,7 @@
   --menu-leading: 1.25rem;
   --menu-small: 0.75rem;
   --menu-small-leading: 1rem;
-  /* A glyph's slot and the glyph drawn in it (an 18 grid draws 14.5 px, Shopify's 15). */
+  /* A glyph's slot and the glyph drawn in it (an 18 grid draws 14.5 px, the reference's 15). */
   --menu-slot: 20px;
   --menu-glyph-size: 18px;
   --menu-check-size: 16px;
@@ -82,7 +82,7 @@
   --pill-ink: #303030;
   --pill-glyph: #4a4a4a;
 
-  /* ── The search palette (Shopify's, about 1.36 image px per CSS px) ── */
+  /* ── The search palette (the reference's, about 1.36 image px per CSS px) ── */
   --palette-width: 640px;
   --palette-radius: 16px;
   --palette-top: 12vh;
@@ -104,15 +104,15 @@
   --palette-key-radius: 4px;
   --palette-link: #005bd3;
   --palette-placeholder: var(--menu-ink-secondary);
-  /* Shopify's backdrop. */
+  /* The reference's backdrop. */
   --palette-scrim: rgb(0 0 0 / 0.7);
   --palette-in-dur: 240ms;
   --palette-fade-dur: 160ms;
   --palette-out-dur: 150ms;
 
-  /* ── Buttons (Shopify's, 1.25 CSS px per image px) ─────────────────
+  /* ── Buttons (the reference's, 1.25 CSS px per image px) ─────────────────
      The fill is the house's (the blue for now, the owner's choice); the
-     rest is Shopify's: a white line inside the top edge, a deeper line
+     rest is the reference's: a white line inside the top edge, a deeper line
      inside the bottom one, a light that gathers at the foot of the face,
      no drop. Pressed, the face takes a shadow inside its top edge and a
      shade deeper: it gives. */
@@ -143,7 +143,7 @@
   /* The filled face's label, and the white and bare faces'. */
   --btn-weight: 600;
   --btn-weight-quiet: 500;
-  /* The alternative the owner can switch to: Shopify's near-black face. */
+  /* The alternative the owner can switch to: the reference's near-black face. */
   --btn-dark-bg: #303030;
   --btn-dark-edge: #303030;
   --btn-dark-hover: #1a1a1a;
@@ -154,7 +154,7 @@
   --shadow-btn-primary: var(--shadow-btn-primary-face);
   --shadow-btn-secondary: var(--shadow-btn-secondary-face);
 
-  /* ── The switch: Shopify's 32 × 16, a 12 px thumb ─────────────────── */
+  /* ── The switch: the reference's 32 × 16, a 12 px thumb ─────────────────── */
   --switch-w: 32px;
   --switch-h: 16px;
   --switch-thumb: 12px;
@@ -318,7 +318,7 @@
   opacity: 0.5;
   pointer-events: none;
 }
-/* The slot a glyph, an avatar or the check sits in: 20 px, Shopify's. */
+/* The slot a glyph, an avatar or the check sits in: 20 px, the reference's. */
 .menu-glyph {
   display: grid;
   width: var(--menu-slot);
@@ -421,7 +421,7 @@
     font-size: 1rem !important;
   }
 }
-/* The table's measure of the same face (Shopify's columns and filter menus):
+/* The table's measure of the same face (the reference's columns and filter menus):
    26 px rows on a 4 px pad, 16 px glyphs in the table's grey, a checkbox's edge
    light, and the current row said by its weight and its tick alone. */
 .menu-card[data-density="compact"] {

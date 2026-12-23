@@ -7,7 +7,7 @@ import { Input } from "@/stacks/ui/input";
 
 /**
  * The bar that says a screen differs from what was saved, after the one in
- * Shopify's admin: a dark capsule with "Unsaved changes", Discard (back to the
+ * the reference's admin: a dark capsule with "Unsaved changes", Discard (back to the
  * saved state) and Save as (names a new saved state). It shows only while
  * `dirty`. Put it in the header with `ScreenHeader`'s `status`.
  *

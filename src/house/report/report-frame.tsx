@@ -9,7 +9,7 @@ import { SideSheet } from "@/house/controls/side-sheet";
 const BESIDE = 768;
 
 /**
- * The page of a report, after Shopify's admin: a row of small pills that set
+ * The page of a report, after the reference's admin: a row of small pills that set
  * what the numbers cover (the period, the comparison, the scope), the main
  * column (a chart over its table) and, at the right, the column of controls
  * that changes what is measured and how it is drawn. "Controls", the last

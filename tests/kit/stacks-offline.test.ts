@@ -16,7 +16,7 @@ test("a checkout without node_modules can check, switch language and switch back
   };
   try {
     for (const path of ["src/stacks", "scripts", "registry/stacks.md"]) {
-      cpSync(join(import.meta.dir, "..", path), join(dir, path), { recursive: true });
+      cpSync(join(import.meta.dir, "../..", path), join(dir, path), { recursive: true });
     }
     mkdirSync(join(dir, "src/app"));
     config("en", "USD");

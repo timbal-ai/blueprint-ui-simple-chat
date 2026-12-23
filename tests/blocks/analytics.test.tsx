@@ -1,14 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { num } from "@/house/format";
-import { apportion, cohorts, distribute, forecast, histogram, ratio, trace } from "../src/house/usage/analysis";
-import { groupAllowances, usageCharges } from "../src/house/usage/usage-model";
-import { breakdown, orderRows, stackDays } from "../src/house/usage/shares";
-import { RateComparison } from "../src/house/usage/rate-comparison";
-import { RevenueOverview } from "../src/house/usage/revenue-overview";
-import { GrowthAnalytics } from "../src/house/usage/growth-analytics";
-import { FailureLog } from "../src/house/usage/failure-log";
-import { IntervalCounts } from "../src/house/usage/interval-counts";
+import { apportion, cohorts, distribute, forecast, histogram, ratio, trace } from "@/house/usage/analysis";
+import { groupAllowances, usageCharges } from "@/house/usage/usage-model";
+import { breakdown, orderRows, stackDays } from "@/house/usage/shares";
+import { RateComparison } from "@/house/usage/rate-comparison";
+import { RevenueOverview } from "@/house/usage/revenue-overview";
+import { GrowthAnalytics } from "@/house/usage/growth-analytics";
+import { FailureLog } from "@/house/usage/failure-log";
+import { IntervalCounts } from "@/house/usage/interval-counts";
 
 describe("analytics windows", () => {
   test("unavailable periods and zero bases stay distinct from zero", () => {

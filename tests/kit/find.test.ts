@@ -2,12 +2,12 @@ import { beforeAll, describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import { BLOCKS } from "../scripts/catalogue/blocks.mjs";
-import { outlineOf } from "../scripts/catalogue/outline.mjs";
-import { modelTypes } from "../scripts/catalogue/props.mjs";
-import { houseCatalog, jobRows, stacksRows } from "../scripts/catalogue/rows.mjs";
-import { choices, entriesOf, noticesFor, rank, termsOf } from "../scripts/catalogue/search.mjs";
-import { QUIET, STACK_WORDS } from "../scripts/catalogue/words.mjs";
+import { BLOCKS } from "../../scripts/catalogue/blocks.mjs";
+import { outlineOf } from "../../scripts/catalogue/outline.mjs";
+import { modelTypes } from "../../scripts/catalogue/props.mjs";
+import { houseCatalog, jobRows, stacksRows } from "../../scripts/catalogue/rows.mjs";
+import { choices, entriesOf, noticesFor, rank, termsOf } from "../../scripts/catalogue/search.mjs";
+import { QUIET, STACK_WORDS } from "../../scripts/catalogue/words.mjs";
 
 type Hit = { entry: { slug: string; name: string } };
 type Result = Record<"house" | "component" | "block", Hit[]> & { jobs: { job: string }[]; missed: { word: string; near: string[] }[] };
@@ -26,7 +26,7 @@ const presented = (query: string) => slugs(choices(find(query)));
 const cli = (...args: string[]) => execFileSync("node", ["scripts/catalogue.mjs", ...args], { encoding: "utf8", env: { PATH: process.env.PATH } });
 
 describe("ux:find, before choosing a composition", () => {
-  const ux = (...words: string[]) => execFileSync("node", ["scripts/ux.mjs", ...words], { encoding: "utf8" }).trim();
+  const ux = (...words: string[]) => execFileSync("node", ["scripts/catalogue.mjs", "flows", ...words], { encoding: "utf8" }).trim();
 
   test("returns the existing interaction note without offering a layout or an implementation", () => {
     const note = ux("traspaso entre almacenes");
@@ -220,7 +220,7 @@ describe("stacks:find, a fourth domain and what it does not have", () => {
 
 describe("ids a reader guesses", () => {
   test("the wrong family still opens the piece, under its real id; an unknown name does not", async () => {
-    const { inspect, search } = await import("../scripts/catalogue/registry.mjs");
+    const { inspect, search } = await import("../../scripts/catalogue/registry.mjs");
     expect(inspect("block:decision-queue").id).toBe("house:decision-queue");
     expect(inspect("house:cells").id).toBe("house:table-cells");
     expect(() => inspect("block:nothing-like-it")).toThrow("Unknown piece");

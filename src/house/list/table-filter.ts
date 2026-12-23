@@ -35,7 +35,7 @@ export interface TableFilter {
   not?: boolean;
 }
 
-/** The small menu at the start of the bar: the one primary split of a list (Shopify's "All"). */
+/** The small menu at the start of the bar: the one primary split of a list (the reference's "All"). */
 export interface TableView<T> {
   id: string;
   label: string;

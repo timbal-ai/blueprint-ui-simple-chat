@@ -1,4 +1,4 @@
-// bun run dev:showcase, then node tests/operations-map.browser.mjs [port] [--shots]
+// bun run dev:showcase, then node tests/figures/operations-map.browser.mjs [port] [--shots]
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 

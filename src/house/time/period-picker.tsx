@@ -5,7 +5,7 @@ import { DateRangePicker } from "@/house/controls/date-range-picker";
 import { Popover } from "@/stacks/ui/popover";
 
 /**
- * The period of a report, as a grey pill (`.pill`) that opens the picker of Shopify's
+ * The period of a report, as a grey pill (`.pill`) that opens the picker of the reference's
  * admin: the presets at the left, two months, Cancel and Apply (Apply waits
  * until something changed). The house `DateRangePicker` owns the draft.
  *

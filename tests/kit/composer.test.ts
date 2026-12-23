@@ -4,9 +4,9 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writ
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { savedPreview } from "../scripts/catalogue/preview.mjs";
+import { savedPreview } from "../../scripts/catalogue/preview.mjs";
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dir, "../..");
 
 test("the hosted contract works from a parent workspace without editor settings or a browser", () => {
   const project = mkdtempSync(join(tmpdir(), "hosted blueprint "));

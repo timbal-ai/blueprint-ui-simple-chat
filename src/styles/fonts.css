@@ -1,5 +1,5 @@
-/* Inter, self-hosted: the files and the rules are timbal-platform's
- * (`src/css/fonts.css`, `src/css/fonts/inter/`), which are Google Fonts' own
+/* Inter, self-hosted: the files and the rules are the platform's,
+ * which are Google Fonts' own
  * (css2 API, Inter v20). One variable font per style, split by unicode-range,
  * so the browser downloads only the subsets a page uses. No font CDN request.
  *

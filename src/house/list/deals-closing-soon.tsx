@@ -116,7 +116,7 @@ export function DealsClosingSoon({
                     name={d.company}
                     detail={
                       <>
-                        {d.id} · {d.name}
+                        <span className="@max-xl:block @max-xl:whitespace-normal">{d.id} · {d.name}</span>
                         <span className="@xl:hidden block">
                           {dealTotal([d], currency)} · {dayMonth(d.close)} ·{" "}
                           {d.owner}

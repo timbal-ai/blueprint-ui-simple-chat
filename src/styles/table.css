@@ -1,4 +1,4 @@
-/* The table, drawn the way the owner's references draw it (Shopify's orders
+/* The table, drawn the way the owner's references draw it (the reference's orders
  * and discounts lists, 1024 px screenshots of a window near 1300 px: a scale
  * of 0.785, from the rows against Polaris' 20 px line and 6 px of air) and set
  * in CSS px:
@@ -26,11 +26,11 @@
   --table-bar-h: 36px;
   --table-bar-inset: 2px;
   --table-bar-gap: 5px;
-  /* The floating pager stands a little taller than the bar: 40, as Shopify's beside its 48 px Sidekick pill. */
+  /* The floating pager stands a little taller than the bar: 40, as the reference's beside its 48 px copilot pill. */
   --table-pager-h: 40px;
   --table-band-h: 31px;
   /* A row's cell over its 1 px line: 6 of air over and under a 20 px line (a badge's height), 33 apart, as
-     Shopify's discounts and orders lists draw it (26 px apart at their screenshots' 0.785). A cell that wraps
+     the reference's discounts and orders lists draw it (26 px apart at their screenshots' 0.785). A cell that wraps
      grows the row by 20 a line. */
   --table-row-h: 32px;
   --table-row-pad: 6px;
@@ -233,7 +233,7 @@
 
 /* Spare width. A list fills the sheet (`PageFill`) and the table is `auto`
    laid out, so room beyond what the columns ask is shared in proportion to
-   what each column holds, as Shopify's are. A cut line (`Truncated`, or a
+   what each column holds, as the reference's are. A cut line (`Truncated`, or a
    cell's `max-w-* truncate`; put the cap on the line that is cut, not on a
    row around it) asks only for its cap, so the cap grows with the table's own
    width: as drawn up to 1232px, in proportion past it, so a table that fitted
@@ -352,7 +352,7 @@
   z-index: 10;
 }
 
-/* While rows are chosen the band is the bulk bar, as Shopify's selected header:
+/* While rows are chosen the band is the bulk bar, as the reference's selected header:
    the whole band takes the chosen rows' colour (the box's cell too), the count
    stands where the band's first word was, in a slot as wide as its longest
    count so nothing slides as it grows, then the acts, 24 tall in the 30 px

@@ -1,4 +1,4 @@
-// With bun run dev:showcase running: node tests/route-map.browser.mjs [local port]
+// With bun run dev:showcase running: node tests/figures/route-map.browser.mjs [local port]
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 

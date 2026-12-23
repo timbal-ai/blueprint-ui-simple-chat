@@ -9,6 +9,7 @@ import { useRecentSearches } from "@/house/search/search-recents";
 import { SearchContext, type SearchPlace, type SearchResponse } from "@/house/search/search-state";
 import { useApiQuery } from "@/lib/api/use-api-query";
 import { usePresence } from "@/lib/use-presence";
+import { safeHref } from "@/lib/safe-url";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/stacks/ui/empty-state";
 import { Skeleton } from "@/stacks/ui/skeleton";
@@ -23,7 +24,7 @@ const KINDS: { id: Kind; label: string }[] = config.search.path ? [...config.sea
 const KIND_OF = new Map(config.search.kinds.map((kind) => [kind.id, kind]));
 const PLACEHOLDER = config.copilot ? say.placeholderAsk(config.copilot.name) : config.search.path ? say.placeholderFind : say.placeholder;
 
-/** Shopify's palette leaves room for the list whatever it holds; on a phone it is the screen. */
+/** The reference's palette leaves room for the list whatever it holds; on a phone it is the screen. */
 const PALETTE_OUT_MS = 170;
 
 interface Entry {
@@ -52,7 +53,7 @@ const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, 
  * any place of the rail (`places`), and, for anything that is a question, the
  * copilot.
  *
- * Drawn after Shopify's search: a large card over a dimmed page, the field
+ * Drawn after the reference's search: a large card over a dimmed page, the field
  * with a filter glyph, a chip per kind it can find (a chip narrows the list
  * to that kind), the person's recent searches on this device, the rows with
  * the menus' fill, and a foot that says what Enter does. The arrows move,
@@ -131,10 +132,12 @@ export function SearchProvider({ places: rail, children }: { places: SearchPlace
     if (kind !== PLACE) {
       const found = new Map<string, Section>();
       for (const result of search.data?.results ?? []) {
-        if (kind && result.type !== kind) continue;
+        // An address from the API is data: only one this app may follow becomes a row.
+        const to = safeHref(result.href);
+        if (!to || (kind && result.type !== kind)) continue;
         const meta = KIND_OF.get(result.type) ?? { label: say.results, icon: FileText };
         const section = found.get(meta.label) ?? { id: meta.label, label: meta.label, entries: [] };
-        section.entries.push({ id: `${result.type}:${result.id}`, label: result.title, detail: result.subtitle, icon: <meta.icon />, run: go(result.href) });
+        section.entries.push({ id: `${result.type}:${result.id}`, label: result.title, detail: result.subtitle, icon: <meta.icon />, run: go(to) });
         found.set(meta.label, section);
       }
       out.push(...found.values());

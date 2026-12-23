@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup as render } from "react-dom/server";
 
-import { AgentSteps } from "../src/house/live/agent-steps";
-import { runSteps } from "../src/house/live/agent-steps-model";
-import { RunCard } from "../src/house/conversation/run-card";
+import { AgentSteps } from "@/house/live/agent-steps";
+import { runSteps } from "@/house/live/agent-steps-model";
+import { RunCard } from "@/house/conversation/run-card";
 
 const plan = [
   { key: "first", label: "Read" },

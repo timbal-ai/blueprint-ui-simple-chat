@@ -97,7 +97,7 @@
   --danger-chip-on: var(--tone-danger-chip-on);
   --danger-soft: color-mix(in srgb, var(--tone-danger-mark) var(--tone-tint-share), transparent);
   --danger-text: var(--tone-danger-fg);
-  /* In progress: a strong blue for marks, Shopify's sky for a chip (the `accent` tone of a Badge). */
+  /* In progress: a strong blue for marks, the reference's sky for a chip (the `accent` tone of a Badge). */
   --info-fill: var(--tone-info-mark);
   --info-on: var(--tone-info-on);
   --info-chip: var(--tone-info-chip);

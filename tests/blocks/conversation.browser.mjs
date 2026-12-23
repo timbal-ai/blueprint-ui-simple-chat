@@ -1,4 +1,4 @@
-// Start bun run dev:ui --host 127.0.0.1 --port 5252, then node tests/conversation.browser.mjs
+// Start bun run dev:ui --host 127.0.0.1 --port 5252, then node tests/blocks/conversation.browser.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -26,7 +26,7 @@ try {
       const url = new URL(route.request().url());
       if (url.origin !== origin || url.pathname.startsWith("/api/")) return route.abort();
       if (url.pathname === "/src/main.tsx") {
-        return route.fulfill({ contentType: "text/javascript", body: 'import "/tests/conversation.fixture.tsx";' });
+        return route.fulfill({ contentType: "text/javascript", body: 'import "/tests/blocks/conversation.fixture.tsx";' });
       }
       return route.continue();
     });

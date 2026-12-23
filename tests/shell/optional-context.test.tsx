@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup as render } from "react-dom/server";
 
-import { ConfirmButton, ConfirmDialog } from "../src/house/confirm/confirm-dialog";
-import { MetricSummary } from "../src/house/figures/metric-strip";
-import { TablePanel, type TableSummary } from "../src/house/list/table-panel";
-import { RecordViews } from "../src/house/record/record-views";
+import { ConfirmButton, ConfirmDialog } from "@/house/confirm/confirm-dialog";
+import { MetricSummary } from "@/house/figures/metric-strip";
+import { TablePanel, type TableSummary } from "@/house/list/table-panel";
+import { RecordViews } from "@/house/record/record-views";
 
 const metric = { label: "Pending", value: 0 };
 const context = { label: "Overview", metrics: [false, metric] } satisfies TableSummary;

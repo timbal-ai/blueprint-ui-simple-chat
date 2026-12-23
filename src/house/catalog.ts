@@ -643,7 +643,7 @@ export const HOUSE: HousePiece[] = [
     name: "ActivityTimeline",
     from: "@/house/record/activity-timeline",
     job: "record",
-    does: "A record's history, newest first, as Shopify's timeline: a box to leave a note, then each event under its day with its time, who and a glyph per kind; only a state reached takes a colour. The last section of a record's page.",
+    does: "A record's history, newest first: a box to leave a note, then each event under its day with its time, who and a glyph per kind; only a state reached takes a colour. The last section of a record's page.",
     words: ["history", "timeline", "activity", "log", "notes", "comments", "events", "what happened", "audit trail", "changes", "historial", "actividad", "notas", "comentarios", "eventos", "qué pasó", "cambios", "seguimiento", "bitácora"],
     with: ["timeline"],
     sample: true,

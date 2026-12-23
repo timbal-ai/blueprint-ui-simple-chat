@@ -34,7 +34,7 @@ export function useRail() {
 }
 
 /**
- * A rail row, measured from Shopify's admin: 28px tall with a 10px cut, a 7px
+ * A rail row, measured from the reference's admin: 28px tall with a 10px cut, a 7px
  * inset to the glyph, 8px from the glyph to the label, 13/20 medium in the
  * rail's light ink. As a drawer it is a 44px target with a 16px label and an
  * 18px glyph (`--rail-row-*` in `styles/theme.css`).

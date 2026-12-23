@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { applyIssueEdit, cycleProgress, issueGroups, type Issue, type IssueState } from "../src/house/record/issue-model";
-import { mentionAt, splitMentions, toggleReaction } from "../src/house/record/discussion-model";
-import { PropertiesPanel } from "../src/house/record/properties-panel";
-import { GroupedList } from "../src/house/list/grouped-list";
+import { applyIssueEdit, cycleProgress, issueGroups, type Issue, type IssueState } from "@/house/record/issue-model";
+import { mentionAt, splitMentions, toggleReaction } from "@/house/record/discussion-model";
+import { PropertiesPanel } from "@/house/record/properties-panel";
+import { GroupedList } from "@/house/list/grouped-list";
 
 const states: IssueState[] = [
   { id: "open", stage: "active", label: "Open" },

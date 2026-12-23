@@ -22,7 +22,7 @@ const rel = (path) => relative(ROOT, path).split("\\").join("/");
 /** The hand-written docs and the most lines each may hold. `registry/stacks.md` is written by the sync. */
 const BUDGETS = {
   "AGENTS.md": 190,
-  "README.md": 30,
+  "README.md": 55,
   "registry/INDEX.md": 86,
   "registry/mcp.md": 60,
   "registry/compositions.md": 50,

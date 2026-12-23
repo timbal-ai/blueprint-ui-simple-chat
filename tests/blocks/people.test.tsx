@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
-import { canInvite, filterCounts, reportPath } from "../src/house/list/people-model";
-import { closingRows, dealTotal, type SalesDeal } from "../src/house/list/sales-model";
-import { byDay } from "../src/house/assistant/model";
-import { moveCard } from "../src/house/list/board-model";
-import { queueOrder } from "../src/house/record/decision-queue-model";
-import { peopleEn, peopleEs } from "../src/house/locale/work/people";
-import { draftParts, editDraft } from "../src/house/assistant/support-draft";
+import { canInvite, filterCounts, reportPath } from "@/house/list/people-model";
+import { closingRows, dealTotal, type SalesDeal } from "@/house/list/sales-model";
+import { byDay } from "@/house/assistant/model";
+import { moveCard } from "@/house/list/board-model";
+import { queueOrder } from "@/house/record/decision-queue-model";
+import { peopleEn, peopleEs } from "@/house/locale/work/people";
+import { draftParts, editDraft } from "@/house/assistant/support-draft";
 
 test("only explicitly sourced ranges are marked, even for repeated words", () => {
   const parts = draftParts({ text: "Oak / Oak", facts: [

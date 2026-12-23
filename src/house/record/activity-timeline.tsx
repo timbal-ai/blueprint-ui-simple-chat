@@ -48,7 +48,7 @@ const GLYPH: Record<ActivityKind, ReactNode> = {
 const TONE: Partial<Record<Tone, TimelineTone>> = { success: "success", warning: "warning", danger: "danger", info: "select" };
 
 /**
- * A record's history, newest first, as Shopify's timeline reads: a box to
+ * A record's history, newest first, as the reference's timeline reads: a box to
  * leave a note on top, then each event on one rail under its day (Today,
  * Yesterday, a date), with its time, who did it and a quiet line, a glyph per
  * kind, files as chips. Only an event that is a state the record reached

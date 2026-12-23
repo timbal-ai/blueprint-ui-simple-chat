@@ -7,7 +7,7 @@ const EVENT: JsonValue = {
   livemode: true,
   data: {
     invoice: "INV-2044",
-    customer: { id: "cus_31", name: "Quill & Fern", email: "billing@quillandfern.com" },
+    customer: { id: "cus_31", name: "Quill & Fern", email: "billing@quillandfern.example" },
     currency: "usd",
     amount_paid: 12400,
     lines: [

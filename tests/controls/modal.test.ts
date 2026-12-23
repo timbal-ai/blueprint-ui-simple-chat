@@ -15,7 +15,7 @@ test("the last modal releases scrolling, even when its parent closes first", () 
   expect(root.style.overflow).toBe("clip");
 });
 
-// Run against dev:showcase with MODAL_TEST_URL=http://127.0.0.1:5251 bun test tests/modal.test.ts
+// Run against dev:showcase with MODAL_TEST_URL=http://127.0.0.1:5251 bun test tests/controls/modal.test.ts
 const baseURL = process.env.MODAL_TEST_URL;
 for (const width of [1280, 375]) {
   test.skipIf(!baseURL)(`modal focus, nested Escape and return at ${width}px`, () => {

@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { advanceQueue, nextOffer, seatBalance } from "../src/house/planning/capacity";
-import { candidates, commonStart, eligibility, hours, staffing, openLanes } from "../src/house/planning/roster";
-import { commonWindows, localClock, overlapDay, schedule } from "../src/house/planning/schedule";
-import { projectFacts, reschedule } from "../src/house/planning/project-plan";
+import { advanceQueue, nextOffer, seatBalance } from "@/house/planning/capacity";
+import { candidates, commonStart, eligibility, hours, staffing, openLanes } from "@/house/planning/roster";
+import { commonWindows, localClock, overlapDay, schedule } from "@/house/planning/schedule";
+import { projectFacts, reschedule } from "@/house/planning/project-plan";
 
 const date = "2027-02-01",
   tomorrow = "2027-02-02";

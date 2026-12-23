@@ -9,6 +9,9 @@ const noise = (value: string) =>
     .filter((char) => char.charCodeAt(0) > 0x20 && char.charCodeAt(0) !== 0x7f)
     .join("");
 
+/** Two slashes in either direction, in any mix: browsers read `\/host` and `/\host` as `//host`. */
+const OTHER_HOST = /^[\\/]{2}/;
+
 /**
  * The address for a link a person clicks, or `null` when it is not one to
  * follow: only `http:`, `https:`, `mailto:`, and paths and anchors on this
@@ -21,7 +24,7 @@ export function safeHref(href: string | undefined | null): string | null {
   if (!value) return null;
   const probe = noise(value);
   if (/^(https?:|mailto:)/i.test(probe)) return value;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(probe) || probe.startsWith("//") || probe.startsWith("\\\\") || probe.startsWith("/\\")) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(probe) || OTHER_HOST.test(probe)) return null;
   return value;
 }
 
@@ -42,5 +45,5 @@ export function isLocalImage(src: string | undefined | null): boolean {
       return false;
     }
   }
-  return !probe.startsWith("//") && !probe.startsWith("\\\\") && !probe.startsWith("/\\");
+  return !OTHER_HOST.test(probe);
 }

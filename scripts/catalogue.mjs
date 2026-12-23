@@ -2,12 +2,21 @@
 // Text client of the same registry used by the local design MCP.
 import { compose, inspect, search } from "./catalogue/registry.mjs";
 import { review } from "./catalogue/review.mjs";
+import { flowNotes } from "./catalogue/search.mjs";
 
 const [mode, ...rest] = process.argv.slice(2);
 const words = rest.filter((arg) => !arg.startsWith("--"));
 const kind = rest.find((arg) => arg.startsWith("--kind="))?.slice(7);
 const json = rest.includes("--json");
 const print = (data) => console.log(JSON.stringify(data, null, 2));
+
+function flows() {
+  const notes = flowNotes(words);
+  if (!words.length) return console.log("Usage: bun run ux:find <short action and constraint>");
+  if (!notes.length) return console.log("No matching local flow. Try fewer words or use the brief; mark any unobserved behaviour as a hypothesis.");
+  console.log("Local examples, not evidence about your users. Keep only behaviour that fits:");
+  for (const note of notes) console.log(`- ${note}.`);
+}
 
 function find() {
   const result = search({ query: words.join(" "), kind });
@@ -47,14 +56,15 @@ function show(piece) {
 }
 
 try {
-  if (mode === "find") find();
+  if (mode === "flows") flows();
+  else if (mode === "find") find();
   else if (mode === "show" && words.length) {
     const pieces = words.map((name) => inspect(name));
     if (json) print(pieces);
     else pieces.forEach(show);
   } else if (mode === "compose" && words.length) print(compose(words));
   else if (mode === "review") print(review(words[0]));
-  else throw new Error("usage: node scripts/catalogue.mjs find [words] | show <id…> | compose <intent…> | review [route]");
+  else throw new Error("usage: node scripts/catalogue.mjs flows <words> | find [words] | show <id…> | compose <intent…> | review [route]");
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

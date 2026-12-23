@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { entries, inspect, resolveEntry, root, search } from "../scripts/catalogue/registry.mjs";
-import { stacksRows } from "../scripts/catalogue/rows.mjs";
+import { entries, inspect, resolveEntry, root, search } from "../../scripts/catalogue/registry.mjs";
+import { stacksRows } from "../../scripts/catalogue/rows.mjs";
 
 type Result = { id: string; use: string; preview: string | null };
 const ids = (query: string) => search({ query }).items.map(({ id }: Result) => id);

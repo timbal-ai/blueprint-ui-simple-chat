@@ -18,7 +18,7 @@ const say = words.agent;
 
 /**
  * The body of the chats view, which "Recent" opens in place of the thread
- * (Shopify's Sidekick "Chats"): one centred column, first the conversation in
+ * (the reference's copilot "Chats"): one centred column, first the conversation in
  * progress as a raised capsule (its title and how long ago it started), then a
  * small grey label and the earlier ones as plain rows, title at the left and
  * its date at the right. Choosing one opens it in the thread, where the next

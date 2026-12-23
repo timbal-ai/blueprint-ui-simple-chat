@@ -79,7 +79,7 @@ export interface BulkAction<T> {
 
 /**
  * A list of records: one search-and-filter bar, its own raised field, over a
- * compact table. With no `title` it is the screen's list, as Shopify draws
+ * compact table. With no `title` it is the screen's list, as the reference draws
  * one: the bar and the table straight on the page's paper, no card and no
  * title (the screen's header says what it is), the table scrolling under its
  * held band with a floating pager on the sheet's float line. In `PageFill`, or

@@ -313,7 +313,7 @@ export const PEOPLE: Person[] = [
       { id: "p-027", name: "Ana Lafuente Ortas", role: "Refrigeration technician" },
       { id: "p-028", name: "Raúl Mur Ascaso", role: "Apprentice technician" },
       { id: "p-029", name: "Sara Bescós Torres", role: "Refrigeration technician" },
-      { id: "p-030", name: "David Lanaspa Gracia", role: "Electrician" },
+      { id: "p-030", name: "Daniel Lozano García", role: "Electrician" },
     ],
     history: [
       { id: "h1", at: `${ago(40)}T09:00:00Z`, title: "Salary review", body: "Moved to pay group Team leads A." },

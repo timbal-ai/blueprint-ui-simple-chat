@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const runner = fileURLToPath(new URL("../scripts/check-control-keyboard.mjs", import.meta.url));
+const runner = fileURLToPath(new URL("../../scripts/check-control-keyboard.mjs", import.meta.url));
 
 /** Keep Playwright and its Chrome subprocess in one Node process. In the
  * combined Bun suite, Chrome could exit while a pending command never settled. */

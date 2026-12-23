@@ -31,7 +31,7 @@ export default function SideSheetSample() {
       >
         <div className="flex flex-col gap-4">
           <Input label="Billing contact" defaultValue="Amara Nwosu" />
-          <Input label="Billing email" type="email" defaultValue="billing@rowanprint.com" />
+          <Input label="Billing email" type="email" defaultValue="billing@rowanprint.example" />
           <Input label="Payment terms" defaultValue="30" suffix="days" />
           <Input label="Tax ID" hint="Printed on every invoice." defaultValue="12-3456789" />
         </div>
