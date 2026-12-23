@@ -99,10 +99,10 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 
 | Job | Take | Not when |
 |---|---|---|
-| Welcome a returning user with a daily overview of what changed | `HomeWelcome` `since-visit` `decision-queue` | a single urgent task is the whole job: keep it directly accessible |
-| Start the conversation with scoped quick actions | `PromptBox` `useCopilot` | the page is the conversation: `/chat` |
+| Open the product on the work that decides the day | one of `resource-timeline` `list-detail` `deal-pipeline-board` `blocked-work`, alone and at full size | a greeting, a question box or a band of counts in front of it |
+| Ask the assistant about what is on screen | `useCopilot` | a question box on the page: the pill is already on every one |
 | Talk to the agent by voice | `VoiceBar` (the copilot's call) | — |
-| Dictate a message | `PromptBox` (dictate: set the copilot's transcribe in the config) | — |
+| Talk instead of typing to the agent | `VoiceBar`; dictation is `transcribe` in the copilot's config | — |
 
 ## Layout, state and search
 

@@ -199,8 +199,6 @@ export function CopilotPanel({ copilot }: { copilot: CopilotConfig }) {
               mark
               agentName={copilot.name}
               welcome={{ title: copilot.welcome, icon: <MessageSquare size={24} /> }}
-              suggestions={copilot.suggestions}
-              showSuggestions={copilot.suggestions.length > 0}
               composerPlaceholder={say.composer}
             />
           )}

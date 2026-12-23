@@ -30,8 +30,10 @@ For a new product or a key decision:
 1. Trace the user's task from evidence to gesture, result and recovery. Use find_flows
    for relevant analogies. Label assumptions; don't invent user research.
 2. Sketch three distinct ways to focus or interact. Compare the same blocked case at
-   375px. For a multi-area SaaS, orient the person with a welcome and a useful current
-   brief. A dedicated tool can start directly. Choose width according to the evidence.
+   375px. One object leads the entry, with one primary act and nothing in front of it: no
+   greeting, question box, suggested questions or band of counts. Don't reuse the usual home
+   of that kind of product; say in DESIGN.md what leads, the runner-up and what left.
+   Choose width according to the evidence.
 3. Use blueprint-design or the CLI in registry/mcp.md. Compare blocks, house
    pieces and base components as peers. Preview where permitted. Inspect contracts
    before coding. Let good examples improve the plan. No page templates or quotas.
@@ -42,7 +44,7 @@ For a new product or a key decision:
    them is no reason to rebuild it. Never copy a gallery sample's data or edit src/stacks.
    Only if the decision differs, compose the block's own pieces instead.
    Keep records and editors on routes. Use useApiQuery and apiSend through @/lib/api.
-   One mounted copilot: useCopilot().ask or PromptBox. No custom chat or login.
+   One mounted copilot: useCopilot().ask. No question box, custom chat or login.
 5. Check your scope. Report the routes, first gesture, blocker, recovery, visible effect,
    block IDs used and remaining gaps. Static review is not a visual verdict.
    If browser access is withheld, do not start one. Hand off to the product reviewer.

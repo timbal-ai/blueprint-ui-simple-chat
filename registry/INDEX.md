@@ -23,15 +23,15 @@ Work from the brief. Never invent a source or require an external service.
 For the entry and decisive steps only, sketch three different organisations in one line each.
 Change what leads, the reading order, what stays together or where the person acts. Use the
 evidence above to challenge each option. No catalogue, gallery or preset page types yet.
-
 Walk the **same case** through all three, then change a fact that blocks or redirects the
-action. At 375 px, which facts would get separated? What can disappear? Which region needs
-width for comparison and which reads better close together? Would the same arrangement
-work unchanged for a different decision? A direct tool can be the whole entry.
+action. At 375 px, which facts would get separated, and what can disappear? Which region
+needs width? Would the same arrangement work unchanged for a different decision?
 
-For a multi-area SaaS, try a personal welcome with a current brief: what changed, why it
-matters and where to act. Use real facts, not filler or a wall of figures. A summary
-should still be useful on a quiet day. Keep the sketches provisional.
+**What leads follows what is compared, never the kind of product.** *The day in order*, when time rules: the next
+call large, the rest after it. *One case open*, the next behind it, when decisions come one by one. *The whole set on
+its axis* (stages, places, dates, people), when balance rules. *One measure and its cause*, when a deviation starts the
+work. *The thing being made* (a quote, a rota), when making it is the job. Record which leads, the runner-up and what left.
+A greeting over a question box and cards fits any product, so it says nothing.
 
 ## 3. Compare real candidates before committing
 

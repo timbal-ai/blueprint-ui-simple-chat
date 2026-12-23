@@ -5,8 +5,6 @@
  */
 export const STACK_WORDS = {
   // Product entry and conversation. Search terms describe an intention, not a product type.
-  "home-welcome": ["home", "welcome back", "morning briefing", "overview", "daily summary", "today", "what changed", "insights", "copilot", "inicio", "portada", "bienvenida", "saludo", "resumen del día", "al empezar el día", "novedades", "retomar", "estado general", "copiloto", "al volver", "qué cambió hoy", "qué atender"],
-  "prompt-box": ["welcome", "greeting", "start page", "copilot", "quick actions", "suggestions", "home", "scope", "inicio", "saludo", "bienvenida", "copiloto", "acciones rápidas", "sugerencias", "ámbito", "composer", "prompts", "cuadro de conversación", "preguntas sugeridas", "prompt suggestions", "suggested questions", "start chat", "copilot quick actions", "iniciar conversación", "message input", "ask assistant", "escribir al asistente", "preguntar al copiloto", "context percent"],
   "since-visit": ["since last visit", "changes since", "what changed", "desde la última visita", "qué ha cambiado", "novedades", "catch up", "while away", "al volver", "durante mi ausencia", "recap", "next steps", "resumen de cambios", "siguientes pasos"],
   "checklist": ["action items", "tareas pendientes", "acciones pendientes", "subtasks", "checklist", "to do", "subtareas", "pendientes", "inspection", "maintenance", "vehicle check", "visit", "service report", "pass fail", "inspección", "revisión", "mantenimiento de vehículos", "taller", "visita", "parte de trabajo"],
   "notifications-inbox": ["updates", "unread notifications", "notificaciones sin leer", "avisos del día"],
@@ -104,14 +102,12 @@ export const STACK_WORDS = {
 // Where a smaller piece has its own interaction worth borrowing before a
 // layout is chosen. Its name stays out of the pre-composition answer.
 export const INTERACTIONS = {
-  "home-welcome": "Return to the day's work: what changed since yesterday, what waits and the one thing to do first",
   "decision-queue": "Review suggested field changes, before and after, or requests, one by one, oldest first, with the evidence beside each and the next one opening by itself",
   "contact-card": "Prepare a call or a meeting with a customer: who they are, how to reach them and what is agreed",
   "checklist": "Take a visit, an inspection or a process step by step, with what was found, a photo and who signed",
   "cover-grid": "See which shift is left uncovered before approving a leave",
   "document-list": "Renew or sign a document before it expires, the soonest first",
   "resource-timeline": "Place visits or bookings on technicians, rooms or vehicles over the days and see clashes",
-  "prompt-box": "Ask about the current work without losing the current selection; stop or follow up while keeping the conversation",
   "call-transcript": "Link findings to transcript moments so opening a quote can take the reader back to its source",
   "since-visit": "Compare the current reading with the user's last visit and let them mark individual changes as seen",
   "room-layout-capacity": "Inspect availability at a position, select it and update the occupancy count without losing the surrounding places",
@@ -142,6 +138,10 @@ export const QUIET = new Set([
 
 /** Lines `stacks:find` prints when a query asks for what the catalogue does not have, so a search answers it honestly. */
 export const NOTICES = [
+  {
+    words: ["home", "homepage", "home page", "welcome", "greeting", "landing", "daily overview", "daily brief", "dashboard", "inicio", "portada", "saludo", "bienvenida", "resumen del dia", "resumen diario"],
+    text: "There is no home piece on purpose: `/` opens on the one object that decides the day, at full size (R1, registry/INDEX.md §2). Search for that decision instead.",
+  },
   {
     words: ["map", "maps", "street map", "route map", "mapa", "mapas", "callejero", "plano de calles"],
     text: "For geographic routes and selectable positions see house:route-map. Use house:operations-map for layers, incident activity and replay. DottedMap gives regional context.",

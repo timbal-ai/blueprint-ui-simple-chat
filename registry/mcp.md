@@ -25,7 +25,7 @@ bun run ux:find "catch up since last visit"
 bun run stacks:find "bienvenida copiloto acciones rápidas"
 bun run stacks:find --kind=block "approve expenses"
 bun run design:compose "daily overview" "locate vehicles" "pending approvals"
-bun run stacks:show block:payment-allocation house:prompt-box component:button
+bun run stacks:show block:payment-allocation house:record-page component:button
 bun run design:preview block:payment-allocation 1280 light
 bun run design:review /
 ```

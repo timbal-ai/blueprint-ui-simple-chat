@@ -62,8 +62,8 @@ try {
   assert.equal(block.from, "@/house/record/payment-allocation");
   assert.ok(block.props && block.example && block.outline.length && block.related.some((link) => link.id === "house:confirm-dialog"));
   assert.ok((await get("inspect", { id: "PaymentAllocation", section: "sample" })).code.includes("<PaymentAllocation"));
-  const { regions } = await get("compose", { regions: ["daily overview", "locate vehicles on map"] });
-  assert.deepEqual(regions.map((region) => region.options[0].id), ["house:home-welcome", "house:route-map"]);
+  const { regions } = await get("compose", { regions: ["stopped work by reason", "locate vehicles on map"] });
+  assert.deepEqual(regions.map((region) => region.options[0].id), ["block:blocked-work", "house:route-map"]);
   // Generated apps may redirect / to a literal product route.
   const pages = productRoutes(readFileSync(join(root, "src/App.tsx"), "utf8"));
   const route = pages.find((page) => page.route === "/")?.route ?? pages[0]?.route;

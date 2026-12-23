@@ -139,7 +139,7 @@ The focus opens on the dialog, not on its button, so a stray Enter commits nothi
 ## 8. The copilot on a screen
 
 - One copilot for the whole app (`copilot` in `src/app/config.ts`): the pill at the foot of the page, the docked panel, the full width at `/chat`. A screen mounts no chat of its own.
-- **Asking from a screen**: `useCopilot().ask("Why is 4812 late?")` opens it with the question and tells the agent which screen asked; put the record's facts in the question. A prompt box on a screen is `PromptBox`. **What the agent asks back** (an approval, a question with options) arrives in the thread on its own.
+- **Asking from a screen**: `useCopilot().ask("Why is 4812 late?")` opens it with the question and tells the agent which screen asked; put the record's facts in the question. No page draws a question box or suggested questions of its own. **What the agent asks back** (an approval, a question with options) arrives in the thread on its own.
 - **What agents did elsewhere** (runs, a trace, what waits on a person) is page data in the agent blocks: `decision-queue`, `agents-overview`, `run-trace`.
 
 ## 9. Phone (375 px)

@@ -5,13 +5,6 @@ Don't pick a layout from here. Open a path with `bun run dev:showcase`, or run
 `bun run screenshots --compositions` for local pictures in `screenshots/`. The data is synthetic.
 Read the source beside the picture. Never import a gallery page or its data into a product.
 
-## Arrive, then act
-`/gallery/screens/home` · `src/gallery/screens/home-screen.tsx`
-
-Greeting with one true line → what waits, with its count → open it, or ask. Each count is read
-from the list its link opens. On a phone the figures leave the header and follow the block.
-Without places drop the map; if one job fills the day, open that tool instead.
-
 ## Concentrate on one object
 `/gallery/screens/brief` · `src/gallery/screens/brief-screen.tsx`
 

@@ -4,7 +4,6 @@ import { periodFromParam } from "@/house/time/period";
 import { JOB_FIGURE_BOUNDS, JOBS, jobFiguresFor } from "./screens/jobs-data";
 import { MACHINES, PEOPLE } from "./screens/record-data";
 import { VISIT_LOG } from "./screens/visit-report-data";
-import { homeDay } from "./screens/home-data";
 import { PURCHASES } from "./screens/approvals-data";
 import { SHIFTS } from "./screens/cover-data";
 import { JOINERS } from "./screens/joiners-data";
@@ -21,7 +20,6 @@ export const GALLERY_STAND_IN: StandInRoute[] = [
     const period = periodFromParam(`${url.searchParams.get("from")}..${url.searchParams.get("to")}`, [], "", JOB_FIGURE_BOUNDS);
     return period ? jobFiguresFor(period) : reply(400, { error: "The period is outside the data." });
   }),
-  route("GET", "/api/gallery/home", () => homeDay()),
   ...collection("/api/gallery/jobs", JOBS),
   ...collection("/api/gallery/orders", ORDERS),
   ...collection("/api/gallery/visits", VISITS),

@@ -273,16 +273,6 @@ export const HOUSE: HousePiece[] = [
     sample: true,
   },
   {
-    slug: "home-welcome",
-    name: "HomeWelcome",
-    from: "@/house/layout/home-welcome",
-    job: "layout",
-    does: "The top of a home page: a greeting with one true line, the question to the assistant, what waits as links with their count, and what moves now on a dotted map in the corner. On a phone the map sits behind the greeting and what waits is a list of rows.",
-    words: ["home", "welcome", "greeting", "start", "landing", "dashboard", "briefing", "what waits", "today", "inicio", "portada", "saludo", "bienvenida", "resumen del día", "pendiente"],
-    with: ["prompt-box", "since-visit"],
-    sample: true,
-  },
-  {
     slug: "dotted-map",
     name: "DottedMap",
     also: ["LiveMark"],
@@ -473,7 +463,6 @@ export const HOUSE: HousePiece[] = [
     job: "agent",
     does: "Opens the shell's copilot from any screen and asks it a question: `useCopilot().ask(\"Why is this order late?\")`.",
     words: ["agent", "assistant", "copilot", "ask", "chat", "ai", "agente", "asistente", "preguntar"],
-    instead: ["prompt-box"],
   },
   {
     slug: "copilot-pill",
@@ -483,16 +472,6 @@ export const HOUSE: HousePiece[] = [
     job: "agent",
     does: "The copilot's way in at the foot of every page, and what a run behind the closed panel says there: working (the tool it is in, shimmering), waiting for the person, the answer ready, failed. The shell mounts it; a screen never does.",
     words: ["copilot", "pill", "running", "working", "status", "answer ready", "background", "agent", "copiloto", "trabajando", "estado", "respuesta lista"],
-    sample: true,
-  },
-  {
-    slug: "prompt-box",
-    name: "PromptBox",
-    from: "@/chat/prompt-box",
-    job: "agent",
-    does: "The copilot's composer on another screen: what is typed opens the copilot with it as the first message.",
-    words: ["prompt", "composer", "ask", "message box", "input", "copilot", "quick actions", "caja de texto", "preguntar", "escribir", "copiloto", "acciones rápidas"],
-    compare: { "home-welcome": "start from a brief and resume an existing conversation" },
     sample: true,
   },
   {

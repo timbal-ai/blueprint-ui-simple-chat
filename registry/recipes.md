@@ -8,10 +8,10 @@ Every name is a block or a piece of this project, ready to import: `bun run stac
 prints its contract, a working sample and what it is built with. Give it product data, never the
 sample's. A match is worth using only if the behaviour fits the facts available.
 
-## Returning to a SaaS product
+## Opening a product with several areas
 
-- For a shared workspace, orient the person: a greeting with real context, what changed since their last visit, what matters now, and a way back into the work. Contrast a briefing (`HomeWelcome`, whole at `/gallery/screens/home`; `since-visit`) with scoped shortcuts (`PromptBox`). Use only what the product can substantiate. A greeting alone is not an insight.
-- A brief and a working surface need not share a width. Keep a short read together; give a comparison, drawing or route the space it actually uses. Don't put every module on the home screen or begin every product with a chat box. A dedicated tool can open directly on the work.
+- Open on the work that decides the day, at full size; the other areas are one click away on the rail, with their count there. Two sellers' tools can open differently: on today's calls in order (`resource-timeline`, `list-detail`) when time rules, on the board (`deal-pipeline-board`) when stages do, on one stalled deal when a rescue does.
+- A list of what waits is an entry only if it is *the* work, and then it is alone. Give a comparison, a drawing or a route the space it uses. No module summary, no chat box first.
 
 ## People (HR)
 

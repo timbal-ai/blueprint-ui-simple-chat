@@ -1,14 +1,12 @@
 import { useThread, type ThreadWelcomeProps } from "@timbal-ai/timbal-react";
 
-import { Suggestions } from "@/chat/thread/suggestions";
 import { words } from "@/house/locale";
 
 /**
- * The empty thread: one line at heading size, and the product's starter
- * prompts under it when it has any. No explanation: the composer below
- * already says what to do.
+ * The empty thread: one line at heading size. No suggested questions and no
+ * explanation: the composer below already says what to do.
  */
-export function Welcome({ config, suggestions, showWelcomeSuggestions = true, Suggestions: SuggestionsSlot = Suggestions }: ThreadWelcomeProps) {
+export function Welcome({ config }: ThreadWelcomeProps) {
   const isEmpty = useThread((state) => state.messages.length === 0);
   if (!isEmpty) return null;
 
@@ -19,7 +17,6 @@ export function Welcome({ config, suggestions, showWelcomeSuggestions = true, Su
         <h2 className="text-xl font-normal text-balance text-ink-strong">{config?.heading ?? words.chat.askAnything}</h2>
         {config?.subheading ? <p className="text-pretty text-ink-secondary">{config.subheading}</p> : null}
       </div>
-      {showWelcomeSuggestions ? <SuggestionsSlot suggestions={suggestions} className="justify-center" /> : null}
     </div>
   );
 }

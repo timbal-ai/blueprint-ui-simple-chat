@@ -29,7 +29,7 @@ export function review(route = "/", intent) {
   const similar = repeatedStructures(pages, screens).find(([, routes]) => routes.includes(route))?.[1] ?? [];
   const questions = [];
   if (!job) questions.push("This is a placeholder. Supply an intent to compare real options before building.");
-  if (route === "/") questions.push("Can a returning user tell what changed, what matters now and where to start? Is the first viewport a useful welcome or just the first module?");
+  if (route === "/") questions.push("Name the one object that leads this screen and its one act. Would a newcomer say the same in three seconds? Put another product's nouns in: if it still works, it is the usual home and not this product's.");
   if (screen.structure.includes("MetricStrip") && screen.regions.includes("TablePanel")) {
     questions.push("Figures and a table compete here. What decision needs both on arrival? Can the second wait?");
   }

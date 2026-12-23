@@ -1,5 +1,3 @@
-import type { ThreadSuggestion } from "@timbal-ai/timbal-react";
-
 import type { IconComponent } from "@/house/icons";
 
 /** The languages the house speaks: its own words (`@/house/locale`) and the base's (`scripts/locales`). */
@@ -15,8 +13,6 @@ export interface CopilotConfig {
   name: string;
   /** The one question an empty conversation shows under the mark. */
   welcome: string;
-  /** Starter prompts under the welcome. Empty: none. */
-  suggestions: ThreadSuggestion[];
   /** A tool call's name as the person reads it: `{ search_invoices: "Searching invoices" }`. */
   toolLabels: Record<string, string>;
   /** API prefixes whose reads are refetched when an answer ends (the agent may have written). */

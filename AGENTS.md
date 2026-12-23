@@ -12,8 +12,8 @@ one menu face, a near-black rail, quiet states with a word and mark, one blue, t
 These paths are relative to the UI root. In hosted projects read `registry/composer.md` and respect the assigned scope.
 For new flows follow `registry/INDEX.md` and `.claude/skills/blueprint-ui-design/SKILL.md`. Small edits keep the existing choice.
 1. **Understand.** User evidence, then `find_flows` (`bun run ux:find <action and constraint>`). Label assumptions.
-2. **Imagine.** Sketch three ways through the decision, not three skins. For a multi-area SaaS start, welcome
-   the person with context, what changed and a useful next step. A specialised tool may start directly.
+2. **Imagine.** Sketch three ways in, each led by a **different object** (`registry/INDEX.md` §2), not three skins. Keep the one
+   a newcomer reads in three seconds. The kind of product (a CRM, an ERP) never settles it: the work does.
 3. **Compare before committing.** `blueprint-design` MCP or CLI (`registry/mcp.md`): search, compose, explore blocks, preview when permitted and inspect real
    examples with the sketches. A stronger interaction can change the plan. Record the choice in `DESIGN.md`.
 4. **Build and review.** `registry/screens.md`, then `review` and the visual handoff in `registry/design.md` §1.
@@ -51,7 +51,7 @@ never replace an API error with simulated success. Hosted builders use platform 
 | `src/house/<job>` | Blocks: whole pieces of work, typed props in, callbacks out | Pages import them with product data. Never copy a gallery sample's fixtures |
 | `src/house` | Reusable controls, compositions and helpers with specific contracts (`src/house/catalog.ts`), `format`, `locale` and `icons` | Pages, shell, chat. It takes only `config`, `states` and `brand` from `src/app` |
 | `src/shell` | The rail, the header, the page frames, the scrollbars | Pages take `page-body` and `screen-header` |
-| `src/chat` | The house's conversation on the runtime: thread, composer, approvals, voice, dictation | The copilot; pages take `prompt-box` |
+| `src/chat` | The house's conversation on the runtime: thread, composer, approvals, voice, dictation | The copilot, never a page |
 | `src/styles` | The tokens and the faces a utility cannot draw; hex lives here and nowhere else | The stylesheet |
 | `src/lib` | API hooks, storage, motion, the viewport, state in the address | Everyone; it imports nothing above it |
 | `src/app` | This product's settings: `config.ts`, `nav.ts`, `states.ts`, `brand.tsx` | Edit them |
@@ -65,9 +65,9 @@ The shell and the chat never import the domain; nothing imports the pages or the
 
 Each rule has an id: `design:check` names it when it fails, and `docs:check` keeps the ids true.
 
-- **R1 Decide first.** `/` can be the working tool itself or a purpose-built start that brings evidence
-  together so someone can act. Neither a separate home nor the first module mentioned is automatic.
-  An entry importing `MetricStrip` or stat tiles says which decision the figures change (`@why`).
+- **R1 One thing leads.** `/` opens on the work: one object holds most of the first viewport, with one primary act, and a newcomer
+  can say in three seconds what it is and what to do. No greeting, question box, band of counts or cards of equal weight: what
+  else matters has its own route. An entry with figures says which decision they change (`@why`).
   Give each page `@job` (verb and object in the brief's language), `@see` (evidence) and `@act` (move).
 - **R2 Fit the work.** Name each route's main object in `DESIGN.md`, in domain terms when appropriate.
   Hide names and labels on the entry and core paths. Could a different job use them unchanged? If so,
@@ -134,7 +134,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   every page, a panel docked at the right (its rail row, ⌘J), full width by its own button or at
   `/chat`, a "Recent" view of past chats. A screen never mounts a chat of its own:
   `useCopilot().ask(question)` (`@/house/agent/copilot-state`) opens it, and the agent is told
-  which screen asked; put the record's facts in the question. A prompt box on a screen is `PromptBox`.
+  which screen asked; put the record's facts in the question. **It recommends nothing on screen**: no suggested questions, example prompts or cards of what it proposes. What it read is a value on its record, with its source, confirmed there.
 - **The thread** is the house's conversation on the runtime (`src/chat/thread`): `PromptInput`, `Message`,
   `ThinkingState` for reasoning and tools (`ToolCall` each with `toolCalls="detail"`), a tool's
   chart, table or JSON as a house chart, `DataTable` or `JsonViewer`.

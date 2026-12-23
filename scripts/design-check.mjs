@@ -104,7 +104,7 @@ const LAYERS = [
   {
     folder: "pages",
     deny: ["@/gallery/", "@/stacks/samples/"],
-    only: { "@/shell/": ["page-body", "screen-header"], "@/chat/": ["prompt-box"], "@/house/agent/": ["copilot-state"] },
+    only: { "@/shell/": ["page-body", "screen-header"], "@/chat/": [], "@/house/agent/": ["copilot-state"] },
   },
   { folder: "gallery", deny: [] },
 ];
@@ -192,7 +192,7 @@ for (const path of [...own, app, main]) {
     const denied = layer.deny.find((prefix) => specifier.startsWith(prefix));
     if (denied) fail(path, 0, `imports ${specifier}: ${layer.folder} does not import ${denied.slice(0, -1)} (R14)`);
     for (const [prefix, allowed] of Object.entries(layer.only ?? {})) {
-      if (specifier.startsWith(prefix) && !allowed.includes(specifier.slice(prefix.length))) fail(path, 0, `imports ${specifier}: from ${prefix.slice(0, -1)}, ${layer.folder} takes only ${allowed.join(", ")} (R14)`);
+      if (specifier.startsWith(prefix) && !allowed.includes(specifier.slice(prefix.length))) fail(path, 0, `imports ${specifier}: from ${prefix.slice(0, -1)}, ${allowed.length ? `${layer.folder} takes only ${allowed.join(", ")}` : "a page takes nothing; the pill asks on every one, so no question box of its own"} (R14)`);
     }
   }
 
@@ -226,7 +226,7 @@ function decisionOf(path) {
 
 const decisions = new Map(pageFiles.map((path) => [path, decisionOf(path)]));
 for (const [path, decision] of decisions) {
-  if (decision.placeholder) warn(path, 0, "blueprint placeholder: decide who arrives, when and what changes their next action; compare a direct tool with a composed entry in DESIGN.md (R1)");
+  if (decision.placeholder) warn(path, 0, "blueprint placeholder: decide which one object leads the first screen and its one act, and write it in DESIGN.md (R1)");
   if (!decision.job) fail(path, 0, "no `@job` on the page's default export: say what the person does on this screen, as a verb with its object (R1)");
   else if (!decision.see || !decision.act) warn(path, 0, `no ${[!decision.see && "`@see`", !decision.act && "`@act`"].filter(Boolean).join(" or ")} under \`@job\`: answer the questions (registry/design.md §1): where the eye lands first, and the one primary action (R1)`);
 }
@@ -276,6 +276,15 @@ for (const [route, { pieces }] of declared) {
   }
 }
 const arrival = screens.get(entry);
+if (!placeholder && arrival) {
+  // The same home fits any product: a greeting, a box to ask, counts and cards. R1 opens on the work instead.
+  for (const file of arrival.files) {
+    const code = stripComments(readFileSync(file, "utf8"));
+    if (/\bgreeting\(|"(?:Good (?:morning|afternoon|evening)|Welcome back|Buen[oa]s (?:d[ií]as|tardes|noches)|Hola|Bienvenid[oa])\b/i.test(code)) fail(file, 0, "the entry greets: open on the object that decides the day, at full size (R1)");
+  }
+  const rivals = [...new Set(arrival.regions)];
+  if (rivals.length > 2) warn(entry, 0, `${rivals.length} regions share the first screen (${rivals.slice(0, 6).join(", ")}): which one leads? Give it the first viewport and move the rest to its own route (R1, registry/INDEX.md §2).`);
+}
 if (!placeholder && arrival?.structure.includes("MetricStrip") && arrival.regions.includes("TablePanel")) {
   warn(entry, 0, "Figures and a table on arrival: does the first viewport orient a returning user? Compare a real block preview before settling on this hierarchy. `bun run design:review /` (R1).");
 }

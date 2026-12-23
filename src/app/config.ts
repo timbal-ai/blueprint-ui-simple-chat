@@ -18,7 +18,6 @@ export const config: HouseConfig = {
     agent: null,
     name: "Assistant",
     welcome: "What can I help with?",
-    suggestions: [],
     toolLabels: {},
     refresh: ["/api"],
     transcribe: null,

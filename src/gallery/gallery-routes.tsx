@@ -12,7 +12,6 @@ import MachineScreen from "@/gallery/screens/machine-screen";
 import PersonScreen from "@/gallery/screens/person-screen";
 import { PersonEditScreen, PersonPayslipScreen, PaperScreen } from "@/gallery/screens/record-actions";
 import ProjectsScreen from "@/gallery/screens/projects-screen";
-import HomeScreen from "@/gallery/screens/home-screen";
 import OrdersScreen from "@/gallery/screens/orders-screen";
 import QuoteScreen from "@/gallery/screens/quote-screen";
 import VisitReportScreen from "@/gallery/screens/visit-report-screen";
@@ -87,7 +86,6 @@ export default function GalleryRoutes() {
       <Route path="screens/people/:id/certificates/:certificateId" element={<PersonEditScreen section="certificate" />} />
       <Route path="screens/people/:id/documents/new" element={<PaperScreen source="people" />} />
       <Route path="screens/fleet/:id/papers/new" element={<PaperScreen source="fleet" />} />
-      <Route path="screens/home" element={<HomeScreen />} />
       <Route path="screens/orders" element={<OrdersScreen />} />
       <Route path="screens/quote" element={<QuoteScreen />} />
       <Route path="screens/projects" element={<ProjectsScreen />} />

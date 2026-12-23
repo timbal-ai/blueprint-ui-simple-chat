@@ -64,8 +64,7 @@ test("a request finds the same piece in either language", () => {
     expect(ids(english)[0]).toBe(id);
     expect(ids(spanish)[0]).toBe(id);
   }
-  expect(ids("bienvenida copiloto acciones rápidas")).toContain("house:prompt-box");
-  expect(ids("consultar al asistente")).toContain("house:prompt-box");
+  expect(ids("consultar al asistente")).toContain("house:use-copilot");
 });
 
 test("weak matches are flagged and a miss stays empty", () => {

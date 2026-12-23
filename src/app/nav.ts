@@ -23,7 +23,6 @@ export const NAV: NavGroup[] = [
         {
           label: "Example screens",
           items: [
-            { to: "/gallery/screens/home", label: config.locale === "es" ? "Inicio" : "Home page", icon: Home },
             { to: "/gallery/screens/orders", label: config.locale === "es" ? "Pedidos" : "Orders", icon: Tray },
             { to: "/gallery/screens/sales", label: "Sales", icon: ChartBar },
             { to: "/gallery/screens/contacts", label: "Contacts", icon: Users },

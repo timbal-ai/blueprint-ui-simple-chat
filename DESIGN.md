@@ -11,7 +11,7 @@ Keep the record current when a decision changes; small edits need no new design 
 | Product | _Who works here, in what setting and rhythm?_ | Which constraint in the brief matters most? |
 | Device | _Where is the first decision made?_ | What must remain together on the other screen size and when the copilot opens? |
 | First job | _What just happened, what must someone decide or do, and what follows?_ | What evidence changes their move? What is at stake? |
-| Entry | _How does `/` orient a returning user and lead into the work?_ | What changed, what matters today and what if nothing is urgent? |
+| Entry | _Which one object leads `/`, and its one primary act?_ | The runner-up, why it lost, and what left the first viewport so this could lead |
 | Density | Compact by default | Match the volume and conditions of use |
 | Language | English (`locale: "en"` in `src/app/config.ts`) | |
 | Places | Home · Settings (showcase: House shelf, Components, Blocks) | |
@@ -27,7 +27,7 @@ For entry and key tasks, name the closest alternative and why it lost. Separate 
 | Route | Job | Main object | Pieces |
 |---|---|---|---|
 | `/` | Hold the place of the first job | empty | `empty-state` |
-| `/chat` | Ask the agent and act on what it answers | conversation | the copilot at full width: `prompt-box`, `message`, `thinking-state`, `approval-request`, `clarifying-question` |
+| `/chat` | Ask the agent and act on what it answers | conversation | the copilot at full width: `message`, `thinking-state`, `approval-request`, `clarifying-question` |
 | `/settings` | Change how the app looks and who can use it | form | `tabs`, `settings-row`, `data-table`, `ConfirmDialog` |
 | `/settings/:section` | Open that same form at a specific section | form | `tabs`, `settings-row` |
 | `/gallery/house` | See every house piece at work (showcase) | — | one sample per piece, `src/gallery/house` |
