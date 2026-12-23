@@ -681,8 +681,9 @@ export const HOUSE: HousePiece[] = [
     name: "KanbanBoard",
     from: "@/house/list/kanban-board",
     job: "list",
-    does: "Move task cards between stages. Keep each column's title, count and formatted value separate so a long name can wrap.",
+    does: "Move cards between stages, each a link to its page. A card is a name, one line (`detail`) and one label for what is out of the ordinary; the rest is on its page.",
     words: ["kanban", "work orders", "priorities", "task cards", "tablero", "órdenes de trabajo", "prioridades"],
+    sample: true,
   },
   {
     slug: "resource-timeline",

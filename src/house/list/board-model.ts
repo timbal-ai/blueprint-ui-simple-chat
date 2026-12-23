@@ -29,7 +29,11 @@ export interface KanbanCard {
   href?: string;
   column: string;
   title: string;
+  /** A quiet word over the title: its reference, or whose it is. */
   code?: string;
+  /** One line of plain words under the title: what it is about. Not a label. */
+  detail?: string;
+  /** What is out of the ordinary, one if possible: a card with three colours has none. */
   labels?: KanbanLabel[];
   priority?: KanbanPriority;
   assignee?: { name: string };

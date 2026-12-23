@@ -54,7 +54,7 @@ function CardLink({ wasDragged, ...props }: ComponentProps<typeof Link> & { wasD
 }
 
 function CardContent({ card, compact }: { card: KanbanCard; compact?: boolean }) {
-  const { code, title, assignee, labels, due, priority } = card;
+  const { code, title, detail, assignee, labels, due, priority } = card;
   return (
     <>
       {(code || assignee || (compact && priority)) && (
@@ -63,7 +63,10 @@ function CardContent({ card, compact }: { card: KanbanCard; compact?: boolean })
           {assignee && <Avatar name={assignee.name} size="xs" />}
         </span>
       )}
-      <span className="kanban-title text-sm leading-5 font-medium">{title}</span>
+      <span className="flex flex-col gap-0.5">
+        <span className="kanban-title text-sm leading-5 font-medium">{title}</span>
+        {detail && <span className="text-body text-ink-secondary">{detail}</span>}
+      </span>
       {!!labels?.length && (
         <span className="flex flex-wrap gap-1 text-xs">
           {labels.map(({ label, tone }, index) => (

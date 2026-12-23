@@ -33,7 +33,7 @@ export default function InvoicesPage() {
 
   return (
     <PageFill>
-      <ScreenHeader description={overdueLine(invoices.data)} actions={<RecordLink to="/invoices/new">New invoice</RecordLink>} />
+      <ScreenHeader description={overdueLine(invoices.data)} actions={<HeaderActions acts={[{ id: "new", label: "New invoice", primary: true, onSelect: () => navigate("/invoices/new") }]} />} />
       <PageState query={invoices} skeleton="page" empty={{ title: "No invoices yet" }} isEmpty={(rows) => rows.length === 0}>
         {(rows) => (
           <TablePanel {...address} rows={rows} columns={COLUMNS} getRowId={(row) => row.id}
@@ -75,7 +75,7 @@ export default function MachinePage() {
   const { back } = useRecordReturn("/fleet");
   return (
     <PageBody>
-      <ScreenHeader back={{ to: back, label: "Fleet" }} title={machine.data?.name} actions={<Button variant="primary" onClick={hireOut}>Hire out</Button>} />
+      <ScreenHeader back={{ to: back, label: "Fleet" }} title={machine.data?.name} actions={<HeaderActions acts={[{ id: "hire", label: "Hire out", primary: true, onSelect: hireOut }]} />} />
       <RecordState query={machine} missing={{ title: "Not in the fleet", action: { label: "Back to the fleet", href: back } }}>
         {(m) => (
           <RecordPage title={m.name} state={<StateMark state={m.state} />} line={`${m.kind} · ${m.depot}`} history={<ActivityTimeline label={m.name} events={m.history} />}>
