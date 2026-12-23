@@ -54,7 +54,7 @@ test("a saved preview never renders, substitutes another theme or follows an ali
     const result = await savedPreview(dir, "component:button", 375, "dark");
     expect(result.source).toBe("saved");
     expect(result.image).toEqual(pixel);
-    await expect(savedPreview(dir, "component:button", 375, "light")).rejects.toThrow("No saved preview");
+    await expect(savedPreview(dir, "component:button", 375, "light")).rejects.toThrow("Saved: 375px dark. Ask for one of those.");
     writeFileSync(join(dir, name), "not an image");
     await expect(savedPreview(dir, "component:button", 375, "dark")).rejects.toThrow("Invalid saved PNG");
     writeFileSync(join(temp, "outside.png"), pixel);

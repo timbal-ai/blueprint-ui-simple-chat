@@ -1,6 +1,6 @@
 import { fork } from "node:child_process";
 import { once } from "node:events";
-import { constants, mkdirSync, writeFileSync } from "node:fs";
+import { constants, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { open } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { galleryPath, resolveEntry, root } from "./registry.mjs";
@@ -38,12 +38,21 @@ export function previewName({ id, width, theme }) {
 // A host may mount an immutable directory of product-independent samples.
 // It is a launch option, never a model-provided path. Missing variants do
 // not fall through to Chromium or a network request.
+/** The sizes and themes a piece was saved in, so a miss says what to ask for instead. */
+function savedVariants(directory, meta) {
+  return [1280, 768, 375].flatMap((width) => ["light", "dark"].map((theme) => ({ ...meta, width, theme })))
+    .filter((variant) => existsSync(join(directory, previewName(variant)))).map(({ width, theme }) => `${width}px ${theme}`);
+}
+
 export async function savedPreview(directory, id, width = 1280, theme = "light") {
   const meta = target(id, width, theme);
   if (!isAbsolute(directory)) throw new Error("Preview directory must be absolute.");
   const file = join(directory, previewName(meta));
   const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
-    .catch(() => { throw new Error(`No saved preview for ${meta.id}, ${width}px ${theme}. Use inspect; visual review is pending.`); });
+    .catch(() => {
+      const saved = savedVariants(directory, meta);
+      throw new Error(`No saved preview for ${meta.id}, ${width}px ${theme}. ${saved.length ? `Saved: ${saved.join(", ")}. Ask for one of those.` : "Use inspect; visual review is pending."}`);
+    });
   try {
     const stat = await handle.stat();
     if (!stat.isFile() || stat.size > 5 * 1024 * 1024) throw new Error("Expected a PNG file up to 5 MiB.");
