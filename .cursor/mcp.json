@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "blueprint-design": {
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/design-mcp.mjs"]
+    }
+  }
+}

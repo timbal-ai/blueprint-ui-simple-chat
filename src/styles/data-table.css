@@ -1,0 +1,109 @@
+/* TablePanel supplies its own row and header colours in table.css. */
+.data-table-card {
+  box-shadow: var(--shadow-surface);
+}
+@media (hover: hover) {
+  .data-table:not(.house-table) > div > table > tbody > tr:not([aria-hidden]):hover {
+    background-color: color-mix(in oklab, var(--ink) 3%, transparent);
+  }
+}
+.data-table:not(.house-table) > div > table > tbody > tr[data-picked] {
+  background-color: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.data-table-check {
+  display: flex;
+  width: fit-content;
+  position: relative;
+}
+.data-table-check > span:first-child {
+  height: 1rem;
+}
+/* Keep the native input over the whole mark, above a stretched row link. */
+.data-table.house-table tbody tr:has([data-row-open]) .data-table-check input[role="checkbox"] {
+  position: absolute;
+}
+.data-table-check input + span {
+  border-radius: 5px;
+  background-color: var(--card);
+}
+.data-table-check input:is(:checked, :indeterminate) + span {
+  background-color: var(--brand);
+}
+.data-table-sort {
+  border-radius: 0.375rem;
+}
+/* A box in a list is a light edge with a hint of shadow, never as dark as the words. */
+.house-table .data-table-check input:not(:checked, :indeterminate) + span {
+  box-shadow: inset 0 0 0 1.25px var(--table-check-edge), 0 1px 2px rgb(0 0 0 / 0.05);
+}
+.house-table .data-table-check input:is(:checked, :indeterminate) + span {
+  background-color: var(--table-check-on);
+}
+.house-table .data-table-check input + span svg {
+  color: var(--table-check-tick);
+}
+.house-table .data-table-check input:focus-visible + span {
+  box-shadow: var(--shadow-focus);
+}
+/* Match the compact band with the smaller cap height of its type. */
+th[aria-sort] > .data-table-sort svg {
+  transform: scaleY(0.9);
+}
+.house-table th[aria-sort] > .data-table-sort svg > * {
+  stroke-width: 1.75;
+}
+.data-table-sort,
+.data-table-pages button {
+  cursor: pointer;
+  outline: none;
+}
+th:not([aria-sort]) > .data-table-sort:not(:hover, :focus-visible) svg {
+  opacity: 0;
+}
+.data-table-pages button {
+  position: relative;
+  height: 2rem;
+  border-radius: 9999px;
+  box-shadow: var(--page-face, none);
+}
+.data-table-pages button:has(svg) {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  background-color: var(--popover);
+  --page-face: var(--shadow-btn-secondary-face);
+}
+.data-table-pages button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+.data-table-pages svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.data-table-pages button[aria-current] {
+  color: var(--ink);
+  background-color: var(--card);
+  --page-face: var(--shadow-control);
+}
+.data-table-sort:focus-visible,
+.data-table-pages button:focus-visible {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--brand), var(--page-face, 0 0 transparent);
+}
+.data-table-pages button:not([aria-current], :has(svg)):hover {
+  color: var(--ink);
+  background-color: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.data-table-pages button:has(svg):not([aria-disabled="true"]):active {
+  --page-face: var(--shadow-btn-secondary-pressed);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .data-table-sort,
+  .data-table-sort svg,
+  .data-table-pages button {
+    transition: color 120ms, opacity 120ms, background-color 120ms;
+  }
+  .data-table tbody tr {
+    transition: background-color 120ms;
+  }
+}

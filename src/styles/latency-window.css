@@ -1,0 +1,19 @@
+/* In the sample, two event guides on MultiLine's plot: hours 10 and 12 of 24.
+   The hit area extends one spacing unit beyond the plot on each side. */
+.latency-window [role="slider"]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-block: var(--spacing);
+  left: calc(var(--spacing) + var(--axis) + (100% - 2 * var(--spacing) - var(--axis)) * 10 / 23);
+  width: calc((100% - 2 * var(--spacing) - var(--axis)) * 2 / 23);
+  border-left: 1px dashed var(--ink-tertiary);
+  border-right: 1px dashed var(--warning);
+}
+.latency-window.multi-line :is(button, [role="slider"]):focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+@container series (width < 27rem) {
+  .latency-window .line-tip { min-width: 0; max-width: 50%; }
+  .latency-window .line-key { min-height: calc(11 * var(--spacing)); }
+}

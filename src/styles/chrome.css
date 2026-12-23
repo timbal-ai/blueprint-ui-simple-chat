@@ -1,0 +1,723 @@
+/* The chrome: the one face every menu wears, the search palette, the small
+ * controls and the shell's motion, measured off Shopify's admin. Tokens
+ * first, then the rules a utility cannot express. Hex only in the tokens.
+ *
+ * The menu face reaches the base's own menus (DropdownMenu, Select,
+ * Combobox, ContextMenu, and the card of Popover and DatePicker) through the
+ * base's menu class, and the house's own menus
+ * through the classes below: a card is `menu-card`, a row `menu-row`, a
+ * heading `menu-label`, a divider `menu-rule`. A menu that opens and closes
+ * adds `menu-pop` with `data-state="open|closed"` and `data-side` (the side of
+ * the trigger it hangs from), and stays mounted for `--menu-out-dur` after it
+ * closes (`usePresence`, `@/lib/use-presence`).
+ */
+
+:root {
+  /* ── The menu face (Shopify's store menu, 2 image px per CSS px) ──── */
+  --menu-bg: #ffffff;
+  --menu-ink: #101010;
+  /* A second line, a group's heading and a row's glyph: the admin's actions
+     menu draws all three in one muted grey, so the words lead. */
+  --menu-ink-secondary: #616161;
+  --menu-glyph: #616161;
+  --menu-label-weight: 600;
+  /* A filter at the top of a menu: one 40 px row with a hairline under it. */
+  --menu-search-h: 40px;
+  --menu-radius: 14px;
+  --menu-pad: 6px;
+  /* A hairline ring, a tight drop under the bottom edge and a wide soft one
+     below it. Nothing above the card: the drops fall, they do not spread. */
+  --menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2px 5px -3px rgb(0 0 0 / 0.26), 0 11px 17px -7px rgb(0 0 0 / 0.12);
+  --menu-width: 300px;
+  /* From the trigger's edge to the card's. */
+  --menu-offset: 6px;
+  --menu-row-h: 32px;
+  --menu-row-radius: 8px;
+  --menu-row-px: 6px;
+  /* 32 px holds a 20 px line or a 24 px avatar: 4 px above and below the avatar. */
+  --menu-row-py: 4px;
+  --menu-row-gap: 8px;
+  /* Between two rows. */
+  --menu-row-space: 2px;
+  --menu-text: 0.8125rem;
+  --menu-leading: 1.25rem;
+  --menu-small: 0.75rem;
+  --menu-small-leading: 1rem;
+  /* A glyph's slot and the glyph drawn in it (an 18 grid draws 14.5 px, Shopify's 15). */
+  --menu-slot: 20px;
+  --menu-glyph-size: 18px;
+  --menu-check-size: 16px;
+  --menu-avatar: 24px;
+  --menu-avatar-radius: 6px;
+  --menu-avatar-text: 0.625rem;
+  /* Fills: under the pointer, held down, and the current row (the store that is chosen). */
+  --menu-hover: rgb(0 0 0 / 0.03);
+  --menu-pressed: rgb(0 0 0 / 0.055);
+  --menu-current: rgb(0 0 0 / 0.08);
+  /* The divider: 1 px, 4 px in from the card's edge, 6 px above and below. */
+  --menu-rule: rgb(0 0 0 / 0.05);
+  --menu-rule-inset: 4px;
+  --menu-rule-space: 6px;
+
+  /* ── Menu motion ─────────────────────────────────────────────────
+     the base's own menus, sampled (a spring of 520/34): the fade is done in
+     120 ms, the scale from 0.96 settles in about 210 ms. The house's take the
+     same numbers on the house curve, with a 4 px rise from the trigger's
+     side; closing is a 120 ms fade. */
+  --menu-in-dur: 220ms;
+  --menu-fade-dur: 120ms;
+  --menu-out-dur: 120ms;
+  --menu-from-scale: 0.96;
+  --menu-rise: 4px;
+
+  /* ── The pill: what sets what a report covers (a saved view, the period,
+     the comparison, a filter): the buttons' white raised face, 28 tall, a
+     capsule, 13 px type at 500, 14 px glyphs. ── */
+  --pill-h: 28px;
+  --pill-px: 10px;
+  --pill-radius: 9999px;
+  --pill-bg: var(--btn-raised-bg);
+  --pill-hover: #f7f7f7;
+  --pill-pressed: #f2f2f2;
+  --pill-ink: #303030;
+  --pill-glyph: #4a4a4a;
+
+  /* ── The search palette (Shopify's, about 1.36 image px per CSS px) ── */
+  --palette-width: 640px;
+  --palette-radius: 16px;
+  --palette-top: 12vh;
+  --palette-field-h: 60px;
+  --palette-body-h: 365px;
+  --palette-foot-h: 48px;
+  --palette-pad: 12px;
+  --palette-field-px: 16px;
+  --palette-row-h: 36px;
+  --palette-row-px: 11px;
+  --palette-row-gap: 13px;
+  --palette-chip-h: 20px;
+  --palette-chip-px: 8px;
+  --palette-chip-radius: 6px;
+  --palette-chip-bg: rgb(0 0 0 / 0.05);
+  --palette-chip-on: var(--menu-ink);
+  --palette-chip-on-ink: #ffffff;
+  --palette-key-bg: rgb(0 0 0 / 0.08);
+  --palette-key-radius: 4px;
+  --palette-link: #005bd3;
+  --palette-placeholder: var(--menu-ink-secondary);
+  /* Shopify's backdrop. */
+  --palette-scrim: rgb(0 0 0 / 0.7);
+  --palette-in-dur: 240ms;
+  --palette-fade-dur: 160ms;
+  --palette-out-dur: 150ms;
+
+  /* ── Buttons (Shopify's, 1.25 CSS px per image px) ─────────────────
+     The fill is the house's (the blue for now, the owner's choice); the
+     rest is Shopify's: a white line inside the top edge, a deeper line
+     inside the bottom one, a light that gathers at the foot of the face,
+     no drop. Pressed, the face takes a shadow inside its top edge and a
+     shade deeper: it gives. */
+  --btn-gloss: linear-gradient(180deg, rgb(255 255 255 / 0) 63.53%, rgb(255 255 255 / 0.12) 100%);
+  --shadow-btn-primary-face: inset 0 -1px 0 0 rgb(0 0 0 / 0.2), inset 0 0 0 1px var(--btn-primary-edge), inset 0 1px 0 0 rgb(255 255 255 / 0.16);
+  --shadow-btn-primary-pressed: inset 0 2px 0 0 rgb(0 0 0 / 0.32), inset 0 0 0 1px var(--btn-primary-edge);
+  /* The white raised face (the header's acts, a trigger, the way back), off the
+     admin's current header: a faint ring and a soft drop, no dark line at the
+     foot. Inside the box, so a parent's clip never cuts it; the drop alone falls
+     outside. */
+  --shadow-btn-secondary-face: inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 6px -3px rgb(0 0 0 / 0.08);
+  --shadow-btn-secondary-pressed: inset 0 1px 2px 0 rgb(0 0 0 / 0.14), inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  /* A secondary button has one face everywhere, the header, a card or a
+     dialog: white and raised. No button is a grey fill. */
+  --btn-face: var(--btn-raised-bg);
+  --btn-face-shadow: var(--shadow-btn-secondary-face);
+  --btn-face-pressed: var(--shadow-btn-secondary-pressed);
+  /* A control that floats over the content on its own (the copilot's header):
+     the same ring in a wide, faint halo. */
+  --shadow-btn-float: inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 18px rgb(0 0 0 / 0.07);
+  --btn-raised-bg: var(--card);
+  /* A primary with nothing to do yet (a note not written) is the white face
+     with its word stepped back: neither a faded blue nor a grey fill. */
+  --btn-disabled-bg: var(--btn-raised-bg);
+  --btn-disabled-fg: #8a8a8a;
+  --btn-disabled-edge: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  --btn-text: 0.8125rem;
+  /* The filled face's label, and the white and bare faces'. */
+  --btn-weight: 600;
+  --btn-weight-quiet: 500;
+  /* The alternative the owner can switch to: Shopify's near-black face. */
+  --btn-dark-bg: #303030;
+  --btn-dark-edge: #303030;
+  --btn-dark-hover: #1a1a1a;
+  --btn-dark-ink: #ffffff;
+
+  /* The faces every the base button and trigger reads (styles/stacks.css
+     names them; this file is imported after it, so these win). */
+  --shadow-btn-primary: var(--shadow-btn-primary-face);
+  --shadow-btn-secondary: var(--shadow-btn-secondary-face);
+
+  /* ── The switch: Shopify's 32 × 16, a 12 px thumb ─────────────────── */
+  --switch-w: 32px;
+  --switch-h: 16px;
+  --switch-thumb: 12px;
+
+  /* ── Banners: the state's chip, thinned on the card; the action a step deeper ── */
+  --banner-radius: 12px;
+  --banner-info: color-mix(in srgb, var(--tone-info-chip) 40%, var(--card));
+  --banner-info-action: color-mix(in srgb, var(--tone-info-chip) 72%, var(--card));
+  --banner-info-glyph: var(--tone-info-mark);
+  --banner-info-ink: var(--tone-info-chip-on);
+  --banner-success: color-mix(in srgb, var(--tone-success-chip) 40%, var(--card));
+  --banner-success-action: color-mix(in srgb, var(--tone-success-chip) 75%, var(--card));
+  --banner-success-glyph: var(--tone-success-chip-on);
+  --banner-success-ink: var(--tone-success-chip-on);
+  --banner-warning: color-mix(in srgb, var(--tone-warning-mark) 7%, var(--card));
+  --banner-warning-action: color-mix(in srgb, var(--tone-warning-mark) 15%, var(--card));
+  --banner-warning-glyph: var(--tone-warning-chip-on);
+  --banner-warning-ink: var(--tone-warning-chip-on);
+  --banner-danger: color-mix(in srgb, var(--tone-danger-chip) 34%, var(--card));
+  --banner-danger-action: color-mix(in srgb, var(--tone-danger-chip) 62%, var(--card));
+  --banner-danger-glyph: var(--tone-danger-chip-on);
+  --banner-danger-ink: var(--tone-danger-chip-on);
+
+  /* The shell arriving on a load: rows rise 4 px over 180 ms, 12 ms apart. */
+  --boot-dur: 180ms;
+  --boot-step: 12ms;
+  --boot-sheet-delay: 60ms;
+  --boot-sheet-dur: 220ms;
+}
+
+.dark {
+  --menu-bg: var(--popover);
+  --menu-ink: var(--ink);
+  --menu-ink-secondary: var(--ink-secondary);
+  --menu-glyph: var(--ink-secondary);
+  --menu-shadow: 0 0 0 1px rgb(255 255 255 / 0.09), 0 2px 5px -2px rgb(0 0 0 / 0.5), 0 12px 24px -6px rgb(0 0 0 / 0.55);
+  --menu-hover: rgb(255 255 255 / 0.05);
+  --menu-pressed: rgb(255 255 255 / 0.08);
+  --menu-current: rgb(255 255 255 / 0.1);
+  --menu-rule: rgb(255 255 255 / 0.08);
+
+  --pill-bg: var(--btn-raised-bg);
+  --pill-hover: rgb(255 255 255 / 0.14);
+  --pill-pressed: rgb(255 255 255 / 0.18);
+  --pill-ink: var(--ink);
+  --pill-glyph: var(--ink-secondary);
+
+  --palette-chip-bg: rgb(255 255 255 / 0.08);
+  --palette-chip-on-ink: var(--popover);
+  --palette-key-bg: rgb(255 255 255 / 0.1);
+  --palette-link: var(--brand-ink);
+  --palette-placeholder: var(--ink-tertiary);
+  --palette-scrim: rgb(0 0 0 / 0.6);
+
+  --shadow-btn-primary-face: inset 0 -1px 0 0 rgb(0 0 0 / 0.3), inset 0 0 0 1px var(--btn-primary-edge), inset 0 1px 0 0 rgb(255 255 255 / 0.14);
+  --shadow-btn-secondary-face: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-btn-secondary-pressed: inset 0 2px 1px 0 rgb(0 0 0 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  --btn-face: var(--btn-raised-bg);
+  --btn-face-shadow: var(--shadow-btn-secondary-face);
+  --btn-face-pressed: var(--shadow-btn-secondary-pressed);
+  --shadow-btn-float: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 2px 12px rgb(0 0 0 / 0.35);
+  --btn-raised-bg: var(--popover);
+  --btn-disabled-bg: var(--btn-raised-bg);
+  --btn-disabled-fg: var(--ink-tertiary);
+  --btn-disabled-edge: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  --shadow-btn-primary: var(--shadow-btn-primary-face);
+  --shadow-btn-secondary: var(--shadow-btn-secondary-face);
+  --btn-dark-bg: #f3f3f3;
+  --btn-dark-edge: #d4d4d4;
+  --btn-dark-hover: #e3e3e3;
+  --btn-dark-ink: #1a1a1a;
+
+  --banner-info: color-mix(in srgb, var(--tone-info-chip) 14%, var(--card));
+  --banner-info-action: color-mix(in srgb, var(--tone-info-chip) 26%, var(--card));
+  --banner-info-glyph: var(--tone-info-chip);
+  --banner-info-ink: var(--tone-info-chip);
+  --banner-success: color-mix(in srgb, var(--tone-success-chip) 12%, var(--card));
+  --banner-success-action: color-mix(in srgb, var(--tone-success-chip) 24%, var(--card));
+  --banner-success-glyph: var(--tone-success-chip);
+  --banner-success-ink: var(--tone-success-chip);
+  --banner-warning: color-mix(in srgb, var(--tone-warning-mark) 6%, var(--card));
+  --banner-warning-action: color-mix(in srgb, var(--tone-warning-mark) 12%, var(--card));
+  --banner-warning-glyph: var(--tone-warning-chip);
+  --banner-warning-ink: var(--ink);
+  --banner-danger: color-mix(in srgb, var(--tone-danger-chip) 14%, var(--card));
+  --banner-danger-action: color-mix(in srgb, var(--tone-danger-chip) 26%, var(--card));
+  --banner-danger-glyph: var(--tone-danger-chip);
+  --banner-danger-ink: var(--tone-danger-chip);
+}
+
+/* ── The menu face ──────────────────────────────────────────────────
+   `menu-face` is what the skin puts on the base's menu cards: inside it the
+   ink is the menu's. `menu-card` is the same card for the house's menus. */
+.menu-face {
+  --fg: var(--menu-ink);
+  --fg-muted: var(--menu-ink-secondary);
+  --fg-subtle: var(--menu-ink-secondary);
+  /* A row that cancels or removes is said by its word, in the menu's ink, as
+     the admin's "Cancel order" is: no red row, no tinted hover. */
+  --danger: var(--menu-ink);
+  --danger-soft: var(--menu-hover);
+}
+.menu-card {
+  --fg: var(--menu-ink);
+  --fg-muted: var(--menu-ink-secondary);
+  --fg-subtle: var(--menu-ink-secondary);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: var(--menu-pad);
+  border-radius: var(--menu-radius);
+  background: var(--menu-bg);
+  box-shadow: var(--menu-shadow);
+  color: var(--menu-ink);
+  font-size: var(--menu-text);
+  line-height: var(--menu-leading);
+  text-align: left;
+  outline: none;
+}
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--menu-row-space);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.menu-row {
+  display: flex;
+  width: 100%;
+  min-height: var(--menu-row-h);
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--menu-row-gap);
+  padding: var(--menu-row-py) var(--menu-row-px);
+  border-radius: var(--menu-row-radius);
+  color: var(--menu-ink);
+  font-size: var(--menu-text);
+  line-height: var(--menu-leading);
+  font-weight: 400;
+  text-align: left;
+  cursor: default;
+  user-select: none;
+  outline: none;
+}
+.menu-row:is(:hover, :focus-visible, [data-active]) {
+  background: var(--menu-hover);
+}
+.menu-row:active {
+  background: var(--menu-pressed);
+}
+.menu-row[data-current] {
+  background: var(--menu-current);
+  font-weight: 600;
+}
+.menu-row[data-destructive] {
+  color: var(--destructive);
+}
+.menu-row[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+/* The slot a glyph, an avatar or the check sits in: 20 px, Shopify's. */
+.menu-glyph {
+  display: grid;
+  width: var(--menu-slot);
+  height: var(--menu-slot);
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--menu-glyph);
+}
+.menu-glyph > svg {
+  width: var(--menu-glyph-size);
+  height: var(--menu-glyph-size);
+}
+.menu-check {
+  display: grid;
+  width: var(--menu-slot);
+  height: var(--menu-slot);
+  flex-shrink: 0;
+  margin-left: auto;
+  place-items: center;
+  color: var(--menu-ink);
+}
+.menu-check > svg {
+  width: var(--menu-check-size);
+  height: var(--menu-check-size);
+}
+.menu-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.menu-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu-sub {
+  color: var(--menu-ink-secondary);
+  font-size: var(--menu-small);
+  line-height: var(--menu-small-leading);
+  font-weight: 400;
+}
+/* A square of initials: a place or a person, 24 px with a 6 px corner. */
+.menu-avatar {
+  display: grid;
+  width: var(--menu-avatar);
+  height: var(--menu-avatar);
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--menu-avatar-radius);
+  background: var(--rail-avatar);
+  color: #ffffff;
+  font-size: var(--menu-avatar-text);
+  font-weight: 500;
+  line-height: 1;
+}
+.menu-label {
+  padding: 8px var(--menu-row-px) 4px;
+  color: var(--menu-ink-secondary);
+  font-size: var(--menu-small);
+  line-height: var(--menu-small-leading);
+  font-weight: var(--menu-label-weight);
+}
+.menu-rule {
+  height: 1px;
+  flex-shrink: 0;
+  margin: var(--menu-rule-space) calc(var(--menu-rule-inset) - var(--menu-pad));
+  background: var(--menu-rule);
+}
+/* A glyph drawn straight in a row, without the slot: 16 px in the menu's grey,
+   quieter with `data-off` (a hidden column's struck eye). */
+.menu-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--menu-glyph);
+}
+.menu-icon[data-off] {
+  color: var(--table-glyph-quiet);
+}
+/* A page's actions menu (`HeaderActions`), the admin's measure of it: the
+   group headings in the muted grey at the regular weight, the rules between
+   groups inset to where the rows' glyphs start. */
+.action-menu {
+  --menu-label-weight: 400;
+  --menu-rule-inset: calc(var(--menu-pad) + var(--menu-row-px));
+}
+.action-menu [role="menuitem"] .truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .action-menu,
+  .menu-face:has(input[role="combobox"]) {
+    --menu-row-h: 44px;
+    --menu-search-h: 44px;
+  }
+  .action-menu input,
+  .menu-face input[role="combobox"] {
+    font-size: 1rem !important;
+  }
+}
+/* The table's measure of the same face (Shopify's columns and filter menus):
+   26 px rows on a 4 px pad, 16 px glyphs in the table's grey, a checkbox's edge
+   light, and the current row said by its weight and its tick alone. */
+.menu-card[data-density="compact"] {
+  --menu-pad: 4px;
+  --menu-row-h: 26px;
+  --menu-row-px: 8px;
+  --menu-row-py: 0px;
+  --menu-row-gap: 6px;
+  --menu-row-space: 0px;
+  --menu-rule-space: 4px;
+  --menu-glyph: var(--table-glyph);
+}
+.menu-card[data-density="compact"] .menu-row {
+  --fg-subtle: var(--table-check-edge);
+}
+.menu-card[data-density="compact"] .menu-row[data-current]:not(:hover, :focus-visible, [data-active]) {
+  background: transparent;
+}
+
+/* ── The pill ─────────────────────────────────────────────────────── */
+.pill {
+  display: inline-flex;
+  height: var(--pill-h);
+  max-width: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--pill-px);
+  border-radius: var(--pill-radius);
+  background: var(--pill-bg);
+  box-shadow: var(--shadow-btn-secondary-face);
+  color: var(--pill-ink);
+  font-size: var(--btn-text);
+  line-height: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease-smooth-out, ease-out);
+}
+.pill:hover,
+.pill[aria-expanded="true"] {
+  background: var(--pill-hover);
+}
+.pill:active {
+  background: var(--pill-pressed);
+}
+/* A pill that toggles a column, off: its word alone until the pointer finds it. */
+.pill[aria-pressed="false"]:not(:hover, :focus-visible) {
+  background: transparent;
+  box-shadow: none;
+}
+.pill:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+.pill > svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--pill-glyph);
+}
+
+/* ── Opening and closing ────────────────────────────────────────────
+   A fade with a slight scale and a 4 px rise out of the trigger's side,
+   from the trigger's edge (`--menu-origin`). Transitions, not keyframes, so
+   a menu reopened while it closes turns round from where it is. */
+.menu-pop {
+  --menu-from-y: calc(var(--menu-rise) * -1);
+  transform-origin: var(--menu-origin, top left);
+  transition:
+    opacity var(--menu-fade-dur) linear,
+    scale var(--menu-in-dur) var(--ease-smooth-out),
+    translate var(--menu-in-dur) var(--ease-smooth-out);
+}
+.menu-pop[data-side="top"] {
+  --menu-from-y: var(--menu-rise);
+}
+.menu-pop[data-state="open"] {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+}
+@starting-style {
+  .menu-pop[data-state="open"] {
+    opacity: 0;
+    scale: var(--menu-from-scale);
+    translate: 0 var(--menu-from-y);
+  }
+}
+.menu-pop[data-state="closed"] {
+  opacity: 0;
+  scale: var(--menu-from-scale);
+  translate: 0 var(--menu-from-y);
+  pointer-events: none;
+  transition-duration: var(--menu-out-dur);
+}
+
+/* ── A field that opens ─────────────────────────────────────────────
+   The panel is the field: it starts at the field's place, height, corners and
+   edge, and only its foot travels. No fade and no scale, or the field would
+   seem to be swapped for another. What it holds changes inside it. The edge
+   is backed by the card, so a field under it never shows through. */
+.menu-cover {
+  --cover-dur: 380ms;
+  --cover-ease: cubic-bezier(0.4, 0.1, 0.1, 1);
+  --menu-bg: var(--card);
+  height: var(--field-h);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--form-edge), 0 0 0 1px var(--card), var(--form-drop), 0 0 0 0 transparent;
+  transition:
+    height var(--cover-dur) var(--cover-ease),
+    box-shadow var(--cover-dur) var(--cover-ease);
+}
+.menu-cover > * {
+  flex: none;
+  max-height: var(--panel-max);
+}
+.menu-cover[data-state="open"] {
+  height: var(--panel-h);
+  box-shadow: 0 0 0 1px var(--form-edge), 0 0 0 1px var(--card), 0 2px 5px -3px rgb(0 0 0 / 0.26), 0 11px 17px -7px rgb(0 0 0 / 0.12);
+}
+@starting-style {
+  .menu-cover[data-state="open"] {
+    height: var(--field-h);
+    box-shadow: 0 0 0 1px var(--form-edge), 0 0 0 1px var(--card), var(--form-drop), 0 0 0 0 transparent;
+  }
+}
+.menu-cover[data-state="closed"] {
+  --cover-dur: 280ms;
+  pointer-events: none;
+}
+
+/* The rail has a launcher, not an editable query. The template shell
+   uses the same face and the drawer inherits its own larger measures. */
+.rail-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 100%;
+  height: var(--rail-field-h);
+  gap: 0.5rem;
+  padding-inline: var(--rail-row-pl) 0.625rem;
+  border-radius: var(--rail-row-radius);
+  background-color: var(--rail-field);
+  box-shadow: inset 0 0 0 1px var(--rail-edge);
+  text-align: left;
+  font-size: var(--rail-row-text);
+  font-weight: 400;
+  line-height: 1.25rem;
+  color: var(--rail-caption);
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--duration-quick) var(--ease-smooth-out);
+}
+.rail-search > svg {
+  flex: none;
+  width: var(--rail-row-icon);
+  height: var(--rail-row-icon);
+}
+.rail-search kbd {
+  font: inherit;
+  color: inherit;
+}
+.rail-search:hover {
+  background-color: var(--rail-field-hover);
+  color: var(--rail-ink);
+}
+.rail-search:focus-visible {
+  box-shadow: var(--rail-focus);
+}
+
+/* ── The search palette ─────────────────────────────────────────────
+   Over a dimmed page; the card scales and fades in on the house curve, the
+   page dims a beat behind it. On a phone it is the whole screen. */
+[data-slot="palette-scrim"] {
+  background: var(--palette-scrim);
+  transition: opacity var(--palette-fade-dur) linear;
+}
+[data-slot="palette-scrim"][data-state="closed"] {
+  opacity: 0;
+  transition-duration: var(--palette-out-dur);
+}
+@starting-style {
+  [data-slot="palette-scrim"][data-state="open"] {
+    opacity: 0;
+  }
+}
+[data-slot="palette"] {
+  --fg: var(--menu-ink);
+  --fg-muted: var(--menu-ink-secondary);
+  --fg-subtle: var(--menu-ink-secondary);
+  transform-origin: top center;
+  transition:
+    opacity var(--palette-fade-dur) linear,
+    scale var(--palette-in-dur) var(--ease-smooth-out);
+}
+[data-slot="palette"][data-state="closed"] {
+  opacity: 0;
+  scale: var(--menu-from-scale);
+  transition-duration: var(--palette-out-dur);
+}
+@starting-style {
+  [data-slot="palette"][data-state="open"] {
+    opacity: 0;
+    scale: var(--menu-from-scale);
+  }
+}
+[data-slot="palette-field"] {
+  display: flex;
+  flex: none;
+  height: var(--palette-field-h);
+  align-items: center;
+  gap: 0.6875rem;
+  padding: 0 0.75rem 0 0.8125rem;
+}
+[data-slot="palette-field"] input {
+  height: 100%;
+  font-size: var(--menu-text);
+}
+[data-slot="palette-field"] input::placeholder {
+  color: var(--palette-placeholder);
+}
+/* A phone zooms into a field under 16 px: there the field's type is 16 px. */
+@media (pointer: coarse) {
+  [data-slot="palette-field"] input {
+    font-size: 1rem;
+  }
+  [data-slot="palette-field"] button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* ── The shell arriving ─────────────────────────────────────────────
+   Once per load, while the rail carries `data-boot`: the frame is there at
+   once, the rail's header, its rows and its foot rise 4 px out of a fade a
+   hair apart, and the page sheet fades in after them. Opacity and a
+   transform only, so nothing moves the layout. */
+@keyframes t-boot-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--menu-rise);
+  }
+}
+@keyframes t-boot-fade {
+  from {
+    opacity: 0;
+  }
+}
+[data-slot="rail"][data-boot] [data-boot-step] {
+  animation: t-boot-rise var(--boot-dur) var(--ease-smooth-out) calc(var(--boot-index, 0) * var(--boot-step)) both;
+}
+[data-slot="rail"][data-boot] [data-boot-step="foot"] {
+  --boot-index: 8;
+}
+[data-slot="rail"][data-boot] nav > :nth-child(1) { --boot-index: 1; }
+[data-slot="rail"][data-boot] nav > :nth-child(2) { --boot-index: 2; }
+[data-slot="rail"][data-boot] nav > :nth-child(3) { --boot-index: 3; }
+[data-slot="rail"][data-boot] nav > :nth-child(4) { --boot-index: 4; }
+[data-slot="rail"][data-boot] nav > :nth-child(5) { --boot-index: 5; }
+[data-slot="rail"][data-boot] nav > :nth-child(6) { --boot-index: 6; }
+[data-slot="rail"][data-boot] nav > :nth-child(n + 7) { --boot-index: 7; }
+[data-slot="rail"][data-boot] nav > * {
+  animation: t-boot-rise var(--boot-dur) var(--ease-smooth-out) calc(var(--boot-index, 0) * var(--boot-step)) both;
+}
+body:has([data-slot="rail"][data-boot]) [data-slot="page-sheet"] {
+  animation: t-boot-fade var(--boot-sheet-dur) var(--ease-smooth-out) var(--boot-sheet-delay) both;
+}
+
+/* Where the browser cannot cross two pages ("Pages" in transitions.css), a page
+   that arrives with its content fades in over the quick step; one that arrives
+   with its skeleton keeps the skeleton's own entrance. */
+@supports not (view-transition-name: none) {
+[data-slot="page"] {
+  transition: opacity var(--duration-quick) var(--ease-smooth-out);
+}
+@starting-style {
+  [data-slot="page"]:not(:has([aria-busy="true"], [data-slot="skeleton"])) {
+    opacity: 0;
+  }
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-pop,
+  [data-slot="palette"] {
+    scale: none !important;
+    translate: none !important;
+    transition: opacity var(--menu-fade-dur) linear !important;
+  }
+  [data-slot="rail"][data-boot] [data-boot-step],
+  [data-slot="rail"][data-boot] nav > *,
+  body:has([data-slot="rail"][data-boot]) [data-slot="page-sheet"] {
+    animation: none !important;
+  }
+  [data-slot="page"] {
+    transition: none;
+  }
+}

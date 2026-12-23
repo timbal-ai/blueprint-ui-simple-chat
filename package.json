@@ -5,49 +5,58 @@
   "type": "module",
   "description": "Blueprint UI template for building AI applications with React, Vite, and the Timbal SDK",
   "author": "Timbal <team@timbal.ai>",
-  "license": "Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "https://github.com/timbal-ai/blueprint-ui"
+    "url": "https://github.com/timbal-ai/blueprint-ui-simple-chat"
   },
   "homepage": "https://timbal.ai",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint . && node scripts/design-check.mjs",
+    "build": "tsc -b && vite build && node scripts/dist-check.mjs",
+    "lint": "node scripts/lint.mjs",
     "preview": "vite preview",
     "design:check": "node scripts/design-check.mjs",
     "dna:check": "node scripts/design-check.mjs",
-    "registry:build": "node scripts/registry-build.mjs",
+    "docs:check": "node scripts/docs-check.mjs",
+    "composer:check": "node scripts/check-composer.mjs",
+    "design:mcp": "node scripts/design-mcp.mjs",
+    "design:compose": "node scripts/catalogue.mjs compose",
+    "design:preview": "node scripts/catalogue/preview.mjs",
+    "design:review": "node scripts/catalogue.mjs review",
+    "ux:find": "node scripts/ux.mjs",
+    "stacks:sync": "node scripts/stacks-sync.mjs",
+    "stacks:find": "node scripts/catalogue.mjs find",
+    "stacks:show": "node scripts/catalogue.mjs show",
     "screenshots": "node scripts/screenshots.mjs",
-    "dev:fake": "node scripts/fake-api.mjs & VITE_SHOWCASE=1 VITE_API_PROXY_TARGET=http://localhost:5301 vite; kill %1",
-    "fake-api": "node scripts/fake-api.mjs"
+    "smoke": "node scripts/screenshots.mjs --smoke --showcase",
+    "dev:ui": "VITE_DATA=stand-in vite",
+    "dev:showcase": "VITE_DATA=stand-in VITE_SHOWCASE=1 vite",
+    "test": "TZ=UTC bun test"
   },
   "dependencies": {
     "@assistant-ui/react": "^0.12.10",
     "@assistant-ui/react-markdown": "^0.12.3",
-    "@dnd-kit/core": "^6.3.1",
-    "@dnd-kit/sortable": "^10.0.0",
-    "@dnd-kit/utilities": "^3.2.2",
     "@tailwindcss/vite": "^4.1.17",
     "@timbal-ai/timbal-react": "^4.2.3",
     "@timbal-ai/timbal-sdk": "0.18.0",
-    "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "katex": "^0.16.28",
     "livekit-client": "^2.22.3",
-    "maplibre-gl": "^5.24.0",
+    "lucide-react": "^1.94.0",
+    "maplibre-gl": "5.24.2",
+    "meya-icons": "^2.0.1",
     "motion": "^12.40.0",
     "nucleo-ui-essential-outline-18": "1.1.7",
-    "radix-ui": "^1.6.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.6",
-    "recharts": "^3.9.2",
     "tailwindcss": "^4.1.17"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@typescript/native": "npm:typescript@7.1.2",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.4",
     "@types/react-dom": "^19.2.3",
@@ -56,11 +65,24 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "playwright": "1.61.1",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.46.4",
-    "vite": "^7.2.2"
+    "vite": "^7.3.8",
+    "zod": "4.3.6"
   },
   "timbal": {
-    "blueprint": "ui-v3"
+    "blueprint": "ui-v4",
+    "designSystem": "timbal-house",
+    "composer": {
+      "schemaVersion": 1,
+      "guide": "registry/composer.md",
+      "skill": ".claude/skills/blueprint-ui-design/SKILL.md",
+      "registry": "registry/INDEX.md",
+      "mcp": {
+        "name": "blueprint-design",
+        "entry": "scripts/design-mcp.mjs"
+      }
+    }
   }
 }

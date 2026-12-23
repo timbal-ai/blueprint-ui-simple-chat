@@ -12,9 +12,9 @@ import remarkMath from "../../node_modules/remark-math/index.js";
 
 type RemarkMathOptions = NonNullable<Parameters<typeof remarkMath>[0]>;
 
-export default function remarkMathCurrencySafe(this: unknown, options?: RemarkMathOptions) {
+export default function remarkMathCurrencySafe(this: unknown, options?: RemarkMathOptions): undefined {
   // remark plugins run with the processor as `this`; keep it.
-  return (remarkMath as (this: unknown, options?: RemarkMathOptions) => unknown).call(this, {
+  return (remarkMath as (this: unknown, options?: RemarkMathOptions) => undefined).call(this, {
     singleDollarTextMath: false,
     ...options,
   });

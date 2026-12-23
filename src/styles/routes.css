@@ -1,0 +1,22 @@
+/* Local cartography: keep secondary roads behind the white casing of a coloured track. */
+:is([data-slot="route-map"], [data-slot="operations-map"]) {
+  --route-map-water: #b3d4fb;
+  --route-land: #e4e9f0;
+  --route-road: #ffffff;
+  --route-place: #737f90;
+  --route-park: #cedfd8;
+  --route-building: #cbd3dc;
+  --route-density-fade: rgb(9 144 255 / 0);
+  --route-density-low: rgb(9 144 255 / 0.45);
+  --route-live: #10cf86;
+  --hue-green: var(--route-live);
+}
+.dark :is([data-slot="route-map"], [data-slot="operations-map"]) {
+  --route-map-water: #1c3d59;
+  --route-land: #252d38;
+  --route-road: #485261;
+  --route-place: #a0aec2;
+  --route-park: #243d37;
+  --route-building: #364251;
+  --route-live: #32df9c;
+}

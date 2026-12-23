@@ -1,0 +1,25 @@
+import { expect, test } from "bun:test";
+import { renderToStaticMarkup as render } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
+
+import { PageBody, PageFill } from "../src/shell/page-body";
+
+test("both scrolling modes move the title and measure children inside a centred column", () => {
+  for (const Frame of [PageBody, PageFill]) {
+    for (const width of ["form", "reading", "column"] as const) {
+      const html = render(<MemoryRouter><Frame width={width}>Content</Frame></MemoryRouter>);
+      expect(html).toContain(`data-width="${width}"`);
+      expect(html).toContain("@container/page");
+      expect(html).toContain('data-slot="page-title"');
+    }
+  }
+});
+
+test("full and edge-to-edge surfaces leave the title and width to the shell", () => {
+  for (const frame of [<PageBody>Content</PageBody>, <PageFill>Content</PageFill>, <PageFill bleed width="form">Content</PageFill>]) {
+    const html = render(frame);
+    expect(html).toContain('data-width="full"');
+    expect(html).not.toContain('data-slot="page-title"');
+    expect(html).not.toContain("@container/page");
+  }
+});

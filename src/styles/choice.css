@@ -1,0 +1,163 @@
+@layer components {
+  .choice-card {
+    width: 100%;
+    min-width: 0;
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-surface);
+    background: var(--card);
+    color: var(--ink);
+    padding: 1.25rem;
+    font-size: var(--text-body);
+  }
+}
+
+.choice-swatch {
+  --paint-size: 1.75rem;
+  display: grid;
+  place-items: center;
+  width: calc(var(--paint-size) + .875rem);
+  aspect-ratio: 1;
+  border-radius: var(--r-card);
+}
+.choice-swatch[data-size="sm"] { --paint-size: 1.25rem; }
+.choice-swatch[data-size="lg"] { --paint-size: 2.25rem; }
+.choice-swatch:focus-visible { outline: 1px solid var(--brand); }
+.choice-paint {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--paint-size);
+  aspect-ratio: 1;
+  color: white;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.choice-paint svg { filter: drop-shadow(0 0 1px black); }
+.choice-paint::before {
+  content: "";
+  position: absolute;
+  inset: -.25rem;
+  border: 2px solid var(--track-strong);
+  border-radius: inherit;
+  opacity: 0;
+  transform: scale(.85);
+}
+.choice-swatch[aria-checked="true"] .choice-paint::before { opacity: 1; transform: none; }
+.choice-swatch:disabled .choice-paint::after {
+  content: "";
+  width: 100%;
+  height: 1px;
+  background: var(--ink);
+  outline: 1px solid var(--card);
+  transform: rotate(-45deg);
+}
+
+/* Spectrum coordinates are absolute, independent of the product theme. */
+.choice-area {
+  position: relative;
+  height: 11rem;
+  border-radius: .625rem;
+  background-image: linear-gradient(transparent, black), linear-gradient(to right, white, transparent);
+  touch-action: none;
+  cursor: crosshair;
+}
+.choice-area > span {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+.choice-area:focus-within { outline: 1px solid var(--brand); outline-offset: 3px; }
+.choice-hue { margin-block: .5rem; }
+.choice-hue .house-slider { --slider-rail: .625rem; }
+.choice-hue .house-slider::before {
+  background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+}
+.choice-hue .slider-interval,
+.choice-scale[data-dots] .house-slider::before,
+.choice-scale[data-dots] .slider-interval,
+.choice-scale .house-slider .slider-reading { display: none !important; }
+.choice-scale[data-dots] > div:first-child > span { width: .375rem; height: .375rem; border-radius: 50%; }
+.choice-scale .slider-handle::before { background: var(--brand); }
+
+.choice-tune .house-slider {
+  --slider-radius: 0rem;
+  --slider-rail: 100%;
+  height: 2.75rem;
+}
+.choice-tune .house-slider::before { display: none; }
+.choice-tune .slider-interval {
+  border-radius: .75rem 0 0 .75rem;
+  background: color-mix(in oklab, var(--brand) 14%, transparent);
+}
+.choice-tune .slider-handle { margin-left: -1.375rem; }
+.choice-tune .slider-handle::before {
+  inset: 50% auto auto 50%;
+  width: 3px;
+  height: 1.25rem;
+  translate: -100% -50%;
+  background: var(--brand);
+  box-shadow: none !important;
+}
+.choice-tune:has(:focus-visible) { border-color: var(--brand); }
+.choice-tune .house-slider .slider-reading { display: none !important; }
+
+.choice-survey { container-type: inline-size; }
+.choice-survey progress { appearance: none; border: 0; border-radius: 1rem; overflow: hidden; background: var(--track-strong); }
+.choice-survey progress::-webkit-progress-bar { background: var(--track-strong); }
+.choice-survey progress::-webkit-progress-value { background: var(--brand); }
+.choice-survey progress::-moz-progress-bar { background: var(--brand); }
+.choice-questions { display: grid; align-items: center; grid-template-columns: 2.5fr repeat(5, 1fr); }
+.choice-questions > div:has(> [role="radiogroup"]) { grid-column: span 5; }
+.choice-questions [role="radiogroup"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+.choice-questions [role="radio"] {
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  border-radius: .625rem;
+}
+.choice-questions [role="radio"]:focus-visible { outline: 1px solid var(--brand); }
+.choice-survey:not([data-single]) [role="radio"] > span:last-child { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.choice-ends { display: none; }
+.choice-head { padding-bottom: .5rem; }
+.choice-survey[data-single] .choice-questions { display: block; text-align: center; }
+.choice-survey[data-single] [role="radio"] { flex-direction: column; gap: .5rem; justify-content: start; margin-top: 1rem; text-align: center; }
+.choice-survey[data-single] .choice-point { position: static; clip-path: none; width: auto; height: auto; }
+@container (width < 38rem) {
+  .choice-questions { display: block; }
+  .choice-head { display: none; }
+  .choice-survey:not([data-single]) .choice-ends { display: flex; }
+  .choice-survey[data-single] [role="radiogroup"] { display: flex; flex-direction: column; }
+  .choice-survey[data-single] [role="radio"] { flex-direction: row; margin-top: 0; }
+}
+@media (max-width: 639px) {
+  .choice-card { padding: 1rem; }
+  :is(.choice-card, .choice-country) .form-field { min-height: 2.75rem; }
+  .choice-swatch { min-width: 2.75rem; }
+  .choice-scale .house-slider, .choice-hue .house-slider { height: 2.75rem; }
+  .choice-scale .slider-handle, .choice-hue .slider-handle {
+    height: calc(2 * var(--slider-radius) + .5rem);
+    top: calc(50% - var(--slider-radius) - .25rem);
+  }
+  .choice-card button:not([role="radio"]) { min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choice-enter { animation: choice-enter 200ms var(--ease-smooth-out); }
+  .choice-tune { transform: scaleX(var(--tune-pull, 1)); transition: transform 180ms var(--ease-smooth-out); }
+  .choice-country .choice-enter { animation-name: choice-roll; }
+  .choice-card [data-choice] { animation-name: choice-move; --move-from: .75rem; }
+  .choice-card:last-child [data-choice] { --move-from: -.75rem; }
+  @keyframes choice-roll {
+    from { transform: translateY(.4rem) rotate(-20deg); opacity: 0; }
+  }
+  @keyframes choice-move {
+    from { transform: translateX(var(--move-from)); opacity: 0; }
+  }
+  .choice-paint::before { transition: transform 180ms var(--ease-smooth-out), opacity 180ms var(--ease-smooth-out); }
+  @keyframes choice-enter {
+    from { transform: translateY(.35rem); opacity: 0; }
+  }
+}

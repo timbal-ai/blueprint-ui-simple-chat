@@ -1,0 +1,69 @@
+/* A filled block of state colour: the one way the house draws a day cell, a
+ * slot of a calendar or any tile that is a state's fill.
+ *
+ *   <StateTile state="booked">Booked</StateTile>   (`@/house/state/state-tile`)
+ *
+ * The recipe, so it is a raised tile and not a flat slab:
+ *   · the state's fill, with a light gradient lying on the top edge (a few
+ *     percent of white that settles into the fill by the middle: a highlight,
+ *     never a second colour);
+ *   · no line on it, inside or out: a fill never has an edge;
+ *   · a very soft, neutral shadow under it, so it sits above the card;
+ *   · the word on it in the colour that reads: white on a deep fill, the dark
+ *     shade of the fill's own hue on a light one, chosen from the fill's
+ *     lightness, so it follows whatever the palette becomes (4.5:1 or better,
+ *     measured in light and in dark).
+ *
+ * It is built on variables, not on a colour: a tone (`data-tone`) sets `--raise`
+ * (its fill) and `--raise-on` (the word on it); with neither it is the quiet
+ * fill of a free slot. `.raised-accent` is a selection, not a state. Badges,
+ * meters, dots, rows and cards stay flat.
+ *
+ * In `@layer components`, so a utility (`rounded-md`, `ring-1`) on the same
+ * element wins.
+ */
+
+@layer components {
+  .raised {
+    /* What a state sets. */
+    --raise: var(--sys-fill-3);
+    /* The weight of the highlight at the top edge, and where it has gone. */
+    --raise-lift: 12%;
+    --raise-lift-end: 50%;
+    /* The word on it: the palette's own when a state names one (`--raise-on`); else computed from the fill. CIE lightness (L*) follows luminance alone, so it is the right dial for contrast: white under L* 49, above it a dark shade of the fill's hue that deepens toward black next to the threshold, where the two colours of type meet at 4.5:1. */
+    --raise-ink: var(
+      --raise-on,
+      lch(
+        from var(--raise) calc(clamp(0, (l - 50) * 0.5, 30) + 100 * clamp(0, (49 - l) * 1000000, 1)) calc(c * 0.5 * (1 - clamp(0, (49 - l) * 1000000, 1))) h
+      )
+    );
+    --raise-drop: 0 1px 2px rgb(0 0 0 / 0.12), 0 2px 5px -2px rgb(0 0 0 / 0.1);
+
+    color: var(--raise-ink);
+    background-color: var(--raise);
+    background-image: linear-gradient(to bottom, color-mix(in srgb, #fff var(--raise-lift), transparent), transparent var(--raise-lift-end));
+    border-radius: var(--raise-radius, 0.5rem);
+    box-shadow: var(--raise-drop);
+  }
+
+  .dark .raised {
+    --raise-drop: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  }
+
+  /* A state's tile: the tone's text-bearing fill and its word, the same pair the state's badge wears (`StateTile` sets `data-tone` from `src/app/states.ts`). The strong fill is for marks without text. */
+  .raised[data-tone] {
+    --raise: var(--tone-chip);
+    --raise-on: var(--tone-chip-on);
+  }
+  /* Not yet real, only planned: light stripes across the same fill. */
+  .raised-planned {
+    background-image:
+      linear-gradient(to bottom, color-mix(in srgb, #fff var(--raise-lift), transparent), transparent var(--raise-lift-end)),
+      repeating-linear-gradient(135deg, transparent 0 3px, rgb(255 255 255 / 0.42) 3px 5px);
+  }
+  /* A selection: the button blue, not a state. */
+  .raised-accent {
+    --raise: var(--btn-primary-bg);
+    --raise-on: var(--btn-primary-fg);
+  }
+}

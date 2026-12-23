@@ -1,0 +1,206 @@
+/* The palette: Apple's system colours, copied as published (Human Interface
+ * Guidelines › Color › Specifications). Nothing above this file invents a
+ * colour: a token in theme.css or surfaces.css points at a step here.
+ *
+ * Three families of Apple's.
+ *
+ *   Greys    six steps for what is not text: wells, lines, glyphs, disabled.
+ *            In dark the ladder turns over (2–6 run from light to deep).
+ *   Fills    four translucent greys for what sits ON a surface: a control's
+ *            face, a hovered or picked row, a notice. Translucent, so one
+ *            fill holds on paper, on a well and on a material alike.
+ *   Colours  twelve hues, two shades each. The plain one (`--sys-red`) is for
+ *            a dot, a glyph, a bar. The `-ink` one is Apple's
+ *            increased-contrast shade, 4.5:1 on paper: the only one that may
+ *            colour small text or sit behind white type.
+ *
+ * A fourth, at the end of the file, is the kit's own: the three status hues
+ * (done, attention, failed), a step calmer than the system's.
+ *
+ * Text inks are not here. Apple's label opacities (60 % and 30 % of one ink)
+ * give 3.4:1 and less at caption size; the ink ramp in theme.css holds 4.5:1.
+ * The accent is not here either: `--brand` is the product's own.
+ */
+
+:root {
+  --sys-gray: rgb(142 142 147);
+  --sys-gray-2: rgb(174 174 178);
+  --sys-gray-3: rgb(199 199 204);
+  --sys-gray-4: rgb(209 209 214);
+  --sys-gray-5: rgb(229 229 234);
+  --sys-gray-6: rgb(242 242 247);
+  --sys-gray-ink: rgb(108 108 112);
+
+  --sys-fill-1: rgb(120 120 128 / 0.2);
+  --sys-fill-2: rgb(120 120 128 / 0.16);
+  --sys-fill-3: rgb(118 118 128 / 0.12);
+  --sys-fill-4: rgb(116 116 128 / 0.08);
+
+  --sys-red: rgb(255 56 60);
+  --sys-orange: rgb(255 141 40);
+  --sys-yellow: rgb(255 204 0);
+  --sys-green: rgb(52 199 89);
+  --sys-mint: rgb(0 200 179);
+  --sys-teal: rgb(0 195 208);
+  --sys-cyan: rgb(0 192 232);
+  --sys-blue: rgb(0 136 255);
+  --sys-indigo: rgb(97 85 245);
+  --sys-purple: rgb(203 48 224);
+  --sys-pink: rgb(255 45 85);
+  --sys-brown: rgb(172 127 94);
+
+  --sys-red-ink: rgb(233 21 45);
+  --sys-orange-ink: rgb(197 83 0);
+  --sys-yellow-ink: rgb(161 106 0);
+  --sys-green-ink: rgb(0 137 50);
+  --sys-mint-ink: rgb(0 133 117);
+  --sys-teal-ink: rgb(0 129 152);
+  --sys-cyan-ink: rgb(0 126 174);
+  --sys-blue-ink: rgb(30 110 244);
+  --sys-indigo-ink: rgb(86 74 222);
+  --sys-purple-ink: rgb(176 47 194);
+  --sys-pink-ink: rgb(231 18 77);
+  --sys-brown-ink: rgb(149 109 81);
+}
+
+.dark {
+  --sys-gray: rgb(142 142 147);
+  --sys-gray-2: rgb(99 99 102);
+  --sys-gray-3: rgb(72 72 74);
+  --sys-gray-4: rgb(58 58 60);
+  --sys-gray-5: rgb(44 44 46);
+  --sys-gray-6: rgb(28 28 30);
+  --sys-gray-ink: rgb(174 174 178);
+
+  --sys-fill-1: rgb(120 120 128 / 0.36);
+  --sys-fill-2: rgb(120 120 128 / 0.32);
+  --sys-fill-3: rgb(118 118 128 / 0.24);
+  --sys-fill-4: rgb(118 118 128 / 0.18);
+
+  --sys-red: rgb(255 66 69);
+  --sys-orange: rgb(255 146 48);
+  --sys-yellow: rgb(255 214 0);
+  --sys-green: rgb(48 209 88);
+  --sys-mint: rgb(0 218 195);
+  --sys-teal: rgb(0 210 224);
+  --sys-cyan: rgb(60 211 254);
+  --sys-blue: rgb(0 145 255);
+  --sys-indigo: rgb(109 124 255);
+  --sys-purple: rgb(219 52 242);
+  --sys-pink: rgb(255 55 95);
+  --sys-brown: rgb(183 138 102);
+
+  --sys-red-ink: rgb(255 97 101);
+  --sys-orange-ink: rgb(255 160 86);
+  --sys-yellow-ink: rgb(254 223 67);
+  --sys-green-ink: rgb(74 217 104);
+  --sys-mint-ink: rgb(84 223 203);
+  --sys-teal-ink: rgb(59 221 236);
+  --sys-cyan-ink: rgb(109 217 255);
+  --sys-blue-ink: rgb(92 184 255);
+  --sys-indigo-ink: rgb(167 170 255);
+  --sys-purple-ink: rgb(234 141 255);
+  --sys-pink-ink: rgb(255 138 196);
+  --sys-brown-ink: rgb(219 166 121);
+}
+
+/* Status hues: the kit's own, the one family here that is not Apple's.
+ * System green, orange and red are cut for glass; as an 8px dot on white
+ * paper they read as lights. These three are a step calmer and deeper, and
+ * further apart: a green with no yellow in it, an amber that cannot be taken
+ * for the red, a red with no pink. `-ink` is the shade a word may take. */
+:root {
+  --status-green: rgb(48 164 108);
+  --status-amber: rgb(240 160 32);
+  --status-red: rgb(229 72 77);
+
+  --status-green-ink: rgb(24 121 78);
+  --status-amber-ink: rgb(163 92 0);
+  --status-red-ink: rgb(214 40 48);
+}
+
+.dark {
+  --status-green: rgb(62 200 134);
+  --status-amber: rgb(245 178 72);
+  --status-red: rgb(240 98 102);
+
+  --status-green-ink: rgb(76 214 148);
+  --status-amber-ink: rgb(250 190 92);
+  --status-red-ink: rgb(255 138 138);
+}
+
+/* State palette: the owner's choice (2026-12-21). Every fill has the lime's
+ * intensity: success is #A9FA6A exactly (OKLCH C .19), and each other fill is
+ * built in OKLCH at that chroma, or the most sRGB allows in its hue, at the
+ * highest lightness where it exists (highlighter colours, siblings of the
+ * lime, not pastels).
+ *
+ * Two fills per hue, by what sits on them:
+ *   -fill  the STRONG fill, for a mark with no text on it: a meter, a split
+ *          bar, a dot, a line on the map. As vivid as the hue gets.
+ *   -on    the word on the strong fill (used where a glyph sits on a mark).
+ *   -chip  the TEXT-BEARING fill, for what carries a word: a badge, a day
+ *          cell, a step marker, a chip. As light and bright as the hue can be
+ *          while staying clearly its colour, with `-chip-on`, a dark shade of
+ *          the hue, for the word. For lime, yellow, orange and teal it is the
+ *          strong fill itself. Mid-dark fills with dark text (the blue, the
+ *          red, the violet) read muddy, so these three have a lighter chip.
+ *   The rule: text on a fill must read as cleanly as it does on the lime.
+ *
+ * No edge on a fill, ever: no outline, no ring, no inner border. A segment is
+ * parted from the next by a gap of the card's ground.
+ *
+ * Do not mute a fill for contrast, and never outline it. A mark never carries
+ * the meaning alone: a word or a figure stands beside it.
+ *
+ * The same fills serve in dark; only the coloured word on a plain ground
+ * changes (surfaces.css).
+ *
+ *   success  #a9fa6a / #1a3600                       done, available, covered
+ *   warning  #ffe431 / #392c00                       attention: a person is due, or it went wrong
+ *   danger   #fe564d  chip #ff796d / #3a0002         an act that destroys only; a state takes warning's
+ *   info     #0295fe  chip #80e4ff / #00495f         in progress (Shopify's sky badge)
+ */
+:root {
+  --state-success-fill: #a9fa6a;
+  --state-success-on: #1a3600;
+  --state-success-chip: #a9fa6a;
+  --state-success-chip-on: #1a3600;
+  --state-warning-fill: #ffe431;
+  --state-warning-on: #392c00;
+  --state-warning-chip: #ffeb78;
+  --state-warning-chip-on: #4f4700;
+  --state-danger-fill: #fe564d;
+  --state-danger-on: #3a0002;
+  --state-danger-chip: #ff796d;
+  --state-danger-chip-on: #3a0002;
+  --state-info-fill: #0295fe;
+  --state-info-on: #001b38;
+  --state-info-chip: #96e1fa;
+  --state-info-chip-on: #24586d;
+  --state-orange-chip: #fac07f;
+  --state-orange-chip-on: #67320f;
+
+  /* States that are no tone of their own (a day held but not confirmed, a
+     thing just in, one under check): the same intensity, each its own hue. */
+  --state-violet-fill: #a37aff;
+  --state-violet-on: #1f0c3f;
+  --state-violet-chip: #b59aff;
+  --state-violet-chip-on: #1f0c3f;
+  --state-teal-fill: #08e9d7;
+  --state-teal-on: #003631;
+  --state-teal-chip: #08e9d7;
+  --state-teal-chip-on: #003631;
+  --state-orange-fill: #ff8c07;
+  --state-orange-on: #3a1a00;
+  /* Grey, for a state with no hue (set aside): the neutral's fill and its word. */
+  --state-neutral-on: #1d1d1f;
+  /* The neutral badge: Shopify's grey and its word. */
+  --state-neutral-chip: #f2f2f2;
+  --state-neutral-chip-on: #434343;
+}
+
+.dark {
+  --state-neutral-chip: #3a3a3c;
+  --state-neutral-chip-on: #e5e5ea;
+}

@@ -1,0 +1,54 @@
+/* A loose field stays compact. A form column already sets its measure. */
+.single-date { max-width: 22.5rem; }
+:where(form, [data-slot="record-page"] .flex-col) > .single-date { max-width: none; }
+
+.menu-card.single-date-popup {
+  padding: 0.75rem;
+  color: var(--ink);
+}
+body > .single-date-popup {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.single-date-heading {
+  padding-bottom: 0.25rem;
+  flex: none;
+}
+.single-date-heading button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--ink-secondary);
+}
+.single-date-heading button:disabled { opacity: 0.4; }
+.single-date-heading button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.single-date-heading svg {
+  width: 1rem;
+  height: 1rem;
+  transform: translateX(0.025rem) scale(0.72);
+}
+.single-date-heading button:last-child svg { transform: translateX(-0.025rem) scale(0.72); }
+.single-date-heading svg path { stroke-width: 1.5625; }
+@media (hover: hover) {
+  .single-date-heading button:enabled:hover { background: var(--muted); }
+}
+
+/* A single month has no adjacent page or footer to keep aligned. */
+.single-date-popup .date-week:not(:has(button)) { display: none; }
+.single-date-popup .date-week { height: 2.5rem; }
+.single-date-popup .date-week button > span { width: min(100%, 2.25rem); height: 2.25rem; }
+.single-date-popup .date-grid { flex: none; padding-bottom: 0.125rem; }
+.single-date-popup [role="row"]:first-child { margin-bottom: 0.125rem; }
+.single-date-popup [role="columnheader"] {
+  display: block;
+  text-align: center;
+  font-size: 0;
+  line-height: 2rem;
+}
+.single-date-popup [role="columnheader"]::first-letter { font-size: var(--text-xs); }

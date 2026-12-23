@@ -1,0 +1,87 @@
+.json-viewer {
+  container: json / inline-size;
+  box-shadow: var(--shadow-surface);
+  --json-string: #157438;
+  --json-boolean: #6d4fd8;
+}
+
+.dark .json-viewer {
+  --json-string: #86efac;
+}
+
+.json-viewer header {
+  display: flex;
+  padding: 14px 20px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.json-viewer footer {
+  padding: 13px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.json-search { width: 12rem; }
+.json-search input::-webkit-search-cancel-button { display: none; }
+.json-toggle {
+  background: var(--btn-raised-bg);
+  box-shadow: var(--shadow-btn-secondary-face);
+}
+.dark .json-toggle { box-shadow: inset 0 0 0 1px var(--hairline), var(--shadow-btn-secondary-face); }
+.json-toggle:hover { background: var(--muted); }
+.json-toggle:active { box-shadow: var(--shadow-btn-secondary-pressed); }
+.json-viewer button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+@container json (width < 30rem) {
+  .json-viewer header {
+    padding-inline: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .json-viewer footer { padding-inline: 16px; }
+  .json-search { flex: 1; }
+}
+
+.json-entry {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+  height: 32px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.json-entry[aria-selected="true"] { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.json-entry:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.json-entry button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.json-entry:not(:hover, [aria-selected="true"]) button { opacity: 0; }
+@media (hover: hover) {
+  .json-entry button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+}
+.json-check { color: var(--tone-success-fg); }
+.json-guides {
+  position: absolute;
+  inset: 0 auto 0 13px;
+  background: repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px 16px);
+}
+.json-entry mark {
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 4px;
+  background: var(--warning-soft);
+}
+.json-entry [data-json-type="string"] { color: var(--json-string); }
+.json-entry [data-json-type="boolean"] { color: var(--json-boolean); }
+.json-entry [data-json-type="number"] { color: var(--tone-warning-fg); }
+.json-entry [data-json-type="null"] { color: var(--ink-tertiary); font-style: italic; }

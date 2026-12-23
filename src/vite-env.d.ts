@@ -9,20 +9,14 @@ interface ImportMetaEnv {
   readonly VITE_API_PROXY_TARGET?: string;
   /** Timbal project id. Enables auth when set. */
   readonly VITE_TIMBAL_PROJECT_ID?: string;
-  /** Heading on the chat's welcome screen. */
-  readonly VITE_WELCOME_HEADING?: string;
-  /** Line under that heading. */
-  readonly VITE_WELCOME_SUBHEADING?: string;
-  /** MapLibre style JSON URL for `PlaceMap` in the light theme. */
-  readonly VITE_MAP_STYLE_LIGHT?: string;
-  /** The same for the dark theme. */
-  readonly VITE_MAP_STYLE_DARK?: string;
-  /** The map provider's key: replaces `{key}` in the style URLs. */
-  readonly VITE_MAP_API_KEY?: string;
   /** "0" removes the voice call from the chat. */
   readonly VITE_VOICE?: string;
-  /** "1" mounts the catalogue and the examples. */
+  /** "0" removes file attachments from the copilot's composer. */
+  readonly VITE_ATTACHMENTS?: string;
+  /** "1" mounts the gallery at `/gallery`. */
   readonly VITE_SHOWCASE?: string;
+  /** "stand-in" answers `/api` in the browser from `src/domain/stand-in` (`bun run dev:ui`). */
+  readonly VITE_DATA?: string;
 }
 
 interface ImportMeta {

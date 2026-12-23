@@ -1,0 +1,54 @@
+import { useId, useState } from "react";
+
+import { hasValue } from "@/house/figures/trend-math";
+import { words } from "@/house/locale";
+import { ChartCard, ChartKey } from "./chart-card";
+import { ChartWash } from "./chart-fill";
+import { chartColor, chartScale } from "./chart-math";
+import { ComparisonPlot, type ComparisonProps } from "./comparison-plot";
+import { rankedRows, type RankRow } from "./rank-chart-model";
+
+export interface RankChartProps extends ComparisonProps {
+  rows: readonly RankRow[];
+  target?: number;
+  shape?: "bars" | "dots";
+}
+
+export function RankChart({ rows, target, shape = "dots", format, formatAxis = format, ...card }: RankChartProps) {
+  const wash = useId();
+  const [at, setAt] = useState<number | null>(null);
+  const data = rankedRows(rows);
+  const row = data[at ?? 0] ?? data[0];
+  const text = words.work.charts;
+  const scale = chartScale([...data.map((item) => item.value), target ?? null], { steps: 5 });
+  const dots = shape === "dots";
+  const goal = hasValue(target) ? `${text.compare.target}: ${format(target)}` : undefined;
+  return (
+    <ChartCard {...card} figure={row ? format(row.value) : text.missing} caption={row?.label}
+      legend={row && goal && <ChartKey items={[
+        { label: text.compare.met, color: chartColor(0) },
+        { label: text.compare.below, color: chartColor(1), mark: dots ? "ring" : "dot" },
+        { label: goal, color: chartColor(1), mark: "dash" },
+      ]} />}>
+      {row && <ComparisonPlot ranked label={card.title} labels={data.map((item) => item.label)} values={data.map((item) => formatAxis(item.value))}
+        scale={scale} format={formatAxis} at={at} onAt={setAt}
+        read={(index) => [`${data[index]!.label}: ${format(data[index]!.value)}`, goal].filter(Boolean).join(", ")}
+        guide={({ x }, height) => hasValue(target) && <line x1={x(target)} x2={x(target)} y2={height} stroke={chartColor(1)} strokeDasharray="3 3" />}>
+        {({ x }, index) => {
+          const value = data[index]!.value;
+          const below = hasValue(target) && value < target;
+          const color = chartColor(below || (!goal && index !== (at ?? 0)) ? 1 : 0);
+          const from = x(0);
+          const to = x(value);
+          return (
+            <g className="chart-widen" style={{ transformOrigin: value < 0 ? "right" : "left" }}>
+              <defs><ChartWash across id={`${wash}-${index}`} color={color} from={value < 0 ? 1 : 0.5} to={value < 0 ? 0.5 : 1} /></defs>
+              <rect x={Math.min(from, to)} y={dots ? -1 : -7} height={dots ? 2 : 14} width={Math.abs(to - from)} rx={3} fill={dots ? chartColor(3) : `url(#${wash}-${index})`} />
+              {dots && <circle cx={to} r={4.5} stroke={color} strokeWidth={1.5} fill={below ? "var(--card)" : color} />}
+            </g>
+          );
+        }}
+      </ComparisonPlot>}
+    </ChartCard>
+  );
+}

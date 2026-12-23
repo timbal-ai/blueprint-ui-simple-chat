@@ -1,0 +1,10 @@
+/* Shared triggers have no size prop on ConfirmButton or PeriodPicker. */
+@media (width < 40rem) {
+  .reliability-actions :is(button, [role="combobox"]) {
+    min-height: calc(11 * var(--spacing));
+    min-width: calc(11 * var(--spacing));
+  }
+  .reliability-actions [role="radiogroup"] {
+    height: calc(13 * var(--spacing));
+  }
+}

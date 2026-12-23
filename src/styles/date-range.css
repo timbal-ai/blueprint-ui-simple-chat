@@ -1,0 +1,137 @@
+.date-range {
+  container: date-range / inline-size;
+  width: 100%;
+  max-width: 47.25rem;
+  background: var(--card);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-surface);
+  --date-rule: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.date-range-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 1rem 0.75rem;
+}
+.date-pages {
+  display: flex;
+  gap: 1.5rem;
+  flex: 1;
+  min-width: 0;
+  padding-block: 2px;
+}
+.date-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  margin-bottom: 0.25rem;
+  text-align: center;
+}
+.date-page-heading:has(p:first-child)::before,
+.date-page-heading:has(p:last-child)::after {
+  content: "";
+  width: 2rem;
+}
+.date-page-heading button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--ink-secondary);
+}
+.date-page-heading button:disabled { opacity: 0.4; }
+.date-page-heading svg {
+  width: 1rem;
+  height: 1rem;
+  transform: translateX(0.025rem) scale(0.72);
+}
+.date-page-heading svg path { stroke-width: 1.5625; }
+.date-page-heading p + button svg { transform: translateX(-0.025rem) scale(0.72); }
+
+.date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.date-presets button {
+  display: block;
+  height: var(--menu-row-h);
+  padding-inline: 0.75rem;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink-secondary);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+.date-presets button[aria-pressed="true"] {
+  background: var(--muted);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+.date-presets button:disabled { opacity: 0.4; }
+.date-range :is(.date-presets, .date-page-heading) button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .date-page-heading button:enabled:hover {
+    background: var(--muted);
+    color: var(--ink);
+  }
+  .date-presets button[aria-pressed="false"]:enabled:hover { background: var(--menu-hover); }
+}
+.date-range-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--date-rule);
+}
+@container date-range (width < 448px) {
+  .date-range-footer p { width: 100%; }
+}
+@container date-range (width >= 700px) {
+  .date-range-body { flex-direction: row; padding-bottom: 1rem; }
+  .date-presets {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 10.25rem;
+    gap: var(--menu-row-space);
+  }
+  .date-presets + .date-pages {
+    padding-left: 1rem;
+    border-left: 1px solid var(--date-rule);
+  }
+  .date-presets button {
+    border-radius: var(--menu-row-radius);
+    box-shadow: none;
+    padding-inline: var(--menu-row-px);
+    text-align: left;
+    color: var(--ink);
+  }
+  .date-presets button[aria-pressed="true"] {
+    font-weight: var(--menu-label-weight);
+    background: var(--menu-current);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .date-page-heading button, .date-presets button {
+    transition: background-color var(--duration-quick) var(--ease-out);
+  }
+  .date-range-footer p, .date-pages .date-grid {
+    animation: date-arrive var(--duration-quick) var(--ease-smooth-out);
+  }
+  .date-week button[data-endpoint] > span {
+    animation: date-arrive var(--duration-fast) var(--ease-smooth-out);
+  }
+}
+@keyframes date-arrive {
+  from { opacity: 0; transform: translateY(var(--distance-micro)); }
+}

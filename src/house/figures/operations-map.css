@@ -1,0 +1,226 @@
+/* The CSS cell is also the camera's fit area. One grid for the controls, map and replay. */
+.ops-board {
+  --ops-inset: 1rem;
+  --ops-floor: 0rem;
+  --ops-left: clamp(13.5rem, 24cqw, 16rem);
+  --ops-right: clamp(15rem, 27cqw, 18rem);
+  --ops-detail: clamp(19rem, 34cqw, 23.75rem);
+}
+.ops-board:fullscreen { height: 100%; border-radius: 0; }
+.ops-board[data-timeline="true"] { --ops-floor: 6.25rem; }
+.ops-board .route-map-viewport[data-ready="false"] > :is(.ops-directory,.ops-feed,.ops-playback,.ops-detail) { visibility: hidden; }
+.ops-work-area {
+  position: absolute;
+  inset: 15% 22% calc(var(--ops-floor) + 12%) 21%;
+  pointer-events: none;
+}
+.ops-board[data-selected] .ops-work-area {
+  inset: 12% calc(var(--ops-detail) + 4rem) calc(var(--ops-floor) + 12%) calc(var(--ops-left) + 3rem);
+}
+.ops-zoom { bottom: calc(var(--ops-floor) + var(--ops-inset)); left: var(--ops-inset); }
+.ops-board .ops-compact { display: none; }
+.ops-directory, .ops-feed, .ops-detail {
+  position: absolute;
+  top: var(--ops-inset);
+  z-index: 14;
+  max-height: calc(100% - var(--ops-floor) - 4rem);
+  display: flex;
+  flex-direction: column;
+}
+.ops-directory {
+  left: var(--ops-inset);
+  width: var(--ops-left);
+  overflow: clip;
+  max-height: calc(100% - var(--ops-floor) - 7rem);
+}
+.ops-directory-head { padding: 0.625rem 0.5rem 0.625rem 1rem; }
+.ops-directory-head button[aria-expanded="true"] { background: var(--fill-hover); color: var(--ink); }
+.ops-directory button[data-slot="switch"] { min-width: 0; }
+.ops-feed {
+  width: var(--ops-right);
+  right: var(--ops-inset);
+  overflow: clip;
+  max-height: min(18rem, calc(100% - var(--ops-floor) - 4rem));
+}
+.ops-feed [role="radio"] { padding-inline: 0.375rem; }
+.ops-board .ops-row {
+  display: flex;
+  width: 100%;
+  min-height: 2.625rem;
+  height: auto;
+  padding: 0.625rem 1rem;
+  gap: 0.625rem;
+  border-radius: 0;
+  font-size: var(--text-body);
+  font-weight: 400;
+  text-align: left;
+}
+.ops-row > span { width: 100%; min-width: 0; }
+.ops-row:focus-visible { box-shadow: inset 0 0 0 2px var(--brand); }
+.ops-row[aria-pressed="true"] { background: var(--menu-hover); }
+.ops-detail {
+  width: calc(var(--ops-detail) + 1rem);
+  right: calc(var(--ops-inset) - 0.5rem);
+  top: calc(var(--ops-inset) - 0.5rem);
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  --shadow-card: var(--shadow-raised);
+}
+.ops-detail > * { flex-shrink: 0; }
+.ops-board[data-selected="vehicle"] .ops-detail .route-systems { padding-bottom: 0.5rem; }
+.ops-board .ops-detail .route-detail:not([data-view="drive"]) .route-illustration { height: clamp(8rem, 100cqh - var(--ops-floor) - 25rem, 17rem); }
+.ops-board .ops-detail .route-detail:not([data-view="drive"]) .route-van { width: 92%; left: 50%; translate: -50% -50%; }
+.ops-board .ops-markers .route-vehicle { z-index: 3; }
+.ops-board .ops-markers .route-overhead { height: 2.5rem; }
+.ops-board .ops-markers .route-vehicle::before {
+  opacity: 1;
+  inset: 0.5rem;
+  background: var(--hue);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 20%, transparent);
+}
+.ops-board .ops-markers .route-vehicle::after { inset: 0.5rem; }
+.ops-markers .route-callout { z-index: 4; }
+.ops-markers .route-callout:hover, .ops-markers .ops-pin:hover { z-index: 6; }
+.ops-markers .ops-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  z-index: 2;
+  color: var(--ink);
+}
+.ops-pin::before {
+  opacity: 1;
+  inset: 0.25rem;
+  border-radius: 0.625rem;
+  background: var(--card);
+  box-shadow: var(--shadow-raised);
+}
+.ops-pin[data-layer="incidents"] { color: var(--destructive); }
+.ops-pin[data-layer="incidents"]::before { border-radius: 50%; }
+.ops-pin[data-layer="assets"]::before { inset: 0.625rem; border-radius: 50%; }
+.ops-pin:hover::before, .ops-pin[aria-pressed="true"]::before {
+  box-shadow: var(--shadow-raised), 0 0 0 2px var(--hue);
+  opacity: 1;
+}
+.ops-pin > span[aria-hidden], .ops-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-radius: 0.625rem;
+  padding: 0.375rem 0.625rem;
+  max-width: min(55cqw, 14rem);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  box-shadow: var(--shadow-raised);
+  overflow-wrap: anywhere;
+  z-index: 5;
+}
+.ops-pin > span[aria-hidden] { width: max-content; top: -2px; left: 50%; transform: translate(-50%, -100%); visibility: hidden; }
+.ops-pin:is(:hover, :focus-visible, [aria-pressed="true"]) > span[aria-hidden] { visibility: visible; }
+.ops-playback {
+  position: absolute;
+  bottom: var(--ops-inset);
+  left: var(--ops-inset);
+  right: var(--ops-inset);
+  z-index: 15;
+  padding-block: 0.75rem;
+}
+.ops-scrubber { padding-top: 0.375rem; }
+.ops-event-rail i {
+  position: absolute;
+  width: 0.375rem;
+  height: 0.375rem;
+  transform: translateX(-50%);
+  background: var(--hue);
+  border-radius: 50%;
+}
+.ops-restore, .ops-message {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+.ops-message { top: auto; bottom: calc(var(--ops-floor) + 2.5rem); padding: 0.5rem; font-size: var(--text-xs); }
+.ops-fallback > :is(.ops-directory, .ops-feed, .ops-detail, .ops-playback) {
+  position: static;
+  width: 100%;
+  max-height: none;
+  flex-shrink: 0;
+}
+.ops-fallback .ops-detail { max-width: 24rem; margin-inline: auto; }
+@container route-map (min-width: 900px) {
+  .ops-detail { max-height: calc(100% - var(--ops-floor) - 0.5rem); }
+}
+@container route-map (max-width: 899px) {
+  .ops-directory-head .ops-wide { display: none; }
+  .ops-board .ops-compact { display: inline-grid; }
+  .ops-directory-head .ops-overview {
+    display: flex;
+    flex: 1 1 auto;
+    height: auto;
+    min-width: 0;
+    padding: 0.125rem 0.375rem;
+    gap: 0.375rem;
+  }
+  .ops-overview > span { width: 100%; min-width: 0; justify-content: space-between; }
+  .ops-overview[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .ops-directory { width: min(100% - 1.5rem, 22rem); left: 0.75rem; top: 0.75rem; }
+  .ops-directory-head { padding: 0.375rem; gap: 0.125rem; }
+  .ops-directory-head .text-heading { font-size: var(--text-sm); }
+  .ops-board[data-panel="none"] .ops-directory-body, .ops-board[data-panel="feed"] .ops-directory-body,
+  .ops-board:not([data-panel="feed"]) .ops-feed, .ops-board:not([data-panel="none"]) .ops-detail { display: none; }
+  .ops-feed { width: min(100% - 1.5rem, 22rem); top: 4.875rem; left: 0.75rem; }
+  .ops-work-area { inset: 6rem 2.625rem calc(var(--ops-floor) + 6rem); }
+  .ops-board[data-selected] .ops-work-area { inset: 6rem 2.625rem calc(var(--ops-floor) + 18rem); }
+  .ops-zoom { top: 4.75rem; left: 0.75rem; bottom: auto; flex-direction: column; z-index: 8; }
+  .ops-detail {
+    inset: auto 0.25rem calc(var(--ops-floor) + 0.25rem) auto;
+    width: min(100% - 0.5rem, 24rem);
+    max-height: min(60cqh, calc(100cqh - var(--ops-floor) - 10rem));
+  }
+  .ops-detail .route-detail[data-view] { --space: 0.5rem; }
+  .ops-detail .route-card-header { padding: 0.375rem 0.625rem 0; }
+  .ops-detail .route-summary { gap: 0.125rem; }
+  .ops-detail .route-detail[data-view="drive"] .route-illustration { height: min(16cqh, 8rem); }
+  .ops-detail .route-detail[data-view="drive"] .route-van { width: 68%; left: 46%; translate: -50% -50%; }
+  .ops-board .ops-detail .route-detail:not([data-view="drive"]) .route-illustration { height: clamp(5rem, 60cqh - 21rem, 9rem); }
+  .ops-board .ops-detail .route-detail:not([data-view="drive"]) .route-van { width: min(100%, 23cqh); }
+  .ops-detail .route-readout, .ops-detail .route-driver { margin-top: 0.375rem; }
+}
+@container route-map (max-width: 540px) {
+  .ops-directory-head { gap: 0; padding-inline: 0.125rem; }
+  .ops-directory-head .ops-overview { gap: 0.25rem; padding-inline: 0.5rem 0.125rem; }
+  .ops-board .ops-directory-head button:not(.ops-overview) { width: 2.25rem; }
+  .ops-directory-head .ops-overview .text-heading { font-size: var(--text-body); }
+  .ops-directory-head .text-xs { font-size: var(--text-xs); }
+  .ops-playback {
+    inset: auto 0.75rem 0.75rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 0;
+    padding: 0.375rem 0.625rem;
+  }
+  .ops-scrubber { grid-column: 1 / -1; grid-row: 2; }
+  .ops-scrubber > div:last-child span:nth-child(even) { display: none; }
+  .ops-clock { margin-left: 0.625rem; }
+  .ops-board[data-timeline="true"] .ops-detail { bottom: 7.5rem; }
+  .ops-board[data-selected] .ops-zoom { display: none; }
+  /* The card already contains the ETA. Keep the vehicle and remaining leg unobstructed. */
+  .ops-board .ops-markers .route-callout { display: none; }
+  .ops-board .ops-markers .route-overhead { height: 1.875rem; }
+  .ops-board .ops-markers .route-vehicle::before { inset: 0.75rem; }
+  .ops-board .ops-markers .ops-pin::before { inset: 0.375rem; }
+}
+@media (pointer: coarse) {
+  .ops-switch { min-height: 2.75rem; }
+  .ops-board .ops-row, .ops-board .ops-directory-head button, .ops-zoom button { min-height: 2.75rem; }
+  .ops-zoom button { min-width: 2.75rem; }
+}

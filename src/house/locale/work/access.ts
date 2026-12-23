@@ -1,0 +1,48 @@
+/** The words of `src/house/access`: one key per piece, the same shape in both languages. */
+export const accessEn = {
+  common: { next: "Continue", back: "Back", skip: "Skip", done: "Done", undo: "Undo", empty: "Nothing here yet", saved: "Saved" },
+  portal: {
+    signIn: "Sign in", signUp: "Create account", reset: "Reset password", company: "Company sign-in", verify: "Verify your identity",
+    email: "Work email", password: "Password", fresh: "New password", name: "Full name", remembered: "On this device",
+    valid: "Enter a complete email address.", needed: "Required", failed: "Sign-in failed. Check your details and try again.",
+    rules: ["12 or more characters", "A letter", "A number"], inbox: "Check your email", code: "Six-digit code", app: "Use your authenticator app.",
+    trust: "Trust this device", resend: "Resend code", wait: "Resend in", link: "Email me a link", passkey: "Use a passkey",
+    join: "Join workspace", members: "Already here", invited: (who: string) => `${who} invited you`,
+    invalid: "Enter all six digits.", retry: "Check the code and try again.", change: "Change password", send: "Send code",
+    proceed: (name: string) => `Continue with ${name}`, sent: "Code sent", useEmail: "Use email instead",
+  },
+  setup: { name: "Workspace name", work: "What do you work on?", invite: "Invite teammates", emails: "Email addresses, separated by commas", create: "Create workspace", send: "Create and invite", invalid: "Check each email address." },
+  tools: { title: "Connect your tools", connect: "Connect", connected: "Connected", reconnect: "Reconnect", later: "Finish later" },
+  tour: { start: "Take the tour", finish: "Finish", tour: "Guided tour" },
+  security: { title: "Account security", two: "Two-step verification", enable: "Set up", disable: "Turn off", keys: "Passkeys", add: "Add passkey", remove: "Remove", sessions: "Active sessions", current: "This device", end: "Sign out", history: "Recent sign-ins", denied: "Blocked", allowed: "Successful" },
+  keys: { title: "API keys", name: "Key name", create: "Create key", once: "Save this key now. It won’t be shown again.", copy: "Copy key", copied: "Key copied", revoke: "Revoke", month: "Requests this month", warning: "Apps using this key will lose access immediately." },
+  capacity: { task: "Task to move", owner: "New owner", needs: "Requires", before: "Now", after: "After", move: "Reassign", missing: "Missing certification", over: "Over capacity", available: "Within capacity", moved: "Task reassigned" },
+  ballot: { left: "Votes left", add: "Add vote", remove: "Take back vote", submit: "Submit votes", sent: "Votes submitted", max: "Up to two per idea" },
+  handoff: { owner: "Owner", read: "Read", acknowledge: "I acknowledge this check", accept: "Accept shift", accepted: "Shift accepted", remaining: "Outstanding notes" },
+  denied: { title: "Access required", owner: "Owner", note: "Why do you need access?", send: "Request access", sent: "Request sent" },
+  limits: { title: "Plan limits", full: "Limit reached", available: "Remaining" },
+};
+
+export const accessEs: typeof accessEn = {
+  common: { next: "Continuar", back: "Atrás", skip: "Omitir", done: "Listo", undo: "Deshacer", empty: "Todavía no hay datos", saved: "Guardado" },
+  portal: {
+    signIn: "Iniciar sesión", signUp: "Crear cuenta", reset: "Restablecer contraseña", company: "Acceso de empresa", verify: "Verifica tu identidad",
+    email: "Correo de trabajo", password: "Contraseña", fresh: "Nueva contraseña", name: "Nombre completo", remembered: "En este dispositivo",
+    valid: "Escribe un correo completo.", needed: "Obligatorio", failed: "No se pudo iniciar sesión. Revisa los datos e inténtalo de nuevo.",
+    rules: ["12 caracteres o más", "Una letra", "Un número"], inbox: "Revisa tu correo", code: "Código de seis dígitos", app: "Usa tu aplicación de autenticación.",
+    trust: "Confiar en este dispositivo", resend: "Reenviar código", wait: "Reenviar en", link: "Recibir enlace", passkey: "Usar llave de acceso",
+    join: "Unirme al espacio", members: "Ya están aquí", invited: (who) => `${who} te invita`,
+    invalid: "Escribe los seis dígitos.", retry: "Revisa el código e inténtalo de nuevo.", change: "Cambiar contraseña", send: "Enviar código",
+    proceed: (name) => `Continuar con ${name}`, sent: "Código enviado", useEmail: "Usar correo",
+  },
+  setup: { name: "Nombre del espacio", work: "¿En qué trabajáis?", invite: "Invitar al equipo", emails: "Correos separados por comas", create: "Crear espacio", send: "Crear e invitar", invalid: "Revisa cada correo." },
+  tools: { title: "Conecta tus herramientas", connect: "Conectar", connected: "Conectada", reconnect: "Reconectar", later: "Terminar más tarde" },
+  tour: { start: "Ver recorrido", finish: "Finalizar", tour: "Visita guiada" },
+  security: { title: "Seguridad de la cuenta", two: "Verificación en dos pasos", enable: "Configurar", disable: "Desactivar", keys: "Llaves de acceso", add: "Añadir llave", remove: "Eliminar", sessions: "Sesiones activas", current: "Este dispositivo", end: "Cerrar sesión", history: "Accesos recientes", denied: "Bloqueado", allowed: "Correcto" },
+  keys: { title: "Claves de API", name: "Nombre de la clave", create: "Crear clave", once: "Guarda la clave ahora. No volverá a mostrarse.", copy: "Copiar clave", copied: "Clave copiada", revoke: "Revocar", month: "Solicitudes este mes", warning: "Las aplicaciones que usan esta clave perderán el acceso de inmediato." },
+  capacity: { task: "Tarea que mover", owner: "Nuevo responsable", needs: "Requiere", before: "Ahora", after: "Después", move: "Reasignar", missing: "Falta certificación", over: "Sobrecarga", available: "Dentro del límite", moved: "Tarea reasignada" },
+  ballot: { left: "Votos restantes", add: "Añadir voto", remove: "Retirar voto", submit: "Enviar votos", sent: "Votos enviados", max: "Hasta dos por idea" },
+  handoff: { owner: "Responsable", read: "Leído", acknowledge: "Confirmo esta revisión", accept: "Aceptar turno", accepted: "Turno aceptado", remaining: "Notas pendientes" },
+  denied: { title: "Acceso restringido", owner: "Responsable", note: "¿Para qué necesitas acceso?", send: "Solicitar acceso", sent: "Solicitud enviada" },
+  limits: { title: "Límites del plan", full: "Límite alcanzado", available: "Disponible" },
+};

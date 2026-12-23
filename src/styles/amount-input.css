@@ -1,0 +1,225 @@
+.amount-control {
+  --amount-nominal: 3rem;
+  --amount-height: 3.5rem;
+  --amount-gap: 6px;
+  --amount-tracking: -0.022em;
+  --amount-focus: var(--brand);
+  letter-spacing: -0.003em;
+}
+.amount-control[data-field] {
+  --amount-nominal: 1.75rem;
+  --amount-height: 2.25rem;
+  --amount-gap: 4px;
+  --amount-tracking: -0.021em;
+}
+.amount-main {
+  display: flex;
+  align-items: center;
+}
+[data-field].amount-control .amount-main {
+  padding: 12px 16px;
+  gap: 12px;
+  background: var(--canvas);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-control);
+}
+.amount-control:not([data-field]) .amount-main {
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+.amount-control:not([data-field]) label {
+  margin-bottom: 4px;
+  font-size: var(--text-sm);
+  letter-spacing: -0.006em;
+}
+.amount-value-box { width: 100%; }
+.amount-line-edit,
+.amount-ruler {
+  display: flex;
+  align-items: baseline;
+  gap: var(--amount-gap);
+  line-height: var(--amount-height);
+  font-size: var(--amount-size, var(--amount-nominal));
+  font-weight: 500;
+  letter-spacing: var(--amount-tracking);
+  white-space: nowrap;
+}
+.amount-line-edit {
+  cursor: text;
+  position: relative;
+  overflow: clip;
+  height: var(--amount-height);
+  justify-content: center;
+}
+.amount-control[data-field] .amount-line-edit { justify-content: flex-start; }
+.amount-ruler {
+  position: absolute;
+  visibility: hidden;
+  font-size: var(--amount-nominal);
+  width: max-content;
+  pointer-events: none;
+}
+.amount-symbol,
+.amount-ruler > span {
+  font-size: min(1.75rem, 1em);
+  line-height: 2.25rem;
+  letter-spacing: -0.021em;
+  color: var(--ink-tertiary);
+}
+.amount-line-edit input {
+  position: absolute;
+  inset: 0;
+  width: calc(100% + 4px);
+  height: 100%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  outline: none;
+  text-align: left;
+  caret-color: var(--brand);
+}
+.amount-control[data-field] input { padding-bottom: 1px; }
+.amount-control[data-disabled] :is(.amount-value-box, .amount-currency, .amount-footer) { opacity: 0.5; }
+.amount-control[data-invalid] .amount-main {
+  --amount-focus: var(--tone-danger-fg);
+}
+.amount-control[data-invalid] :is(.amount-line-edit, .amount-symbol, .amount-error) { color: var(--tone-danger-fg); }
+.amount-control[data-invalid][data-field] .amount-main {
+  background-image: linear-gradient(var(--danger-soft), var(--danger-soft));
+  box-shadow: none;
+}
+.amount-error,
+.amount-footer { padding-inline: 16px; }
+.amount-control:not([data-field]) .amount-error { justify-content: center; }
+.amount-max {
+  min-height: 28px;
+  line-height: 16px;
+  letter-spacing: -0.006em;
+  background: var(--btn-face);
+  box-shadow: var(--btn-face-shadow);
+  outline: none;
+}
+.amount-currency {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  padding: 0 10px 0 6px;
+  height: 36px;
+  background-color: var(--muted);
+  border-radius: 9999px;
+  font-weight: 500;
+  outline: none;
+}
+.amount-currency[role="img"] { padding-right: 12px; }
+.amount-currency[aria-expanded="true"] { background: var(--track-strong); }
+@media (hover: hover) {
+  .amount-control[data-field]:not([data-invalid], [data-disabled]) .amount-main:hover:not(:has(input:focus)) {
+    box-shadow: 0 0 0 1px var(--track-strong);
+  }
+  button.amount-currency:enabled:hover { background: var(--track-strong); }
+  .amount-max:enabled:hover { background: var(--btn-secondary-bg-hover); }
+}
+.amount-control[data-field] .amount-main:has(input:focus) {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--amount-focus);
+}
+.amount-max:focus-visible,
+.amount-currency:focus-visible {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--brand);
+}
+@media (pointer: coarse) {
+  .amount-max { min-height: 44px; }
+}
+.amount-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-card);
+  padding: var(--menu-pad);
+  background: var(--card);
+  box-shadow: var(--shadow-menu);
+}
+.amount-list [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 8px;
+  min-height: 36px;
+  border-radius: 12px;
+  cursor: default;
+  user-select: none;
+}
+.amount-list [data-active] { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.amount-mark {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 24px;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: var(--track);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--ink-secondary);
+  line-height: 1;
+  overflow: hidden;
+}
+.amount-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--hairline);
+  border-radius: inherit;
+}
+.amount-list .amount-mark { width: 20px; }
+/* The six built-in currencies use small, flat flag swatches. Codes supplied
+   by the caller use a two-letter monogram instead. */
+.amount-mark[data-country] {
+  --flag-blue: #0052b4;
+  --flag-red: #d80027;
+  --flag-white: #f0f0f0;
+}
+.amount-mark[data-country="USD"] {
+  background: repeating-linear-gradient(var(--flag-red) 0 7.69%, var(--flag-white) 7.69% 15.38%);
+}
+.amount-mark[data-country="USD"]::before {
+  content: "";
+  place-self: start;
+  width: 50%;
+  height: 54%;
+  background: radial-gradient(circle, var(--flag-white) 0.5px, transparent 0.8px) 0 0 / 3px 3px, var(--flag-blue);
+}
+.amount-mark[data-country="EUR"] {
+  background: var(--flag-blue);
+}
+.amount-mark[data-country="EUR"]::before {
+  content: "";
+  width: 61%;
+  height: 61%;
+  border-radius: 50%;
+  border: 1.5px dotted #ffda44;
+}
+.amount-mark[data-country="JPY"] {
+  background: radial-gradient(circle, var(--flag-red) 29%, var(--flag-white) 31%);
+}
+.amount-mark[data-country="INR"] {
+  background: radial-gradient(circle, var(--flag-blue) 7%, transparent 10%), linear-gradient(#ff9811 33%, var(--flag-white) 33% 67%, #6da544 67%);
+}
+.amount-mark[data-country="CAD"] {
+  background: linear-gradient(90deg, var(--flag-red) 22%, var(--flag-white) 22% 78%, var(--flag-red) 78%);
+}
+.amount-mark[data-country="CAD"]::before {
+  content: "";
+  width: 48%;
+  height: 58%;
+  background: var(--flag-red);
+  clip-path: polygon(50% 0, 62% 26%, 76% 16%, 68% 48%, 93% 34%, 100% 59%, 72% 74%, 77% 82%, 55% 80%, 54% 100%, 46% 100%, 45% 80%, 23% 82%, 28% 74%, 0 59%, 7% 34%, 32% 48%, 24% 16%, 38% 26%);
+}
+.amount-mark[data-country="GBP"] {
+  --flag-cross: transparent 34%, var(--flag-white) 34% 40%, var(--flag-red) 40% 60%, var(--flag-white) 60% 66%, transparent 66%;
+  --flag-diagonal: transparent 42%, var(--flag-white) 42% 48%, var(--flag-red) 48% 52%, var(--flag-white) 52% 58%, transparent 58%;
+  background: linear-gradient(var(--flag-cross)), linear-gradient(90deg, var(--flag-cross)),
+    linear-gradient(45deg, var(--flag-diagonal)), linear-gradient(-45deg, var(--flag-diagonal)), var(--flag-blue);
+}

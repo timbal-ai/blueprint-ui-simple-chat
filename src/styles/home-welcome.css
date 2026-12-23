@@ -1,0 +1,189 @@
+/* The top of a home page (`HomeWelcome`). Narrow first: the words start at the
+   left over the map's faded side. From 64rem of page they are centred and the
+   map keeps the right to itself. */
+.home-welcome {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+.home-map {
+  position: absolute;
+  top: -1rem;
+  right: calc(var(--sheet-pad) * -1);
+  width: min(58%, 22rem);
+  pointer-events: none;
+}
+.home-map-caption {
+  display: none;
+}
+
+.home-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.home-welcome[data-map] > .home-words {
+  justify-content: center;
+  width: min(64%, 24rem);
+  min-height: 10rem;
+}
+.home-line {
+  margin-top: 0.25rem;
+  font-size: var(--text-heading);
+  line-height: 1.375rem;
+  color: var(--ink-secondary);
+}
+.home-line-room {
+  margin-top: 0.5rem;
+}
+.home-live {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  border-radius: 0.375rem;
+  font-size: var(--text-xs);
+  line-height: 1rem;
+  white-space: nowrap;
+  outline: none;
+}
+/* The words are small; the finger's target is not. */
+.home-live::after {
+  content: "";
+  position: absolute;
+  inset: -0.875rem -0.5rem;
+}
+.home-live:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.home-ask {
+  position: relative;
+  width: 100%;
+}
+
+.home-waiting {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--shadow-surface);
+}
+.home-waiting-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding-inline: 1rem 0.75rem;
+  font-size: var(--text-body);
+  color: var(--ink);
+  outline: none;
+  transition: background-color var(--duration-quick);
+}
+.home-waiting-row + .home-waiting-row {
+  border-top: 1px solid var(--hairline);
+}
+.home-waiting-row:first-child {
+  border-top-left-radius: var(--r-card);
+  border-top-right-radius: var(--r-card);
+}
+.home-waiting-row:last-child {
+  border-bottom-right-radius: var(--r-card);
+  border-bottom-left-radius: var(--r-card);
+}
+.home-waiting-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+.home-waiting-go {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  color: var(--icon-muted);
+}
+a.home-waiting-row:active {
+  background: var(--fill-hover);
+}
+a.home-waiting-row:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  a.home-waiting-row:hover {
+    background: var(--fill-hover);
+  }
+}
+
+/* With room for them in a line, what waits is a row of capsules. */
+@container page (width >= 40rem) {
+  .home-waiting {
+    flex-flow: row wrap;
+    gap: 0.5rem;
+    background: none;
+    box-shadow: none;
+  }
+  .home-waiting > .home-waiting-row {
+    min-height: 2rem;
+    padding-inline: 0.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--btn-raised-bg);
+    box-shadow: var(--shadow-btn-secondary);
+  }
+  .home-waiting-go {
+    display: none;
+  }
+}
+
+@container page (width >= 64rem) {
+  .home-welcome {
+    align-items: center;
+    padding-block: 5.5rem 3rem;
+  }
+  .home-map {
+    top: -0.5rem;
+    width: min(32%, 50% - 17rem, 26rem);
+  }
+  .home-map-caption {
+    display: flex;
+    padding-right: var(--sheet-pad);
+  }
+  .home-words,
+  .home-welcome[data-map] > .home-words {
+    position: static;
+    align-items: center;
+    width: auto;
+    max-width: 36rem;
+    min-height: 0;
+    text-align: center;
+  }
+  .home-line {
+    margin-top: 0;
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    letter-spacing: var(--text-2xl--letter-spacing);
+    color: var(--ink);
+  }
+  .home-live {
+    position: absolute;
+    top: 0.375rem;
+    right: -0.5rem;
+    margin-top: 0;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: var(--sheet-ground);
+  }
+  .home-ask {
+    max-width: 37.5rem;
+  }
+  .home-waiting {
+    justify-content: center;
+  }
+}

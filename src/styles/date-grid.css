@@ -1,0 +1,65 @@
+.date-week {
+  height: 2.375rem;
+}
+
+.date-week button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  line-height: var(--text-body--line-height);
+}
+
+.date-week button > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 2.125rem;
+  width: min(100%, 2.125rem);
+  border-radius: 50%;
+}
+
+/* Half a band under each endpoint, with round caps at the edge of a week. */
+.date-week [data-band]::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  background: var(--muted);
+}
+.date-week [data-preview]::before { background: color-mix(in oklab, var(--muted) 60%, transparent); }
+.date-week [data-round-left]::before { border-radius: 99px 0 0 99px; }
+.date-week [data-round-right]::before { border-top-right-radius: 99px; border-bottom-right-radius: 99px; }
+.date-week [data-band="left"]::before { left: 50%; border-radius: 0; }
+.date-week [data-band="right"]::before { right: 50%; border-radius: 0; }
+.date-week [data-band="left"][data-round-right]::before,
+.date-week [data-band="right"][data-round-left]::before { content: none; }
+
+.date-week button:disabled {
+  color: color-mix(in oklab, var(--ink-tertiary) 60%, transparent);
+  cursor: default;
+}
+.date-week button[aria-current="date"] > span { box-shadow: inset 0 0 0 1px var(--track-strong); }
+.date-week button[aria-current="date"]:enabled { font-weight: 500; }
+@media (hover: hover) {
+  .date-week button:enabled:not([data-endpoint]):hover > span {
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+  }
+}
+.date-week button[data-endpoint] > span {
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  font-weight: 500;
+  box-shadow: none;
+}
+.date-week button:focus-visible > span {
+  box-shadow: 0 0 0 2px var(--brand);
+}
+
+/* A figure under each day: the band and the disc stay with the number. */
+.fare-week { height: 3.25rem; }
+.fare-week button { align-content: start; }
+.fare-week button > small { line-height: 1rem; }
+.fare-week [data-band]::before { inset-block: 2px auto; height: 1.875rem; }

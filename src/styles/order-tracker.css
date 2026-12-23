@@ -1,0 +1,106 @@
+.order-tracker {
+  container: tracking / inline-size;
+}
+
+.tracking-eta {
+  font-size: 1.375rem;
+  line-height: 2rem;
+  letter-spacing: -0.02em;
+}
+
+@container tracking (width < 22.5rem) {
+  .tracking-heading {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .tracking-heading > div { width: 100%; }
+  .tracking-eta {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+}
+
+/* Each row spans every step. A label that wraps doesn't lower its own dot,
+   nor does an unknown time put the next label out of line. */
+.tracking-milestones {
+  grid-template-rows: 10px auto minmax(1.125rem, auto);
+}
+.tracking-milestones > li {
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+.tracking-milestones > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 100%;
+  top: 5px;
+  height: 1px;
+  background: var(--border);
+}
+.tracking-milestones > li[data-passed]::after { background: var(--ink); }
+.tracking-pin,
+.tracking-events li::before {
+  position: relative;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--track-strong);
+  box-shadow: 0 0 0 2px var(--card);
+}
+[data-passed] > .tracking-pin,
+.tracking-pin[data-finished] {
+  background: var(--ink);
+}
+[aria-current="step"] > .tracking-pin {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-block: -2px;
+}
+[aria-current="step"] > .tracking-pin:not([data-finished]) { background: var(--brand); }
+
+.tracking-carrier { border-radius: var(--menu-radius); }
+.tracking-copy {
+  --tracking-edge: var(--shadow-btn-secondary-face);
+  position: relative;
+  background-color: var(--btn-raised-bg);
+  box-shadow: var(--tracking-edge);
+}
+.dark .tracking-copy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.order-tracker button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--brand), var(--tracking-edge, 0 0 transparent);
+}
+.tracking-disclosure {
+  width: calc(100% + 1rem);
+  border-radius: 0.75rem;
+}
+@media (hover: hover) {
+  .tracking-disclosure:hover { background-color: color-mix(in srgb, var(--ink) 4%, transparent); }
+}
+.tracking-events li::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: -20px;
+}
+.tracking-events li:first-child::before { background-color: var(--brand); }
+.tracking-events li:first-child > p:first-child { font-weight: var(--font-weight-medium); }
+.tracking-events li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: -16px;
+  height: 100%;
+  width: 1px;
+  background-color: var(--border);
+}

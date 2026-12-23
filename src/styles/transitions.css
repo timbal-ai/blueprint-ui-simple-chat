@@ -1,16 +1,14 @@
-/* transitions.dev: the motion scale and the recipes this app has adopted.
+/* Motion: the scale and the recipes this app has adopted.
  *
- * Installed the way timbal-platform installs it. The `:root` block is the
- * platform's (`src/design/transitions.css`), which is the transitions-dev
- * skill's universal install (`.agents/skills/transitions-dev/_root.css`,
- * source Jakubantalik/transitions.dev) plus the platform's own additions
- * (`--ease-morph`, `--dropdown-open-ease`, `--sheet-*`). Copied value for
- * value, keeping only the recipes this app uses. Do not retune a value here: change
- * which recipe a surface uses.
+ * The scale is transitions.dev's (Jakubantalik/transitions.dev) with one
+ * retune: every surface moves on the curve Apple's sheets and menus use
+ * (`--ease-smooth-out`, a critically damped spring drawn as a bezier). It
+ * leaves fast and settles long, and it never overshoots: nothing here
+ * bounces.
  *
  * `lib/motion.ts` mirrors the scale for `motion/react`; the two stay in step.
  *
- * The contract, as on the platform:
+ * The contract:
  *   dropdown, menu, select, popover   --dropdown-*
  *   centred dialog                    --modal-*
  *   edge-docked sheet                 --sheet-*
@@ -19,6 +17,16 @@
  *   tooltip                           --tt-*
  *   toast                             --toast-*
  *   loading placeholder               --pulse-*
+ *   section that unfolds              --acc-*
+ *   controls floating over content    --float-*
+ *   a dot for something happening now --pulse-dur, as `data-live`
+ *   squares flickering while it works --activity-dur, as `ActivityGrid`
+ *   a ring filling to its value       --duration-slow, as `ProgressRing`
+ *   pieces arriving one after another --duration-stagger, as `data-slot="rise"` with `--rise-index`
+ *   selected rows, active tab pane    --duration-quick, --distance-micro
+ *   check drawn into a tick box       --duration-fast
+ *   changing digits                   quickTransition in `AnimatedNumber`
+ *   replacing an icon in place        --icon-swap-*
  * Match on usage, never on the nearest number. No bespoke duration or
  * cubic-bezier on a surface that has a recipe, no translate on an anchored
  * panel, no per-row stagger inside a menu, and a close never bounces.
@@ -30,11 +38,7 @@
  * `prefers-reduced-motion`. */
 
 :root {
-  /* ── Motion tokens — shared scale ──────────────────────────────
-     Reference these with var(--…) anywhere in your project. The
-     transitions below ship literal values so each snippet works on
-     its own; `transitions refine` maps hardcoded values back to
-     these tokens. */
+  /* ── Motion tokens — shared scale ────────────────────────────── */
   /* Durations */
   --duration-stagger: 40ms;  /* per-item stagger offset */
   --duration-micro: 80ms;  /* tooltip/path delay, shake segment, large stagger */
@@ -44,18 +48,10 @@
   --duration-slow: 400ms;  /* panel open, skeleton content reveal, input clear */
   --duration-very-slow: 500ms;  /* emphasis moments, badge appear, text reveal, success check */
   /* Easings */
-  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);  /* modal/dropdown/panel open + close, page slide, resize, position change */
+  --ease-smooth-out: cubic-bezier(0.32, 0.72, 0, 1);  /* modal/dropdown/panel open + close, page slide, resize, position change */
   --ease-in-out: ease-in-out;  /* icon swap, text swap, text reveal, skeleton reveal */
   --ease-out: ease-out;  /* tooltip open / close */
   --ease-linear: linear;  /* shimmer, skeleton pulse, spinner */
-  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);  /* badge pop open */
-  --ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);  /* bouncy hover-out (avatar return) */
-  /* Timbal addition — upstream this is `--morph-ease`, local to the plus-to-menu
-     morph recipe. Promoted to the shared scale because it is the curve for a
-     surface GROWING into existence, which is not specific to that one recipe.
-     A gentler overshoot than `--ease-bounce` (1.25 vs 1.36): a menu settling
-     into place, not a badge popping. Entrances only — never bounce a close. */
-  --ease-morph: cubic-bezier(0.34, 1.25, 0.64, 1);  /* surface grow (morph / dropdown open) */
   /* Distances */
   --distance-micro: 4px;  /* text swap */
   --distance-small: 6px;  /* error shake (small segment) */
@@ -73,18 +69,14 @@
   --blur-large: 8px;  /* success check open */
 
   /* Menu dropdown */
-  --dropdown-open-dur: 250ms;
-  --dropdown-close-dur: 150ms;
-  --dropdown-pre-scale: 0.97;
-  --dropdown-closing-scale: 0.99;
-  --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Timbal additions — the morph recipe's character on an anchored panel.
-     The recipe splits its open and close eases; the single `--dropdown-ease`
-     above cannot, so it stays as the recipe's default and these two drive our
-     surfaces. The open borrows the morph's overshoot, so the panel reads as
-     growing out of its trigger rather than fading in over it. The close does
-     NOT: a dismissal that bounces reads as a surface that failed to leave. */
-  --dropdown-open-ease: var(--ease-morph);
+  --dropdown-open-dur: 220ms;
+  --dropdown-close-dur: 140ms;
+  --dropdown-pre-scale: 0.94;
+  --dropdown-closing-scale: 0.97;
+  --dropdown-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Open and close share the curve: a menu grows out of its trigger and
+     settles, it does not spring past its size. */
+  --dropdown-open-ease: var(--ease-smooth-out);
   --dropdown-close-ease: var(--ease-smooth-out);
   /* The panel's contents resolving inside it, on the shorter `--duration-quick`
      so the surface leads and its contents land a beat later. The travel is
@@ -96,21 +88,21 @@
   --dropdown-content-scale: var(--scale-medium);
   --dropdown-content-blur: var(--blur-small);
   /* Modal open / close */
-  --modal-open-dur: 250ms;
-  --modal-close-dur: 150ms;
-  --modal-scale: 0.96;
-  --modal-scale-close: 0.96;
-  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --modal-open-dur: 320ms;
+  --modal-close-dur: 180ms;
+  --modal-scale: 0.95;
+  --modal-scale-close: 0.97;
+  --modal-ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Sheet open / close — an edge-docked panel. Timbal addition: the panel
      durations, because a sheet crosses most of the viewport and the modal's
      250ms over that distance lurches. Travel is the surface's own extent,
      so there is no --sheet-distance to tune. */
-  --sheet-open-dur: 400ms;
-  --sheet-close-dur: 350ms;
-  --sheet-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sheet-open-dur: 480ms;
+  --sheet-close-dur: 360ms;
+  --sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Tabs sliding */
-  --tabs-dur: 250ms;
-  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tabs-dur: 300ms;
+  --tabs-ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Tooltip open/close */
   --tt-in-dur: 150ms;
   --tt-out-dur: 50ms;
@@ -122,21 +114,21 @@
   --acc-expand: 250ms;
   --acc-collapse: 250ms;
   --acc-chevron: 250ms;
-  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --acc-ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Panel reveal — a surface sliding into a region (org rail hover peek) */
   --panel-open-dur: 400ms;
   --panel-close-dur: 350ms;
   --panel-translate-y: 100px;
   --panel-translate-x: 100px;
   --panel-blur: 2px;
-  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --panel-ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Toast open / close */
   --toast-open: 350ms;
   --toast-close: 250ms;
   --toast-distance: 16px;
   --toast-blur: 2px;
   --toast-scale: 0.97;
-  --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --toast-ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Icon swap */
   --icon-swap-dur: 250ms;
   --icon-swap-blur: 2px;
@@ -148,14 +140,22 @@
   --text-swap-blur: 2px;
   --text-swap-ease: ease-in-out;
   /* Toggle */
-  --toggle-dur: 350ms;
+  --toggle-dur: 280ms;
   --toggle-travel: 14.66px;
-  --toggle-track: 0ms;
-  --toggle-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --toggle-track: 200ms;
+  --toggle-ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Skeleton loader and reveal */
-  --pulse-dur: 1000ms;
+  --activity-dur: 1800ms;
+  --pulse-dur: 1600ms;
   --pulse-count: 1;
-  --pulse-min: 0.5;
+  --pulse-min: 0.55;
+  --pulse-delay: 220ms;
+  --pulse-in: 180ms;
+  /* Floating controls: quick to come, slow to go, and they linger a moment
+     once the pointer has left the content they float over. */
+  --float-in: var(--duration-quick);
+  --float-out: var(--duration-medium);
+  --float-linger: 600ms;
   --reveal-dur: 400ms;
   --reveal-blur: 2px;
   --reveal-ease: ease-in-out;
@@ -237,11 +237,12 @@
   }
 }
 [data-slot="sheet-content"] {
-  --sheet-away: translateX(100%);
+  /* Its own width plus the gap a floating sheet keeps from the edge. */
+  --sheet-away: translateX(calc(100% + var(--frame-inset) * 2));
   animation: t-sheet-in var(--sheet-open-dur) var(--sheet-ease);
 }
 [data-slot="sheet-content"][data-side="left"] {
-  --sheet-away: translateX(-100%);
+  --sheet-away: translateX(calc(-100% - var(--frame-inset) * 2));
 }
 [data-slot="sheet-content"][data-side="bottom"] {
   --sheet-away: translateY(100%);
@@ -333,19 +334,321 @@
   translate: var(--toggle-travel) 0;
 }
 
-/* ── Skeleton loader ─────────────────────────────────────────────
-   A placeholder pulses until its content lands. */
-@keyframes t-skel-pulse {
+/* ── Accordion ───────────────────────────────────────────────────
+   A section unfolds to its own height and folds back on the same clock; the
+   chevron turns with it. Radix measures the height into a variable. */
+@keyframes t-acc-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes t-acc-close {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+[data-slot="accordion-content"][data-state="open"] {
+  animation: t-acc-open var(--acc-expand) var(--acc-ease);
+}
+[data-slot="accordion-content"][data-state="closed"] {
+  animation: t-acc-close var(--acc-collapse) var(--acc-ease);
+}
+[data-slot="accordion-chevron"] {
+  transition: rotate var(--acc-chevron) var(--acc-ease);
+}
+
+/* ── Progress ────────────────────────────────────────────────────
+   The bar eases to each new value. With no value to show, a band crosses
+   the track and comes back. */
+@keyframes t-progress-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+[data-slot="progress-indicator"] {
+  transition: transform var(--duration-slow) var(--ease-smooth-out);
+}
+[data-slot="progress"][data-state="indeterminate"] [data-slot="progress-indicator"] {
+  animation: t-progress-sweep 1.4s var(--ease-in-out) infinite;
+}
+/* The ring is the same measure bent round: its arc eases to each new value. */
+[data-slot="progress-ring-value"] {
+  transition: stroke-dashoffset var(--duration-slow) var(--ease-smooth-out);
+}
+
+/* ── Activity ────────────────────────────────────────────────────
+   Work going on with nothing to measure yet: sixteen squares, each resting
+   at its own strength, trade places between faint and full out of step, so
+   the grid shimmers without ever repeating a shape the eye can follow. At
+   rest (not `data-active`) and under reduced motion it is the same grid,
+   still. The pattern lives here so the primitive carries no inline style. */
+@keyframes t-activity {
   0%,
   100% {
-    opacity: 1;
+    opacity: var(--cell-rest);
   }
   50% {
+    opacity: calc(1.2 - var(--cell-rest));
+  }
+}
+[data-slot="activity-grid"] > i {
+  --cell-rest: 0.3;
+  opacity: var(--cell-rest);
+}
+[data-slot="activity-grid"][data-active] > i {
+  animation: t-activity var(--activity-dur) var(--ease-in-out) var(--cell-delay, 0ms) infinite;
+}
+[data-slot="activity-grid"] > :nth-child(1) { --cell-rest: 0.25; --cell-delay: 0ms; }
+[data-slot="activity-grid"] > :nth-child(2) { --cell-rest: 0.6; --cell-delay: -900ms; }
+[data-slot="activity-grid"] > :nth-child(3) { --cell-rest: 0.35; --cell-delay: -450ms; }
+[data-slot="activity-grid"] > :nth-child(4) { --cell-rest: 0.9; --cell-delay: -1350ms; }
+[data-slot="activity-grid"] > :nth-child(5) { --cell-rest: 0.7; --cell-delay: -225ms; }
+[data-slot="activity-grid"] > :nth-child(6) { --cell-rest: 0.3; --cell-delay: -1125ms; }
+[data-slot="activity-grid"] > :nth-child(7) { --cell-rest: 1; --cell-delay: -675ms; }
+[data-slot="activity-grid"] > :nth-child(8) { --cell-rest: 0.45; --cell-delay: -1575ms; }
+[data-slot="activity-grid"] > :nth-child(9) { --cell-rest: 0.4; --cell-delay: -1010ms; }
+[data-slot="activity-grid"] > :nth-child(10) { --cell-rest: 0.85; --cell-delay: -110ms; }
+[data-slot="activity-grid"] > :nth-child(11) { --cell-rest: 0.25; --cell-delay: -1460ms; }
+[data-slot="activity-grid"] > :nth-child(12) { --cell-rest: 0.65; --cell-delay: -560ms; }
+[data-slot="activity-grid"] > :nth-child(13) { --cell-rest: 0.95; --cell-delay: -340ms; }
+[data-slot="activity-grid"] > :nth-child(14) { --cell-rest: 0.5; --cell-delay: -1240ms; }
+[data-slot="activity-grid"] > :nth-child(15) { --cell-rest: 0.7; --cell-delay: -790ms; }
+[data-slot="activity-grid"] > :nth-child(16) { --cell-rest: 0.3; --cell-delay: -1690ms; }
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="activity-grid"][data-active] > i {
+    animation: none;
+  }
+}
+
+/* ── Rise ────────────────────────────────────────────────────────
+   Something new arriving in a flow (a message, a row of activity): it fades
+   in over a short rise. Mark the element with `data-slot="rise"`. Pieces
+   that arrive together (the chips of a run, the cards of a page) take
+   `--rise-index` and come in one after another, a stagger apart. */
+@keyframes t-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-micro));
+  }
+}
+[data-slot="rise"] {
+  animation: t-rise-in var(--duration-fast) var(--ease-smooth-out) calc(var(--rise-index, 0) * var(--duration-stagger)) both;
+}
+
+/* Transitions.dev: checkbox check and panel reveal. The control itself
+   stays put. Only the new mark or the content it brings in moves. */
+@keyframes t-check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes t-icon-swap {
+  from {
+    opacity: 0;
+    scale: var(--icon-swap-start-scale);
+    filter: blur(var(--icon-swap-blur));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="icon-swap"] {
+    animation: t-icon-swap var(--icon-swap-dur) var(--ease-smooth-out);
+  }
+  [data-slot="checkbox"][data-state="checked"] polyline {
+    stroke-dasharray: 24;
+    animation: t-check-draw var(--duration-fast) var(--ease-smooth-out);
+  }
+  [data-slot="bulk-actions"],
+  [data-slot="tabs-content"][data-state="active"] {
+    animation: t-rise-in var(--duration-quick) var(--ease-smooth-out);
+  }
+}
+
+/* ── Shimmer ─────────────────────────────────────────────────────
+   Text that is still being worked on: a band of the full ink sweeps across
+   the tertiary one. Mark the element with `data-slot="shimmer"`. A place
+   with inks of its own sets `--shimmer-base` (the text) and `--shimmer-band`
+   (what passes over it); under reduced motion it is `--shimmer-rest`, still. */
+@keyframes t-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+[data-slot="shimmer"] {
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--shimmer-base, var(--ink-tertiary)) 35%,
+    var(--shimmer-band, var(--ink)) 50%,
+    var(--shimmer-base, var(--ink-tertiary)) 65%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: t-shimmer 1.6s var(--ease-linear) infinite;
+}
+
+/* ── Pages ───────────────────────────────────────────────────────
+   One page turning into another (`shell/use-page-transition.ts`). The page
+   being left goes first and quickly; the new one comes up out of
+   `--page-rise` as it goes, so two texts are never read at once. The header
+   crosses in place, and the rail, the sheet and the copilot hold still. The
+   window takes the pointer and the keyboard throughout. */
+:root {
+  --page-out-dur: 110ms;
+  --page-in-dur: 300ms;
+  --page-in-delay: 50ms;
+  --page-rise: 6px;
+}
+:root[data-turning] {
+  [data-slot="shell-header"] { view-transition-name: shell-header; }
+  [data-slot="page-view"] { view-transition-name: page-view; }
+  /* Over the page, as they are when nothing moves. */
+  [data-slot="copilot-pill"] { view-transition-name: copilot-pill; }
+  .house-toaster { view-transition-name: house-toaster; }
+}
+@keyframes t-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes t-page-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--page-rise);
+  }
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--ease-smooth-out);
+}
+::view-transition-group(page-view) {
+  overflow: clip;
+  border-radius: 0 0 var(--sheet-radius) var(--sheet-radius);
+}
+/* Each picture keeps its own size: a header of another height moves the page, it never stretches it. */
+::view-transition-old(page-view),
+::view-transition-new(page-view),
+::view-transition-old(shell-header),
+::view-transition-new(shell-header) {
+  height: auto;
+}
+::view-transition-old(page-view) {
+  animation: t-page-out var(--page-out-dur) var(--ease-out) both;
+}
+::view-transition-new(page-view) {
+  animation: t-page-in var(--page-in-dur) var(--ease-smooth-out) var(--page-in-delay) both;
+}
+
+/* ── Skeleton loader ─────────────────────────────────────────────
+   A placeholder is for a wait long enough to notice. It stays out of sight
+   for `--pulse-delay`, comes up to the low point of its pulse and breathes
+   from there, so an answer that lands at once never flashes a grey block. */
+@keyframes t-skel-in {
+  from {
+    opacity: 0;
+  }
+  to {
     opacity: var(--pulse-min);
   }
 }
+@keyframes t-skel-pulse {
+  0%,
+  100% {
+    opacity: var(--pulse-min);
+  }
+  50% {
+    opacity: 1;
+  }
+}
 [data-slot="skeleton"] {
-  animation: t-skel-pulse var(--pulse-dur) var(--ease-linear) infinite;
+  animation:
+    t-skel-in var(--pulse-in) var(--ease-linear) var(--pulse-delay) backwards,
+    t-skel-pulse var(--pulse-dur) var(--ease-in-out) calc(var(--pulse-delay) + var(--pulse-in)) infinite;
+}
+
+/* ── Live ────────────────────────────────────────────────────────
+   A dot that says "this is happening now" (an engine running, a call in
+   progress, an alert that just landed): a halo leaves it and fades, on the
+   placeholder's beat. Mark the dot with `data-live`; it needs a position. */
+@keyframes t-live {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+[data-live] {
+  position: relative;
+}
+[data-live]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  pointer-events: none;
+  animation: t-live var(--pulse-dur) var(--ease-smooth-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-live]::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ── Reveal ──────────────────────────────────────────────────────
+   Content that lands after a wait (a list that just loaded) fades up out of
+   a small blur, once. Mark the element with `data-slot="reveal"`. */
+@keyframes t-reveal-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--reveal-blur));
+  }
+}
+[data-slot="reveal"] {
+  animation: t-reveal-in var(--reveal-dur) var(--reveal-ease) backwards;
+}
+
+/* ── Floating controls ───────────────────────────────────────────
+   Controls that float over the content they act on (a document, a picture,
+   a map). A quiet bar keeps out of the way until its frame (`data-float-host`)
+   is pointed at or reached by keyboard, or the block wakes it (`data-awake`,
+   while the content scrolls), and lingers a moment after. Where nothing
+   hovers (touch) it is always there. */
+[data-slot="floating-bar"][data-quiet] {
+  opacity: 0;
+  transition: opacity var(--float-out) var(--ease-out) var(--float-linger);
+}
+[data-float-host]:is(:hover, :has(:focus-visible)) [data-slot="floating-bar"][data-quiet],
+[data-slot="floating-bar"][data-quiet][data-awake="true"] {
+  opacity: 1;
+  transition: opacity var(--float-in) var(--ease-out);
+}
+@media (hover: none) {
+  [data-slot="floating-bar"][data-quiet] {
+    opacity: 1;
+  }
 }
 
 /* ── Text states swap ────────────────────────────────────────────
@@ -375,11 +678,26 @@
   [data-slot="tooltip-content"],
   [data-slot="toast"],
   [data-slot="skeleton"],
-  [data-slot="text-swap"] {
+  [data-slot="reveal"],
+  [data-slot="text-swap"],
+  [data-slot="rise"] {
     animation: none !important;
   }
+  [data-slot="shimmer"] {
+    animation: none !important;
+    color: var(--shimmer-rest, var(--ink-secondary));
+    background-image: none;
+  }
   [data-slot="switch"],
-  [data-slot="switch-thumb"] {
+  [data-slot="switch-thumb"],
+  [data-slot="accordion-chevron"],
+  [data-slot="progress-indicator"],
+  [data-slot="progress-ring-value"],
+  [data-slot="floating-bar"] {
     transition: none !important;
+  }
+  [data-slot="accordion-content"],
+  [data-slot="progress-indicator"] {
+    animation: none !important;
   }
 }

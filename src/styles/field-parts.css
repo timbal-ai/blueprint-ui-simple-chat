@@ -1,0 +1,21 @@
+.field-part.form-field {
+  box-shadow: var(--shadow-control);
+  background: var(--card);
+  min-height: 2.75rem;
+}
+.field-part.form-field:has(.task-list-item input:disabled) { background: var(--card); color: var(--ink); opacity: 1; }
+.field-part.form-field:focus-within { --form-edge: var(--primary); }
+.field-part.form-field[aria-invalid="true"] { --form-edge: var(--destructive); }
+.field-part :is(input, textarea):focus-visible { outline: none; }
+.field-part textarea { field-sizing: content; }
+.field-part ul.contains-task-list { list-style: none; padding-left: 0; }
+.field-part .task-list-item input { margin-right: .25rem; }
+.field-part .field-key { transition: transform 180ms cubic-bezier(.32,.72,0,1); }
+.field-part .field-key:active { transform: scale(.91); }
+@media (prefers-reduced-motion: reduce) {
+  .field-part .field-key:active { transform: none; }
+}
+@media (max-width: 40rem) {
+  .field-parts :is(button, [role="radio"]) { min-height: 2.75rem; min-width: 2.75rem; }
+  .field-parts .choice-segments { height: auto; }
+}

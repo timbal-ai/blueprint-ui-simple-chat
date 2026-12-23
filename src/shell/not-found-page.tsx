@@ -1,16 +1,21 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
+import { words } from "@/house/locale";
+import { PageFill } from "@/shell/page-body";
 import { ScreenHeader } from "@/shell/screen-header";
-import { Button } from "@/ui/button";
+import { EmptyState } from "@/stacks/ui/empty-state";
 
 export default function NotFoundPage() {
+  const navigate = useNavigate();
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-6 text-center sm:px-6">
-      <ScreenHeader title="Not found" />
-      <p className="text-ink-secondary">This page doesn't exist.</p>
-      <Button asChild>
-        <Link to="/">Go home</Link>
-      </Button>
-    </div>
+    <PageFill className="items-center justify-center">
+      <ScreenHeader title={words.shell.notFound} />
+      <EmptyState
+        variant="no-results"
+        title={words.shell.notFoundTitle}
+        description={words.shell.notFoundText}
+        primaryAction={{ label: words.shell.goHome, onClick: () => navigate("/") }}
+      />
+    </PageFill>
   );
 }

@@ -1,0 +1,29 @@
+.customer-note {
+  --note-marker: #ffe99a;
+}
+
+.dark .customer-note {
+  --note-marker: color-mix(in srgb, #ffd24a 26%, transparent);
+  --btn-face-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.customer-note [data-action-face]:focus-visible { --tw-ring-offset-color: var(--card); }
+.customer-note [data-action-face]:hover:not(:active)::before { opacity: 0.04; }
+.customer-note [data-action-face] {
+  max-width: 100%;
+  height: auto;
+  min-height: 2rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .customer-note [data-action-face] { min-height: 2.75rem; }
+}
+
+/* Keep the ascenders and descenders clear of the marker. */
+.customer-note mark {
+  background: linear-gradient(var(--note-marker), var(--note-marker)) 0 62% / 100% 76% no-repeat;
+  color: inherit;
+  padding-inline: 1px;
+  border-radius: 3px;
+}

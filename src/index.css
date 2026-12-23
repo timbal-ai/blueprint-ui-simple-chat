@@ -4,15 +4,21 @@
  * 2. Tailwind v4.
  * 3. @timbal-ai/timbal-react/styles.css  the token contract (bg-background,
  *    text-muted-foreground, bg-sidebar …) and the runtime's own tokens.
- * 4. styles/variants.css     the state variants the primitives are written against.
+ * 4. styles/variants.css     the state variants the house's own pieces are written against.
  * 5. styles/transitions.css  the motion scale (transitions.dev) and its recipes.
- * 6. styles/theme.css        colour, type, radius, depth, the shell. The file to edit to re-skin.
- * 7. styles/controls.css     fields, checkbox, switch, select.
- * 8. styles/overlays.css     dialog, sheet, popover, toast.
- * 9. styles/surfaces.css     frames, badges, tabs, states.
+ * 6. styles/palette.css      Apple's system colours, literal: the greys, the fills, the hues.
+ * 7. styles/theme.css        colour roles, type, radius, depth, the shell. The file to edit to re-skin.
+ * 8. styles/controls.css     the sizes the house's controls share (the rail).
+ * 9. styles/overlays.css     what floats in the shell.
+ * 10. styles/surfaces.css    frames, status tones, keys.
+ * 11. styles/stacks.css      the the base token names, pointed at the roles above (src/stacks).
+ * 12. styles/looks.css       a frosted panel over a map (data-look="glass").
+ * 13. styles/raised.css … chrome.css  the house's own pieces: raised cells, the copilot,
+ *     the table, scrollbars, the shell's chrome.
  *
- * Layer 1 (the look) is these files plus `ui/`. Nothing above it sets a
- * colour, a radius, a shadow, a font size or an icon style of its own.
+ * The look is these files. the base's components (src/stacks) take it through
+ * styles/stacks.css; a screen sets no colour, radius, shadow or font size of
+ * its own.
  */
 @import "./styles/fonts.css";
 
@@ -20,10 +26,23 @@
 @import "@timbal-ai/timbal-react/styles.css";
 @import "./styles/variants.css";
 @import "./styles/transitions.css";
+@import "./styles/palette.css";
 @import "./styles/theme.css";
 @import "./styles/controls.css";
 @import "./styles/overlays.css";
 @import "./styles/surfaces.css";
+@import "./styles/stacks.css";
+@import "./styles/looks.css";
+@import "./styles/raised.css";
+@import "./styles/copilot.css";
+@import "./styles/table.css";
+@import "./styles/record.css";
+@import "./styles/scrollbars.css";
+@import "./styles/chrome.css";
 
 @source "./";
-@source "../../node_modules/@timbal-ai/timbal-react/dist";
+@source "../node_modules/@timbal-ai/timbal-react/dist";
+/* Which of `src/stacks` is scanned. vite.stacks.ts replaces the next line as this file goes by:
+ * with only the base files the app imports in a product build, with nothing in a showcase
+ * build (the gallery runs every piece). Keep the line as it is. */
+/* stacks-sources */

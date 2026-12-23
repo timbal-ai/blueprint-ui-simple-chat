@@ -1,76 +1,358 @@
-/* Surfaces and display pieces: frames, badges, alerts, keys (timbal-platform
- * `packages/chat/src/index.css` tone ramps, `packages/chat/src/ui`). Tokens
- * first, then the rules a utility cannot express. */
+/* Surfaces and display pieces: frames, status tones, keys. Tokens first,
+ * then the rules a utility cannot express. */
 
 :root {
-  /* Status tones: a soft tint, a dark label of the same hue, a saturated dot.
-     They mark a state (active, late, failed); they never decorate. */
-  --tone-neutral-bg: #f0f0f0;
-  --tone-neutral-fg: #5d5d5d;
-  --tone-neutral-dot: #b4b4b4;
-  --tone-success-bg: #e6f4ea;
-  --tone-success-fg: #064f32;
-  --tone-success-dot: #17a352;
-  --tone-warning-bg: #fff8e6;
-  --tone-warning-fg: #955707;
-  --tone-warning-dot: #e79008;
-  --tone-danger-bg: #fef2f2;
-  --tone-danger-fg: #b91c1c;
-  --tone-danger-dot: #ef4444;
-  --tone-info-bg: #eef5ff;
-  --tone-info-fg: #234f94;
-  --tone-info-dot: #3376e0;
+  /* Status tones. A state is said with a word and marked with a colour, and
+     the colour goes on the smallest thing that can carry it: a chip, a glyph,
+     a bar. The ground behind it (a row, a card, a notice) stays neutral, so
+     a screen full of states is still one calm surface.
+       -mark  the state's fill (palette.css, --state-*): the bar, the dot, the
+              mark. Vivid, at the lime's intensity, by the owner's choice;
+              never muted here, and never outlined: no edge on a fill.
+       -on    the word on that strong fill: a dark shade of the hue, 4.5:1 or
+              better on it, in light and in dark.
+       -chip  the fill that carries a word (a `Badge`, a step marker, a day
+              cell): as light and bright as the hue can be, with `-chip-on`
+              for the word. The same value as -mark for lime, yellow, orange
+              and teal; lighter for the blue, the red and the violet, whose
+              strong fill reads muddy under dark text.
+       -fg    the word on a plain ground (a red amount, a green delta): the
+              `-on` shade in light, the fill itself in dark.
+       -tint  a breath of the hue (below), for a notice or the bar of a plan.
+              Never behind a region. */
+  --tone-tint-share: 13%;
+  --tone-neutral-fg: var(--ink-secondary);
+  --tone-neutral-mark: var(--sys-gray);
+  --tone-neutral-on: var(--ink-secondary);
+  --tone-neutral-chip: var(--state-neutral-chip);
+  --tone-neutral-chip-on: var(--state-neutral-chip-on);
+
+  --tone-success-mark: var(--state-success-fill);
+  --tone-success-on: var(--state-success-on);
+  --tone-success-fg: var(--tone-success-on);
+  --tone-success-chip: var(--state-success-chip);
+  --tone-success-chip-on: var(--state-success-chip-on);
+  --tone-warning-mark: var(--state-warning-fill);
+  --tone-warning-on: var(--state-warning-on);
+  --tone-warning-fg: var(--tone-warning-on);
+  --tone-warning-chip: var(--state-warning-chip);
+  --tone-warning-chip-on: var(--state-warning-chip-on);
+  /* A state is never red: what failed or is late takes the one attention
+     yellow, and its word says which. Red is left to an act that destroys
+     (`--danger-solid`, the button that deletes), which reads `--state-danger-*`. */
+  --tone-danger-mark: var(--tone-warning-mark);
+  --tone-danger-on: var(--tone-warning-on);
+  --tone-danger-fg: var(--tone-warning-fg);
+  --tone-danger-chip: var(--tone-warning-chip);
+  --tone-danger-chip-on: var(--tone-warning-chip-on);
+  /* In progress: a strong blue of its own token. It may sit near the brand
+     blue (the accent of a control, a link, a selection), and stays separate. */
+  --tone-info-mark: var(--state-info-fill);
+  --tone-info-on: var(--state-info-on);
+  --tone-info-fg: var(--state-info-chip-on);
+  --tone-info-chip: var(--state-info-chip);
+  --tone-info-chip-on: var(--state-info-chip-on);
+  /* The three hues a state set may need beyond the five tones (a reserved
+     day, a unit just received, one under inspection): the same intensity,
+     each its own hue. A state takes one in `src/app/states.ts`. */
+  --tone-violet-mark: var(--state-violet-fill);
+  --tone-violet-on: var(--state-violet-on);
+  --tone-violet-fg: var(--state-violet-chip-on);
+  --tone-violet-chip: var(--state-violet-chip);
+  --tone-violet-chip-on: var(--state-violet-chip-on);
+  --tone-teal-mark: var(--state-teal-fill);
+  --tone-teal-on: var(--state-teal-on);
+  --tone-teal-fg: var(--state-teal-chip-on);
+  --tone-teal-chip: var(--state-teal-chip);
+  --tone-teal-chip-on: var(--state-teal-chip-on);
+  /* Orange is the same attention yellow. */
+  --tone-orange-mark: var(--tone-warning-mark);
+  --tone-orange-on: var(--tone-warning-on);
+  --tone-orange-fg: var(--tone-warning-fg);
+  --tone-orange-chip: var(--state-orange-chip);
+  --tone-orange-chip-on: var(--state-orange-chip-on);
+
+  /* Identity hues. Not a state: a hue that tells a few peers apart when they
+     work side by side (the agents of a run, the calendars of a week). It goes
+     on a mark only: an `IconTile`, a `ProgressRing`, an `ActivityGrid`.
+     Never on a word, a row or a surface. */
+  --hue-blue: var(--brand);
+  --hue-blue-ink: var(--brand-ink);
+  --hue-violet: var(--sys-indigo);
+  --hue-violet-ink: var(--sys-indigo-ink);
+  --hue-green: var(--status-green);
+  --hue-green-ink: var(--status-green-ink);
+  --hue-amber: var(--status-amber);
+  --hue-amber-ink: var(--status-amber-ink);
+  --hue-rose: var(--sys-pink);
+  --hue-rose-ink: var(--sys-pink-ink);
+  --hue-teal: var(--sys-teal-ink);
+  --hue-teal-ink: var(--sys-teal-ink);
+  --hue-grey: var(--sys-gray);
+  --hue-grey-ink: var(--sys-gray-ink);
+  /* How much of a hue a tile's ground takes. */
+  --hue-tint-share: 12%;
 
   /* The bottom rim that makes a key cap read as a key. */
-  --shadow-kbd: inset 0 -1px 0 #e3e3e3;
+  --shadow-kbd: inset 0 -1px 0 var(--input);
+
+  /* A page of a document: white in both themes, as paper is, with the soft
+     lift of a sheet lying on a desk. */
+  --paper: #ffffff;
+  --shadow-paper: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.06), 0 10px 30px rgb(0 0 0 / 0.08);
 }
 
 .dark {
-  --tone-neutral-bg: #3a3a3a;
-  --tone-neutral-fg: #adadad;
-  --tone-neutral-dot: #787878;
-  --tone-success-bg: #0f2a1a;
-  --tone-success-fg: #6dcea0;
-  --tone-warning-bg: #2a2110;
-  --tone-warning-fg: #e0b45c;
-  --tone-danger-bg: #2a1212;
-  --tone-danger-fg: #f0a0a0;
-  --tone-info-bg: #121c2a;
-  --tone-info-fg: #8bb4f0;
+  --shadow-paper: 0 0 0 0.5px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.4);
+  --hue-teal: var(--sys-teal);
+  --hue-tint-share: 20%;
+  --tone-tint-share: 22%;
 
-  --shadow-kbd: inset 0 -1px 0 #4e4e4e;
+  /* The fills serve in dark as they are (a bright fill with dark text reads
+     on a dark sheet). A word on a dark ground is the fill itself. */
+  --tone-success-fg: var(--tone-success-mark);
+  --tone-warning-fg: var(--tone-warning-mark);
+  --tone-danger-fg: var(--tone-warning-mark);
+  --tone-info-fg: var(--tone-info-mark);
+  --tone-violet-fg: var(--tone-violet-mark);
+  --tone-teal-fg: var(--tone-teal-mark);
+  --tone-orange-fg: var(--tone-warning-mark);
 }
 
-/* One rule maps a tone to its three colours, so a badge, an alert and a status
-   dot stay in step. */
+/* One rule maps a tone to its colours, so a badge, a notice and a bar stay
+   in step. The tint is the hue thinned out; grey takes the plain fill. */
+[data-tone] {
+  --tone-tint: color-mix(in srgb, var(--tone-mark) var(--tone-tint-share), transparent);
+}
 [data-tone="neutral"] {
-  --tone-bg: var(--tone-neutral-bg);
   --tone-fg: var(--tone-neutral-fg);
-  --tone-dot: var(--tone-neutral-dot);
+  --tone-mark: var(--tone-neutral-mark);
+  --tone-on: var(--tone-neutral-on);
+  --tone-chip: var(--tone-neutral-chip);
+  --tone-chip-on: var(--tone-neutral-chip-on);
+  --tone-tint: var(--sys-fill-3);
 }
 [data-tone="success"] {
-  --tone-bg: var(--tone-success-bg);
   --tone-fg: var(--tone-success-fg);
-  --tone-dot: var(--tone-success-dot);
+  --tone-mark: var(--tone-success-mark);
+  --tone-on: var(--tone-success-on);
+  --tone-chip: var(--tone-success-chip);
+  --tone-chip-on: var(--tone-success-chip-on);
 }
 [data-tone="warning"] {
-  --tone-bg: var(--tone-warning-bg);
   --tone-fg: var(--tone-warning-fg);
-  --tone-dot: var(--tone-warning-dot);
+  --tone-mark: var(--tone-warning-mark);
+  --tone-on: var(--tone-warning-on);
+  --tone-chip: var(--tone-warning-chip);
+  --tone-chip-on: var(--tone-warning-chip-on);
 }
 [data-tone="danger"] {
-  --tone-bg: var(--tone-danger-bg);
   --tone-fg: var(--tone-danger-fg);
-  --tone-dot: var(--tone-danger-dot);
+  --tone-mark: var(--tone-danger-mark);
+  --tone-on: var(--tone-danger-on);
+  --tone-chip: var(--tone-danger-chip);
+  --tone-chip-on: var(--tone-danger-chip-on);
 }
 [data-tone="info"] {
-  --tone-bg: var(--tone-info-bg);
   --tone-fg: var(--tone-info-fg);
-  --tone-dot: var(--tone-info-dot);
+  --tone-mark: var(--tone-info-mark);
+  --tone-on: var(--tone-info-on);
+  --tone-chip: var(--tone-info-chip);
+  --tone-chip-on: var(--tone-info-chip-on);
+}
+[data-tone="violet"] {
+  --tone-fg: var(--tone-violet-fg);
+  --tone-mark: var(--tone-violet-mark);
+  --tone-on: var(--tone-violet-on);
+  --tone-chip: var(--tone-violet-chip);
+  --tone-chip-on: var(--tone-violet-chip-on);
+}
+[data-tone="teal"] {
+  --tone-fg: var(--tone-teal-fg);
+  --tone-mark: var(--tone-teal-mark);
+  --tone-on: var(--tone-teal-on);
+  --tone-chip: var(--tone-teal-chip);
+  --tone-chip-on: var(--tone-teal-chip-on);
+}
+[data-tone="orange"] {
+  --tone-fg: var(--tone-orange-fg);
+  --tone-mark: var(--tone-orange-mark);
+  --tone-on: var(--tone-orange-on);
+  --tone-chip: var(--tone-orange-chip);
+  --tone-chip-on: var(--tone-orange-chip-on);
+}
+
+/* The same for an identity hue: the mark, the glyph on its tile, the tile. */
+[data-hue="blue"] {
+  --hue: var(--hue-blue);
+  --hue-ink: var(--hue-blue-ink);
+}
+[data-hue="violet"] {
+  --hue: var(--hue-violet);
+  --hue-ink: var(--hue-violet-ink);
+}
+[data-hue="green"] {
+  --hue: var(--hue-green);
+  --hue-ink: var(--hue-green-ink);
+}
+[data-hue="amber"] {
+  --hue: var(--hue-amber);
+  --hue-ink: var(--hue-amber-ink);
+}
+[data-hue="rose"] {
+  --hue: var(--hue-rose);
+  --hue-ink: var(--hue-rose-ink);
+}
+[data-hue="teal"] {
+  --hue: var(--hue-teal);
+  --hue-ink: var(--hue-teal-ink);
+}
+[data-hue="grey"] {
+  --hue: var(--hue-grey);
+  --hue-ink: var(--hue-grey-ink);
+}
+[data-hue] {
+  --hue-tint: color-mix(in srgb, var(--hue) var(--hue-tint-share), transparent);
+}
+
+/* The note box over a record's history (`ActivityTimeline`), the admin's
+   timeline comment box: paper with the card's edge, the field lying on it with
+   no well or edge of its own, and a sunken foot that holds the one act. With
+   the field focused the box's own hairline turns blue, all the way round, over
+   a faint blue shadow. It is drawn outside the box: inside, the foot covers it. */
+.note-composer {
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--shadow-surface);
+  transition: box-shadow var(--duration-quick) var(--ease-smooth-out);
+}
+.note-composer:has(textarea:focus-visible) {
+  box-shadow: var(--shadow-field-focus);
+}
+.note-composer :has(> textarea) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.note-composer-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-sunken);
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-composer {
+    transition: none;
+  }
+}
+
+/* A draft's compact breakdown. The label and detail share the left
+   column when narrow; the numbers keep a common right edge. */
+.amount-card {
+  --ink: var(--menu-ink);
+  --ink-secondary: var(--menu-ink-secondary);
+  container: amounts / inline-size;
+  font-size: var(--form-text);
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.amount-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(55%);
+  column-gap: 0.75rem;
+}
+.amount-detail {
+  grid-area: 2 / 1;
+}
+.amount-value {
+  grid-area: 1 / -2;
+  text-align: end;
+}
+@container amounts (min-width: 28rem) {
+  .amount-line {
+    grid-template-columns: 30% minmax(0, 1fr) fit-content(40%);
+  }
+  .amount-detail {
+    grid-area: 1 / 2;
+  }
 }
 
 @theme inline {
-  --color-tone-bg: var(--tone-bg);
   --color-tone-fg: var(--tone-fg);
-  --color-tone-dot: var(--tone-dot);
+  --color-tone-mark: var(--tone-mark);
+  --color-tone-on: var(--tone-on);
+  --color-tone-chip: var(--tone-chip);
+  --color-tone-chip-on: var(--tone-chip-on);
+  --color-tone-tint: var(--tone-tint);
+  --color-hue: var(--hue);
+  --color-hue-ink: var(--hue-ink);
+  --color-hue-tint: var(--hue-tint);
+}
+
+/* A plain disclosure: the house chevron, pointing right while shut and down
+   while open. A summary that already hides the marker, or that draws its own
+   glyph, keeps what it has. `data-marker="native"` keeps the browser triangle;
+   `data-marker="custom"` says the page draws the mark. Without a mask the
+   triangle stays. Selects, the rail and media controls are not summaries. */
+@supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
+  details > summary:not([data-marker]):not(.list-none):not([class*="details-marker"]):not(:has(> :is(svg, img))) {
+    position: relative;
+    padding-inline-start: 1.25rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  details > summary:not([data-marker]):not(.list-none):not([class*="details-marker"]):not(:has(> :is(svg, img)))::-webkit-details-marker {
+    display: none;
+  }
+  details > summary:not([data-marker]):not(.list-none):not([class*="details-marker"]):not(:has(> :is(svg, img)))::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.1875rem;
+    top: calc((1lh - 1rem) / 2);
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M6 3.5 11 8 6 12.5' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M6 3.5 11 8 6 12.5' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  details[open] > summary:not([data-marker]):not(.list-none):not([class*="details-marker"]):not(:has(> :is(svg, img)))::before {
+    rotate: 90deg;
+  }
+  details > summary:not([data-marker]):not(.list-none):not([class*="details-marker"]):not(:has(> :is(svg, img))):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  details > summary:not([data-marker]):not(.list-none):not([class*="details-marker"]):not(:has(> :is(svg, img)))::before {
+    transition: rotate var(--acc-chevron) var(--acc-ease);
+  }
+}
+
+/* The page's own action row, at the foot of the sheet. It takes the sheet
+   ground, not the card, and stays opaque so the page does not show through.
+   Actions inside a card, and a wizard's footer, keep the card's surface. */
+[data-slot="page-foot"] {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background-color: var(--sheet-ground, var(--background));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+/* The acts sit above the floating row. Continue the fill to the sheet's
+   foot, so a scrolled line cannot show in the gap. */
+[data-slot="page-sheet"]:is([data-pill="on"], :has(.table-pager-slot)) [data-slot="page-foot"] {
+  bottom: var(--page-end);
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--page-end);
+    background: inherit;
+  }
 }

@@ -1,0 +1,31 @@
+.minor-field.amount-control[data-field] .amount-main {
+  padding: 0.625rem var(--form-inset);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--form-edge), var(--form-drop);
+}
+.minor-field.amount-control[data-field] .amount-main:has(input:focus),
+.minor-field.amount-control[data-field] .amount-currency:focus-visible {
+  box-shadow: 0 0 0 1px var(--brand);
+}
+.minor-field.amount-control[data-field]:has(.amount-currency[role="img"]) {
+  --amount-nominal: 1rem;
+  --amount-height: 1.5rem;
+}
+.minor-field .amount-symbol,
+.minor-field .amount-ruler > span {
+  line-height: var(--amount-height);
+}
+.minor-field .amount-currency[role="img"] {
+  background: transparent;
+  padding: 0;
+  color: var(--ink-secondary);
+}
+.minor-field .amount-currency[role="img"] .amount-mark {
+  display: none;
+}
+.minor-field button.amount-currency {
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--form-edge);
+}

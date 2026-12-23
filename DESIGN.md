@@ -1,28 +1,52 @@
 # Design record
 
-Fill this in **before** building, and keep it true: read it at the start of every session,
-change it in the same turn as the decision it records. `registry/INDEX.md` explains each row.
-
-The look is not a decision to make here. Buttons, radii, icons, type, motion and the inset
-shell are fixed (`src/ui`, `src/styles`, `src/shell`). What varies per product is below.
+Read at the start of a session. For a new product, replace the prompts and starter rows with
+brief decisions in the product's language. Sketch from the flow and compare the available evidence (`registry/INDEX.md`).
+Keep the record current when a decision changes; small edits need no new design exercise.
 
 ## Direction
 
 | Axis | Decision | Why |
 |---|---|---|
-| Product | _what this app is, in one line_ | |
-| First job | _what the person does on `/`, as a verb with its object: "dispatch today's deliveries", "approve expenses", "chase an unpaid invoice". "See an overview" is not a job_ | |
-| Entry | _the archetype `/` opens on: list-detail · board · map-list · schedule · queue · record · conversation · monitor (monitor needs the reason here)_ | |
-| Density | _how many rows this person scans in a sitting: a few with room · a working list · hundreds, compact_ | |
-| Places | _the rail's rows, in the user's nouns_ | |
-| Agent | _where the agent is: its own `/chat` · a panel beside a screen · voice · none_ | |
+| Product | _Who works here, in what setting and rhythm?_ | Which constraint in the brief matters most? |
+| Device | _Where is the first decision made?_ | What must remain together on the other screen size and when the copilot opens? |
+| First job | _What just happened, what must someone decide or do, and what follows?_ | What evidence changes their move? What is at stake? |
+| Entry | _How does `/` orient a returning user and lead into the work?_ | What changed, what matters today and what if nothing is urgent? |
+| Density | Compact by default | Match the volume and conditions of use |
+| Language | English (`locale: "en"` in `src/app/config.ts`) | |
+| Places | Home · Settings (showcase: House shelf, Components, Blocks) | |
+| Agent | One copilot: the pill on every page, docked at the right, full width at `/chat` | One assistant that knows which screen asked |
 
 ## Screens
 
-| Route | Job | Archetype | Blocks |
+Give each literal product route its own row. Name the actual work in Main object.
+Fill Pieces with rendered JSX names or slugs. Distinguish a block used as it is
+(`block:slug`), one taken apart (what was kept), and an original composition.
+For entry and key tasks, name the closest alternative and why it lost. Separate observed previews from inferred behaviour.
+
+| Route | Job | Main object | Pieces |
 |---|---|---|---|
-| `/` | | | |
+| `/` | Hold the place of the first job | empty | `empty-state` |
+| `/chat` | Ask the agent and act on what it answers | conversation | the copilot at full width: `prompt-box`, `message`, `thinking-state`, `approval-request`, `clarifying-question` |
+| `/settings` | Change how the app looks and who can use it | form | `tabs`, `settings-row`, `data-table`, `ConfirmDialog` |
+| `/settings/:section` | Open that same form at a specific section | form | `tabs`, `settings-row` |
+| `/gallery/house` | See every house piece at work (showcase) | — | one sample per piece, `src/gallery/house` |
+
+Under each page's `@job`, put the evidence that leads (`@see`) and what someone does (`@act`).
+For entry and decisive steps, keep the result, not the sketches. One short note suffices:
+**case → gesture → visible change or way out; why these facts share this much space**.
+After review (`registry/design.md` §1), update the decision if the screenshots changed it.
 
 ## Decisions
 
-_One line each, newest first: the date, what changed, why._
+- 2026-12-23 · `OperationsMap` (`/gallery/house/operations-map`) uses the ITT board's glass panels, a shared map camera and a time cursor. Select an incident from the feed or the map, inspect its location or vehicle, then replay the preceding snapshots without losing the selection. On a narrow surface only one panel opens at once. A trip-only view cannot compare nearby sites and incidents; a stand-alone incident queue loses their positions. The city extract and simulated events belong to the gallery.
+- 2026-12-23 · `RouteMap` (showcase: `/gallery/house/route-map`) follows the supplied dispatch video. The solid leg ends at the vehicle; explicit stops and the dashed leg lead to the ETA. Pick a trip, inspect its vehicle and close back onto the same area. A compact overlay leaves the route visible beside it, or above it on a phone. The shipment-tracking block's scan history cannot show that spatial relationship. Vehicle readings and driver actions are optional; the gallery alone simulates the exchange.
+- 2026-12-22 · A frame's scroll mode does not decide its width. A short decision can stay centred even on a wide sheet; a comparison keeps the space its axes need.
+- 2026-12-21 · Records and editors have their own routes; Back returns to the source list with its view, filters and sort intact.
+- 2026-12-23 · An act that cannot be undone asks in `ConfirmDialog` and is done with a plain button named for it. The slide is gone: a gesture to learn, slower than reading the question.
+- 2026-12-23 · Pages cross instead of cutting: the one left fades first, the next rises 6 px, and the rail, the sheet and the copilot hold still.
+- 2026-12-19 · In the chat, a run of tool calls is one quiet line (`ThinkingState`) with its steps one click away; `toolCalls="detail"` shows a `ToolCall` card each, for the people who build the agent.
+- 2026-12-21 · The house (`src/house`) is the base of every screen, over a small open-source base (`src/stacks/ui`); it holds what every product shares (the list, the record, the figures, the report, the confirmation, the states, the copilot), listed by job in `src/house/catalog.ts`.
+- 2026-12-21 · The house look is shared: neutral surfaces, quiet states with a word and mark, one attention yellow and a near-black rail (`rail` in `src/app/config.ts`). The arrangement of work is the product's.
+- 2026-12-21 · One copilot replaces the chat page and the per-screen assistant panel; `/chat` is its full width.
+- 2026-12-21 · The HR and finance examples are removed until they are rebuilt on the house pieces; `/` is a placeholder until a product names its first job.

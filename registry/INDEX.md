@@ -1,85 +1,70 @@
-# Guide
+# Start from the moment of use
 
-Read this before writing UI. Then `components.md` (generated from the code: every piece, its job, when not to use it, its props, a minimal usage), `recipes.md` for a domain you know by name, and `screens.md` for how a screen is put together.
+For a small edit keep the existing decision, check the affected contract and test the change.
+For a new product, entry or consequential flow use the local MCP or CLI (`registry/mcp.md`).
 
-## 1. Decide before code
+## 1. Learn from a flow, not a layout
 
-Every screen starts from a decision, not from a file. Answer these five. The product-level answers go in `DESIGN.md`; each page carries its own as JSDoc tags on its default export, where the check reads them.
+Reconstruct one arrival: who, when, on what device, with what intent? What is at stake?
+Start with the user's material and observed practices. Use relevant experience **while
+imagining the work**: what must be seen together at the decision? Which gesture changes what?
+What stays in context, and how does someone recover or return without starting over?
 
-```tsx
-/**
- * Dispatch: today's deliveries on the map, the late ones first.
- *
- * @job        dispatch today's deliveries
- * @archetype  map-list
- */
-export default function DispatchPage() { … }
-```
+If an analogy helps, look for the same constraint in a task you can substantiate, even in
+another field. `bun run ux:find <short action and constraint>` searches local interaction
+notes only. For example, `bun run ux:find traspaso entre almacenes` finds an edit that
+updates a shared balance and preserves both amounts for correction when it goes negative.
+Borrow that relationship only if it matters here. A local example isn't user research; a still
+doesn't prove what a gesture does. Label inferences as hypotheses. No suitable reference?
+Work from the brief. Never invent a source or require an external service.
 
-1. **First job.** What does the person do on this screen, as a verb with its object? "Dispatch today's deliveries", "approve expenses", "find a patient's next appointment". If the answer is "see an overview", you have not found the job yet.
-2. **Archetype.** The skeleton that fits that job (table below). One per screen, imported from `@/archetypes/<name>`.
-3. **Places.** One shell for the app: the inset shell with the rail. The rail's rows are the app's places (`src/shell/nav.ts`), named by the user's nouns, not by module names.
-4. **Density.** How many rows does this person scan in a sitting? A dispatcher scans hundreds (`density="compact"`, no cards). A manager approving five things a day gets one column and room.
-5. **Why.** Required when `/` opens on metrics (the `monitor` archetype or any chart) or when no archetype fits (`@archetype none`). One sentence, in `@why`.
+## 2. Sketch before naming components
 
-### Pick the archetype from the job
+For the entry and decisive steps only, sketch three different organisations in one line each.
+Change what leads, the reading order, what stays together or where the person acts. Use the
+evidence above to challenge each option. No catalogue, gallery or preset page types yet.
 
-| The first job is to…                    | Archetype      | The object on screen                   |
-|-----------------------------------------|----------------|----------------------------------------|
-| find one of many and act on it          | `list-detail`  | a table or list, the record beside it  |
-| move work through stages                | `board`        | columns of cards                       |
-| place things or people geographically   | `map-list`     | a map, and the list of what is on it   |
-| see or change what happens when         | `schedule`     | a calendar                             |
-| clear what needs attention              | `queue`        | one column of rows, each with its verb |
-| read or edit one thing                  | `record`       | the document, its properties aside     |
-| talk to an agent                        | `conversation` | the thread, the composer pinned        |
-| watch a live system and react           | `monitor`      | vitals, a trend, the live feed         |
+Walk the **same case** through all three, then change a fact that blocks or redirects the
+action. At 375 px, which facts would get separated? What can disappear? Which region needs
+width for comparison and which reads better close together? Would the same arrangement
+work unchanged for a different decision? A direct tool can be the whole entry.
 
-`/` opens on the object of the first job. A dashboard of stat tiles over a trend chart over a table is not a first job, and a stat strip above the real object is the same screen: the check rejects both. Only a product whose first job is watching a live system opens on `monitor`, and it says why. Everything else puts its numbers on a `/reports` route.
+For a multi-area SaaS, try a personal welcome with a current brief: what changed, why it
+matters and where to act. Use real facts, not filler or a wall of figures. A summary
+should still be useful on a quiet day. Keep the sketches provisional.
 
-### Different products must look different
+## 3. Compare real candidates before committing
 
-Variety comes from the decision (job, archetype, density, which blocks, how many), never from colour, radius or type. Two products with different first jobs that end up with the same screen means one of the decisions was skipped. The examples under `src/examples` show how far apart the same pieces land (`bun run dev:fake`, then `/examples/*`); they are illustrations of range, not starting points. Do not copy one and swap the nouns: the check fails a near-copy.
+Search per region in English or Spanish. Compare **blocks, components and house pieces**
+together. Preview where permitted, inspect contracts and callbacks, and try the same case.
+`registry/jobs.md` and `registry/recipes.md` give trade-offs. A stronger example can change
+the plan. No template, family priority or usage quota. Record the outcome, grouping, width
+and closest alternative in `DESIGN.md`; keep the reason, not a design diary.
 
-## 2. The four layers
+Build with `registry/screens.md`. Give each literal route a row in `DESIGN.md`, including nested
+paths and parameters. Page owners return rows to the integrator. Use the brief's language.
 
-| Layer | Folder | What it is | You may |
-|---|---|---|---|
-| 1. Primitives and theme | `src/ui`, `src/styles`, `src/shell` | Buttons, radii, icons, type, motion, the inset shell. This is "looks like Timbal". | Use them. Never restyle, never add a colour, radius, shadow, font size or icon style above this layer. |
-| 2. Blocks | `src/blocks` | Self-contained pieces with typed props and their loading, empty and error states. Named by what they do (`DataTable`), never by domain. | Compose them. Pass data in; a block never fetches. |
-| 3. Archetypes | `src/archetypes` | The skeleton of a screen: named slots, no content, responsive on its own. | Fill the slots with blocks. |
-| 4. Templates | `src/templates` | Whole screens where sameness is good: `chat`, `settings`. | Mount them and configure. |
+**Main object** can name the actual work, e.g. a split across outstanding balances.
+Name a rendered JSX component or slug there or in **Pieces**. Shorthand still works;
+the familiar contract names don't define the design space.
 
-Order of reach: template (only chat and settings) → archetype + blocks → a primitive from `src/ui` → your own component, written with the tokens. Never rebuild something the catalogue has.
+Describe the actual choice briefly. **Reuse** means importing a house piece or UI component.
+**Use a block** by importing it with product data: name its slug and
+what survived. **Compose** means arranging pieces around a relationship particular to this
+brief. A search hit or a similar name is not evidence of fit.
+Never import example pages, data or chrome.
 
-A piece the catalogue lacks and a second screen would reuse is a new block: `src/blocks/<name>/<name>.tsx`, props typed as `<Name>Props extends BlockStateProps`, a JSDoc with the job, an `@avoid` and an `@example`, then `bun run registry:build`. Name it by what it does. There is no "HR card".
+Each page's default export carries its `@job`, `@see` and `@act` (R1), for example:
 
-## 3. Rules
+    @job Allocate a transfer without exceeding the received amount.
+    @see The unassigned amount alongside the open balance of each invoice.
+    @act Adjust each share and post the checked allocation.
 
-- **Every page is a route** in `src/App.tsx`, under the shell, with its row in `src/shell/nav.ts`. Product pages live in `src/pages/`. Never switch screens with state. `/` ships as `placeholder-page.tsx`: replace it and delete the file.
-- **The shell owns the header.** A page renders no `<h1>`: it passes one line of live values and its own buttons up with `<ScreenHeader description actions />` (`@/shell/screen-header`). The archetype owns the page's padding: nothing wraps it.
-- **States are part of the screen.** Every block takes `loading`, `error` and `empty`; pass them. Skeletons, never spinners.
-- **Reveal progressively.** The screen shows the object and its next action. A record opens in `RecordSheet`; how a number is computed sits behind a tooltip; empty groups disappear.
-- **Tokens only.** `text-ink`, `text-ink-secondary`, `text-ink-tertiary`, `bg-card`, `bg-surface-sunken`, `border-hairline`; `text-xs` / `text-sm` / `text-2xl`; status colour through `data-tone` (`Badge tone="success"`). No hex, no palette classes, no `dark:`.
-- **Icons** from `@/ui/icons` only. Outline, one stroke, sized with `size-3.5` or `size-4`.
-- **Motion** is one scale (`src/styles/transitions.css`, `src/lib/motion.ts`), keyed to usage: a menu uses the menu recipe, a sheet the sheet recipe. No bespoke durations or curves.
-- **375 px works.** Archetypes collapse on their own; tables scroll inside their frame.
-- **Copy** is sentence case, short and specific, in the user's words. No explanation paragraphs, no caption under every number, no exclamation marks.
+## 4. Check the result
 
-## 4. Data and the Timbal SDK
-
-- **Auth is the platform's.** `SessionProvider` + `AuthGuard` are mounted in `App.tsx`. Never build a login screen.
-- **Data goes through `/api` with `authFetch`**, in small typed hooks: `const invoices = useApiQuery<Invoice[]>("/api/invoices")` (`@/lib/api/use-api-query`), then pass `invoices.data`, `invoices.isLoading` and `invoices.blockError` to the block. Writes use `apiSend` (`@/lib/api/request`), then `invoices.refresh()`. Errors are shown, never swallowed. Until the API exists, keep the demo rows in one `*-data.ts` file beside the page, typed like the response, so swapping in the hook is one line.
-- **Chat is the runtime.** Mount the `chat` template, `ChatThread` for a thread inside a page, or `AssistantPanel` for an assistant beside a screen. Never hand-roll a message list, a composer, uploads or streaming. The runtime takes no page context: put what the agent should know in a suggestion's `prompt`.
-- **Voice is the SDK's.** `VoiceCall` (`@/blocks/voice-call/voice-call`) runs `LiveKitVoiceSession` from `@timbal-ai/timbal-sdk/voice/livekit` against the authenticated `POST /api/workforce/:id/voice/session`. To put the button and the bar in different places, use `useVoiceCall` with `VoiceCallButton` and `VoiceCallBar`. Do not write SDP, do not infer readiness from participants, keep credentials server-side.
-- **Settings** is the template. Its backend contract is in `src/templates/settings/settings-api.ts`.
-- **Maps** take their style and key from the environment (`src/config.ts`). No key in the code.
-
-## 5. Verify
-
-```
-bun run lint && bun run build   # eslint + design:check, then tsc + vite
-bun run registry:build          # after adding or changing a block, archetype or template
-```
-
-`bun run design:check` reads the decision on every page and fails on: an `<h1>` above the shell, a colour or size outside the tokens, a block that fetches, UI imported from `@timbal-ai/timbal-react`, a page without `@job` and `@archetype`, an entry that opens on metrics without a `@why`, a `DESIGN.md` that is empty or names another archetype than `/` uses, a header description over 90 characters, a page that is a near-copy of an example, and anything the platform's stop-hook lint would reject. Then look at the screen at 1280 and 375, light and dark.
+Verify or hand off each distinct outcome requested for the main decision, including recovery
+and return where relevant; for irreversible actions, check that the effect and finality are
+clear beforehand and that completed work is distinct from pending work afterwards.
+Apply the visual and swap checks and independent handoff in `registry/design.md` §1.
+Only if a specific visual question remains, contrast the working screen with an example
+in `registry/compositions.md`. This is optional.

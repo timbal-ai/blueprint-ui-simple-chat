@@ -1,0 +1,55 @@
+/* What every chart of `src/house/charts` shares: its face, its labels, its reading and how it arrives. */
+.chart-card {
+  container: chart / inline-size;
+  box-shadow: var(--shadow-surface);
+}
+.chart-card,
+.chart-tip,
+.chart-reader {
+  --chart-rule: color-mix(in srgb, var(--ink) 6%, transparent);
+  --chart-earlier: color-mix(in srgb, var(--ink) 34%, transparent);
+}
+.chart-figure {
+  font-size: var(--text-4xl);
+  line-height: 2.25rem;
+  letter-spacing: -0.02em;
+}
+.chart-change[data-good="true"] { color: var(--tone-success-fg); }
+.chart-change[data-good="false"] { color: var(--tone-danger-fg); }
+.chart-label {
+  fill: var(--ink-tertiary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.chart-label[data-active] { fill: var(--ink); }
+.chart-reader { cursor: crosshair; outline: none; }
+.chart-reader:focus-visible { box-shadow: var(--shadow-focus); }
+
+.chart-tip {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  width: max-content;
+  min-width: 148px;
+  max-width: 220px;
+  padding: var(--tip-py) var(--tip-px);
+  border-radius: var(--tip-radius);
+  background: var(--tip-bg);
+  color: var(--tip-fg);
+  box-shadow: var(--tip-shadow);
+  font-size: var(--text-xs);
+  line-height: 1.25rem;
+  pointer-events: none;
+}
+.chart-tip-label { color: color-mix(in srgb, var(--tip-fg) 72%, transparent); }
+
+/* A line is drawn from the left, a column grows from its floor. Once, when the chart arrives. */
+@keyframes chart-wipe { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px); } }
+@keyframes chart-grow { from { transform: scaleY(0); } }
+@keyframes chart-widen { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .chart-wipe { animation: chart-wipe 0.7s cubic-bezier(0.32, 0.72, 0, 1) both; }
+  .chart-grow { transform-box: fill-box; transform-origin: bottom; animation: chart-grow 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+  .chart-widen { transform-box: fill-box; transform-origin: left; animation: chart-widen 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+}
+.chart-fade { transition: opacity 0.15s; }

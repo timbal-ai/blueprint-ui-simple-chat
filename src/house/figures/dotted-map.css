@@ -1,0 +1,70 @@
+/*
+ * DottedMap (`dotted-map.tsx`). The dots are the ink at one low share on
+ * either theme, so they follow it; the live point is the house's success
+ * mark. The pulse is the house's own (`[data-live]` in `transitions.css`),
+ * on one point only.
+ */
+.dotted-map {
+  /* How much of the ink a dot takes: quiet, but the land reads at a glance. */
+  --dotted-map-strength: 40%;
+  --dotted-map-dot: color-mix(in srgb, var(--ink) var(--dotted-map-strength), transparent);
+}
+
+.dotted-map-dots path {
+  stroke: var(--dotted-map-dot);
+}
+
+/* Strongest in the corner, gone toward the content. Only the dots fade: the points keep their colour. */
+.dotted-map-dots[data-fade="top-right"] {
+  -webkit-mask-image: radial-gradient(ellipse 140% 130% at 100% 0%, black 25%, rgb(0 0 0 / 0.5) 65%, transparent 100%);
+  mask-image: radial-gradient(ellipse 140% 130% at 100% 0%, black 25%, rgb(0 0 0 / 0.5) 65%, transparent 100%);
+}
+/* A cropped map: gone at its left edge and its foot, full along the cut edges (the top and the right). */
+.dotted-map-dots[data-fade="top-right"][data-crop] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 35%), linear-gradient(to bottom, black 55%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, black 35%), linear-gradient(to bottom, black 55%, transparent);
+  mask-composite: intersect;
+}
+
+/* A point, flat, `--dotted-map-point` across (the component sets it). */
+.dotted-map .dotted-map-point {
+  position: absolute;
+  width: var(--dotted-map-point);
+  height: var(--dotted-map-point);
+  margin: calc(var(--dotted-map-point) / -2) 0 0 calc(var(--dotted-map-point) / -2);
+  border-radius: 9999px;
+  background: var(--ink-tertiary);
+}
+
+/* The mark beside a label sits in the line, not on a map. */
+.dotted-map-mark {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--ink-tertiary);
+}
+
+.dotted-map .dotted-map-point[data-state="live"],
+.dotted-map-mark[data-state="live"] {
+  background: var(--tone-success-mark);
+}
+
+/* The point the caption speaks for, and the same mark leading the caption: ringed in its own colour. */
+.dotted-map .dotted-map-point[data-anchor],
+.dotted-map-mark[data-anchor] {
+  outline: 1.5px solid var(--tone-success-mark);
+  outline-offset: 2px;
+}
+.dotted-map .dotted-map-point[data-anchor]:not([data-state="live"]),
+.dotted-map-mark[data-anchor]:not([data-state="live"]) {
+  outline-color: var(--ink-tertiary);
+}
+.dotted-map-mark[data-anchor] {
+  width: 6px;
+  height: 6px;
+  margin-inline: 3.5px;
+}

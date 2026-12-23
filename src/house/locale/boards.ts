@@ -1,0 +1,31 @@
+export const boardsEn = {
+  kanban: "Board",
+  pipeline: "Pipeline",
+  unit: ["item", "items"] satisfies [string, string],
+  empty: "No items in {stage}",
+  sort: (name: string) => `Sort ${name}`,
+  byPriority: "Sort by priority",
+  byDue: "Sort by due date",
+  add: (name: string) => `Add card to ${name}`,
+  priority: { urgent: "Urgent", high: "High priority", medium: "Medium priority", low: "Low priority" },
+  instructions: "Press Space to pick up a card, arrows to move, Space to drop or Escape to cancel.",
+  position: (name: string, index: string) => `${name}, position ${index}`,
+  cancelled: "Move cancelled",
+  moved: (name: string, stage: string) => `${name} moved to ${stage}`,
+};
+
+export const boardsEs: typeof boardsEn = {
+  kanban: "Tablero",
+  pipeline: "Etapas",
+  unit: ["elemento", "elementos"],
+  empty: "Sin elementos en {stage}",
+  sort: (name: string) => `Ordenar ${name}`,
+  byPriority: "Ordenar por prioridad",
+  byDue: "Ordenar por fecha de entrega",
+  add: (name: string) => `Añadir tarjeta a ${name}`,
+  priority: { urgent: "Urgente", high: "Prioridad alta", medium: "Prioridad media", low: "Prioridad baja" },
+  instructions: "Pulsa Espacio para recoger la tarjeta, flechas para moverla, Espacio para soltarla o Escape para cancelar.",
+  position: (name: string, index: string) => `${name}, posición ${index}`,
+  cancelled: "Movimiento cancelado",
+  moved: (name: string, stage: string) => `${name} se ha movido a ${stage}`,
+};

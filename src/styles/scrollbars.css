@@ -1,0 +1,108 @@
+/*
+ * A scrollbar never changes the width of anything.
+ *
+ * No element in the app has a native scrollbar: not the document, not a table's
+ * frame, a sheet, a menu, the rail, the copilot's thread, nor anything inside a
+ * base component, now or added later. Scrolling by wheel,
+ * trackpad, keyboard and touch is untouched; only the bar's width is gone, so a
+ * scroller that starts to overflow (a read lands, a row opens) moves nothing.
+ *
+ * The vertical thumb is drawn over the content by the one layer the shell mounts
+ * (`shell/scrollbar-layer.tsx`). There is no horizontal bar of any kind: what
+ * runs on sideways says so with a fade (below). It is deliberately unlayered and
+ * `!important`: a component's own `scrollbar-*` class or `::-webkit-scrollbar`
+ * rule, or a `scrollbar-gutter`, cannot bring a bar or a gutter back.
+ */
+* {
+  scrollbar-width: none !important;
+  scrollbar-gutter: auto !important;
+  -ms-overflow-style: none !important;
+}
+*::-webkit-scrollbar,
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-corner {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/*
+ * The page never moves sideways.
+ *
+ * The window, the shell's frames and a page's own frame clip what is wider than
+ * them instead of scrolling it; the page's scrolling column (`[data-page-scroll]`)
+ * scrolls up and down only, and what it holds is clipped to it, so it has
+ * nothing to move sideways. Unlayered, so a page's `overflow-*` class cannot
+ * turn it back on. A frame that scrolls up and down (`overflow-y-auto` on
+ * `PageFill`) computes this to `hidden`: the shell's scroll-edges engine sets
+ * any sideways offset it is given (a focus, a find) back to zero.
+ *
+ * What is wider than its frame first fits (a table's columns share the width
+ * and step out, `house/list/table-panel.tsx`); what is still wider moves inside
+ * its own box, with the fade.
+ */
+html,
+body,
+[data-slot="page-sheet"],
+[data-slot="page"],
+[data-page-scroll],
+[data-page-scroll] > * {
+  overflow-x: clip;
+}
+
+/*
+ * The hint where something runs on sideways: the content fades out over 2rem on
+ * the side that has more, and only there. `shell/scroll-edges.ts` finds every
+ * box a person can move sideways (any box, a vendored one too) and sets how
+ * strong each side is (0 to 1, following the content over its first 32 px of
+ * travel, so it fades in and out as it moves and has no timing of its own) and
+ * how wide a column held at that side is, so the fade starts after it and the
+ * held column stays whole. A mask: it shows whatever surface is behind the box,
+ * in light and dark, and never takes a click. `!important` over a vendored
+ * piece's own fade (the base's DataTable draws one inline).
+ * A table read
+ * `sideways` draws a bar at its end instead, so its columns are cut clean.
+ */
+[data-scroll-fade]:not([data-sideways]) {
+  --fade-length: 2rem;
+  --fade-from: var(--fade-inset-start, 0px);
+  --fade-to: calc(100% - var(--fade-inset-end, 0px));
+  -webkit-mask-image: linear-gradient(
+    to right,
+    black var(--fade-from),
+    rgb(0 0 0 / calc(1 - var(--fade-start, 0))) var(--fade-from),
+    black calc(var(--fade-from) + var(--fade-length)),
+    black calc(var(--fade-to) - var(--fade-length)),
+    rgb(0 0 0 / calc(1 - var(--fade-end, 0))) var(--fade-to),
+    black var(--fade-to)
+  ) !important;
+  mask-image: linear-gradient(
+    to right,
+    black var(--fade-from),
+    rgb(0 0 0 / calc(1 - var(--fade-start, 0))) var(--fade-from),
+    black calc(var(--fade-from) + var(--fade-length)),
+    black calc(var(--fade-to) - var(--fade-length)),
+    rgb(0 0 0 / calc(1 - var(--fade-end, 0))) var(--fade-to),
+    black var(--fade-to)
+  ) !important;
+}
+/* A box that takes the focus to be moved by the keyboard shows its ring inside its edge, where the mask does not reach. */
+[data-scroll-fade]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 46%, transparent);
+  outline-offset: -2px;
+}
+
+/* The layer is the window, above every sheet and menu; only a shown thumb takes the pointer. */
+[data-slot="scrollbar-layer"] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* On the rail the thumb follows the rail's ground, whichever theme the page is in. */
+[data-slot="scrollbar-layer"] [data-ground="dark"] {
+  --scrollbar-thumb: var(--rail-thumb);
+  --scrollbar-thumb-hover: var(--rail-thumb-hover);
+}

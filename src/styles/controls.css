@@ -1,60 +1,526 @@
-/* Form controls: fields, checkbox, switch, select (timbal-platform
- * `src/design/tokens.css`, `src/design/controls.css`, `packages/chat/src/ui`,
- * `packages/chat/src/index.css` `.tc-switch`). Tokens first, then the rules a
- * utility cannot express. The field's paper, ring and focus ring are in
- * theme.css (`--field-face`, `--shadow-field`, `--shadow-field-focus`). */
+/* Form controls: fields, checkbox, switch, select. Searches share the list
+ * bar (table.css). `.form-field` marks a real form field. */
 
 :root {
-  /* A rejected value turns the hairline only: the shape, fill and drop stay. */
-  --shadow-field-invalid:
-    inset 0 0 0 1px color-mix(in srgb, var(--destructive) 55%, transparent), 0 1px 2px rgb(15 15 18 / 0.025);
-  --shadow-field-invalid-focus: inset 0 0 0 1px var(--destructive), 0 1px 2px rgb(15 15 18 / 0.025);
+  --form-edge: rgb(0 0 0 / 0.13);
+  --form-drop: 0 2px 3px -1px rgb(0 0 0 / 0.09);
+  --form-height: 2rem;
+  --form-inset: 0.625rem;
+  --form-text: 0.8125rem;
+  --form-placeholder: var(--menu-ink-secondary);
 
-  /* Switch: a 28x16 recessed track, a 12px thumb 2px inside it. On is ink. */
-  --switch-w: 28px;
-  --switch-h: 16px;
-  --switch-thumb: 12px;
+  /* A rejected value takes a hairline of the danger colour; focused, a halo too. */
+  --shadow-field-invalid: inset 0 0 0 1px var(--destructive);
+  --shadow-field-invalid-focus:
+    inset 0 0 0 1px var(--destructive), 0 0 0 3px color-mix(in srgb, var(--destructive) 22%, transparent);
+
+  /* Switch dimensions live in chrome.css, including the 12px thumb. */
   --switch-pad: 2px;
-  --switch-track: #eeeeef;
-  --switch-track-hover: #e9e9e9;
-  --switch-track-ring: inset 0 0 0 1px rgb(0 0 0 / 0.06);
-  --switch-on: var(--ink);
-  --switch-thumb-face: #ffffff;
-  --switch-thumb-on: #ffffff;
-  --switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 1px rgb(0 0 0 / 0.04);
+  --switch-on: var(--brand);
+  --switch-thumb-face: var(--primary-foreground);
+  --switch-thumb-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.14), 0 2px 6px -2px rgb(0 0 0 / 0.12);
 
-  /* Checkbox: an 18px box with a 4px cut. Checked is ink with a paper mark. */
+  /* Checkbox: an 18px box with a 5px cut. Checked is the accent with a white mark. */
   --check-size: 1.125rem;
-  --check-radius: 0.25rem;
-  --check-border: #d4d4d4;
-  --check-border-hover: #b4b4b4;
-  --check-shadow: 0 1px 1px rgb(41 41 41 / 0.04), 0 1px 2px rgb(41 41 41 / 0.06);
+  --check-radius: 0.3125rem;
+  --check-border: #c7c7cc;
+  --check-border-hover: #a1a1a6;
+  --check-shadow: 0 0 0 0 transparent;
+
+  /* Progress and slider: one fine grey track; the slider's thumb is the
+     switch's, a touch larger. A range of days is a tint of the accent. */
+  --progress-track: rgb(118 118 128 / 0.16);
+  --slider-thumb-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.1), 0 3px 8px rgb(0 0 0 / 0.14);
+  --range-fill: color-mix(in srgb, var(--brand) 14%, transparent);
 }
 
 .dark {
-  --shadow-field-invalid:
-    inset 0 0 0 1px color-mix(in srgb, var(--destructive) 60%, transparent), 0 1px 2px rgb(0 0 0 / 0.18);
-  --shadow-field-invalid-focus: inset 0 0 0 1px var(--destructive), 0 1px 2px rgb(0 0 0 / 0.18);
+  --form-edge: rgb(255 255 255 / 0.22);
+  --form-drop: 0 2px 3px -1px rgb(0 0 0 / 0.4);
 
-  --switch-track: rgb(255 255 255 / 0.1);
-  --switch-track-hover: rgb(255 255 255 / 0.14);
-  --switch-track-ring: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-  --switch-thumb-face: #a1a1aa;
-  --switch-thumb-on: var(--background);
-  --switch-thumb-shadow: none;
+  --check-border: #636366;
+  --check-border-hover: #8e8e93;
 
-  --check-border: #626262;
-  --check-border-hover: #787878;
-  --check-shadow: 0 1px 1px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.16);
+  --progress-track: rgb(118 118 128 / 0.32);
+  --slider-thumb-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.2), 0 1px 2px rgb(0 0 0 / 0.3), 0 3px 8px rgb(0 0 0 / 0.36);
+  --range-fill: color-mix(in srgb, var(--brand) 26%, transparent);
 }
 
-/* The thumb's trip is the toggle recipe (transitions.css); its length is the
-   switch's own geometry. */
+/* Standalone actions only. A disc takes its width from its actual height,
+   including the compact header. Text triggers and split joins stay as drawn. */
+button:is(
+  [data-action-face="icon"],
+  [data-action-face="menu"]:has(> svg:only-child),
+  [data-action-face="label"][aria-label].px-0:has(> span:only-child > svg:only-child),
+  [data-slot="shell-actions"] [data-action-face="circle"]
+) {
+  flex: none;
+  width: auto;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  & svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+
+/* Keep the compact height until the words actually need a second line. */
+[data-action-face="primary"],
+[data-action-face="label"] {
+  max-width: 100%;
+  min-height: min-content;
+  padding-block: 0.25rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  /* 36px of label plus the two 4px insets. Larger buttons still keep
+     their size; a wrapped line can still grow past the touch minimum. */
+  :is([data-action-face="primary"], [data-action-face="label"]) > span:not(.absolute) {
+    min-height: 2.25rem;
+  }
+}
+
+/* In narrow previews a visible label can fold to the equivalent accessible
+   name. The now empty span must take neither the gap nor any side inset. */
+@container shell (width < 599px) {
+  [data-action-face="label"]:has(> span > [class~="@max-[599px]/shell:sr-only"]) {
+    aspect-ratio: 1;
+    padding-inline: 0;
+    gap: 0;
+    @media (pointer: coarse) { min-height: 2.75rem; }
+  }
+}
+@container (width < 640px) {
+  [data-action-face="label"][aria-label]:has(> span + span > .hidden[class~="@min-[640px]:inline"]:only-child) {
+    aspect-ratio: 1;
+    padding-inline: 0;
+    gap: 0;
+    @media (pointer: coarse) { min-width: 2.75rem; min-height: 2.75rem; }
+  }
+}
+@container (width < 480px) {
+  [data-action-face="label"][aria-label]:has(> span + span > .hidden[class~="@min-[480px]:inline"]:only-child) {
+    aspect-ratio: 1;
+    padding-inline: 0;
+    gap: 0;
+    @media (pointer: coarse) { min-height: 2.75rem; }
+  }
+}
+
+/* The split is one face. Leave the divider, the halves' hit areas and
+   their independent focus rings in place. */
+[data-slot="split-button"] {
+  --shadow-btn-secondary: var(--btn-face-shadow);
+  min-width: 0;
+  max-width: 100%;
+}
+[data-slot="split-button"][data-variant="secondary"] {
+  background: var(--btn-face);
+}
+[data-slot="split-button"][data-variant="secondary"]::after {
+  content: none;
+}
+[data-slot="split-button"] > button {
+  font-size: var(--btn-text);
+  font-weight: var(--btn-weight-quiet);
+}
+[data-slot="split-button"][data-variant="primary"] > button {
+  font-weight: var(--btn-weight);
+}
+[data-slot="split-button"][data-variant="primary"]:has(> button:disabled) {
+  opacity: 1;
+  background: var(--btn-disabled-bg);
+  color: var(--btn-disabled-fg);
+  box-shadow: none;
+}
+[data-slot="split-button"] > button svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (pointer: coarse) {
+  [data-slot="split-button"] {
+    min-height: 2.75rem;
+  }
+  [data-slot="split-button"] > button[aria-haspopup] {
+    min-width: 2.75rem;
+  }
+}
+
+/* The 32px line has a 1px outer edge, 10px corners and a faint lower lip.
+   Only change the local edge token: the component still owns its validation
+   and keyboard rings, including when they appear together. */
+.form-field {
+  --shadow-control: 0 0 0 1px var(--form-edge), var(--form-drop);
+  --field-hover: var(--surface);
+  --fg: var(--menu-ink);
+  --fg-subtle: var(--form-placeholder);
+  border-radius: var(--radius);
+}
+/* A validation error is not a record status. Keep the invalid edge, glyph
+   and the field's own error message on the same text-safe red. */
+.form-field,
+.form-field + div > .text-danger-text,
+.form-field ~ [role="alert"] {
+  --danger: var(--destructive);
+  --danger-text: var(--destructive);
+}
+.form-line {
+  height: var(--form-height);
+  padding-inline: var(--form-inset);
+}
+/* A dropdown holds a value, so it has a field's corners. The capsule is a
+   button's: it does something. */
+.choice-trigger {
+  --choice-edge: var(--shadow-btn-secondary-face);
+  border-radius: var(--radius);
+  box-shadow: var(--choice-edge);
+  transition: background-color var(--duration-quick), box-shadow var(--duration-quick);
+}
+.choice-trigger.form-field {
+  --choice-edge: var(--shadow-control);
+}
+.choice-menu {
+  --choice-edge: var(--shadow-btn-secondary-face);
+  border-radius: var(--radius);
+  box-shadow: var(--choice-edge);
+}
+.choice-actions {
+  color: var(--ink);
+}
+.choice-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--menu-row-gap);
+  margin: calc(-1 * var(--menu-pad)) calc(-1 * var(--menu-pad)) var(--menu-pad);
+  height: var(--menu-search-h);
+  padding-inline: calc(var(--menu-pad) + var(--menu-row-px));
+  border-bottom: 1px solid var(--menu-rule);
+  color: var(--menu-glyph);
+}
+.choice-search > input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: var(--menu-ink);
+  font-size: var(--menu-text);
+  outline: none;
+}
+.choice-empty { line-height: 1.5; }
+@media (pointer: coarse) {
+  .choice-actions:has(.choice-search) {
+    --menu-search-h: 44px;
+    --menu-row-h: 44px;
+  }
+}
+@media (hover: hover) {
+  .choice-trigger:hover:enabled:not([aria-expanded="true"]) {
+    background-color: var(--surface-sunken);
+  }
+}
+.choice-trigger[aria-invalid="true"] {
+  --choice-edge: 0 0 0 1px var(--destructive);
+}
+.choice-trigger:focus-visible,
+.choice-segments button:focus-visible,
+.choice-menu:focus-visible {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--brand), var(--choice-edge, 0 0 transparent);
+}
+.choice-segments {
+  --segment-face: var(--card);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.dark .choice-segments {
+  --segment-face: color-mix(in srgb, var(--ink) 16%, var(--card));
+  background: rgb(0 0 0 / 0.25);
+}
+.choice-segments > [data-slot="segment-pill"] {
+  width: var(--segment-width);
+  transform: translateX(var(--segment-x));
+  background: var(--segment-face);
+  box-shadow: var(--shadow-btn-secondary-face);
+}
+.choice-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: var(--segment-face);
+  box-shadow: var(--shadow-btn-secondary-face);
+}
+.choice-toggle:is([aria-pressed="true"], [aria-checked="true"])::before {
+  opacity: 1;
+}
+.overflow-tabs {
+  box-shadow: inset 0 -1px var(--border);
+}
+.overflow-tabs > button {
+  border-radius: calc(3 * var(--spacing));
+  color: var(--ink-secondary);
+}
+.overflow-tabs > button:is([aria-selected="true"], [data-selected], [aria-expanded="true"], :enabled:hover) {
+  color: var(--ink);
+}
+.overflow-tabs > button:focus-visible {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--brand);
+}
+.overflow-tabs > button:enabled:hover .tab-face,
+.overflow-tabs-menu button:is(:focus-visible, :enabled:hover) {
+  background-color: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+.overflow-tabs-menu button:focus-visible {
+  box-shadow: 0 0 0 2px var(--brand);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choice-toggle::before {
+    transition: opacity var(--duration-quick);
+  }
+  .choice-segments > [data-slot="segment-pill"] {
+    transition: transform var(--tabs-dur) var(--tabs-ease), width var(--tabs-dur) var(--tabs-ease);
+  }
+}
+.form-line,
+.form-field input,
+.form-line > span,
+.form-field textarea {
+  font-size: var(--form-text);
+  line-height: 1.25rem;
+}
+.form-field :is(input, textarea)::placeholder {
+  color: var(--form-placeholder);
+}
+.form-field:hover:not(:disabled, :has(:disabled, [readonly])) {
+  --form-edge: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.form-field:is(:disabled, :has(input:disabled, textarea:disabled)) {
+  background: var(--surface-sunken);
+  opacity: 0.78;
+}
+@media (pointer: coarse) {
+  .form-field {
+    min-height: 2.75rem;
+  }
+  .form-field :is(input, textarea),
+  input.form-field {
+    font-size: 1rem;
+  }
+}
+@media (forced-colors: active) {
+  .form-field {
+    outline: 1px solid ButtonText;
+  }
+  .form-field:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .form-field:is([aria-invalid="true"], :has([aria-invalid="true"])) {
+    outline-style: dashed;
+  }
+}
+
+/* The modal panel clips its corners. Grow it around a field's choices
+   instead of floating over the next field and the actions. Short screens
+   scroll the native dialog; a calendar never gets a second scroller. */
+dialog[open] [data-slot="field-popup"] {
+  position: relative;
+  inset: auto;
+  min-width: 0;
+  margin-block-start: 0.5rem;
+  box-shadow: var(--shadow-hairline);
+  overflow-wrap: anywhere;
+}
+dialog[open] [data-slot="field-popup"][role="dialog"] {
+  padding-inline: clamp(0.25rem, 50% - 8.75rem, 0.75rem);
+}
+dialog[open] [data-slot="field-popup"] [role="gridcell"] {
+  scroll-margin-block: 0.5rem;
+}
+@media (height <= 26rem) {
+  /* Keep the same day targets. Six weeks and the month fit in 320px. */
+  dialog[open] [data-slot="field-popup"][role="dialog"] {
+    padding-block: 0.25rem;
+    scroll-margin-block: 0.125rem;
+  }
+  dialog[open] [data-slot="field-popup"][role="dialog"] > :first-child {
+    padding-block-end: 0;
+  }
+}
+
+/* One face, not three stacked controls. All three text starts share an
+   inset (12 + 16 + 6); only the middle, up to 328px, can scroll. */
+.menu-card.pick-panel {
+  --pick-start: 0.75rem;
+  --pick-gap: 0.375rem;
+  --pick-text: calc(var(--pick-start) + 1rem + var(--pick-gap));
+  /* How far the field's words move to make room for the search glyph. */
+  --pick-shift: calc(var(--pick-text) - var(--form-inset));
+  padding: 0;
+}
+/* The closed field's words and chevrons, over the search row: as the panel
+   grows they hand over to it, the words travelling together so they read as one. */
+.pick-face {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  height: var(--field-h);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: var(--form-inset);
+  font-size: var(--form-text);
+  line-height: 1.25rem;
+  pointer-events: none;
+}
+.pick-face,
+.pick-search,
+.pick-list,
+.pick-create {
+  transition: opacity var(--duration-quick) linear;
+}
+.pick-face > :first-child,
+.pick-search input {
+  transition: translate var(--cover-dur) var(--cover-ease);
+}
+.pick-panel[data-state="open"] .pick-face,
+.pick-panel[data-state="closed"] :is(.pick-search, .pick-list, .pick-create) {
+  opacity: 0;
+}
+.pick-panel[data-state="open"] .pick-face > :first-child {
+  translate: var(--pick-shift) 0;
+}
+.pick-panel[data-state="closed"] .pick-search input {
+  translate: calc(var(--pick-shift) * -1) 0;
+}
+@starting-style {
+  .pick-panel[data-state="open"] .pick-face {
+    opacity: 1;
+  }
+  .pick-panel[data-state="open"] .pick-face > :first-child {
+    translate: 0 0;
+  }
+  .pick-panel[data-state="open"] :is(.pick-search, .pick-list, .pick-create) {
+    opacity: 0;
+  }
+  .pick-panel[data-state="open"] .pick-search input {
+    translate: calc(var(--pick-shift) * -1) 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-cover,
+  .menu-cover :is(.pick-face, .pick-face > :first-child, .pick-search, .pick-search input, .pick-list, .pick-create) {
+    transition: none;
+  }
+}
+.pick-search .form-field {
+  height: var(--field-h);
+  padding-inline: var(--pick-start);
+  gap: var(--pick-gap);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -1px var(--form-edge);
+}
+.pick-list.menu-list {
+  max-height: 20.5rem;
+  padding: 0.25rem;
+}
+.pick-list.menu-list:empty {
+  padding: 0;
+}
+.pick-list .menu-row {
+  padding: 0.375rem 0.625rem 0.375rem calc(var(--pick-text) - 0.25rem);
+  cursor: pointer;
+}
+.pick-create.menu-row {
+  min-height: 2.5rem;
+  padding-inline: var(--pick-start);
+  gap: var(--pick-gap);
+  border-radius: 0;
+  border-top: 1px solid var(--form-edge);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.pick-create > svg {
+  margin-inline: 1px;
+  border-width: 1.5px;
+}
+.pick-create.menu-row:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -3px;
+}
+@media (pointer: coarse) {
+  .pick-panel .menu-row {
+    min-height: 2.75rem;
+  }
+}
+@media (forced-colors: active) {
+  .menu-card.pick-panel {
+    border: 1px solid CanvasText;
+  }
+  .pick-panel .menu-row:is([data-active], :focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* Both Switch and the tracks embedded in settings, cards and pickers.
+   The 16px trip (12px compact) leaves the same inset at either end. */
 [data-slot="switch"] {
-  --toggle-travel: calc(var(--switch-w) - var(--switch-thumb) - var(--switch-pad) * 2);
+  position: relative;
+  flex: none;
+  width: var(--switch-w);
+  height: var(--switch-h);
+  padding: var(--switch-pad);
+}
+/* Locked tracks have their own dimmed fill, or a dimmed parent row. */
+.settings-heading {
+  letter-spacing: -0.009em;
+}
+.settings-choice [role="switch"][aria-checked="false"]:disabled {
+  background-color: var(--track);
+}
+[data-slot="switch"]:not(:disabled) {
+  background-color: var(--track-strong);
+}
+[data-slot="switch"][data-size="sm"] {
+  --switch-w: 28px;
+}
+[data-slot="switch"] > span {
+  display: block;
+  width: var(--switch-thumb);
+  height: var(--switch-thumb);
+  background-color: var(--switch-thumb-face);
+  box-shadow: var(--switch-thumb-shadow);
+}
+[data-slot="switch"][aria-checked="true"]:not(:disabled),
+[role="switch"][aria-checked="true"] > [data-slot="switch"] {
+  background-color: var(--switch-on);
+}
+button[data-slot="switch"]:enabled:hover {
+  background-color: color-mix(in oklab, var(--track-strong) 86%, var(--fg));
+}
+button[data-slot="switch"][aria-checked="true"]:enabled:hover {
+  background-color: color-mix(in oklab, var(--switch-on) 88%, var(--switch-thumb-face));
 }
 
-/* Safari paints its own clear mark on a search field; SearchInput has one. */
+/* The hit area grows without changing the concentric track and thumb. */
+@media (pointer: coarse) {
+  button[data-slot="switch"]::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--switch-h) - 2.75rem) / 2) calc((var(--switch-w) - 2.75rem) / 2);
+  }
+}
+
+/* A native search cancel is useful unless the component supplies one. */
+[data-clearable]::-webkit-search-cancel-button,
 [data-slot="input"][type="search"]::-webkit-search-decoration,
 [data-slot="input"][type="search"]::-webkit-search-cancel-button,
 [data-slot="input"][type="search"]::-webkit-search-results-button,
@@ -70,4 +536,22 @@
   [data-slot="textarea"] {
     font-size: 1rem;
   }
+}
+
+/* The near-black act of a header, for a screen that asks for it (`button-ink`). The house's own filled act stays blue. */
+.button-ink.button-ink {
+  background: linear-gradient(180deg, #282828, #1a1a1a);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.2);
+  color: #ffffff;
+}
+.button-ink.button-ink:hover {
+  background: #101010;
+}
+.dark .button-ink.button-ink {
+  background: var(--btn-dark-bg);
+  box-shadow: none;
+  color: var(--btn-dark-ink);
+}
+.dark .button-ink.button-ink:hover {
+  background: var(--btn-dark-hover);
 }

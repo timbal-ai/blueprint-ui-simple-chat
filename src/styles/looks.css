@@ -1,0 +1,23 @@
+/*
+ * A panel laid over something that moves (a map, a live floor plan): the
+ * house card, let through a little and softened behind. `data-look="glass"`
+ * goes on the frame that holds the picture; anywhere else the panel is a
+ * plain card.
+ */
+.glass-panel {
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--shadow-surface);
+}
+
+[data-look="glass"] .glass-panel {
+  background: color-mix(in oklab, var(--card) 84%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-look="glass"] .glass-panel {
+    background: var(--card);
+    backdrop-filter: none;
+  }
+}

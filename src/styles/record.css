@@ -1,0 +1,47 @@
+/* A record's own page (`RecordPage`, src/house/record/record-page.tsx).
+ *
+ * The three record forms:
+ * the simple form is one column at the house's reading width (775 measured);
+ * the dense and technical forms are a main column and a side column of
+ * unframed facts, 1088 wide in all, the side 280, the gap 48. Sections are 32
+ * apart, a section's title 12 over its body. Below 52rem of page column the
+ * two columns are one: the title, the sections, the facts, the history.
+ */
+:root {
+  --record-reading: var(--sheet-reading);
+  --record-wide: 68rem;
+  --record-side: 17.5rem;
+  --record-gap: 3rem;
+  --record-section-gap: 2rem;
+}
+
+[data-slot="record-page"] {
+  display: grid;
+  width: 100%;
+  max-width: var(--record-reading);
+  margin-inline: auto;
+  row-gap: var(--record-section-gap);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "main" "history";
+  padding-top: 0.5rem;
+}
+[data-slot="record-page"][data-aside] {
+  max-width: var(--record-wide);
+  grid-template-areas: "head" "main" "aside" "history";
+}
+[data-slot="record-page"] > [data-area="head"] { grid-area: head; }
+[data-slot="record-page"] > [data-area="main"] { grid-area: main; }
+[data-slot="record-page"] > [data-area="aside"] { grid-area: aside; }
+[data-slot="record-page"] > [data-area="history"] { grid-area: history; }
+
+@container page (min-width: 52rem) {
+  [data-slot="record-page"][data-aside] {
+    column-gap: var(--record-gap);
+    grid-template-columns: minmax(0, 1fr) var(--record-side);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "head aside" "main aside" "history aside";
+  }
+  [data-slot="record-page"][data-aside] > [data-area="aside"] {
+    align-self: start;
+  }
+}

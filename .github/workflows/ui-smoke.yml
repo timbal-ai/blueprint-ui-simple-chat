@@ -3,48 +3,58 @@ name: UI smoke
 on:
   pull_request:
   push:
-    branches: [main, v3]
+    branches: [main, v3, v4]
+  workflow_dispatch:
 
 jobs:
   build-and-screenshot:
     # This file ships inside every generated app (the platform clones this repo
-    # into ui/), so it must never run in one: a product's CI is its own business,
-    # and the registry drift check would fail their build.
+    # into ui/), so it must never run in one: a product's CI is its own business.
     if: github.repository == 'timbal-ai/blueprint-ui-simple-chat'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # eslint, then design:check, which also fails when registry/ has drifted
-      # from the source.
+      - name: Check the Composer profile and browserless transport
+        run: bun run composer:check
+
+      # eslint, design:check (which also runs stacks:sync --check) and docs:check.
       - name: Lint
         run: bun run lint
+
+      - name: Test
+        run: bun run test
 
       - name: Build (the product, as a deploy builds it)
         run: bun run build
 
-      - name: Build (showcase, for the screenshots)
+      - name: Build (showcase on the stand-in data, for the screenshots)
         run: bun run build
         env:
           VITE_SHOWCASE: "1"
+          VITE_DATA: stand-in
 
-      # Screenshots are a review artifact, not a gate: the steps below never
-      # fail the workflow. The gate is lint + build above.
+      # The reference images are generated from this checkout only.
       - name: Install playwright chromium
-        continue-on-error: true
+        run: node node_modules/playwright/cli.js install --with-deps chromium
+
+      - name: Render one of each family and replay the samples without a browser
         run: |
-          bun add -d playwright
-          bunx playwright install --with-deps chromium
+          node scripts/check-design-mcp.mjs --visual
+          node scripts/check-design-mcp.mjs --preview-dir "$PWD/screenshots/registry"
 
       - name: Screenshot every route (1280 + 375, light + dark)
         continue-on-error: true
         timeout-minutes: 15
-        run: node scripts/screenshots.mjs --preview --fake --showcase --out screenshots
+        run: node scripts/screenshots.mjs --preview --showcase --out screenshots
 
       - name: Upload screenshots
         if: always()

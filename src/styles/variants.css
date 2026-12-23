@@ -1,4 +1,4 @@
-/* The state variants the primitives (`ui/`) are written against and Tailwind
+/* The state variants the vendored components are written against and Tailwind
  * does not ship: `data-open:`, `data-closed:`, `data-checked:` … for Radix's
  * `data-state` attributes. Motion is not here: see transitions.css. */
 
@@ -59,15 +59,6 @@
 @custom-variant data-vertical {
   &:where([data-orientation="vertical"]) {
     @slot;
-  }
-}
-
-@utility no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
   }
 }
 

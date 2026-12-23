@@ -1,0 +1,171 @@
+/* The trend card (`trend-card.tsx`): a figure's whole series, opened from the
+ * figure. Measured off Shopify's home, 1 image px per CSS px, anchored on its
+ * 13 px description: the card, the chart and the dark card under the
+ * pointer. Colours are the house's roles; the face is the menus'
+ * (`--menu-bg`, `--menu-shadow`) and it opens with their motion (`menu-pop`).
+ */
+
+:root {
+  --trend-card-width: 620px;
+  --trend-card-radius: 18px;
+  --trend-card-pad-top: 18px;
+  --trend-card-pad-x: 24px;
+  --trend-card-pad-bottom: 28px;
+  /* From the figure's foot to the card's top edge. */
+  --trend-card-offset: 12px;
+  --trend-card-edge: 8px;
+
+  --trend-figure-size: 26px;
+  --trend-figure-leading: 32px;
+  --trend-title-size: 12px;
+  --trend-title-leading: 16px;
+  --trend-text-size: 13px;
+  --trend-text-leading: 20px;
+  /* The scale, the dates, the legend and the dark card's small lines. */
+  --trend-small-size: 11px;
+  --trend-small-leading: 16px;
+
+  /* The current period, and the earlier one as a lighter tint of it. */
+  --trend-line: var(--brand);
+  --trend-line-earlier: color-mix(in srgb, var(--brand) 52%, transparent);
+  --trend-rule: color-mix(in srgb, var(--ink) 6%, transparent);
+  --trend-cursor: color-mix(in srgb, var(--ink) 18%, transparent);
+  --trend-axis-ink: var(--ink-secondary);
+
+  /* The dark card under the pointer: the house tooltip's ground. */
+  --trend-tip-bg: var(--tip-bg);
+  --trend-tip-fg: var(--tip-fg);
+  --trend-tip-soft: color-mix(in srgb, var(--tip-fg) 57%, var(--tip-bg));
+  --trend-tip-chip: color-mix(in srgb, var(--tip-fg) 17%, var(--tip-bg));
+  --trend-tip-width: 196px;
+  --trend-tip-radius: 5px;
+  --trend-tip-pad: 8px;
+  --trend-tip-shadow: var(--tip-shadow);
+  /* A change said on the dark card: the bright fill reads there. */
+  --trend-tip-good: var(--tone-success-mark);
+  --trend-tip-bad: var(--tone-danger-mark);
+}
+
+.dark {
+  /* In dark the tooltip is the page's inverse, a light card: the word takes the dark shade. */
+  --trend-tip-good: var(--tone-success-on);
+  --trend-tip-bad: var(--tone-danger-on);
+}
+
+[data-slot="trend-card"] {
+  position: fixed;
+  inset: auto;
+  z-index: 60;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  overflow: visible;
+  padding: var(--trend-card-pad-top) var(--trend-card-pad-x) var(--trend-card-pad-bottom);
+  border-radius: var(--trend-card-radius);
+  background: var(--menu-bg);
+  box-shadow: var(--menu-shadow);
+  color: var(--ink);
+  font-size: var(--trend-text-size);
+  line-height: var(--trend-text-leading);
+  font-weight: 400;
+  text-align: left;
+  letter-spacing: 0;
+}
+
+[data-slot="trend-figure"] {
+  font-size: var(--trend-figure-size);
+  line-height: var(--trend-figure-leading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+[data-slot="trend-change"] {
+  margin-left: 0.3em;
+  font-weight: 500;
+}
+[data-slot="trend-title"] {
+  margin-top: 5px;
+  font-size: var(--trend-title-size);
+  line-height: var(--trend-title-leading);
+  font-weight: 600;
+}
+[data-slot="trend-description"] {
+  margin-top: 2px;
+  color: var(--ink-secondary);
+}
+
+[data-slot="trend-chart"] {
+  margin-top: 44px;
+  font-size: var(--trend-small-size);
+  line-height: var(--trend-small-leading);
+}
+[data-slot="trend-chart"] text {
+  fill: var(--trend-axis-ink);
+  font-size: var(--trend-small-size);
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="trend-legend"] {
+  margin-top: 21px;
+  column-gap: 20px;
+  color: var(--trend-axis-ink);
+}
+[data-slot="trend-legend"] > li {
+  gap: 8px;
+}
+[data-slot="trend-swatch"] {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--trend-line);
+}
+
+[data-slot="trend-swatch"][data-series="earlier"] {
+  background: var(--trend-line-earlier);
+}
+
+[data-slot="trend-tip"] {
+  min-width: var(--trend-tip-width);
+  padding: var(--trend-tip-pad);
+  border-radius: var(--trend-tip-radius);
+  background: var(--trend-tip-bg);
+  color: var(--trend-tip-fg);
+  box-shadow: var(--trend-tip-shadow);
+  font-size: var(--trend-small-size);
+  line-height: var(--trend-small-leading);
+  white-space: nowrap;
+}
+[data-slot="trend-tip-title"] {
+  margin-bottom: 4px;
+  font-size: var(--trend-title-size);
+  font-weight: 600;
+}
+[data-slot="trend-tip-date"] {
+  gap: 5px;
+  color: var(--trend-tip-soft);
+}
+[data-slot="trend-tip-value"] {
+  margin-top: 6px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--trend-tip-chip);
+  color: var(--trend-tip-fg);
+  font-size: var(--trend-title-size);
+  line-height: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="trend-tip-change"] {
+  margin: 8px 0 10px;
+  gap: 4px;
+  color: var(--trend-tip-soft);
+}
+[data-slot="trend-tip-change"] > b {
+  font-weight: 600;
+}
+[data-slot="trend-tip-change"][data-good] > b {
+  color: var(--trend-tip-good);
+}
+[data-slot="trend-tip-change"][data-bad] > b {
+  color: var(--trend-tip-bad);
+}

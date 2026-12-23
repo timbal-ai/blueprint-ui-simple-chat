@@ -1,0 +1,11 @@
+/* The compact control faces keep a full touch target in a narrow proof. */
+@media (width < 40rem) {
+  .file-workspace :is([data-action-face], .form-line) {
+    min-height: calc(var(--spacing) * 11);
+  }
+}
+
+.file-workspace :is(.form-field:has(input:focus-visible), button:focus-visible, a:focus-visible) {
+  box-shadow: 0 0 0 1px var(--brand);
+  outline: none;
+}

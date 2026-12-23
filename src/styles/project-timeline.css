@@ -1,0 +1,15 @@
+/* Each track carries one step. On narrow screens its owner stays in the
+   fixed name column, leaving the full seven-day span for the bar. */
+.project-window { container-type: inline-size; }
+.project-week.timeline { min-width: 18rem; }
+.project-week .timeline-bar[aria-pressed=true],
+.project-week .timeline-bar:focus-visible { outline-width: 1px; }
+@container (max-width: 38rem) {
+  .project-week.timeline { --timeline-name: 6.5rem; }
+  .project-week .timeline-name { padding-inline: .5rem; }
+  .project-week .timeline-name span { white-space: normal; overflow-wrap: anywhere; }
+  .project-week .timeline-bar { padding: 0; justify-content: center; }
+  .project-week .timeline-bar::after { content: ""; position: absolute; inset: 0; }
+  .project-week .timeline-bar[data-look=soft] .timeline-label,
+  .project-week .timeline-meta { display: none; }
+}

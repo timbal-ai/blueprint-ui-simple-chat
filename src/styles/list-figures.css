@@ -1,0 +1,146 @@
+/* The figures over a list, measured on the owner's reference at 2x: the line
+   67 tall, a figure every 224, its name and its value 24 apart, 13 px type. */
+:root {
+  --figures-line: #4fa9ea;
+  --figures-before: #b9dcf6;
+  --figures-good: #3f8b54;
+}
+.dark {
+  --figures-line: #58b2f2;
+  --figures-before: #35566e;
+  --figures-good: #6fc686;
+}
+.list-figures {
+  display: flex;
+  min-width: 0;
+  flex: none;
+  align-items: stretch;
+  height: 67px;
+  font-size: var(--text-table);
+  line-height: 20px;
+}
+.list-figures-lead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline: 0 10px;
+  border-inline-end: 1px solid var(--table-line);
+}
+/* The period: a glyph and its word, no face until the pointer finds it. */
+.list-figures-period {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 6px;
+  border-radius: 9999px;
+  font-size: var(--text-table);
+  font-weight: 450;
+  color: var(--table-ink-strong);
+  outline: none;
+  cursor: pointer;
+}
+.list-figures-period:hover,
+.list-figures-period[aria-expanded="true"] {
+  background-color: var(--table-band);
+}
+.list-figures-period:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+.list-figures-period svg {
+  width: 16px;
+  height: 16px;
+}
+.list-figures-row {
+  display: flex;
+  height: 100%;
+}
+.list-figure {
+  position: relative;
+  display: flex;
+  width: 224px;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding-inline: 20px 30px;
+  border-radius: 8px;
+  outline: none;
+  transition: opacity 120ms ease-out;
+}
+.list-figures[data-active] .list-figure:not([data-on]) {
+  opacity: 0.5;
+}
+.list-figure:focus-visible,
+.list-figure:has(.list-figure-link:focus-visible) {
+  box-shadow: inset var(--shadow-focus);
+}
+.list-figure dt {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--table-head-ink);
+}
+.list-figure-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-figure-link {
+  outline: none;
+}
+.list-figure-link::after {
+  content: "";
+  position: absolute;
+  inset: -12px -30px -36px -20px;
+}
+/* The card hangs from the name's start, clear of the period at its left. */
+.list-figure-tip {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.list-figure dd {
+  display: flex;
+  height: 20px;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.list-figure-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--table-ink-strong);
+}
+.list-figure-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+.list-figure-change[data-good] {
+  color: var(--figures-good);
+}
+.list-figure-change svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.5;
+}
+.list-figure-line {
+  flex: none;
+  margin-inline-start: auto;
+}
+.list-figure-line path {
+  fill: none;
+  stroke: var(--figures-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.list-figure-line path[data-before] {
+  stroke: var(--figures-before);
+  stroke-dasharray: 0.1 3;
+}

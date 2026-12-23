@@ -1,0 +1,12 @@
+/* Enlarge the hit box without enlarging the thumb or moving its centre. */
+@media (pointer: coarse) {
+  .sample-split-track .house-slider {
+    min-height: 2.75rem;
+  }
+  .sample-split-track .slider-handle {
+    margin-left: -1.375rem;
+  }
+  .sample-split-track .slider-handle::before {
+    inset: calc(1.375rem - var(--slider-radius));
+  }
+}

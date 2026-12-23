@@ -1,0 +1,123 @@
+import { DropdownMenu } from "@/house/controls/dropdown-menu";
+import { Calendar, MoreHorizontal, Plus, ProgressComplete, ProgressNone, ProgressPartial } from "@/house/icons";
+import { SideScroll } from "@/house/layout/side-scroll";
+import { words } from "@/house/locale";
+import { cn } from "@/lib/utils";
+import { Avatar } from "@/stacks/ui/avatar";
+import { BoardHeading } from "./board-heading";
+import { boardDue, groupBoard, sortColumn, type KanbanCard, type KanbanColumn } from "./board-model";
+import { useBoardMove } from "./board-move";
+
+export type { KanbanCard, KanbanColumn, KanbanLabel, KanbanPriority } from "./board-model";
+
+export interface KanbanBoardProps {
+  "aria-label"?: string;
+  className?: string;
+  columns: readonly KanbanColumn[];
+  cards: readonly KanbanCard[];
+  columnWidth?: number;
+  fill?: boolean;
+  canAdd?: boolean;
+  canSort?: boolean;
+  selectedId?: string | null;
+  onCardsChange?: (cards: KanbanCard[]) => void;
+  onSelectedChange?: (id: string | null) => void;
+  onAdd?: (column: string) => void;
+}
+
+function ColumnMark({ status }: Pick<KanbanColumn, "status">) {
+  if (!status) return null;
+  const Mark = status === "done" ? ProgressComplete : status === "in-progress" ? ProgressPartial : ProgressNone;
+  const tone = status === "done" ? "success" : status === "in-progress" ? "info" : status === "in-review" ? "warning" : "neutral";
+  return <span data-tone={tone} className="shrink-0"><Mark aria-hidden className="size-3.5 text-tone-mark" /></span>;
+}
+
+function CardContent({ card }: { card: KanbanCard }) {
+  const { code, title, assignee, labels, due, priority } = card;
+  return (
+    <>
+      {(code || assignee) && (
+        <span className="flex items-center justify-between gap-2 text-xs font-medium text-ink-secondary">
+          <span>{code}</span>
+          {assignee && <Avatar name={assignee.name} size="xs" />}
+        </span>
+      )}
+      <span className="kanban-title text-sm leading-5 font-medium">{title}</span>
+      {!!labels?.length && (
+        <span className="flex flex-wrap gap-1 text-xs">
+          {labels.map(({ label, tone }, index) => (
+            <span key={`${label}-${index}`} data-tone={tone} className="kanban-label rounded-full px-2 py-0.5">{label}</span>
+          ))}
+        </span>
+      )}
+      {(priority || due) && (
+        <span className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+          {priority && <span>{words.boards.priority[priority]}</span>}
+          {due && <span className="flex items-center gap-1"><Calendar aria-hidden className="size-4 shrink-0" />{boardDue(due)}</span>}
+        </span>
+      )}
+    </>
+  );
+}
+
+export function KanbanBoard({
+  "aria-label": label = words.boards.kanban, className, columns, cards, columnWidth = 256, fill,
+  canSort = true, canAdd = true, onAdd, selectedId, onSelectedChange, onCardsChange,
+}: KanbanBoardProps) {
+  const groups = groupBoard(cards, (card) => card.column);
+  const { root, move, instructions, message, bind, wasDragged } = useBoardMove(columns, cards, groups, onCardsChange);
+  return (
+    <>
+      <SideScroll ref={root} role="region" aria-label={label} className={cn("kanban-board flex items-start gap-3", className)}>
+        {columns.map((column) => {
+          const rows = groups.get(column.id) ?? [];
+          const target = move?.column === column.id;
+          const peers = target ? rows.filter((card) => card.id !== move.id) : [];
+          const before = target ? peers[move.index]?.id : undefined;
+          return (
+            <section key={column.id} data-board-column={column.id} aria-label={column.title}
+              className={cn("board-lane shrink-0 bg-surface-sunken", fill && "grow")} style={{ flexBasis: columnWidth }}>
+              <BoardHeading column={column} name={column.title} size={rows.length}
+                icon={column.icon ?? <ColumnMark status={column.status} />}
+                actions={canSort && onCardsChange && (
+                  <DropdownMenu trigger={<MoreHorizontal aria-hidden className="size-4.5" />} triggerLabel={words.boards.sort(column.title)}
+                    className="ml-auto" triggerClassName="kanban-action" align="end" width={200}
+                    groups={[{ items: [
+                      { id: "priority", label: words.boards.byPriority, onSelect: () => onCardsChange(sortColumn(cards, column.id, "priority")) },
+                      { id: "due", label: words.boards.byDue, onSelect: () => onCardsChange(sortColumn(cards, column.id, "due")) },
+                    ] }]} />
+                )}
+              />
+              <div className="relative flex flex-col gap-2" data-drop-end={target && !before || undefined}>
+                {rows.map((card) => (
+                  <button type="button" key={card.id} {...bind(card)}
+                    aria-pressed={onSelectedChange ? selectedId === card.id : undefined}
+                    disabled={!onCardsChange && !onSelectedChange}
+                    data-moving={move?.id === card.id || undefined}
+                    data-drop-before={before === card.id || undefined}
+                    className={cn("kanban-card", onCardsChange && "touch-none cursor-grab")}
+                    onClick={(event) => {
+                      if (!event.detail || !wasDragged()) onSelectedChange?.(selectedId === card.id ? null : card.id);
+                    }}>
+                    <CardContent card={card} />
+                  </button>
+                ))}
+              </div>
+              {canAdd && onAdd && (
+                <button type="button" className="kanban-action" aria-label={words.boards.add(column.title)} onClick={() => onAdd(column.id)}>
+                  <Plus aria-hidden className="size-4" />
+                </button>
+              )}
+            </section>
+          );
+        })}
+      </SideScroll>
+      {onCardsChange && (
+        <>
+          <span className="sr-only" id={instructions}>{words.boards.instructions}</span>
+          <span className="sr-only" role="status">{message}</span>
+        </>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,105 @@
+/* Shared controls for surfaces that take focus. */
+.modal-close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  color: var(--ink-secondary);
+  border-radius: calc(infinity * 1px);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .modal-close:enabled:hover {
+    background: var(--muted);
+    color: var(--ink);
+  }
+}
+
+.modal-close:focus-visible {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--brand);
+}
+
+/* Let the entire decision scroll on short screens, including an expanded
+   field popup. Keeping the native dialog full size preserves its top layer. */
+.modal-window {
+  --modal-scrim: rgb(0 0 0 / 40%);
+  --modal-title: 1.125rem;
+  --modal-shadow:
+    0 0 0 1px var(--hairline),
+    0 1px 1px rgb(0 0 0 / 6%),
+    0 3px 3px rgb(0 0 0 / 6%),
+    0 6px 6px rgb(0 0 0 / 6%),
+    0 12px 12px rgb(0 0 0 / 6%),
+    0 24px 24px rgb(0 0 0 / 4%),
+    0 16px 48px rgb(0 0 0 / 12%);
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: transparent;
+}
+
+.modal-window::backdrop {
+  background: transparent;
+}
+
+.modal-card {
+  max-width: 25rem;
+  border-radius: var(--r-frame);
+  box-shadow: var(--modal-shadow);
+}
+
+.modal-card > .modal-close {
+  position: absolute;
+  top: 1.375rem;
+  right: 1.5rem;
+}
+
+.modal-title {
+  font-size: var(--modal-title);
+  line-height: 1.75rem;
+  letter-spacing: -0.015em;
+  padding-right: 2.5rem;
+}
+
+.modal-cancel:disabled {
+  opacity: 0.6;
+}
+
+.modal-confirm[aria-busy] {
+  --shadow-btn-primary: none;
+  background: var(--btn-disabled-bg);
+  color: var(--btn-disabled-fg);
+}
+
+.modal-confirm[aria-busy]::before {
+  opacity: 0;
+}
+
+.modal-confirm:not([aria-busy]):hover::before {
+  opacity: 0.1;
+}
+
+.modal-sheet {
+  --sheet-heading: 1.0625rem;
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-menu);
+}
+
+.modal-sheet-title {
+  font-size: var(--sheet-heading);
+  line-height: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+.modal-sheet .modal-close {
+  margin: -0.125rem -0.25rem 0 0;
+}

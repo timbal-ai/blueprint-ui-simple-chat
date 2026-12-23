@@ -1,90 +1,191 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
+import { config } from "@/app/config";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { useIsMobile } from "@/lib/use-mobile";
+import { CopilotDock } from "@/house/agent/copilot-dock";
+import { CopilotPill } from "@/house/agent/copilot-pill";
+import { CopilotProvider } from "@/house/agent/copilot-provider";
+import { useOptionalCopilot } from "@/house/agent/copilot-state";
+import { LiveProvider } from "@/house/live/live-provider";
+import { ScopeProvider } from "@/house/scope/scope-provider";
+import { SearchProvider } from "@/house/search/search-palette";
 import { AppSidebar } from "@/shell/app-sidebar";
-import { ScreenHeaderProvider } from "@/shell/screen-header";
+import { PageBoundary } from "@/shell/error-boundary";
+import { activeNavItem, navItems } from "@/shell/nav-model";
 import { Rail, RailProvider, RailToggle } from "@/shell/rail";
-import { activeNavItem, APP_TITLE } from "@/shell/nav";
-import { useScreenHeaderState } from "@/shell/screen-header-state";
 import { useRail } from "@/shell/rail-state";
+import { ScreenHeaderLead, ScreenHeaderProvider, ScreenHeaderStatus } from "@/shell/screen-header";
+import { useScreenHeaderState, useScreenTitle } from "@/shell/screen-header-state";
+import { ScrollbarLayer } from "@/shell/scrollbar-layer";
+import { useSheetFoot } from "@/shell/sheet-foot";
+
+const APP_TITLE = config.name;
+/** What the search finds by name: every place of the rail. */
+const PLACES = navItems().filter((item) => !item.action);
+
+/** The screen, as the copilot is told it: the rail's name for it and its address. */
+const describeScreen = (pathname: string) => {
+  const label = activeNavItem(pathname)?.label;
+  return label ? `${label} (${pathname})` : pathname;
+};
 
 /**
- * The layout route: the platform's inset shell (timbal-platform
- * `src/app/OrgPage/orgPageSheet.js`, `src/design/wealthfront.css`). The shell
- * paints the field (`--sidebar`) and the rail sits on it, full height. The page
- * is a sheet inset in that field: 7px below the top and off the right edge, flush against
- * the rail and the bottom, with 12px top corners, a ring inside its edge and a
- * soft shadow (`[data-slot="page-sheet"]` in `styles/theme.css`). Below `lg`
- * there is no inset: the sheet is the whole page and the rail is a drawer.
+ * The layout route. The shell paints the field (`--sidebar`) and the rail
+ * sits on it, full height. The page is a sheet inset in that field: 4px from
+ * the top, the right edge and the bottom, flush against the rail, rounded on
+ * all four corners (10px), with a ring inside its edge and a
+ * soft shadow (`[data-slot="page-sheet"]` in `styles/theme.css`). The seam
+ * between the rail and the sheet drags to resize the rail. Below `lg` there is
+ * no inset: the sheet is the whole page and the rail is a drawer.
  * `rail` is what the app lists in the rail under its places.
  *
  * The viewport never scrolls: each page scrolls inside the sheet, so the
  * header and the chat composer stay put.
+ *
+ * It holds what every screen shares: the scope (`config.scope`), the live
+ * stream (`config.live`), the copilot (`config.copilot`) and the search.
  */
 export function AppShell({ rail }: { rail?: ReactNode }) {
   return (
+    <AppProviders>
+      <Frame rail={rail} />
+    </AppProviders>
+  );
+}
+
+function AppProviders({ children }: { children: ReactNode }) {
+  const searched = <SearchProvider places={PLACES}>{children}</SearchProvider>;
+  return (
+    <ScopeProvider>
+      <LiveProvider>
+        {config.copilot ? (
+          <CopilotProvider copilot={config.copilot} describe={describeScreen}>
+            {searched}
+          </CopilotProvider>
+        ) : (
+          searched
+        )}
+      </LiveProvider>
+    </ScopeProvider>
+  );
+}
+
+function Frame({ rail }: { rail?: ReactNode }) {
+  return (
     <ScreenHeaderProvider>
       <RailProvider>
-        <div className="flex h-dvh overflow-hidden bg-sidebar">
+        <div className="flex h-dvh overflow-clip bg-sidebar">
           <Rail>
             <AppSidebar>{rail}</AppSidebar>
           </Rail>
-          <div data-slot="stage" className="flex min-w-0 flex-1 flex-col">
-            <main data-slot="page-sheet" className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <ShellHeader />
-              <div className="flex min-h-0 flex-1 flex-col">
-                <Outlet />
-              </div>
-            </main>
-          </div>
+          <Stage>
+            <Workspace />
+          </Stage>
         </div>
+        <ScrollbarLayer />
       </RailProvider>
     </ScreenHeaderProvider>
   );
 }
 
 /**
- * The one header every screen shares. It sits on the sheet, not on the field:
- * the title (from the rail's row unless the page names something more
- * specific), one line of live values beside it, and the page's actions on the
- * right, on the column every page shares (`--sheet-max`). From `lg` it is as
- * tall as the corner slot the rail's control is pinned to and starts past it,
- * so folding the rail never moves the title. Below `lg` it carries the
- * control that opens the drawer, over a hairline.
+ * The stage's row: the page's column, and the copilot's room after it
+ * (`CopilotDock`). Docked, the copilot is a column of this row, so the page
+ * is narrower and nothing is covered; expanded, it grows over the whole row
+ * and the page, still the width it had, is out of reach under it. The pill
+ * floats at the bottom of the page sheet while the panel is closed, except on
+ * a route that asks for none (`noPill`).
+ */
+function Workspace() {
+  const { pathname } = useLocation();
+  const copilot = useOptionalCopilot();
+  const open = copilot?.open ?? false;
+  const layout = copilot?.layout ?? "docked";
+  const isMobile = useIsMobile();
+  const pill = Boolean(copilot) && !open && !activeNavItem(pathname)?.noPill;
+  // Covered by the expanded panel, or by the sheet over a phone.
+  const covered = open && (isMobile || layout === "full");
+  const sheet = useRef<HTMLElement>(null);
+  useSheetFoot(sheet);
+
+  return (
+    <div data-slot="stage-row" className="relative flex min-h-0 flex-1">
+      {/* A named container: a page can answer to the width it has (`@lg/page:`), which is not the window's once the copilot is docked. */}
+      <div data-slot="page-column" inert={covered} className="@container/page flex min-h-0 min-w-0 flex-1 flex-col">
+        <main ref={sheet} data-slot="page-sheet" data-pill={pill ? "on" : "off"} className="flex min-h-0 flex-1 flex-col overflow-clip">
+          <ShellHeader />
+          <div data-slot="page-view" className="flex min-h-0 flex-1 flex-col">
+            <PageBoundary>
+              <Outlet />
+            </PageBoundary>
+          </div>
+          {config.copilot && copilot ? <CopilotPill copilot={config.copilot} shown={pill} /> : null}
+        </main>
+      </div>
+      {config.copilot && copilot ? <CopilotDock copilot={config.copilot} /> : null}
+    </div>
+  );
+}
+
+/** Everything beside the rail. While the drawer is over it, it is out of reach: no focus, no pointer. */
+function Stage({ children }: { children: ReactNode }) {
+  const { drawerOpen } = useRail();
+  return (
+    <div data-slot="stage" inert={drawerOpen} className="flex min-w-0 flex-1 flex-col">
+      {children}
+    </div>
+  );
+}
+
+/**
+ * The one header every screen shares, snug in the sheet's top corners: the
+ * way back and the title at the left, the page's acts at the right. It has
+ * two forms and nothing in between, and the page's frame picks which
+ * (`styles/theme.css`): a page that uses the sheet's width has the bar form,
+ * the place's glyph and its name small, as a breadcrumb; a page in a centred
+ * column has the title form, where the bar keeps only the way back with the
+ * parent's name and the acts, and the title is large at the top of the
+ * column (`PageTitle`). The live value, the «i» and a record's status have a
+ * place in both. It is one line at every width: the title is cut, a live
+ * value that does not fit steps out, and the acts fold (`HeaderActions`).
+ *
+ * The rail's control is pinned to the sheet's corner, where the rail went,
+ * level with the bar.
  */
 function ShellHeader() {
-  const { pathname } = useLocation();
-  const { values, slotRef } = useScreenHeaderState();
-  const title = values?.title ?? activeNavItem(pathname)?.label ?? APP_TITLE;
+  const { slotRef, values } = useScreenHeaderState();
+  const { open, isMobile } = useRail();
+  const title = useScreenTitle();
+  // Below `lg` the rail's control opens the drawer. From `lg` it only exists
+  // while the rail is folded: the rail's own header went with it.
+  const toggle = isMobile ? "lg" : open ? undefined : "md";
+  const phone = useMediaQuery("(width < 40rem)");
+  const grouped = phone && values?.back?.groupControls;
 
   useEffect(() => {
     document.title = title === APP_TITLE ? APP_TITLE : `${title} · ${APP_TITLE}`;
   }, [title]);
 
   return (
-    <header className="relative shrink-0 max-lg:border-b max-lg:border-hairline">
-      <div className="mx-auto flex min-h-12 w-full max-w-(--sheet-max) items-center gap-2.5 px-(--sheet-pad) lg:h-(--sheet-bar)">
-        <SheetRailToggle />
-        <div className="flex min-w-0 flex-1 items-baseline gap-2">
-          <h1 className="min-w-0 shrink-0 truncate font-medium text-ink only:shrink">{title}</h1>
-          {values?.description ? (
-            <p className="min-w-0 truncate text-ink-secondary">{values.description}</p>
-          ) : null}
+    <header data-slot="shell-header" className="relative shrink-0 max-lg:border-b max-lg:border-hairline">
+      {toggle && !grouped ? (
+        <div className="absolute top-0 left-(--sheet-pad) z-10 flex h-14 items-center lg:h-(--sheet-bar)">
+          <RailToggle size={toggle} className="-ml-2" />
         </div>
-        <div ref={slotRef} className="flex shrink-0 items-center gap-2" />
+      ) : null}
+      <div
+        data-slot="shell-bar"
+        data-rail-toggle={grouped ? undefined : toggle}
+        data-grouped={grouped || undefined}
+        className="relative flex min-h-14 w-full items-center gap-x-2.5 px-(--sheet-pad) lg:min-h-(--sheet-bar)"
+      >
+        {grouped ? <RailToggle className="size-9 rounded-full bg-card shadow-(--shadow-btn-secondary)" /> : null}
+        <ScreenHeaderLead title={title} />
+        <ScreenHeaderStatus />
+        <div ref={slotRef} data-slot="shell-actions" className="ml-auto flex shrink-0 items-center gap-2 empty:hidden" />
       </div>
     </header>
   );
-}
-
-/**
- * The rail's control, on the sheet. Below `lg` it opens the drawer and leads
- * the header. From `lg` it only exists while the rail is folded (the rail's
- * own header went with it), pinned 10px inside the sheet's corner.
- */
-function SheetRailToggle() {
-  const { open, isMobile } = useRail();
-  if (isMobile) return <RailToggle size="lg" />;
-  if (open) return null;
-  return <RailToggle className="absolute top-(--sheet-pin) left-(--sheet-pin)" />;
 }

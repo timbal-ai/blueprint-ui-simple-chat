@@ -6,7 +6,9 @@ import tseslint from 'typescript-eslint'
 import { globalIgnores } from 'eslint/config'
 
 export default tseslint.config([
-  globalIgnores(['dist', 'screenshots', '**/.nfs*']),
+  // src/stacks/ui is the open-source base: checked by its own tsc project,
+  // not edited on a product, so not linted here.
+  globalIgnores(['dist', 'screenshots', '**/.nfs*', 'src/stacks/ui']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -21,25 +23,24 @@ export default tseslint.config([
     },
     rules: {
       // The browser's own pickers cannot take the theme and differ per
-      // platform; layer 1 has a styled equivalent for each.
+      // platform; the house has a styled equivalent for each.
       'no-restricted-syntax': [
         'error',
         {
           selector:
             "JSXOpeningElement[name.name='input'] JSXAttribute[name.name='type'][value.value=/^(date|datetime-local|month|week|time|color)$/]",
-          message: 'Native browser pickers are banned. Use DatePicker from @/ui/date-picker.',
+          message: 'Native browser pickers are banned. Use DatePicker or TimeInput from @/stacks/ui.',
         },
         {
           selector: "JSXOpeningElement[name.name='select']",
-          message: 'Native <select> is banned. Use Select from @/ui/select.',
+          message: 'Native <select> is banned. Use Select from @/stacks/ui/select.',
         },
       ],
     },
   },
-  // Primitives export their variant helpers (`buttonVariants`) next to the
-  // component, and a gallery demo default-exports a description object.
+  // The icon set exports its glyphs beside the helper that draws them.
   {
-    files: ['src/ui/**/*.{ts,tsx}', 'src/gallery/demos/**/*.tsx'],
+    files: ['src/house/icons.tsx'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },

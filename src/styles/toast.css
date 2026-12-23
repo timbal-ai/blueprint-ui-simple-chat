@@ -1,0 +1,88 @@
+.notice-tray {
+  width: 22.5rem;
+  max-width: calc(100% - 2rem);
+}
+
+.notice-card {
+  box-shadow: var(--shadow-surface);
+  overflow-wrap: anywhere;
+}
+
+.notice-tray ol[data-expanded] {
+  max-height: calc(100dvh - 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem;
+  margin: -0.75rem;
+}
+
+.notice-tray li {
+  flex-shrink: 0;
+}
+
+@media (max-width: 639px) {
+  .notice-card button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.notice-mark {
+  position: relative;
+}
+
+/* The mark and the close button both use a one-pixel stroke, including
+   when the cross is scaled down inside a status ring. */
+.notice-mark circle {
+  r: 6.6667px;
+  stroke-width: 1px;
+}
+.notice-cross > * {
+  transform-origin: center;
+  transform: scale(0.9);
+  stroke-width: 1.25;
+}
+.notice-mark .notice-cross > * {
+  stroke-width: 2.5;
+}
+.notice-tick {
+  transform: scale(0.65, 0.6);
+  stroke-width: 1.6;
+}
+.notice-card button[data-action-face="label"]:hover::before {
+  opacity: 0.04;
+}
+
+/* The front notice sets the height. Behind it only the upper rims show. */
+.notice-tray ol:has(li[data-tucked]:nth-child(2)) {
+  margin-top: 0.75rem;
+}
+.notice-tray ol:has(li[data-tucked]:nth-child(3)) {
+  margin-top: 1.5rem;
+}
+.notice-tray li:first-child {
+  z-index: 2;
+}
+.notice-tray li:nth-child(2) {
+  z-index: 1;
+}
+.notice-tray li[data-tucked] {
+  position: absolute;
+  inset: 0;
+  transform-origin: top;
+  translate: 0 -0.75rem;
+  scale: 0.95;
+}
+.notice-tray li[data-tucked]:nth-child(3) {
+  translate: 0 -1.5rem;
+  scale: 0.9;
+}
+.notice-tray li[data-tucked] .notice-card > div {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice-tray li[data-tucked] {
+    scale: none;
+  }
+}

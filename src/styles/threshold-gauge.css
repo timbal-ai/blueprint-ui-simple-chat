@@ -1,0 +1,31 @@
+.threshold-gauge {
+  --threshold-level: var(--ink);
+  --threshold-fill: var(--tone-success-chip);
+  --threshold-on: var(--tone-success-chip-on);
+}
+.threshold-gauge[data-level="1"] {
+  --threshold-level: var(--tone-warning-mark);
+  --threshold-fill: var(--tone-warning-chip);
+  --threshold-on: var(--tone-warning-chip-on);
+}
+.threshold-gauge[data-level="2"] {
+  --threshold-level: var(--tone-danger-mark);
+  --threshold-fill: var(--tone-danger-chip);
+  --threshold-on: var(--tone-danger-chip-on);
+}
+.threshold-value {
+  font-size: 2rem;
+  line-height: 2.5rem;
+  letter-spacing: -0.02em;
+}
+.threshold-cap { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 18%)); }
+.threshold-status {
+  background: var(--threshold-fill);
+  color: var(--threshold-on);
+}
+.threshold-status svg.absolute > circle { stroke-width: 0.5; }
+.threshold-status > svg > * { stroke-width: 1.125; }
+@media (prefers-reduced-motion: no-preference) {
+  .threshold-level { transition: stroke-dasharray var(--duration-slow) var(--ease-smooth-out); }
+  .threshold-tick { transition: transform var(--duration-slow) var(--ease-smooth-out); }
+}

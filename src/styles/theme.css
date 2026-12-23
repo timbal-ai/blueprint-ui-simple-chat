@@ -1,357 +1,467 @@
-/* The theme: timbal-platform's visual language behind the runtime's contract.
+/* The theme: one quiet, Apple-like look behind the runtime's contract.
  *
  * Two sets of names live here.
  *
  * 1. The contract @timbal-ai/timbal-react reads (--background, --primary,
  *    --sidebar, --chart-N, --composer-bg, --radius …). The vendored components
  *    and the chat runtime take their colour from it.
- * 2. The platform's own tokens the contract has no slot for (--btn-*, the ink
- *    ramp, the fills, --shadow-*, --seg-*), under the platform's names.
+ * 2. This app's own tokens the contract has no slot for (--btn-*, the ink
+ *    ramp, the fills, --shadow-*, --seg-*).
  *
- * Every value is copied from timbal-platform, not approximated:
- *   src/design/tokens.css       surfaces, borders, radii, depth, menus, tooltips
- *   src/design/typography.css   ink ramp, type scale, weights, tracking
- *   src/design/button.css       --btn-*, --shadow-btn-*, --shadow-focus
- *   src/design/wealthfront.css  the shell: field, sheet ring and shadow, rail ink and rows
- *   src/app/OrgPage/orgPageSheet.js, components/LeftDrawer/railGeometry.js
- *                               the sheet's 7px inset, the 264px rail
- *   packages/chat/src/index.css --shadow-composer, the chart palette's ramp
+ * The look, in five rules:
+ *   Type    the system face (SF on Apple devices, Inter elsewhere), regular
+ *           weight, medium for a label, semibold for section titles.
+ *   Colour  white paper on a white sheet, parted by a fine edge, in a field
+ *           (#f5f5f7), a cool grey ink ramp, and one accent, --brand, for the
+ *           action a view is for, a focus ring, a switch that is on and the
+ *           series a chart is about. Every grey that is not text and every
+ *           fill is a step of Apple's system palette (styles/palette.css);
+ *           the three status hues are the kit's own. A surface stays
+ *           neutral: a state colours its chip or its glyph, never the ground
+ *           behind it.
+ *   Shape   capsules for buttons. For two close parallel edges the outside
+ *           radius is the inside radius plus the inset between them.
+ *   Depth   three heights over the sheet, each with its own shadow: paper
+ *           lying on it (--shadow-surface), a piece that floats over the
+ *           page it belongs to (--shadow-raised), and what opens over
+ *           everything (--shadow-menu, --shadow-panel). Hairlines between
+ *           rows; one shadow carries the edge and the lift.
+ *   Motion  one curve (styles/transitions.css); a press stays still.
  *
- * The look: flat and neutral. Hairlines, small radii, one elevation per
- * surface, one neutral focus halo. Chrome carries no colour; --brand is for
- * the data series a chart is about, and nothing else on these screens.
- *
- * To re-skin: --brand (data accent), --radius (every corner derives from it),
- * and the --btn-primary-* face if the primary action should take a brand hue.
+ * To re-skin: --brand (and --brand-ink, its text-safe shade), then --radius.
  */
 
 :root {
-  /* Radius. --radius is the platform's control cut (10px: buttons, fields,
-     segmented tracks). The runtime derives the rest from it and the @theme
-     block below pins the surface step:
-       rounded-sm 6   inset: a chip or tile inside a control
-       rounded-md 8   menu rows, rail rows, tooltips
-       rounded-lg 10  buttons, icon buttons, fields, dropdown triggers
-       rounded-xl 12  anything that floats or frames: menus, cards, panels */
+  color-scheme: light;
+
+  /* Concentric pairs. Menus and floating lists: 10 + 6 = 16.
+     A board gives its cards a little more room: 10 + 8 = 18.
+     The insets are also used for padding, never copied into the children. */
   --radius: 0.625rem;
+  --panel-inset: 0.375rem;
+  --panel-radius: calc(var(--radius) + var(--panel-inset));
+  --board-inset: 0.5rem;
+  --board-radius: calc(var(--radius) + var(--board-inset));
 
-  /* Ink (typography.css). */
-  --ink: #292929;
-  --ink-strong: #171717;
-  --ink-secondary: #5d5d5d;
-  --ink-tertiary: #6b6b6b;
-  --ink-disabled: #b4b4b4;
-  --icon: #5d5d5d;
-  --icon-muted: #9e9e9e;
+  /* Text: four inks of our own, each 4.5:1 or better on paper and on the
+     grey wells. Leave the deepest to headings. Glyphs take the palette's
+     greys: --icon the one that holds as text, --icon-muted the plain one. */
+  --ink: #29292d;
+  --ink-strong: #1d1d1f;
+  --ink-secondary: #606066;
+  --ink-tertiary: #6b6b71;
+  --ink-disabled: var(--sys-gray-3);
+  --icon: var(--sys-gray-ink);
+  --icon-muted: var(--sys-gray);
 
-  /* Fills: hover, then selected one step stronger. Never a ring. */
-  --fill-hover: #f4f4f5;
-  --fill-selected: #ededee;
-  --surface-sunken: #f7f7f7;
-  --menu-hover: #f7f7f7;
-  --menu-divider: #f0f0f0;
-  /* Between rows; and the firmer edge a table frame and its head band take. */
-  --hairline: rgb(0 0 0 / 0.06);
-  --table-border: #e4e4e7;
+  /* Fills: hover, then selected two steps stronger. Never a ring. They are
+     translucent, so a pointed-at row reads on paper, inside a well and on
+     the material of a floating panel alike. */
+  --fill-hover: var(--sys-fill-3);
+  --fill-selected: var(--sys-fill-1);
+  --surface-sunken: #f5f5f7;
+  --menu-hover: var(--sys-fill-4);
+  --menu-divider: rgb(60 60 67 / 0.09);
+  /* Between rows; and the edge a frame takes. */
+  --hairline: rgb(0 0 0 / 0.07);
+  /* The dashed edge of what is empty and can be added (`FieldAdder`): twice a hairline, as dashes break it. */
+  --dash: rgb(0 0 0 / 0.15);
+  --table-border: var(--sys-gray-5);
 
-  /* The one accent. The platform's #0071e2. */
-  --brand: #0071e2;
+  /* Keep the accent for glyphs, focus and data. A fill behind small white
+     type needs a deeper shade (the accent itself gives only 3.26:1): that is
+     the button blue, --brand-solid, 4.7:1 under white. */
+  --brand: #0990ff;
+  --brand-solid: #0171e3;
+  --brand-hover: color-mix(in srgb, var(--brand) 90%, #000);
+  --brand-pressed: color-mix(in srgb, var(--brand) 80%, #000);
+  --brand-ink: #0065bd;
+  --brand-tint: color-mix(in srgb, var(--brand) 9%, transparent);
 
   /* Surfaces: the page is --background, a sheet inset in the shell's field
-     (--sidebar, below). */
+     (--sidebar, below). In light it is white, as Shopify's admin is: the
+     paper that lies on it (--card) is white too and is told apart by its fine
+     edge and its soft halo (--shadow-surface), never by a step of grey. Dark
+     keeps its ladder, a layer one step up. */
   --background: #ffffff;
   --foreground: var(--ink);
   --card: #ffffff;
   --card-foreground: var(--ink);
   --popover: #ffffff;
-  --popover-foreground: var(--ink);
+  --popover-foreground: #38383d;
+  /* What a menu or a popover is made of: paper let through just enough for
+     the blur behind it to read. */
+  --material: rgb(255 255 255 / 0.94);
 
-  --primary: #292929;
+  --primary: var(--brand);
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
+  --secondary: #f5f5f7;
   --secondary-foreground: var(--ink);
-  --muted: #f4f4f5;
+  --muted: var(--sys-gray-6);
   --muted-foreground: var(--ink-secondary);
   --accent: var(--fill-hover);
   --accent-foreground: var(--ink);
-  --destructive: #dc2626;
+  /* A hue as text. Apple's increased-contrast shade is cut for white paper;
+     here a word also sits on a grey well or a button's face, so in light it
+     goes a little deeper. Dark takes the shade as it is. */
+  --ink-depth: 88%;
+  --destructive: color-mix(in srgb, var(--status-red-ink) var(--ink-depth), #000);
   --destructive-foreground: #ffffff;
-  --border: #ededf0;
-  --input: #e3e3e3;
-  /* Read by the runtime as `ring-ring/50`: half of this is the 8% halo of --shadow-focus. */
-  --ring: rgb(41 41 41 / 0.16);
+  --border: var(--sys-gray-5);
+  --input: var(--sys-gray-4);
+  /* Read by the runtime as `ring-ring/50`. */
+  --ring: var(--brand);
 
-  /* The shell (wealthfront.css, orgPageSheet.js, railGeometry.js). The chrome
-     is one field, --sidebar: the rail sits on it and the page is a sheet inset
-     in it. Hover on the field steps down (--sidebar-accent); --sidebar-selected
-     is one step further, for a trigger held open. */
-  --sidebar: #f7f7f5;
+  /* The shell. The chrome is one field, --sidebar: near-black in both themes
+     unless `config.rail` picks another ground for the light one
+     (measured from Shopify's admin: #0a0a0a): the rail sits on it and the page
+     is a sheet inset in it, so the gap around the sheet is the rail's own
+     ground. Hover on the field is white at 7%; --sidebar-selected is the
+     current row, white at 12%. */
+  --sidebar: #0a0a0a;
   --sidebar-foreground: var(--rail-ink-active);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #ededed;
+  --sidebar-accent: rgb(255 255 255 / 0.07);
   --sidebar-accent-foreground: var(--rail-ink-active);
-  --sidebar-selected: #e4e4e5;
-  --sidebar-border: #ededf0;
+  --sidebar-selected: rgb(255 255 255 / 0.12);
+  --sidebar-border: rgb(255 255 255 / 0.1);
   --sidebar-ring: var(--ring);
 
-  /* The sheet: 7px below the top and off the right edge, flush against the
-     rail and the bottom, 12px top corners. Its edge is a ring drawn inside the
-     box, so the sheet never takes a border. */
-  --sheet-gutter: 7px;
-  --sheet-radius: 12px;
-  --sheet-ring: rgb(0 0 0 / 0.105);
-  --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 2px 14px rgb(0 0 0 / 0.035);
-  /* The corner slot the control that brings a folded rail back is pinned to:
-     10px in from the sheet's edge, 32px wide. From `lg` the header and every
-     page start past it (--sheet-pad), on both sides, so a title never slides
-     under the control. */
-  --sheet-pin: 10px;
-  --sheet-pin-size: 32px;
-  --sheet-bar: calc(var(--sheet-pin) * 2 + var(--sheet-pin-size));
+  /* The sheet: a card on the frame, 4px from the top, the right edge and the
+     bottom, flush against the rail, rounded on all four corners (10px). The
+     measure is Shopify's admin (1024px screenshot of a 1280px window: a 3px
+     gap, an 8px corner, so 4px and 10px). The docked copilot is the same card
+     beside it, the same gap between. Its edge is a ring drawn inside the box,
+     so the sheet never takes a border. */
+  --sheet-gutter: 4px;
+  --sheet-radius: 10px;
+  --sheet-ring: rgb(0 0 0 / 0.06);
+  --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.02), 0 4px 24px rgb(0 0 0 / 0.04);
+  /* Vertical breathing room is independent of the page's horizontal inset.
+     The rail toggle takes up space only when it is present. */
+  /* The header row: Shopify's admin centres its title 25 px under the sheet's top, its glyph a 15 px drawing
+     10 px before 14 px semibold words, its buttons 28 tall (the discounts and orders screenshots at 0.785). */
+  --sheet-bar: 3.125rem;
+  --sheet-title: 0.875rem;
+  /* The title form's title, at the top of a centred column: Shopify's users page. */
+  --page-title: 1.75rem;
+  --page-title-leading: 2.125rem;
+  /* The gutter between the sheet's edge and a page's first and last ink, the
+     header's included. Shopify's admin, measured on a wide monitor against its
+     16px checkbox and its 33px row (a 0.59 ratio): 16.6px on the left. One
+     measure at every width. */
   --sheet-pad: 1rem;
-  /* The column the header and a page's content share, centred in the sheet. */
-  --sheet-max: 80rem;
+  /* The shared floating row clears the safe area. Its controls share a
+     centre line, not a bottom edge: the pager is shorter than the pill. */
+  --sheet-float-end: max(12px, env(safe-area-inset-bottom, 0px));
+  /* Centred frames, including the two gutters. Leave room either side of
+     a task with context even on a laptop with the rail open. */
+  --sheet-column: 56rem;
+  --sheet-reading: 48rem;
+  --sheet-form: 42rem;
   /* Behind the drawer the rail becomes below `lg`. */
-  --scrim: rgb(0 0 0 / 0.6);
+  --scrim: rgb(0 0 0 / 0.32);
 
-  /* The rail: 264px, 12px gutter, 36px rows 2px apart with an 8px cut. In
-     light nothing on it is darker than --rail-ink-active. */
-  --rail-width: 264px;
-  --rail-gutter: 12px;
-  --rail-row-h: 36px;
-  --rail-row-gap: 2px;
-  --rail-row-radius: 8px;
+  /* The rail, measured from Shopify's admin (screenshot at 125%, so every
+     value is the measured px / 1.25): 216px wide (209 measured; a count of two
+     digits beside a long label needs the 7px), a 13px gutter, rows 28px
+     tall with a 0.5px gap (a 28.5px pitch) and a 10px cut, the search field
+     28px, a 7px inset to the glyph and 31px to the label. Near-black ground
+     and light ink in both themes: the page sheet beside it keeps the theme. */
+  --rail-width: 216px;
+  /* The drawer's two right corners, and the line the seam shows when it is
+     pointed at and while it is held. */
+  --rail-drawer-radius: 22px;
+  /* Native controls and the scroll thumb follow the rail's ground. */
+  --rail-scheme: dark;
+  --rail-pressed: rgb(255 255 255 / 0.1);
+  --rail-thumb: rgb(255 255 255 / 0.28);
+  --rail-thumb-hover: rgb(255 255 255 / 0.42);
+  --rail-resizer: rgb(255 255 255 / 0.18);
+  --rail-resizer-held: rgb(255 255 255 / 0.34);
+  --rail-gutter: 13px;
+  --rail-row-h: 28px;
+  --rail-row-gap: 0.5px;
+  --rail-row-radius: 10px;
   --rail-row-pl: 7px;
-  --rail-ink: var(--ink-secondary);
-  --rail-ink-active: #3e3f43;
-  --rail-icon: #898987;
-  --rail-icon-active: #3e3f43;
-  --rail-chevron: #a3a3a1;
-  --rail-caption: var(--ink-tertiary);
-  /* The current row: a raised white pill, not a darker fill. */
-  --rail-pill-face: linear-gradient(to bottom, #fff, rgb(250 250 250 / 0.7));
-  /* A raised control. The edge is inset, with a firmer bottom rim. */
-  --shadow-control:
-    0 1px 3px 0 rgb(0 0 0 / 0.04), inset 0 0 0 1px rgb(0 0 0 / 0.06), inset 0 -1px 0 0 rgb(0 0 0 / 0.1),
-    inset 0 0 0 1px rgb(196 196 196 / 0.1);
-  /* A typed field (tokens.css `--timbal-shadow-field`): white paper, not a
-     well. The edge is an inset ring, so a clipping parent never shears it, and
-     a field takes no border beside it. Focus only firms the ring. */
-  --field-face: linear-gradient(to bottom, #fff, color-mix(in srgb, #fafafa 70%, #fff));
-  --shadow-field: inset 0 0 0 1px rgb(23 23 23 / 0.14), 0 1px 2px rgb(15 15 18 / 0.025);
-  --shadow-field-focus: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent), 0 1px 2px rgb(15 15 18 / 0.025);
+  --rail-field-h: 28px;
+  /* A row's label and its glyph. The drawer sets both a step up. */
+  --rail-row-text: 0.8125rem;
+  --rail-row-icon: 1rem;
+  /* A count's chip: 20px square, 11px type. */
+  --rail-badge-text: 0.6875rem;
+  /* Ink: labels #e3e3e3, the current label white, muted (children, section
+     labels, the field's placeholder and key hint) #ababab, glyphs at rest
+     #888 and white on the current row. */
+  --rail-ink: #e3e3e3;
+  --rail-ink-active: #ffffff;
+  --rail-icon: #888888;
+  --rail-icon-active: #ffffff;
+  /* A control's glyph: at least 3:1 on the ground. */
+  --rail-chevron: #6e6e6e;
+  --rail-caption: #ababab;
+  /* The search field and a count's chip are steps above the ground; the
+     current row is white at 12%. A 1px inner edge lifts each a little. */
+  --rail-field: #3a3a3a;
+  --rail-field-hover: #424242;
+  --rail-badge: #464646;
+  --rail-badge-radius: 6px;
+  /* The scope's square: 20px, 4px corners, 9px initials. */
+  --rail-avatar-radius: 4px;
+  --rail-avatar-text: 0.5625rem;
+  --rail-edge: rgb(255 255 255 / 0.07);
+  /* The focus ring on the dark ground: the accent itself, 2px, so it reads against near-black. */
+  --rail-focus: 0 0 0 2px var(--brand);
+  --rail-avatar: var(--brand);
+  --rail-pill: var(--sidebar-selected);
 
-  /* Data. The platform's rule: one accent for what the chart is about, grey
-     for context, accent shades and greys in turn for more series. Never a
-     rainbow. --chart-context is the comparison series. */
+  /* Filled field. A search has the measure and edge of the list bar (table.css). */
+  --field-bg: var(--sys-fill-4);
+  --shadow-field: 0 0 0 0 transparent;
+  --shadow-field-focus: 0 0 0 1px var(--brand), 0 4px 14px -3px color-mix(in srgb, var(--brand) 22%, transparent);
+
+  /* Data. One accent for what the chart is about, grey for context, accent
+     shades and greys in turn for more series. Never a rainbow.
+     --chart-context is the comparison series. */
   --chart-1: var(--brand);
-  --chart-2: #4a4a4a;
-  --chart-3: #71abf9;
-  --chart-4: #b4b4b4;
-  --chart-5: #0656ac;
-  --chart-6: #d4d4d4;
-  --chart-context: #b4b4b4;
+  --chart-2: var(--sys-gray-2);
+  --chart-3: #7cc4ff;
+  --chart-4: var(--sys-gray-3);
+  --chart-5: #0564c2;
+  --chart-6: var(--sys-gray-4);
+  --chart-context: var(--sys-gray-3);
 
   /* Chat runtime. */
   --thread-canvas: var(--background);
   --playground-from: var(--background);
   --playground-via: var(--background);
   --playground-to: var(--background);
-  --composer-radius: 1.5rem;
+  --composer-radius: 1.625rem;
   --composer-bg: #ffffff;
-  --composer-border: rgb(41 41 41 / 0.15);
-  --composer-border-hover: rgb(41 41 41 / 0.25);
-  --composer-border-focus: rgb(41 41 41 / 0.3);
-  --bubble-user: #f4f4f5;
+  --composer-border: rgb(0 0 0 / 0.08);
+  --composer-border-hover: rgb(0 0 0 / 0.12);
+  --composer-border-focus: rgb(0 0 0 / 0.14);
+  --bubble-user: #eeeef1;
   --bubble-user-foreground: var(--ink);
   --code-block-bg: var(--surface-sunken);
-  --code-header-bg: #f4f4f5;
+  --code-header-bg: #ebebef;
   --md-table-zebra: rgb(0 0 0 / 0.02);
+  --scrollbar-thumb: rgb(0 0 0 / 0.18);
+  --scrollbar-thumb-hover: rgb(0 0 0 / 0.32);
 
-  /* The button faces (button.css). The gradient lives inside the face and the
-     drop is a whisper; hover changes colour only. */
-  --btn-primary-border: #1f1f1f;
-  --btn-primary-face: linear-gradient(180deg, #4d4d4d 0%, #383838 55%, #2c2c2c 100%);
-  --btn-primary-face-hover: linear-gradient(180deg, #575757 0%, #414141 55%, #343434 100%);
+  /* The button faces: flat fills. Primary is the button blue with an edge one
+     step deeper (styles/stacks.css gives it the secondary's soft drop);
+     secondary is the lightest fill, so it holds on paper and on the field
+     alike. Under the pointer it goes two steps up; a toggle that is on, one
+     more. */
+  --action-height: 3rem;
+  --action-text: 1rem;
+  --btn-primary-bg: var(--brand-solid);
+  --btn-primary-bg-hover: color-mix(in srgb, var(--brand-solid) 93%, #000);
+  --btn-primary-edge: color-mix(in srgb, var(--brand-solid) 84%, #000);
   --btn-primary-fg: #ffffff;
-  --shadow-btn-primary:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.16), inset 1px 0 0 0 rgb(255 255 255 / 0.05),
-    inset -1px 0 0 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(41 41 41 / 0.16);
-  --btn-secondary-border: #e3e3e3;
-  --btn-secondary-face: linear-gradient(180deg, #ffffff 0%, #fafafa 55%, #f5f5f5 100%);
-  --btn-secondary-face-hover: linear-gradient(180deg, #fafafa 0%, #f5f5f5 55%, #f0f0f0 100%);
-  --shadow-btn-secondary:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.9), inset 1px 0 0 0 rgb(255 255 255 / 0.5),
-    inset -1px 0 0 0 rgb(255 255 255 / 0.5), 0 1px 2px rgb(41 41 41 / 0.06);
-  --btn-blue-border: #104bbe;
-  --btn-blue-face: linear-gradient(180deg, #3571e6 0%, #2f6be0 55%, #2a66db 100%);
-  --btn-blue-face-hover: linear-gradient(180deg, #2a66da 0%, #2560d4 55%, #205bcf 100%);
-  --btn-blue-fg: #ffffff;
-  --btn-ink: #292929;
-  --btn-ink-hover: #4a4a4a;
-  --btn-ink-muted: #5d5d5d;
-  --btn-border-strong: #d4d4d4;
-  --btn-danger: #dc2626;
-  --btn-danger-hover: #b91c1c;
-  --btn-pressed-bg: #ececec;
-  --btn-pressed-border: #d4d4d4;
-  --btn-pressed-fg: #292929;
+  --btn-secondary-bg: var(--sys-fill-4);
+  --btn-secondary-bg-hover: var(--sys-fill-2);
+  --btn-ink: var(--popover-foreground);
+  --btn-ink-hover: var(--ink);
+  --btn-ink-muted: var(--ink-secondary);
+  --btn-danger: var(--destructive);
+  --btn-danger-hover: color-mix(in srgb, var(--destructive) 86%, #000);
+  --btn-pressed-bg: var(--sys-fill-1);
+  --btn-pressed-fg: var(--ink);
 
-  /* Segmented control: a soft track, the thumb is a pressed secondary button. */
-  --seg-track: #f0f0f0;
-  --seg-fg: #5d5d5d;
+  /* Segmented control: a soft grey track, a white thumb with a small lift. */
+  --seg-track: var(--sys-fill-3);
+  --seg-fg: var(--ink);
+  --seg-thumb: #ffffff;
+  --shadow-seg-thumb: 0 1px 3px rgb(0 0 0 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.05);
 
   /* Depth. One box-shadow carries the edge and the lift, so a surface that
-     has one never takes a border as well. */
-  --shadow-focus: 0 1px 1px rgb(41 41 41 / 0.04), 0 1px 2px rgb(41 41 41 / 0.06), 0 0 0 3px rgb(41 41 41 / 0.08);
-  --shadow-surface: 0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.03);
-  --shadow-menu: 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 6px rgb(0 0 0 / 0.05), 0 4px 42px rgb(0 0 0 / 0.06);
-  --shadow-panel:
-    0 10px 40px rgb(0 0 0 / 0.05), 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.06),
-    0 2px 6px rgb(0 0 0 / 0.05);
-  --shadow-composer: 0 1px 2px rgb(41 41 41 / 0.05), 0 8px 24px -10px rgb(41 41 41 / 0.12);
+     has one never takes a border as well. Soft and wide, never dark: the
+     lift is there to be felt, not seen. If a shadow can be pointed at, it is
+     too strong. A lift never carries colour. */
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--brand) 34%, transparent);
+  /* Paper on the white sheet, measured off Shopify's admin cards: a 1 px edge
+     a little deeper at the foot (7 % at the top, 11 % at the bottom, where the
+     halo joins it) and a halo that falls about 14 px from 5 %. */
+  --shadow-surface: 0 0 0 1px rgb(0 0 0 / 0.065), 0 4px 14px -3px rgb(0 0 0 / 0.1);
+  /* A small piece that floats over the page it belongs to: a chip, a card
+     picked up. Tighter than a panel's, so a capsule still reads as one. */
+  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.05), 0 2px 8px -2px rgb(0 0 0 / 0.07);
+  --raised-hover: color-mix(in srgb, var(--card) 96%, #000);
+  --shadow-menu: 0 0 0 0.5px rgb(29 29 31 / 0.11), 0 2px 6px rgb(29 29 31 / 0.04), 0 10px 28px rgb(29 29 31 / 0.08);
+  --shadow-panel: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.06), 0 24px 64px rgb(0 0 0 / 0.1);
+  --shadow-composer: 0 1px 2px rgb(0 0 0 / 0.03), 0 6px 24px rgb(0 0 0 / 0.06);
   /* A sheet over the page: the mobile drawer. */
-  --shadow-overlay:
-    0 4px 16px -4px rgb(41 41 41 / 0.1), 0 12px 32px -8px rgb(41 41 41 / 0.12), 0 0 0 1px rgb(41 41 41 / 0.04);
+  --shadow-overlay: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 12px 40px rgb(0 0 0 / 0.14);
 
   /* Tooltips invert the page, so a hint never blends into what it labels. */
-  --tooltip-bg: #17181c;
+  --tooltip-bg: #1d1d1f;
   --tooltip-fg: #ffffff;
 
-  /* The runtime's own gradient and elevation slots, resolved to the same recipes. */
-  --primary-fill-from: #4d4d4d;
-  --primary-fill-to: #2c2c2c;
-  --primary-fill-hover-from: #575757;
-  --primary-fill-hover-to: #343434;
-  --primary-fill-active-from: #4d4d4d;
-  --primary-fill-active-to: #2c2c2c;
+  /* The runtime's own gradient and elevation slots, resolved flat. */
+  --primary-fill-from: var(--brand);
+  --primary-fill-to: var(--brand);
+  --primary-fill-hover-from: var(--brand-hover);
+  --primary-fill-hover-to: var(--brand-hover);
+  --primary-fill-active-from: var(--brand-pressed);
+  --primary-fill-active-to: var(--brand-pressed);
   --elevated-from: #ffffff;
   --elevated-to: #ffffff;
   --modal-from: #ffffff;
   --modal-to: #ffffff;
   --shadow-card-value: var(--shadow-surface);
   --shadow-card-elevated-value: var(--shadow-menu);
-
-  /* Motion (transitions.dev scale, as the platform names it). */
 }
 
-/* Dark is its own ladder, not an inversion: #181818 is the page and every
-   layer on it goes up (#202020 containers, #282828 wells, #2c2c2c marks). */
+/* `config.rail`: the ground of the rail and the frame. The light ones share
+   dark ink and differ in their ground, their current row and their field; the
+   coloured dark ones keep the light ink. The dark theme keeps the near-black
+   field whatever is chosen. */
+:root:is([data-rail="light"], [data-rail="white"], [data-rail="sand"], [data-rail="mist"]):not(.dark) {
+  --sidebar: #ebebeb;
+  --sidebar-accent: rgb(0 0 0 / 0.05);
+  --sidebar-selected: #fafafa;
+  --sidebar-border: rgb(0 0 0 / 0.08);
+  --rail-scheme: light;
+  --rail-pressed: rgb(0 0 0 / 0.08);
+  --rail-thumb: rgb(0 0 0 / 0.24);
+  --rail-thumb-hover: rgb(0 0 0 / 0.4);
+  --rail-resizer: rgb(0 0 0 / 0.14);
+  --rail-resizer-held: rgb(0 0 0 / 0.28);
+  --rail-ink: #303030;
+  --rail-ink-active: #000000;
+  --rail-icon: #4a4a4a;
+  --rail-icon-active: #000000;
+  --rail-chevron: #7f7f7f;
+  --rail-caption: #616161;
+  --rail-field: #ffffff;
+  --rail-field-hover: #fafafa;
+  --rail-badge: #d4d4d4;
+  --rail-edge: rgb(0 0 0 / 0.08);
+}
+/* White on white: the current row and the field are the grey, and the sheet's own ring parts it from the frame. */
+:root[data-rail="white"]:not(.dark) {
+  --sidebar: #ffffff;
+  --sidebar-accent: rgb(0 0 0 / 0.04);
+  --sidebar-selected: #efeff1;
+  --rail-field: #f5f5f7;
+  --rail-field-hover: #efeff1;
+  --rail-badge: #e6e6e9;
+  --sheet-ring: rgb(0 0 0 / 0.1);
+}
+:root[data-rail="sand"]:not(.dark) {
+  --sidebar: #f1eee7;
+  --sidebar-selected: #fdfcfa;
+  --rail-badge: #ddd8cc;
+}
+:root[data-rail="mist"]:not(.dark) {
+  --sidebar: #e8eef5;
+  --sidebar-selected: #fbfcfe;
+  --rail-badge: #cfdae6;
+}
+:root[data-rail="navy"]:not(.dark) {
+  --sidebar: #111d33;
+  --rail-field: #2b3850;
+  --rail-field-hover: #334159;
+  --rail-badge: #3b4963;
+  --rail-icon: #8f9bb0;
+  --rail-chevron: #76839a;
+  --rail-caption: #b0bacb;
+}
+:root[data-rail="forest"]:not(.dark) {
+  --sidebar: #11261f;
+  --rail-field: #2a4037;
+  --rail-field-hover: #324940;
+  --rail-badge: #3a5248;
+  --rail-icon: #8fa59b;
+  --rail-chevron: #768d83;
+  --rail-caption: #b0c2ba;
+}
+
+/* Dark is its own ladder, not an inversion: a black field, a near-black page
+   and every layer on it one step up. */
 .dark {
-  --ink: #ededed;
-  --ink-strong: #fafafa;
-  --ink-secondary: #adadad;
-  --ink-tertiary: #949494;
-  --ink-disabled: #787878;
-  --icon: #adadad;
-  --icon-muted: #949494;
+  color-scheme: dark;
 
-  --fill-hover: rgb(255 255 255 / 0.06);
-  --fill-selected: rgb(255 255 255 / 0.1);
-  --surface-sunken: #282828;
-  --menu-hover: rgb(255 255 255 / 0.06);
-  --menu-divider: #343434;
-  --hairline: rgb(255 255 255 / 0.06);
-  --table-border: #3f3f46;
+  --ink: #ededf0;
+  --ink-strong: #f5f5f7;
+  --ink-secondary: #b0b0b6;
+  --ink-tertiary: #a2a2aa;
+  --ink-disabled: var(--sys-gray-2);
 
-  --brand: #3b9bff;
+  --surface-sunken: #28282a;
+  --menu-divider: rgb(255 255 255 / 0.085);
+  --hairline: rgb(255 255 255 / 0.08);
+  --dash: rgb(255 255 255 / 0.2);
+  --table-border: var(--sys-gray-4);
 
-  --background: #181818;
-  --card: #202020;
-  --popover: #202020;
+  --brand-hover: color-mix(in srgb, var(--brand) 88%, #fff);
+  --brand-pressed: color-mix(in srgb, var(--brand) 76%, #fff);
+  --brand-ink: #4db1ff;
+  --brand-tint: color-mix(in srgb, var(--brand) 15%, transparent);
 
-  --primary: #ededed;
-  --primary-foreground: #262626;
-  --secondary: #2c2c2c;
-  --muted: #2c2c2c;
-  --destructive: #ef4444;
-  --border: #343434;
-  --input: #3d3d3d;
-  --ring: rgb(255 255 255 / 0.24);
+  --background: #161617;
+  --card: #1d1d1f;
+  --popover: #2a2a2c;
+  --popover-foreground: #e3e3e7;
+  --material: rgb(38 38 41 / 0.94);
 
-  --sidebar: #09090b;
-  --sidebar-accent: color-mix(in srgb, #fff 6%, #09090b);
-  --sidebar-selected: rgb(255 255 255 / 0.1);
-  --sidebar-border: #343434;
+  --secondary: var(--sys-gray-5);
+  --muted: var(--sys-gray-5);
+  --ink-depth: 100%;
+  --border: var(--sys-gray-4);
+  --input: var(--sys-gray-3);
 
-  --sheet-ring: rgb(255 255 255 / 0.09);
-  --sheet-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
-  --scrim: rgb(0 0 0 / 0.7);
+  /* The rail and its ground are the same in both themes (see :root). Here the
+     sheet only has to keep parting from the frame: its own ring is a little
+     stronger, since the frame is no longer pure black. */
+  --sheet-ring: rgb(255 255 255 / 0.1);
+  --sheet-shadow: 0 4px 24px rgb(0 0 0 / 0.4);
+  --scrim: rgb(0 0 0 / 0.6);
 
-  --rail-ink-active: var(--ink);
-  --rail-icon: #8b8b8b;
-  --rail-icon-active: var(--ink);
-  --rail-chevron: #6f6f6f;
-  --rail-pill-face: linear-gradient(to bottom, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.025));
-  --shadow-control:
-    0 1px 1px 0 rgb(0 0 0 / 0.24), inset 0 0 0 1px rgb(255 255 255 / 0.04), inset 0 1px 0 0 rgb(255 255 255 / 0.06);
-  --field-face: none;
-  --shadow-field: inset 0 0 0 1px rgb(255 255 255 / 0.22), 0 1px 2px rgb(0 0 0 / 0.18);
-  --shadow-field-focus: inset 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent), 0 1px 2px rgb(0 0 0 / 0.18);
+  --shadow-field-focus: 0 0 0 1px var(--brand), 0 4px 14px -3px color-mix(in srgb, var(--brand) 22%, transparent);
 
-  --chart-2: #c8c8c8;
-  --chart-4: #787878;
-  --chart-6: #626262;
-  --chart-context: #787878;
+  /* The greys sit one step up the ladder, so they still read on black. */
+  --chart-2: var(--sys-gray);
+  --chart-3: #0564c2;
+  --chart-4: var(--sys-gray-2);
+  --chart-5: #7cc4ff;
+  --chart-6: var(--sys-gray-3);
+  --chart-context: var(--sys-gray-2);
 
-  --composer-bg: #202020;
-  --composer-border: rgb(237 237 237 / 0.25);
-  --composer-border-hover: rgb(237 237 237 / 0.35);
-  --composer-border-focus: rgb(237 237 237 / 0.4);
-  --bubble-user: #2c2c2c;
-  --code-header-bg: #2c2c2c;
+  --composer-bg: #232325;
+  --composer-border: rgb(255 255 255 / 0.1);
+  --composer-border-hover: rgb(255 255 255 / 0.14);
+  --composer-border-focus: rgb(255 255 255 / 0.18);
+  --bubble-user: #2c2c2e;
+  --code-header-bg: #2c2c2e;
   --md-table-zebra: rgb(255 255 255 / 0.03);
+  --scrollbar-thumb: rgb(255 255 255 / 0.2);
+  --scrollbar-thumb-hover: rgb(255 255 255 / 0.34);
 
-  --btn-primary-border: #e8e8e8;
-  --btn-primary-face: linear-gradient(180deg, #ffffff 0%, #f4f4f4 55%, #ececec 100%);
-  --btn-primary-face-hover: linear-gradient(180deg, #ffffff 0%, #fafafa 55%, #f2f2f2 100%);
-  --btn-primary-fg: #262626;
-  --shadow-btn-primary:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.9), inset 1px 0 0 0 rgb(255 255 255 / 0.45),
-    inset -1px 0 0 0 rgb(255 255 255 / 0.45), 0 1px 2px rgb(0 0 0 / 0.18);
-  --btn-secondary-border: #3d3d3d;
-  --btn-secondary-face: linear-gradient(180deg, #2f2f2f 0%, #262626 55%, #1f1f1f 100%);
-  --btn-secondary-face-hover: linear-gradient(180deg, #353535 0%, #2c2c2c 55%, #242424 100%);
-  --shadow-btn-secondary:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.08), inset 1px 0 0 0 rgb(255 255 255 / 0.03),
-    inset -1px 0 0 0 rgb(255 255 255 / 0.03), 0 1px 2px rgb(0 0 0 / 0.16);
-  --btn-ink: #ededed;
-  --btn-ink-hover: #c8c8c8;
-  --btn-ink-muted: #adadad;
-  --btn-border-strong: #626262;
-  --btn-danger: #f87171;
-  --btn-danger-hover: #f0a0a0;
-  --btn-pressed-bg: #3a3a3a;
-  --btn-pressed-border: #626262;
-  --btn-pressed-fg: #ededed;
+  --btn-danger-hover: color-mix(in srgb, var(--destructive) 82%, #fff);
 
-  --seg-track: #3a3a3a;
-  --seg-fg: #adadad;
+  --seg-thumb: #55555b;
+  --shadow-seg-thumb: 0 1px 3px rgb(0 0 0 / 0.3), 0 0 0 0.5px rgb(255 255 255 / 0.06);
 
-  --shadow-focus: 0 1px 1px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.16), 0 0 0 3px rgb(255 255 255 / 0.12);
-  --shadow-surface: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.22);
-  --shadow-menu: 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 6px rgb(0 0 0 / 0.05), 0 4px 42px rgb(0 0 0 / 0.24);
-  --shadow-panel:
-    0 2px 6px 0 rgb(0 0 0 / 0.05), 0 4px 42px 0 rgb(0 0 0 / 0.24), inset 0 0 0 1px rgb(255 255 255 / 0.04),
-    inset 0 1px 0 0 rgb(255 255 255 / 0.02);
-  --shadow-composer: 0 1px 2px rgb(0 0 0 / 0.14), 0 10px 28px -10px rgb(0 0 0 / 0.18);
-  --shadow-overlay:
-    0 4px 16px -4px rgb(0 0 0 / 0.16), 0 12px 32px -8px rgb(0 0 0 / 0.18), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--brand) 46%, transparent);
+  --shadow-surface: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 4px rgb(0 0 0 / 0.2);
+  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.09), 0 1px 5px rgb(0 0 0 / 0.28);
+  --raised-hover: color-mix(in srgb, var(--card) 92%, #fff);
+  --shadow-menu: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 2px 6px rgb(0 0 0 / 0.18), 0 10px 28px rgb(0 0 0 / 0.28);
+  --shadow-panel: 0 0 0 0.5px rgb(255 255 255 / 0.14), 0 8px 24px rgb(0 0 0 / 0.3), 0 24px 64px rgb(0 0 0 / 0.4);
+  --shadow-composer: 0 2px 12px rgb(0 0 0 / 0.2);
+  --shadow-overlay: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 12px 40px rgb(0 0 0 / 0.5);
 
-  --tooltip-bg: #ffffff;
-  --tooltip-fg: #17181c;
+  --tooltip-bg: #f5f5f7;
+  --tooltip-fg: #1d1d1f;
 
-  --primary-fill-from: #ffffff;
-  --primary-fill-to: #ececec;
-  --primary-fill-hover-from: #ffffff;
-  --primary-fill-hover-to: #f2f2f2;
-  --primary-fill-active-from: #ffffff;
-  --primary-fill-active-to: #ececec;
-  --elevated-from: #202020;
-  --elevated-to: #202020;
-  --modal-from: #202020;
-  --modal-to: #202020;
+  --elevated-from: #1d1d1f;
+  --elevated-to: #1d1d1f;
+  --modal-from: #1d1d1f;
+  --modal-to: #1d1d1f;
 }
 
 @theme inline {
@@ -362,12 +472,14 @@
   --color-ink-disabled: var(--ink-disabled);
   --color-icon: var(--icon);
   --color-icon-muted: var(--icon-muted);
+  --color-fill: var(--sys-fill-3);
   --color-fill-hover: var(--fill-hover);
   --color-fill-selected: var(--fill-selected);
   --color-surface-sunken: var(--surface-sunken);
   --color-menu-hover: var(--menu-hover);
   --color-menu-divider: var(--menu-divider);
   --color-hairline: var(--hairline);
+  --color-dash: var(--dash);
   --color-table-border: var(--table-border);
   --color-sidebar-selected: var(--sidebar-selected);
   --color-rail-ink: var(--rail-ink);
@@ -376,8 +488,15 @@
   --color-rail-icon-active: var(--rail-icon-active);
   --color-rail-chevron: var(--rail-chevron);
   --color-rail-caption: var(--rail-caption);
+  --color-rail-field: var(--rail-field);
+  --color-rail-badge: var(--rail-badge);
+  --color-rail-avatar: var(--rail-avatar);
   --color-scrim: var(--scrim);
   --color-brand: var(--brand);
+  --color-brand-solid: var(--brand-solid);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-tint: var(--brand-tint);
+  --color-material: var(--material);
   --color-chart-context: var(--chart-context);
   --color-seg-track: var(--seg-track);
   --color-seg-fg: var(--seg-fg);
@@ -385,20 +504,26 @@
   --color-tooltip-foreground: var(--tooltip-fg);
   --color-composer-border-hover: var(--composer-border-hover);
 
-  /* Anything that floats or frames is 12px, whatever --radius is. */
-  --radius-xl: 0.75rem;
+  /* The same inner arc for fields, list rows and board cards. */
+  --radius-lg: var(--radius);
+  --radius-xl: 0.875rem;
+  --radius-2xl: var(--panel-radius);
 }
 
-/* Type, as the platform maps it onto Tailwind (typography.css). Three sizes,
-   each with its own leading:
-     text-xs   12 / 16  caption: a label, a hint, a table head, an axis tick
-     text-sm   14 / 22  body: everything else (text-base and text-lg are body too)
-     text-2xl  24 / 32  heading: the one title a view has (text-xl and up)
+/* Type. Each size has one job and its own leading:
+     text-xs       12 / 16  small: a chip, a badge, a date in a history, a table head
+     text-body     13 / 20  body, facts, rows, action labels and fields
+     text-sm       14 / 22  longer prose and what a person types at length
+     text-heading  15 / 20  a section's title
+     text-2xl      24 / 32  a figure, a greeting (text-xl to text-3xl)
+     text-4xl      28 / 34  a record's title, at the top of its own page (`RecordPage`), weight 500
    The standard names are kept on purpose: the vendored and runtime components
    already use them, and class merging understands them. Weights are 400 and
-   500, 600 only for a display title. No tracking anywhere. */
+   500; 600 for a title (the shell's, a region's, a section's). The system face tracks itself, so there
+   is no tracking anywhere but a slight tightening at heading size. */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* SF on Apple devices; Inter (self-hosted, styles/fonts.css) everywhere else. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
   /* Code and logs only. A system stack: no font file. */
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
@@ -412,12 +537,21 @@
   --text-lg--line-height: 1.375rem;
   --text-xl: 1.5rem;
   --text-xl--line-height: 2rem;
+  --text-xl--letter-spacing: -0.015em;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 2rem;
+  --text-2xl--letter-spacing: -0.015em;
   --text-3xl: 1.5rem;
   --text-3xl--line-height: 2rem;
-  --text-4xl: 1.5rem;
-  --text-4xl--line-height: 2rem;
+  --text-3xl--letter-spacing: -0.015em;
+  /* The one large step: a record's name or its figure, at the top of its own page. */
+  --text-4xl: 1.75rem;
+  --text-4xl--line-height: 2.125rem;
+  --text-4xl--letter-spacing: -0.022em;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.25rem;
+  --text-heading: 0.9375rem;
+  --text-heading--line-height: 1.25rem;
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -438,13 +572,21 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply bg-sidebar font-sans text-sm font-normal text-foreground;
+    @apply bg-sidebar font-sans text-body font-normal text-foreground;
     letter-spacing: normal;
     font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-    overscroll-behavior: none;
+    /* The window never bounces up or down (each page scrolls inside the
+       sheet), but a sideways swipe still reaches the browser: back and
+       forward stay a gesture away. */
+    overscroll-behavior-y: none;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--brand) 24%, transparent);
   }
 
   h1,
@@ -454,9 +596,9 @@
   }
 }
 
-/* The field contract (typography.css): what is typed and what a placeholder
-   says read the same everywhere. Body size, regular, upright; the placeholder
-   in the tertiary ink with no opacity trick. */
+/* The field contract: what is typed and what a placeholder says read the same
+   everywhere. Body size, regular, upright; the placeholder in the tertiary
+   ink with no opacity trick. */
 :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea) {
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
@@ -468,47 +610,56 @@
   opacity: 1;
 }
 
-/* Button states, defined once for every variant (button.css).
-   On (`aria-pressed`) and open (a popup trigger while its panel is up) read as
-   the same flat well: no gradient, no lift, a firmer edge. Solid faces and
-   links keep theirs; a ghost keeps its transparent edge. */
-[data-slot="button"][aria-pressed="true"],
-[data-slot="button"]:not([data-variant="primary"], [data-variant="blue"], [data-variant="link"])[aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"] {
-  background-image: none;
+/* Button states, defined once for every variant.
+   A press changes nothing: the fill a button has under the pointer is the
+   fill it keeps while it is held. A popup trigger keeps that same hover fill
+   for as long as its panel is up, so opening a menu never shifts its colour.
+   Only a toggle that is on (`aria-pressed`) reads one step deeper. Solid
+   faces and links keep theirs. */
+[data-slot="button"][aria-pressed="true"] {
   background-color: var(--btn-pressed-bg);
-  border-color: var(--btn-pressed-border);
-  box-shadow: none;
   color: var(--btn-pressed-fg);
 }
-[data-slot="button"][data-variant="ghost"][aria-pressed="true"],
+[data-slot="button"]:not([data-variant="primary"], [data-variant="blue"], [data-variant="link"], [data-variant="floating"])[aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"] {
+  background-color: var(--btn-secondary-bg-hover);
+  color: var(--btn-ink-hover);
+}
 [data-slot="button"][data-variant="ghost"][aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"] {
-  border-color: transparent;
+  background-color: var(--btn-secondary-bg);
+}
+[data-slot="button"][data-variant="danger"][aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"] {
+  color: var(--btn-danger-hover);
 }
 [data-slot="button"][aria-pressed="true"]:focus-visible,
 [data-slot="button"][aria-haspopup][aria-expanded="true"]:focus-visible {
   box-shadow: var(--shadow-focus);
 }
 
-/* The shell's inset (orgPageSheet.js, wealthfront.css `.org-sheet-surface`).
-   Below `lg` the sheet is the whole page: no gutter, no corner, no ring. From
-   `lg` it sits 7px in from the top and the right edge of the field, flush
-   against the rail and the bottom, with 12px top corners. The edge is a ring
-   inside the box on a layer above the content, clipped so it never runs along
-   the flush bottom. */
-@media (min-width: 40rem) {
-  :root {
-    --sheet-pad: 1.5rem;
-  }
-}
-@media (min-width: 64rem) {
-  :root {
-    --sheet-pad: var(--sheet-bar);
-  }
-}
+/* The shell's inset. Below `lg` the sheet is the whole page: no gutter, no
+   corner, no ring. From `lg` it sits 8px in from the top and the right edge
+   of the field, flush against the rail and the bottom, with 14px top corners.
+   The edge is a ring inside the box on a layer above the content, clipped so
+   it never runs along the flush bottom. */
 [data-slot="page-sheet"] {
   position: relative;
-  background: var(--background);
+  /* The sheet's own ground. A page foot (`data-slot="page-foot"`) paints the
+     same, so it does not read as a card. A sheet that changes ground sets
+     this token with it. */
+  --sheet-ground: var(--background);
+  background: var(--sheet-ground);
   box-shadow: var(--sheet-shadow);
+  /* The frame caps its content and visible title together. The bar keeps
+     the full sheet for navigation and actions. */
+  --sheet-max: 100%;
+}
+[data-slot="page-sheet"]:has(> div > [data-slot="page"][data-width="column"]) {
+  --sheet-max: var(--sheet-column);
+}
+[data-slot="page-sheet"]:has(> div > [data-slot="page"][data-width="reading"]) {
+  --sheet-max: var(--sheet-reading);
+}
+[data-slot="page-sheet"]:has(> div > [data-slot="page"][data-width="form"]) {
+  --sheet-max: var(--sheet-form);
 }
 [data-slot="page-sheet"]::after {
   content: "";
@@ -520,51 +671,260 @@
 }
 @media (min-width: 64rem) {
   /* The gutter is the sheet's own margin: the rail beside it still starts at
-     the top of the window, as the platform's does. */
+     the top of the window. */
   [data-slot="page-sheet"] {
     margin-top: var(--sheet-gutter);
     margin-right: var(--sheet-gutter);
-    border-top-left-radius: var(--sheet-radius);
-    border-top-right-radius: var(--sheet-radius);
+    margin-bottom: var(--sheet-gutter);
+    border-radius: var(--sheet-radius);
   }
   [data-slot="page-sheet"]::after {
     box-shadow: inset 0 0 0 1px var(--sheet-ring);
-    clip-path: inset(0 0 2px 0);
   }
 }
 
-/* The rail as a drawer (railMobile.css): the same rows, retuned for a finger. */
+/* The rail's control belongs to the sheet, not to the page's column: it stays
+   in the sheet's corner, where the rail went, however narrow the column under
+   it is (a record's page). The bar only makes room for it when its own margin
+   does not already clear it: 32px wide (36px below `lg`), pulled 8px out, 10px
+   before what follows. */
+[data-slot="shell-bar"][data-rail-toggle] {
+  --rail-toggle-room: 2.125rem;
+  padding-left: calc(var(--sheet-pad) + var(--rail-toggle-room));
+}
+
+/* The header's two forms (`ShellHeader` in `shell/app-shell.tsx`). A page in a
+   centred column has the title form: the bar keeps the way back, the parent's
+   name and the acts, and the title moves to the top of the column, large
+   (`PageTitle`). Shopify's users page, measured at 0.84: 28 px medium, its
+   cap 65 px under the sheet's top, 36 px from its baseline to what follows. */
+[data-slot="page-sheet"]:has(> div > [data-slot="page"]:is([data-width="column"], [data-width="reading"], [data-width="form"])) :is([data-slot="shell-heading"], [data-slot="shell-crumb-slash"]) {
+  display: none;
+}
+/* A record's own page (`RecordPage`, straight in `PageBody`) has the title form
+   too: it draws the house's title (`PageTitle`) at the top of its own column,
+   so the bar keeps the way back, the parent's name and the acts. The record
+   being edited (`data-form="edit"`) keeps its name small in the bar instead,
+   as Shopify's product editor keeps its breadcrumb over the name it edits. */
+[data-slot="page-sheet"]:has([data-page-scroll] > div > [data-slot="record-page"]:not([data-form="edit"])) :is([data-slot="shell-heading"], [data-slot="shell-crumb-slash"]) {
+  display: none;
+}
+[data-slot="shell-bar"][data-rail-toggle="lg"] {
+  --rail-toggle-room: 2.375rem;
+}
+
+/* Compact figures belong in the existing status slot. Keep them in flow:
+   a long title or a docked assistant must not put actions on top of them. */
+[data-slot="shell-status"]:has(> [data-metric-size="compact"]) {
+  position: static;
+  translate: none;
+  width: 100%;
+  order: 1;
+}
+[data-slot="shell-status"] > [data-metric-size="compact"] {
+  width: min(100%, 36rem);
+}
+@container page (width >= 60rem) {
+  [data-slot="shell-status"]:has(> [data-metric-size="compact"]) {
+    order: 0;
+    width: 36rem;
+    margin-inline: auto;
+  }
+  [data-slot="shell-bar"]:has([data-metric-size="compact"]) [data-slot="shell-heading"] {
+    flex: initial;
+  }
+  [data-slot="shell-bar"]:has([data-metric-size="compact"]) [data-slot="shell-actions"] {
+    margin-inline-start: 0;
+  }
+}
+
+/* One line, whatever the page passes. The heading is one row high and clips
+   the next: a live value that does not fit beside the title falls there whole
+   and is not cut to a stub. The clip's margin leaves room for a focus ring. */
+[data-slot="shell-heading"] {
+  height: 1.5rem;
+  row-gap: 0.5rem;
+  align-content: flex-start;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+[data-slot="shell-heading"] > :first-child {
+  min-height: 1.5rem;
+}
+/* Compact figures are the page's own strip, under the bar's line. */
+[data-slot="shell-bar"]:has([data-metric-size="compact"]) {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+  padding-block: 0.625rem;
+}
+
+/* `back.groupControls`: the rail's control and the way back as two discs. */
+[data-slot="shell-bar"][data-grouped] {
+  column-gap: 0.5rem;
+}
+[data-slot="shell-bar"][data-grouped] [data-slot="shell-back"] a > svg + svg {
+  display: none;
+}
+
+/* The header's buttons are the admin's: 28 tall, 13 px words, whatever size a
+   page wrote (the base's `xs`), so a page passes its acts and nothing else. */
+[data-slot="shell-actions"] > button,
+[data-slot="shell-actions"] > *:not(.action-menu) > button,
+[data-slot="header-actions"] > button {
+  height: 1.75rem;
+  gap: 0.25rem;
+  padding-inline: 0.75rem;
+  font-size: var(--btn-text);
+  line-height: 1rem;
+}
+/* A narrow bar: every control 36 tall on one axis, with a finger's 44 around it. */
+@container page (width < 40rem) {
+  [data-slot="shell-bar"] :is([data-slot="shell-back"] a, [data-slot="header-actions"] > button) {
+    position: relative;
+    height: 2.25rem;
+    min-height: 0;
+  }
+  [data-slot="shell-bar"] [data-slot="header-actions"] > button > span {
+    min-height: 0;
+  }
+  [data-slot="shell-bar"] :is([data-part="menu"], [data-part="step"], [data-part="tools"]) :is(button, a) {
+    position: relative;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  [data-slot="shell-bar"][data-grouped] [data-slot="shell-back"] a {
+    width: 2.25rem;
+    padding: 0;
+    justify-content: center;
+  }
+  [data-slot="shell-bar"] :is([data-slot="shell-back"] a, [data-slot="header-actions"] > button, [data-part] > :is(button, a))::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
+  }
+  /* Unsaved changes take the bar's place: one thing to decide, on its line. */
+  [data-slot="shell-status"]:not(:empty, :has(> [data-metric-size="compact"])) {
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    align-items: center;
+    padding-inline: var(--sheet-pad);
+    translate: none;
+    background: var(--sheet-ground);
+  }
+}
+
+/* The seam's line, while the handle is pointed at or held. It runs the whole
+   height of the window and never ends in a cut: it comes in over the sheet's
+   corner and thins out towards the bottom. The mask carries the fade, so the
+   colour is still the one the state sets. */
+[data-slot="rail-resizer-line"] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black calc(var(--sheet-gutter) + var(--sheet-radius) * 2),
+    black 45%,
+    transparent
+  );
+}
+
+/* The rail as a drawer: the same rows, retuned for a finger. A 44px target
+   asks for type to match it, so the label goes to 16px and the glyph to 18px
+   (a 14px label in a 44px row reads as a row too big for its words), and the
+   rows close up: the target is the spacing. Flush to the left edge, its two
+   right corners rounded, over a scrim. It is always in the page and slides
+   on the sheet's curve, so opening it builds nothing. */
+[data-slot="rail"] {
+  /* Native scrollbars and form chrome inside the rail follow its ground. */
+  color-scheme: var(--rail-scheme);
+  /* A child row's indent: where a row's label starts (inset + glyph + gap). */
+  --rail-child-pl: calc(var(--rail-row-pl) + var(--rail-row-icon) + 0.5rem);
+}
+/* A menu opened from a row (the delegations) is wider than the rail and
+   reaches over the sheet's edge, as Shopify's store menu does: while one is
+   open the rail stops clipping. It is never open while the rail folds. */
+[data-slot="rail"]:has([aria-haspopup="menu"][aria-expanded="true"]) {
+  overflow: visible;
+}
 [data-slot="rail"][data-state-rail="drawer"] {
   --rail-row-h: 44px;
+  --rail-field-h: 40px;
   --rail-row-pl: 12px;
+  --rail-row-gap: 0px;
+  --rail-row-text: 1rem;
+  --rail-row-icon: 1.125rem;
+  --rail-badge-text: 0.8125rem;
+  font-size: var(--rail-row-text);
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  z-index: 50;
+  width: min(86vw, 320px);
+  border-radius: 0 var(--rail-drawer-radius) var(--rail-drawer-radius) 0;
+  box-shadow: var(--shadow-panel);
+  touch-action: pan-y;
+  translate: 0 0;
+  transition: translate var(--sheet-open-dur) var(--sheet-ease);
+}
+[data-slot="rail"][data-state-rail="drawer"][data-open="false"] {
+  /* Its own width and its shadow's reach. */
+  translate: calc(-100% - 2rem) 0;
+  visibility: hidden;
+  transition:
+    translate var(--sheet-close-dur) var(--sheet-ease),
+    visibility 0s linear var(--sheet-close-dur);
+}
+[data-slot="rail-scrim"] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--scrim);
+  opacity: 1;
+  transition: opacity var(--sheet-close-dur) var(--sheet-ease);
+}
+[data-slot="rail-scrim"][data-open="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="rail"][data-state-rail="drawer"],
+  [data-slot="rail-scrim"] {
+    transition: none !important;
+  }
 }
 
 /* Runtime chat parts the contract's tokens cannot reach. */
 
-/* The composer: the platform's 24px cut. The runtime's own rule for this
-   class is unlayered and reads `--radius-2xl`, so a utility cannot win here. */
+/* The composer: one row that is a capsule while it holds one line. The
+   runtime's own rule for this class is unlayered and reads `--radius-2xl`, so
+   a utility cannot win here. */
 .aui-composer-shell {
   border-radius: var(--composer-radius);
 }
+/* The runtime paints the field with the composer's fill; inside the row it
+   is clear, so the shell's own corner shows. */
+.aui-composer-shell .aui-composer-input {
+  background-color: transparent;
+}
 
-/* Attachments in the composer sit on the platform's inset (12px, 16px from
-   `sm`) so a chip clears the 24px corner, and the field closes up to them. */
+/* Attachments sit above the row, inset so a chip clears the corner. With
+   nothing attached the strip is not there: no band above the field. */
 .aui-composer-shell .aui-composer-attachments {
   margin: 0;
-  padding: 0.75rem 0.75rem 0.125rem;
+  padding: 0.625rem 0.75rem 0;
 }
-.aui-composer-shell .aui-composer-attachments:not(:empty) + .aui-composer-input {
-  padding-top: 0.75rem;
-}
-@media (min-width: 40rem) {
-  .aui-composer-shell .aui-composer-attachments {
-    padding: 0.875rem 1rem 0.125rem;
-  }
+.aui-composer-shell .aui-composer-attachments:empty {
+  display: none;
 }
 
-/* The user bubble: the platform's 22px cut. */
+/* The user bubble: 20px, as a message bubble is. */
 .aui-user-message-content {
-  border-radius: 22px;
+  border-radius: 20px;
+}
+
+/* Markdown in the thread: links take the accent's text-safe shade. */
+.aui-md-a {
+  color: var(--brand-ink);
 }
 
 /* Touch devices keep 16px in the composer so iOS does not zoom a focused field. */

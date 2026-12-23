@@ -1,0 +1,928 @@
+/* The table, drawn the way the owner's references draw it (Shopify's orders
+ * and discounts lists, 1024 px screenshots of a window near 1300 px: a scale
+ * of 0.785, from the rows against Polaris' 20 px line and 6 px of air) and set
+ * in CSS px:
+ *
+ *   the bar        36 tall, a capsule edged by its shadow alone, 12 over the band
+ *   the inset      12 from the frame's edge to the first and the last ink, in the bar, the band and the rows
+ *   the header     31 tall and 1 over the first row, a grey band with rounded ends, held at the top of the frame, its words 13 px at 500
+ *   a row          32 over its 1px line (33 apart): 6 px of air over and under a 20 px line; a wrapping cell adds 20 a line
+ *   a badge        20 tall, 8 corner, 12 px type at 500, an 8 px mark 7 px in and 8 px from the word
+ *   a glyph        16 box, a 13 px drawing, a 1.33 stroke, round ends, in one soft grey (`--table-glyph`)
+ *   the menus      the one menu face at its compact measure (`styles/chrome.css`)
+ *   the pager      a capsule at the bottom left, "‹ 1–25 ›", 40 tall, on the same foot as the copilot pill
+ *
+ * Hex lives in the tokens below and the pieces read them. `TablePanel`
+ * gives a table the class `house-table`; the base's `DataTable` has no props for
+ * its band or its rows, so this is the one place they are reached.
+ */
+/* The table's one type size, as a utility: `text-table` (13 px on a 20 px line). */
+@theme {
+  --text-table: 0.8125rem;
+  --text-table--line-height: 1.25rem;
+}
+
+:root {
+  --table-bar-h: 36px;
+  --table-bar-inset: 2px;
+  --table-bar-gap: 5px;
+  /* The floating pager stands a little taller than the bar: 40, as Shopify's beside its 48 px Sidekick pill. */
+  --table-pager-h: 40px;
+  --table-band-h: 31px;
+  /* A row's cell over its 1 px line: 6 of air over and under a 20 px line (a badge's height), 33 apart, as
+     Shopify's discounts and orders lists draw it (26 px apart at their screenshots' 0.785). A cell that wraps
+     grows the row by 20 a line. */
+  --table-row-h: 32px;
+  --table-row-pad: 6px;
+  --table-inset: 12px;
+  /* The selection box's column: the box on the 12 px line, the next column's words 16 after it. */
+  --table-check-w: 32px;
+  /* The inset of a table short of room (`TablePanel` tightens it before a column that must stay steps out, `table-fit.ts`). */
+  --table-inset-tight: 8px;
+  /* A control's glyph in a table (the magnifier, the columns, a chevron, an eye): a soft dark grey, never the ink; `-quiet` when it is off or hidden. */
+  --table-glyph: #606060;
+  --table-glyph-quiet: #b6b6bb;
+  --table-ground: var(--card);
+  --table-edge: #e3e3e3;
+  --table-band: #f7f7f7;
+  --table-line: #f2f2f2;
+  --table-hover: #f7f7f7;
+  /* A row under the pointer, and a chosen one: the house's, not the library's tint, so the bulk bar can wear the chosen
+     rows' colour. The chosen is a step darker than the hover and than the band, never lighter than the rows it acts on. */
+  --table-row-hover: var(--table-hover);
+  --table-row-selected: #f2f2f2;
+  --table-row-selected-hot: #ebebeb;
+  --table-chip-on-row: #e3e3e3;
+  /* An act on the bar at rest wears the step over the band, under the pointer the next one: a button, of the band's grey. */
+  --table-bulk-act: var(--btn-raised-bg);
+  --table-bulk-act-hot: #fafafa;
+  --table-check-on: #101010;
+  --table-check-tick: #ffffff;
+  --table-key: #f2f2f2;
+  --table-check-edge: #c4c4c4;
+  --table-key-edge: #dddddd;
+  /* The head's words sit a step darker than the handled rows', as in the reference. */
+  --table-head-ink: #4a4a4a;
+  --table-ink-strong: #101010;
+  --table-ink-quiet: #707070;
+  --table-side: #a9a9a9;
+  --table-flag: #f7771c;
+  --shadow-table-bar: 0 0 2px rgb(0 0 0 / 0.17), 0 1px 3px rgb(0 0 0 / 0.07), 0 2px 16px rgb(0 0 0 / 0.045);
+  --shadow-table-float: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 1px rgb(0 0 0 / 0.05), 0 2px 16px rgb(0 0 0 / 0.08);
+}
+
+.dark {
+  --table-head-ink: color-mix(in srgb, var(--ink) 55%, var(--ink-secondary));
+  --table-ink-strong: var(--ink-strong);
+  --table-ink-quiet: var(--ink-secondary);
+  --table-side: #6a6a70;
+  --table-glyph: #9e9ea5;
+  --table-glyph-quiet: #5c5c62;
+  --table-edge: rgb(255 255 255 / 0.14);
+  /* Opaque: the held band must hide the rows that scroll under it. */
+  --table-band: color-mix(in srgb, #fff 6%, var(--card));
+  --table-line: rgb(255 255 255 / 0.07);
+  --table-hover: rgb(255 255 255 / 0.04);
+  /* Opaque, as the band: the bar on it is held over the rows that scroll under. */
+  --table-row-selected: color-mix(in srgb, #fff 10%, var(--card));
+  --table-row-selected-hot: color-mix(in srgb, #fff 16%, var(--card));
+  --table-chip-on-row: color-mix(in srgb, #fff 24%, var(--card));
+  --table-bulk-act: var(--btn-raised-bg);
+  --table-check-on: #f3f3f3;
+  --table-check-tick: #1a1a1a;
+  --table-bulk-act-hot: color-mix(in srgb, #fff 22%, var(--card));
+  --table-key: rgb(255 255 255 / 0.08);
+  --table-check-edge: rgb(255 255 255 / 0.32);
+  --table-key-edge: rgb(255 255 255 / 0.16);
+  --shadow-table-bar: 0 0 0 1px rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-table-float: 0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 12px rgb(0 0 0 / 0.5);
+}
+
+@theme inline {
+  --color-table-ground: var(--table-ground);
+  --color-table-head-ink: var(--table-head-ink);
+  --color-table-edge: var(--table-edge);
+  --color-table-band: var(--table-band);
+  --color-table-line: var(--table-line);
+  --color-table-hover: var(--table-hover);
+  --color-table-key: var(--table-key);
+  --color-table-key-edge: var(--table-key-edge);
+  --color-table-glyph: var(--table-glyph);
+  --color-table-glyph-quiet: var(--table-glyph-quiet);
+}
+
+/* The table hangs directly on the sheet. Match the page footer to its paper,
+   including in dark, where this differs from the ordinary sheet ground. */
+[data-slot="page-sheet"]:has([data-table-ground]) {
+  --sheet-ground: var(--table-ground);
+  background-color: var(--sheet-ground);
+  /* Keep the pager over the page footer, but under a full-width copilot. */
+  isolation: isolate;
+}
+
+/* ── the frame: the band, the rows ── */
+.house-table table {
+  border-spacing: 0;
+}
+.house-table thead tr {
+  background: transparent;
+}
+/* The band's words are the rows' size, at 500. */
+.house-table thead th {
+  height: var(--table-band-h);
+  padding: 0 var(--table-inset);
+  /* The row's line of paper under the band. Opaque: rows pass under it. */
+  border-bottom: 1px solid var(--table-ground);
+  background-color: var(--table-band);
+  background-clip: padding-box;
+  font-size: var(--text-table);
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--table-head-ink);
+}
+.house-table thead th:first-child:has([role="checkbox"]),
+.house-table tbody td:first-child:has([role="checkbox"]) {
+  width: var(--table-check-w);
+  padding-right: 0;
+}
+.house-table thead th:first-child {
+  padding-left: var(--table-inset);
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+.house-table thead th:last-child {
+  padding-right: var(--table-inset);
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+/* The sort arrow follows the word, a cap height tall and 4 from it, as in the reference. Only the sort's glyph: the
+   select-all box in the band is the rows' box, its tick white on the blue. */
+.house-table thead th button:not([role="checkbox"]) {
+  gap: 2px;
+  color: inherit;
+}
+.house-table thead th button:not([role="checkbox"]) svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.25;
+  color: var(--table-ink-strong);
+}
+.house-table tbody td {
+  height: var(--table-row-h);
+  padding: var(--table-row-pad) var(--table-inset);
+  border-bottom: 1px solid var(--table-line);
+  font-size: var(--text-table);
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.house-table tbody td:first-child {
+  padding-left: var(--table-inset);
+}
+.house-table tbody td:last-child {
+  padding-right: var(--table-inset);
+}
+.house-table tbody td.tabular-nums {
+  font-size: var(--text-table);
+  font-weight: inherit;
+}
+/* A row under the pointer or chosen is a rounded piece of its own: its line
+   gives way to a pixel of paper, so neighbours never join into a block. */
+.house-table tbody tr:is(:hover, :has(> td [role="checkbox"][aria-checked="true"])) td {
+  border-bottom-color: transparent;
+  background-color: var(--table-row-hover);
+  background-clip: padding-box;
+}
+.house-table tbody tr:is(:hover, :has(> td [role="checkbox"][aria-checked="true"])) td:first-child {
+  border-start-start-radius: 8px;
+  border-end-start-radius: 8px;
+}
+.house-table tbody tr:is(:hover, :has(> td [role="checkbox"][aria-checked="true"])) td:last-child {
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
+}
+.house-table tbody tr:has(> td [role="checkbox"][aria-checked="true"]) td {
+  background-color: var(--table-row-selected);
+}
+.house-table tbody tr:has(> td [role="checkbox"][aria-checked="true"]):hover td {
+  background-color: var(--table-row-selected-hot);
+}
+/* A grey chip is the row's own grey: on a hovered or chosen row it steps one darker, so it stays a chip. */
+.house-table tbody tr:is(:hover, :has(> td [role="checkbox"][aria-checked="true"])) [data-badge] {
+  --tone-neutral-chip: var(--table-chip-on-row);
+  --neutral-chip: var(--table-chip-on-row);
+}
+
+/* A row that waits for a person is dark and semibold in its first cell; one that
+   is handled is grey: the reference's "bold where an order needs attention". */
+.house-table tbody tr:has([data-row="wait"]) td {
+  color: var(--table-ink-strong);
+  font-weight: 500;
+}
+.house-table tbody tr:has([data-row="wait"]) :is(td:first-child, td:has(.data-table-check) + td) {
+  font-weight: 600;
+}
+.house-table tbody tr:has([data-row="done"]) td {
+  color: var(--table-ink-quiet);
+  font-weight: 400;
+}
+.house-table tbody tr:has([data-row="done"]) :is(td:first-child, td:has(.data-table-check) + td) {
+  font-weight: 500;
+}
+
+/* Spare width. A list fills the sheet (`PageFill`) and the table is `auto`
+   laid out, so room beyond what the columns ask is shared in proportion to
+   what each column holds, as Shopify's are. A cut line (`Truncated`, or a
+   cell's `max-w-* truncate`; put the cap on the line that is cut, not on a
+   row around it) asks only for its cap, so the cap grows with the table's own
+   width: as drawn up to 1232px, in proportion past it, so a table that fitted
+   there still fits and the room goes into the words it was cutting.
+   Tailwind's `max-w-N` is N × `--spacing`: a capped element scales its own
+   and hands the house's back to what is inside it. */
+:root {
+  --spacing-house: var(--spacing);
+}
+.house-table {
+  container-type: inline-size;
+}
+.house-table td .truncate[class*="max-w-"] {
+  --spacing: max(var(--spacing-house), 100cqi / 308);
+}
+.house-table td .truncate[class*="max-w-"] * {
+  --spacing: var(--spacing-house);
+}
+
+/* Short of room, a cut line gives up its width before the table runs past its
+   frame. `TablePanel` puts each cell's content in one box (`[data-cell]`) that
+   draws nothing; where the cell holds a cut line the box is a one-track grid
+   whose least width is nothing and whose most is the line's (its cap), so the
+   table's own layout shares the frame among the cut columns in proportion to
+   what each holds. Past the floor a cut line can be read at (`table-fit.ts`),
+   the lowest-priority column steps out instead. */
+.house-table td > [data-cell] {
+  display: contents;
+}
+[data-tight] > .house-table {
+  --table-inset: var(--table-inset-tight);
+}
+.house-table td > [data-cell]:has(.truncate) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(0, max-content);
+  grid-auto-columns: max-content;
+  align-items: center;
+}
+.house-table td.text-right > [data-cell]:has(.truncate) {
+  justify-content: end;
+}
+
+/* A cell that wraps (`TitleCell` in `house/list/cells.tsx`): its description
+   breaks inside a narrow column, so the row grows and the other cells stay
+   centred beside it. */
+.house-table td:has([data-cell-wrap]) {
+  white-space: normal;
+}
+.house-table [data-cell-wrap] {
+  min-width: 8rem;
+  max-width: 11rem;
+}
+/* A glyph in a cell: the table's 16 px box, in the ink beside its words; a
+   glyph of a set that is off is the quiet grey. */
+.table-cell-glyph {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  vertical-align: middle;
+  color: var(--ink);
+}
+.table-cell-glyph svg {
+  width: 16px;
+  height: 16px;
+}
+.table-cell-glyph-set:not([data-on]) {
+  color: var(--table-glyph-quiet);
+}
+/* A row that opens (`TablePanel`'s `onOpen` or `rowHref`): its first cell is
+   the button or the link, and its hit area is the whole row; the box, the
+   row's acts and a cell's glyphs stay above it. The row open now wears the
+   chosen rows' colour, one mark for every list. */
+.house-table tbody tr:has([data-row-open]) {
+  position: relative;
+  cursor: pointer;
+}
+.table-row-open {
+  display: block;
+  color: inherit;
+  text-align: left;
+  outline: none;
+}
+.table-row-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.table-row-open:focus-visible::after {
+  box-shadow: inset var(--shadow-focus);
+}
+.house-table tbody tr:has([data-row-open]) :is([role="checkbox"], td:last-child button, .table-cell-glyph) {
+  position: relative;
+  z-index: 1;
+}
+.house-table tbody tr:has([data-row-open][aria-current="true"]) td {
+  background-color: var(--table-row-selected);
+}
+
+/* A glyph alone says less than one with its words: the secondary ink. */
+.table-cell-glyph[role="img"] {
+  color: var(--ink-secondary);
+}
+
+/* A list screen's frame scrolls inside the sheet. The header is held, the last
+   row fades out under the pager. */
+.house-table-fill thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* While rows are chosen the band is the bulk bar, as Shopify's selected header:
+   the whole band takes the chosen rows' colour (the box's cell too), the count
+   stands where the band's first word was, in a slot as wide as its longest
+   count so nothing slides as it grows, then the acts, 24 tall in the 30 px
+   band (3 of air over and under) and 8 apart. It is held with the header,
+   over it. */
+[data-bulk] > .house-table thead th {
+  background-color: var(--table-row-selected);
+}
+.table-bulk {
+  position: absolute;
+  top: 0;
+  z-index: 11;
+  display: flex;
+  height: var(--table-band-h);
+  align-items: center;
+  gap: 8px;
+  padding: 0 3px 0 var(--table-inset);
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+  border-bottom: 1px solid transparent;
+  background-color: var(--table-row-selected);
+  background-clip: padding-box;
+  animation: table-bulk-in 120ms var(--ease-smooth-out, ease-out);
+}
+.table-bulk-count {
+  display: grid;
+  flex: none;
+  font-size: var(--text-table);
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--ink-strong);
+}
+.table-bulk-count > * {
+  grid-area: 1 / 1;
+}
+.table-bulk-acts {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  align-items: center;
+  gap: 8px;
+}
+/* An act on the band: the buttons' white raised capsule, the band's height
+   less its air, the rows' 13 px words. A face at rest, so a phone with no
+   hover still sees a button; the folded "Actions" trigger wears the same, not the menu's own. */
+.table-bulk-act,
+.table-bulk-menu button[aria-haspopup="menu"] {
+  display: inline-flex;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--table-bulk-act);
+  box-shadow: var(--shadow-btn-secondary-face);
+  font-size: var(--text-table);
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink);
+  outline: none;
+  cursor: pointer;
+  transition: background-color 100ms ease-out;
+}
+.table-bulk-act:hover,
+.table-bulk-menu button[aria-haspopup="menu"]:hover,
+.table-bulk-menu button[aria-expanded="true"] {
+  background-color: var(--table-bulk-act-hot);
+}
+.table-bulk-act:focus-visible,
+.table-bulk-menu button[aria-haspopup="menu"]:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+.table-bulk-act svg,
+.table-bulk-menu button[aria-haspopup="menu"] svg {
+  width: 16px;
+  height: 16px;
+  color: var(--table-glyph);
+}
+.table-bulk-clear {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 9999px;
+  color: var(--table-glyph);
+  outline: none;
+  cursor: pointer;
+}
+.table-bulk-clear:hover {
+  background-color: var(--table-row-selected-hot);
+}
+.table-bulk-clear:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+.table-bulk-clear svg {
+  width: 16px;
+  height: 16px;
+}
+@keyframes table-bulk-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .table-bulk {
+    animation: none;
+  }
+}
+/* The fades at the frame's edges: the page's paper thinning to nothing, under the
+   held band and over the last rows. They show only while there is more to scroll. */
+.table-fade {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  opacity: 0;
+  transition: opacity 150ms var(--ease-smooth-out, ease-out);
+}
+.table-fade[data-on] {
+  opacity: 1;
+}
+.table-fade-top {
+  top: var(--table-band-h);
+  height: 24px;
+  background: linear-gradient(to bottom, var(--table-ground), transparent);
+}
+.table-fade-bottom {
+  bottom: 0;
+  height: 96px;
+  background: linear-gradient(to top, var(--table-ground) 14px, transparent);
+}
+
+/* Only an embedded list or edge-to-edge frame needs its own clearance.
+   On a screen list the page already reserves the row. Keep the pill's
+   fade inside that space so the final row is clear when scrolling ends. */
+.house-table-fill > div:first-child {
+  padding-bottom: var(--table-tail, var(--page-end));
+}
+[data-slot="page-sheet"]:has(.table-pager-slot) > [data-slot="copilot-fade"] {
+  height: var(--page-end);
+}
+
+/* A list that fills its screen runs to the sheet's foot, under the pager and
+   the pill, thinning over its last 72; its own tail clears the final row. */
+[data-slot="page"]:not([data-bleed]):has(> [data-table-ground] .table-pager-slot) {
+  padding-bottom: 0;
+}
+[data-slot="page"] > [data-table-ground]:has(.table-pager-slot) .house-table-fill > div:first-child {
+  padding-bottom: var(--page-end);
+}
+[data-slot="page"] > [data-table-ground]:has(.table-pager-slot) .table-fade-bottom {
+  height: 72px;
+  background: linear-gradient(to top, var(--table-ground) 4px, transparent);
+}
+[data-slot="page-sheet"]:has([data-slot="page"] > [data-table-ground] .table-pager-slot) > [data-slot="copilot-fade"] {
+  display: none;
+}
+
+/* The pager and the pill stand on the same foot: their bottoms line up, whatever each one's height. A list embedded in
+   longer content keeps its sticky slot bounded by the table. */
+.table-pager-slot {
+  position: sticky;
+  bottom: var(--sheet-float-end);
+  z-index: 21;
+  display: flex;
+  align-items: flex-end;
+  flex: none;
+  height: var(--sheet-float-h);
+  margin-top: calc(-1 * var(--sheet-float-h));
+}
+/* A screen list (directly on the page or filling its column) uses the
+   sheet's measured bottom, like the toaster. A positioned wrapper or the
+   table's scroll must not move it. Its inline start stays the table's. */
+[data-slot="page"] > :not([data-page-scroll]),
+[data-page-scroll] > * > :is([data-table-ground], :only-child) {
+  --table-tail: 0px;
+  & .table-pager-slot {
+    position: fixed;
+    bottom: calc(var(--sheet-bottom, 0px) + var(--sheet-float-end));
+    width: max-content;
+    max-width: calc(100cqi - 2 * var(--sheet-pad));
+    margin-top: 0;
+  }
+}
+[data-slot="page"][data-bleed] > * {
+  --table-tail: var(--page-end);
+}
+[data-slot="page"]:not(:has(> [data-page-scroll])) [data-table-ground]:has(.table-pager-slot) {
+  min-height: 0;
+}
+[data-page-scroll] > :has(> [data-table-ground], > :only-child [data-table-ground]) {
+  min-height: 100%;
+}
+
+/* A long range can truncate, but must leave the round button room. */
+[data-slot="page-sheet"][data-pill="on"] .table-pager-slot {
+  max-width: min(22rem, calc(100cqi - 2 * var(--sheet-pad) - var(--copilot-pill-h) - 0.5rem));
+}
+
+/* The pager: a capsule, its arrows 6 from the range. */
+.table-pager {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: var(--table-pager-h);
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: var(--table-ground);
+  box-shadow: var(--shadow-table-float);
+}
+/* The warning of a reference stands at the column's end, in line with the others'. */
+.table-cell-flagged {
+  min-width: 86px;
+}
+.table-cell-flag {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--table-flag);
+  outline: none;
+}
+.table-cell-flag:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+.table-cell-flag svg {
+  width: 16px;
+  height: 16px;
+}
+.table-pager-range {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-table);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--table-head-ink);
+}
+/* The bar at the end of a table read sideways: 4 px, 5 under the last row. */
+.table-side {
+  position: sticky;
+  left: 0;
+  padding: 1px 0 8px;
+}
+.table-side[hidden] {
+  display: none;
+}
+.table-side-thumb {
+  height: 12px;
+  border-block: 4px solid transparent;
+  border-radius: 6px;
+  background: var(--table-side);
+  background-clip: padding-box;
+  touch-action: none;
+}
+.table-pager-step {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 9999px;
+  color: var(--table-glyph);
+  outline: none;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.table-pager-step:hover:not(:disabled) {
+  background-color: var(--table-band);
+}
+.table-pager-step:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+.table-pager-step:disabled {
+  color: var(--table-glyph-quiet);
+}
+
+/* ── the bar ──
+   Its first ink and its last sit on the frame's 12 px line, where the band's
+   first and last words are: the view's word (or, without one, the magnifier)
+   at the left, the columns glyph at the right. Each piece is placed from its
+   glyph's own margin inside its 16 px box (1.33 px for the magnifier and the
+   columns, 4.2 px for the view's chevrons). */
+/* The same well whether it contains a full set of filters or just a query.
+   Only a search gets this slot. A palette, a menu row and a composer have
+   their own geometry. */
+@media (pointer: coarse) {
+  :root {
+    --table-bar-h: 44px;
+  }
+}
+.table-bar,
+[data-slot="search-field"] {
+  display: flex;
+  min-height: var(--table-bar-h);
+  scroll-margin-block: 0.25rem;
+  align-items: center;
+  border-radius: 9999px;
+  background-color: var(--table-ground);
+  box-shadow: var(--shadow-table-bar);
+}
+/* A first query in the page's own scroller needs space for its 3px ring
+   above the capsule, even with scrollTop at zero. */
+[data-page-scroll] > div:has(> [data-slot="search-input"]:first-child, > :first-child > [data-slot="search-input"]:first-child) {
+  padding-block-start: 0.25rem;
+}
+.table-bar {
+  gap: 0;
+  padding: 0 4px 0 var(--table-inset);
+}
+[data-slot="search-field"] {
+  min-width: 0;
+  max-width: 100%;
+  height: var(--table-bar-h);
+  gap: var(--table-bar-gap);
+  padding-inline: calc(var(--table-inset) - var(--table-bar-inset) - 1px) 4px;
+  cursor: text;
+}
+/* A deliberately compact inspector or a larger lookup keeps its size. */
+@media (pointer: fine) {
+  [data-slot="search-field"][data-size="sm"] {
+    --table-bar-h: var(--form-height);
+  }
+  [data-slot="search-field"][data-size="lg"] {
+    --table-bar-h: 2.5rem;
+  }
+  [data-slot="search-field"][data-size="xl"] {
+    --table-bar-h: var(--action-height);
+  }
+}
+/* In some embedded searches the glyph and clear button were positioned
+   over the text. Put them in flow so typing never runs under either. */
+[data-slot="search-field"] > :is(svg, button) {
+  position: static;
+  flex: none;
+  margin: 0;
+  translate: none;
+}
+[data-slot="search-field"] > svg,
+[data-slot="search-field"] > span:first-child:has(svg) {
+  pointer-events: none;
+  color: var(--table-glyph);
+}
+[data-slot="search-field"] > input {
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  outline: none;
+}
+[data-slot="search-field"] input::placeholder {
+  color: var(--table-head-ink);
+}
+[data-slot="search-field"]:has(> input:disabled) {
+  cursor: not-allowed;
+}
+/* The expanding search keeps its own folded disc and width animation. */
+@media (pointer: coarse) {
+  [data-slot="expanding-search"],
+  [data-slot="expanding-search"] > div:first-child {
+    min-height: var(--table-bar-h);
+    min-width: var(--table-bar-h);
+  }
+}
+button[data-slot="search-field"] {
+  font-size: var(--text-table);
+  color: var(--ink-tertiary);
+  cursor: pointer;
+}
+button[data-slot="search-field"]:hover {
+  background-color: var(--table-band);
+}
+/* While its field is typed in, the bar wears the house's focus ring as a whole: the caret alone was too little to find. */
+.table-bar:has(input:focus),
+[data-slot="search-field"]:has(input:focus),
+button[data-slot="search-field"]:focus-visible {
+  box-shadow: var(--shadow-table-bar), var(--shadow-focus);
+}
+[data-slot="search-field"]:has(> input[aria-invalid="true"]) {
+  box-shadow: var(--shadow-field-invalid);
+}
+[data-slot="search-field"]:has(> input[aria-invalid="true"]:focus) {
+  box-shadow: var(--shadow-field-invalid-focus);
+}
+/* "All ⌃⌄": the word on the 12 px line (the button's own 4 px of room for its focus ring sits outside it), the chevrons 10 px after it. */
+.table-bar-view {
+  display: inline-flex;
+  height: 28px;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-left: -4px;
+  padding: 0 2px 0 4px;
+  border-radius: 9999px;
+  font-size: var(--text-table);
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--table-ink-strong);
+  outline: none;
+  cursor: pointer;
+}
+.table-bar-view .table-glyph {
+  color: currentColor;
+}
+.table-bar-view:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+/* A glyph in the bar (the view's chevrons): the 16 px box, in the glyph grey. */
+.table-glyph {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--table-glyph);
+}
+/* The magnifier: 13 px of drawing, its ink on the 12 px line when it is the first thing in the bar, 17 px after the chevrons when the view leads. */
+.table-bar-search {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  pointer-events: none;
+  margin-left: -1px;
+  color: var(--table-glyph);
+}
+.table-bar-view + .table-bar-search {
+  margin-left: 10px;
+}
+/* What is typed and the tokens: 7 px from the magnifier's ink to the first letter. */
+.table-bar-field {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0 2px var(--table-bar-gap);
+}
+/* A round button at the bar's right end (the columns, clearing the search): a 16 px glyph, a quiet round fill under the pointer. */
+.table-bar-button,
+[data-slot="search-field"] > button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 9999px;
+  color: var(--table-glyph);
+  outline: none;
+  cursor: pointer;
+  transition: background-color 100ms ease-out;
+}
+.table-bar-button:hover,
+.table-bar-button[aria-expanded="true"],
+[data-slot="search-field"] > button:hover {
+  background-color: var(--table-band);
+}
+.table-bar-button:focus-visible,
+[data-slot="search-field"] > button:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+.table-bar-button svg,
+[data-slot="search-field"] svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The key hint: the return arrow and "Enter" in a small keycap. */
+.table-key {
+  height: 20px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1px solid var(--table-key-edge);
+  border-radius: 6px;
+  background-color: var(--table-key);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.table-key svg {
+  width: 12px;
+  height: 12px;
+  color: var(--table-glyph);
+}
+
+/* The bar's field: the app's input rule sets 14 px; the reference types in 13. */
+.table-bar input[type="text"],
+[data-slot="search-field"] input {
+  font-size: var(--text-table);
+  line-height: var(--text-table--line-height);
+  @media (pointer: coarse) {
+    font-size: 1rem;
+  }
+}
+
+/* The filter chips beside the field share the bar's baseline, not the
+   smaller controls inside their popovers. */
+[data-slot="filter-bar"] > div > .rounded-full,
+[data-slot="filter-bar"] > div > .rounded-full > button[aria-haspopup] {
+  min-height: var(--table-bar-h);
+}
+[data-slot="filter-bar"] > div > .rounded-full:not(button) {
+  max-width: 100%;
+}
+
+/* A search and its view switch share the bar's measure. Leave standalone
+   switches, form fields, filter chips and the segmented size map alone. */
+.view-toolbar:has(> [role="search"]):has([data-slot="segmented-control"]),
+:where(div, section):has(> [data-slot="search-input"]):has(> [data-slot="segmented-control"]) {
+  --view-inset: var(--table-bar-inset);
+  --view-hit: calc(var(--table-bar-h) - 2 * var(--view-inset));
+
+  & [data-slot="segmented-control"] {
+    height: var(--table-bar-h);
+    padding: var(--view-inset);
+  }
+  & [data-slot="segment-pill"] {
+    inset-block: var(--view-inset);
+  }
+  & [data-slot="segmented-control"] > [role="radio"] {
+    height: var(--view-hit);
+    min-width: var(--view-hit);
+  }
+  & > .table-bar {
+    padding-inline: calc(var(--table-inset) - var(--view-inset)) var(--view-inset);
+  }
+  & .table-bar-view + .table-bar-search {
+    margin-left: 6px;
+  }
+  & .table-bar-field {
+    padding-block: 1px;
+  }
+  & .table-bar-field input {
+    height: var(--view-hit);
+    min-width: min(4rem, 100%);
+  }
+  & :is(.table-bar-button, .table-bar-view) {
+    height: var(--view-hit);
+  }
+  & .table-bar-button {
+    width: var(--view-hit);
+  }
+}
+.view-toolbar:has([data-slot="segmented-control"]) > [data-slot="search-input"] {
+  min-width: 0;
+  flex: 1;
+}
+
+/* ── the badge: one base for every state, in a table, a record, a card or a sheet ──
+   the base's `Badge` at its default size gives the face (20 tall, an 8 px corner,
+   12 px type at 500, 7 px at the sides). A state's badge (`StatusBadge`) carries
+   the mark the reference draws before the word: the mark's 16 px box starts 3 in,
+   so the 8 px disc or ring sits 7 from the edge and 8 from the word, and the
+   word ends 6 from the right edge, as measured at 4x on the reference. Nothing
+   else sets a badge's size. */
+[data-badge="state"] {
+  height: 20px;
+  gap: 4.5px;
+  padding-left: 4px;
+  padding-right: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+[data-badge="state"] svg {
+  width: 16px;
+  height: 16px;
+}
+/* A badge in a cell sits on the row's middle, not on the text's baseline (which left it 6.5 under the row's top and 9.5 over its line). the base's `Badge` is known by its 8 px corner class. */
+[data-badge="state"],
+.house-table tbody td .rounded-\[8px\].inline-flex {
+  vertical-align: top;
+}

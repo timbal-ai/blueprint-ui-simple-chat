@@ -1,0 +1,36 @@
+.plan-sheet {
+  scroll-padding: 3rem 0 3rem 8.5rem;
+  overscroll-behavior-inline: contain;
+}
+.plan-sheet :is(th, td) {
+  padding: .25rem .5rem;
+  min-width: 5rem;
+  font-weight: 400;
+}
+.plan-sheet tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+  text-align: left;
+  min-width: 8rem;
+  max-width: 8.5rem;
+  overflow-wrap: anywhere;
+  padding-left: 1rem;
+}
+.plan-sheet :is(thead,tfoot) {
+  position: sticky;
+  z-index: 2;
+  background: var(--surface-sunken);
+  color: var(--ink-secondary);
+}
+.plan-sheet thead { top: 0; }
+.plan-sheet tfoot { bottom: 0; }
+.plan-sheet :is(thead,tfoot) :is(th,td) { height: 2.75rem; white-space: nowrap; }
+.plan-sheet tbody td > div { width: 4.75rem; margin-left: auto; }
+.plan-sheet td input { text-align: right; }
+.plan-sheet td[data-changed] input { color: var(--brand); }
+.plan-sheet td input[aria-invalid=true] { color: var(--destructive); }
+@media (max-width: 639px) {
+  .plan-sheet td .form-field { min-height: 2.75rem; }
+}

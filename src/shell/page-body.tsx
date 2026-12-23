@@ -1,30 +1,57 @@
 import type { ReactNode } from "react";
 
+import { PageTitle } from "@/house/layout/page-title";
 import { cn } from "@/lib/utils";
-
-const WIDTH = { wide: "max-w-(--sheet-max)", reading: "max-w-3xl", form: "max-w-2xl" } as const;
+import { useScreenHeaderState, useScreenTitle } from "@/shell/screen-header-state";
 
 /**
- * The scrolling column of a page: the sheet's padding and the column every
- * page shares with the shell header. Archetypes build on it; a page that fits
- * no archetype starts here.
+ * Both frames take the same width, independent of which one scrolls.
+ * `full` uses the sheet for a comparison or a working surface. Otherwise
+ * keep a task and its context together (`column`), a decision at reading
+ * width (`reading`) or a short input sequence compact (`form`).
+ * `RecordPage` sets its own width inside a full `PageBody`.
  *
- * `width` is `wide` for tables, boards and charts, `reading` for a document,
- * `form` for a column of fields.
+ * The width also picks the header's form: `full` has the bar form (the
+ * place's name small in the bar), a capped column the title form (the title
+ * large at the top of the column, `PageTitle`). A page never picks a size.
+ */
+export type PageWidth = "full" | "column" | "reading" | "form";
+
+// In a capped column, @…/page must measure the room *inside* the cap.
+// The shell's outer page container still measures the sheet for the bar.
+const column = (width: PageWidth) => cn("mx-auto w-full max-w-(--sheet-max) px-(--sheet-pad)", width !== "full" && "@container/page");
+
+/**
+ * A centred column gets its title, hint and live value from ScreenHeader.
+ * The page doesn't need a second heading.
+ */
+function FrameTitle() {
+  const title = useScreenTitle();
+  const { values } = useScreenHeaderState();
+  return <PageTitle title={title} hint={values?.hint} description={values?.description} />;
+}
+
+/**
+ * The page scrolls under the shell bar. In a capped column the title
+ * comes first; Back and actions stay at the edges of the sheet.
  */
 export function PageBody({
-  width = "wide",
+  width = "full",
   className,
   children,
 }: {
-  width?: keyof typeof WIDTH;
+  width?: PageWidth;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <div data-slot="page" data-page-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className={cn("mx-auto flex w-full flex-col gap-6 px-(--sheet-pad) pt-2 pb-10", WIDTH[width], className)}>
-        {children}
+    // No native bar: the shell's scrollbar layer draws the thumb over the page, so the column keeps its width whether the page scrolls or not.
+    <div data-slot="page" data-width={width} className="relative flex min-h-0 flex-1 flex-col">
+      <div data-page-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+        <div className={cn(column(width), "flex flex-col gap-6 pt-px pb-(--page-end) max-lg:pt-4", className)}>
+          {width === "full" ? null : <FrameTitle />}
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -32,15 +59,29 @@ export function PageBody({
 
 /**
  * The frame of a page whose content fills the sheet and scrolls inside itself
- * (a board, a map, a calendar, a conversation) instead of the page scrolling.
- * `bleed` drops the padding, for content that runs to the sheet's edges.
+ * (a list, a board, a map, a calendar, a conversation) instead of the page
+ * scrolling. `bleed` always means full width, bar title and no padding.
  */
-export function PageFill({ bleed = false, className, children }: { bleed?: boolean; className?: string; children: ReactNode }) {
+export function PageFill({
+  width = "full",
+  bleed = false,
+  className,
+  children,
+}: {
+  width?: PageWidth;
+  bleed?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const titled = !bleed && width !== "full";
   return (
     <div
       data-slot="page"
-      className={cn("mx-auto flex min-h-0 w-full flex-1 flex-col", bleed ? null : "max-w-(--sheet-max) gap-3 px-(--sheet-pad) pt-2 pb-4", className)}
+      data-width={bleed ? "full" : width}
+      data-bleed={bleed || undefined}
+      className={cn("flex min-h-0 w-full flex-1 flex-col", bleed ? null : [column(width), "gap-4 pt-px pb-(--page-end-fill) max-lg:pt-4"], className)}
     >
+      {titled ? <FrameTitle /> : null}
       {children}
     </div>
   );

@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { timbalReactLocalDev } from "@timbal-ai/timbal-react/vite";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
+
+import { projectPage } from "./vite.page";
+import { stacksSources } from "./vite.stacks";
 
 const root = path.resolve(__dirname);
 const reactRoot = path.join(root, "node_modules/react");
@@ -13,10 +17,28 @@ const assistantUiRoot = path.join(root, "node_modules/@assistant-ui/react");
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const port = parseInt(env.VITE_APP_PORT ? env.VITE_APP_PORT : "5173");
+  // The dev and preview servers answer this machine only. A host that must reach them over the network says so: `DEV_HOST=0.0.0.0`.
+  const host = process.env.DEV_HOST || "localhost";
   return {
-    plugins: [timbalReactLocalDev(), react(), tailwindcss()],
+    // `stacksSources` goes first: it tells Tailwind which base files to scan before Tailwind reads the stylesheet.
+    plugins: [
+      stacksSources(root, env.VITE_SHOWCASE === "1"), projectPage(root, env.VITE_APP_TITLE), timbalReactLocalDev(), react(), tailwindcss(),
+      {
+        name: "maplibre-notice",
+        apply: "build",
+        generateBundle(_, bundle) {
+          const hasMap = Object.values(bundle).some((asset) =>
+            asset.type === "chunk" && asset.moduleIds.some((id) => id.includes("/maplibre-gl/")),
+          );
+          if (hasMap) {
+            const source = readFileSync(path.join(root, "node_modules/maplibre-gl/LICENSE.txt"));
+            this.emitFile({ type: "asset", fileName: "licenses/maplibre-gl.txt", source });
+          }
+        },
+      },
+    ],
     server: {
-      host: true,
+      host,
       port,
       allowedHosts: [".timbal.ai"],
       watch: {
@@ -41,7 +63,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     preview: {
-      host: true,
+      host,
       port,
     },
     resolve: {
@@ -69,7 +91,6 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: {
             runtime: ["@timbal-ai/timbal-react"],
-            charts: ["recharts"],
           },
         },
       },

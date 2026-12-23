@@ -1,0 +1,402 @@
+/* The copilot: its pill, its panel, and the room both leave the page.
+ *
+ * The pill floats at the bottom of the page sheet (`shell/copilot-pill.tsx`);
+ * the panel (`shell/copilot-dock.tsx`) is the last column of the stage's row.
+ * Docked it is a card like the page sheet (the same top gutter, corners, ring
+ * and shadow) and the page narrows by its width; full it grows over the whole
+ * row; below `lg` it is a full-screen sheet. Every move is the panel's curve:
+ * `--ease-smooth-out`, `--duration-slow` in and `--duration-medium` out. */
+
+:root {
+  /* The docked panel's width until a person drags its seam: a third of the
+     window, held between a phone-sized column and a reading width. */
+  --copilot-width: clamp(23rem, 31vw, 30rem);
+  /* Shopify's inset: the header's controls, the composer's sides and bottom,
+     and the chats column's sides all keep this far from the panel's edge. */
+  --copilot-inset: 0.625rem;
+
+  /* The pill's height: 1.36 of the 36px bar, Sidekick's in the same
+     screenshot. It stands on `--sheet-float-end`. */
+  --copilot-pill-h: 3.125rem;
+
+  /* With no floating controls: 40px under a scrolling page, 16px under a
+     page that fills the sheet. */
+  --page-end: 2.5rem;
+  --page-end-fill: 1rem;
+
+  /* The pill floats over the page it belongs to, as Sidekick's does: a fine
+     ring (8 % at the top) and a soft halo that falls about 16 px from 5 %, so
+     it reads as a piece of its own over a table without a drop that can be
+     pointed at. */
+  --shadow-pill: 0 0 0 1px rgb(0 0 0 / 0.06), 0 3px 16px -2px rgb(0 0 0 / 0.09);
+  /* Its words: the admin's 13 px, a step under the body. */
+  --copilot-pill-text: 0.8125rem;
+  /* At rest, as wide as Sidekick's (370 at 1280); narrower where a pager shares its line. */
+  --copilot-pill-rest: 23rem;
+}
+.dark {
+  --shadow-pill: 0 0 0 1px rgb(255 255 255 / 0.1), 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 24px -4px rgb(0 0 0 / 0.5);
+}
+
+/* Keep the same axis while the pill fades into its dock. A hidden draft
+   cannot enlarge the row. With no copilot the pager sets the height. */
+[data-slot="page-sheet"] {
+  --sheet-float-h: min(var(--sheet-pill-h, var(--table-pager-h)), var(--copilot-pill-h));
+}
+[data-slot="page-sheet"][data-pill="on"] {
+  --sheet-float-h: var(--sheet-pill-h, var(--copilot-pill-h));
+}
+[data-slot="page-sheet"]:is([data-pill="on"], :has(.table-pager-slot)) {
+  --page-end: calc(var(--sheet-float-end) + var(--sheet-float-h) + 0.75rem);
+  --page-end-fill: var(--page-end);
+}
+
+/* Use the actual pager edge on both sides of the capsule. Switch to the
+   phone's button when a narrow list leaves too little room for the field. */
+@media (min-width: 40rem) {
+  [data-slot="copilot-pill"]:not([data-compact]) {
+    padding-inline: var(--pill-inset, var(--sheet-pad));
+  }
+}
+[data-slot="copilot-pill"][data-compact] {
+  justify-content: flex-end;
+  & > :first-child { display: none; }
+  & > :last-child { display: flex; }
+}
+
+/* A run behind the closed panel, said by the way in (`house/agent/copilot-pill-face.tsx`).
+   The pill's working line shimmers as the thread's running line does: the
+   full ink with a lighter band passing, on the same 1.6 s, and under reduced
+   motion it is the full ink, still. On the phone's round button the state's
+   mark sits on its shoulder, parted from the button by a gap of the paper;
+   working, it breathes on the placeholder's beat, and stands still under
+   reduced motion. */
+[data-slot="copilot-status"] {
+  --shimmer-base: var(--ink);
+  --shimmer-band: var(--ink-tertiary);
+  --shimmer-rest: var(--ink);
+}
+[data-slot="copilot-rail-status"] {
+  --shimmer-base: var(--rail-caption);
+  --shimmer-band: var(--rail-ink-active);
+  --shimmer-rest: var(--rail-caption);
+}
+/* The rail is a dark ground in both themes: a tone on it is the mark's fill itself. */
+[data-slot="copilot-rail-status"] [data-tone] {
+  --tone-fg: var(--tone-mark);
+}
+[data-slot="copilot-round-mark"] {
+  box-shadow: 0 0 0 2px var(--background);
+}
+[data-slot="copilot-round-mark"][data-working] {
+  --pulse-min: 0.35;
+  animation: t-skel-pulse var(--pulse-dur) var(--ease-in-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="copilot-round-mark"][data-working] {
+    animation: none;
+  }
+}
+
+/* The foot of the sheet is one slot: the pill and a list's pager stand on its
+   line, and the toasts stack above what stands there, on the sheet's centre
+   line (`useSheetFoot` in `shell/sheet-foot.ts` says where that is), so a toast
+   never covers the pill, the round button or the pager, at any width. */
+.house-toaster {
+  left: var(--sheet-mid-x, 50%);
+  bottom: calc(var(--sheet-bottom, 0px) + var(--sheet-float-end) + var(--sheet-pill-h, var(--copilot-pill-h)) + 0.5rem);
+}
+
+/* A round button that looks native: the secondary button's face and soft shadow
+   on the base's outline icon button (a utility cannot win against the variant's
+   own `dark:` rule, so this one is not layered). */
+.round-action {
+  background-color: var(--surface);
+  box-shadow: var(--shadow-btn-secondary);
+}
+.dark .round-action {
+  background-color: var(--raised);
+  box-shadow:
+    var(--shadow-btn-secondary),
+    inset 0 0 0 1px color-mix(in srgb, var(--fg) 18%, transparent);
+}
+
+/* The room the panel takes in the layout. */
+[data-slot="copilot-slot"] {
+  flex: none;
+  width: 0;
+  transition: width var(--duration-medium) var(--ease-smooth-out);
+}
+
+/* The panel. Below `lg`: a sheet over the whole screen that rises into place. */
+[data-slot="copilot-sheet"] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Paper, like the cards on the page: the thread's footer is paper too (the runtime's panel form). */
+  background: var(--card);
+  --thread-canvas: var(--card);
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition:
+    opacity var(--sheet-close-dur) var(--sheet-ease),
+    translate var(--sheet-close-dur) var(--sheet-ease),
+    visibility 0s linear var(--sheet-close-dur);
+}
+[data-slot="copilot-sheet"][data-open] {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--sheet-open-dur) var(--sheet-ease),
+    translate var(--sheet-open-dur) var(--sheet-ease),
+    visibility 0s;
+}
+[data-slot="copilot-inner"] {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* From `lg`: a card of the layout. It is anchored to the right edge and only
+   its width moves; the content inside keeps the docked width, so opening slides
+   it into view instead of rewrapping the thread on every frame. */
+@media (min-width: 64rem) {
+  [data-slot="copilot-slot"][data-open] {
+    width: calc(var(--copilot-width) + var(--sheet-gutter));
+    transition-duration: var(--duration-slow);
+  }
+  [data-slot="copilot-sheet"] {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 20;
+    width: 0;
+    margin-top: var(--sheet-gutter);
+    margin-right: var(--sheet-gutter);
+    margin-bottom: var(--sheet-gutter);
+    border-radius: var(--sheet-radius);
+    box-shadow: var(--sheet-shadow);
+    opacity: 1;
+    translate: none;
+    transition:
+      width var(--duration-medium) var(--ease-smooth-out),
+      visibility 0s linear var(--duration-medium);
+  }
+  [data-slot="copilot-sheet"][data-open] {
+    translate: none;
+    transition:
+      width var(--duration-slow) var(--ease-smooth-out),
+      visibility 0s;
+  }
+  [data-slot="copilot-sheet"][data-open][data-mode="docked"] {
+    width: var(--copilot-width);
+  }
+  [data-slot="copilot-sheet"][data-open][data-mode="full"] {
+    width: calc(100% - var(--sheet-gutter));
+  }
+  /* While the seam is held the card follows the pointer, with no easing. */
+  :is([data-slot="copilot-slot"], [data-slot="copilot-sheet"])[data-resizing][data-open] {
+    transition: none;
+  }
+  /* The edge is a ring inside the box: the page sheet's own. */
+  [data-slot="copilot-sheet"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--sheet-ring);
+  }
+  [data-slot="copilot-inner"] {
+    min-width: var(--copilot-width);
+  }
+}
+
+/* The seam between the page and the docked card, as a handle 12 px wide. A fine
+   line comes in when it is pointed at, held or reached with Tab. */
+[data-slot="copilot-resizer"] {
+  position: absolute;
+  inset-block: 0;
+  right: calc(var(--copilot-width) + var(--sheet-gutter) * 1.5 - 6px);
+  z-index: 30;
+  display: flex;
+  width: 12px;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+[data-slot="copilot-resizer"]::after {
+  content: "";
+  width: 2px;
+  margin-block: calc(var(--sheet-gutter) + var(--sheet-radius));
+  border-radius: 2px;
+  transition: background-color var(--duration-quick) var(--ease-smooth-out);
+}
+[data-slot="copilot-resizer"]:hover::after {
+  background-color: var(--rail-resizer);
+  transition-delay: 150ms;
+}
+[data-slot="copilot-resizer"][data-resizing]::after {
+  background-color: var(--rail-resizer-held);
+  transition-delay: 0s;
+}
+[data-slot="copilot-resizer"]:focus-visible::after {
+  background-color: var(--brand);
+}
+
+/* The header's controls float over the thread, each in its own faint halo. */
+[data-slot="copilot-header-part"] > button,
+[data-slot="copilot-header-part"] > span > button {
+  --shadow-btn-secondary: var(--shadow-btn-float);
+  background-color: var(--btn-raised-bg);
+  box-shadow: var(--shadow-btn-float);
+}
+[data-slot="copilot-header-part"] button:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="copilot-slot"],
+  [data-slot="copilot-sheet"],
+  [data-slot="copilot-sheet"][data-open] {
+    transition: none !important;
+  }
+}
+
+/* The thread's composer as a card, after Shopify's: a soft edge and shadow, a
+   20px corner, the placeholder on top, and a row under it with the assistant's
+   mark at the left (`PromptBox mark`) and plain 32px glyph buttons at the
+   right, none of them in a circle: attach (when the upload route exists), the
+   call (when dictation has the mic), the mic (dictation or the call), and
+   send, which takes the mic's place once there is text or a file and becomes
+   stop while it streams. The input's own row puts attach at the left and a
+   group of mic and send at the right; this brings them together. Reached by
+   the slots the sync gives each control (`data-slot="prompt-*"`). */
+.prompt-card {
+  --prompt-card-glyph: 2rem;
+  border-radius: 1.25rem;
+  padding: 0.75rem;
+  /* The pill's own edge: the panel's composer is the pill opened up. */
+  box-shadow: var(--shadow-pill);
+}
+.prompt-card > div:has([data-slot="prompt-send"]) {
+  margin-top: 0;
+  justify-content: flex-end;
+  gap: 0;
+}
+.prompt-card > div:has([data-slot="prompt-send"]) > div {
+  margin-left: 0;
+  gap: 0;
+}
+.prompt-card :is([data-slot="prompt-attach"], [data-slot="prompt-mic"], [data-slot="prompt-call"]) {
+  width: var(--prompt-card-glyph);
+  height: var(--prompt-card-glyph);
+  border-radius: 9999px;
+  background: transparent;
+  box-shadow: none;
+  /* The ink of a primary control glyph, a touch heavier, as in the reference; disabled steps back on its own. */
+  color: var(--ink-strong);
+}
+.prompt-card :is([data-slot="prompt-attach"], [data-slot="prompt-mic"], [data-slot="prompt-call"]) svg {
+  stroke-width: 1.875;
+}
+.prompt-card :is([data-slot="prompt-attach"], [data-slot="prompt-mic"], [data-slot="prompt-call"]):disabled {
+  color: var(--ink-disabled);
+}
+.prompt-card [data-slot="prompt-attach"]::after {
+  display: none;
+}
+.prompt-card :is([data-slot="prompt-attach"], [data-slot="prompt-mic"], [data-slot="prompt-call"]):hover {
+  background-color: var(--fill-hover);
+}
+/* A dictation in progress keeps the mic in its pressed face. */
+.prompt-card [data-slot="prompt-mic"][data-recording] {
+  background-color: var(--fill-selected);
+}
+/* Nothing to send: no send button. Something to send, or a run to stop: it is the one at the right, and the mic and the call give way. */
+.prompt-card [data-slot="prompt-send"]:disabled {
+  display: none;
+}
+.prompt-card:has([data-slot="prompt-send"]:not(:disabled)) :is([data-slot="prompt-mic"], [data-slot="prompt-call"]) {
+  display: none;
+}
+/* While a dictation runs the call waits. */
+.prompt-card:has([data-slot="prompt-mic"][data-recording]) [data-slot="prompt-call"] {
+  display: none;
+}
+.prompt-card [data-slot="prompt-send"] {
+  width: var(--prompt-card-glyph);
+  height: var(--prompt-card-glyph);
+}
+
+/* The thread inside the panel keeps the panel's inset: the messages and the
+   composer sit 10px from its sides, and the composer 10px from its bottom. */
+[data-slot="copilot-sheet"] .aui-thread-viewport {
+  padding-inline: var(--copilot-inset);
+}
+[data-slot="copilot-sheet"] .aui-thread-viewport-footer {
+  padding-top: 0.5rem;
+  padding-bottom: var(--copilot-inset);
+}
+
+/* The empty thread's mark and line sit a little above the middle of the free space, as in the reference. */
+[data-slot="copilot-sheet"] .aui-thread-welcome-root {
+  padding-bottom: 2.5rem;
+}
+
+/* The two views of the panel, thread and chats, stacked in the body. The one
+   that is not showing is hidden and inert, but stays mounted (the thread keeps
+   its draft and its scroll). The swap is a short cross-fade, the chats rising
+   the 8px of `--distance-base`, on the panel's curve; with reduced motion it is
+   a cut. The header's two clusters fade the same way and sit in the same places
+   in both views. */
+[data-slot="copilot-view"] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast) var(--ease-smooth-out),
+    translate var(--duration-fast) var(--ease-smooth-out),
+    visibility 0s linear var(--duration-fast);
+}
+[data-slot="copilot-view"][data-view="chats"] {
+  translate: 0 var(--distance-base);
+}
+[data-slot="copilot-view"][data-active] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity var(--duration-fast) var(--ease-smooth-out),
+    translate var(--duration-fast) var(--ease-smooth-out),
+    visibility 0s;
+}
+[data-slot="copilot-header-part"] {
+  animation: copilot-part-in var(--duration-fast) var(--ease-smooth-out);
+}
+@keyframes copilot-part-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="copilot-view"],
+  [data-slot="copilot-view"][data-active] {
+    transition: none !important;
+  }
+  [data-slot="copilot-header-part"] {
+    animation: none;
+  }
+}

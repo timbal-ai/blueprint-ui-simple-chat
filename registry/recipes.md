@@ -1,110 +1,102 @@
-# Recipes
+# Contrasts by domain
 
-A domain is not a template. It is a handful of jobs, and each job has an archetype and a few blocks. A recipe is that mapping in five lines: read the one closest to the brief, then make the decision in `INDEX.md` for the product in front of you. The first line of each recipe is what `/` opens on; the rest are other routes.
+These are forks in the work, **not** starting layouts, route sets or an order of priority.
+Read the relevant contrast and follow the brief (`INDEX.md`). Search for the decision even
+outside the industry. Time, money or people appearing in the data need not be the organizing axis.
 
-A recipe is a starting point for the decision, not the decision: a clinic that mostly takes walk-ins opens on a queue, not on the calendar. If the brief's first job differs from the recipe's first line, the brief wins. A domain that is not here is built the same way: list its jobs, give each an archetype from the table in `INDEX.md`, pick the blocks.
+Every name is a block or a piece of this project, ready to import: `bun run stacks:show <id…>`
+prints its contract, a working sample and what it is built with. Give it product data, never the
+sample's. A match is worth using only if the behaviour fits the facts available.
 
-Names in `code` are in `components.md`.
+## Returning to a SaaS product
+
+- For a shared workspace, orient the person: a greeting with real context, what changed since their last visit, what matters now, and a way back into the work. Contrast a briefing (`HomeWelcome`, whole at `/gallery/screens/home`; `since-visit`) with scoped shortcuts (`PromptBox`). Use only what the product can substantiate. A greeting alone is not an insight.
+- A brief and a working surface need not share a width. Keep a short read together; give a comparison, drawing or route the space it actually uses. Don't put every module on the home screen or begin every product with a chat box. A dedicated tool can open directly on the work.
 
 ## People (HR)
 
-- `/` find a person and see their record: `list-detail` with `FilterBar` + `DataTable` (name, team, role, start date), the person in `RecordSheet` with `DetailList` and `ActivityFeed`.
-- `/onboarding` move new hires through their steps: `board` with `Board` (stages as columns).
-- `/time-off` see who is out when: `schedule` with `Schedule` (month view).
-- `/approvals` clear requests: `queue` with `ActionList` (Approve as the row's verb).
-- Headcount and attrition are a `/reports` route (`monitor` with `Figure`, `TrendChart`, `BarList`), never `/`.
+- Look up contact details: search people in `TablePanel` and open the person's route. Trace reporting lines instead: `org-chart`. A team capability gap may lead directly to assigning training (`cover-grid` by certificate).
+- For coverage by day `CoverGrid` fits. Balancing hours before publication (`cover-grid`), selecting eligible relief (`cover-grid`) and accepting responsibility for checks (`handoff-readback`) need different evidence and controls.
+- Check a payslip: `PayStatement`. Close the run: align the cutoff, unresolved inputs and their impact on the debit. If a signature blocks a start, find who hasn't signed which revision (`document-list`), not every document.
+- Compare candidates' assessments before moving a stage (`pipeline-board`); rearrange an interview loop against each participant's availability (`interview-loop-builder`).
 
-## Analytics
+## Finance (invoices, expenses, cash)
 
-- `/` answer one question about a period: `monitor` with `Figure` vitals, one `TrendChart` against the previous period, a `DataTable` that is also the filter. This is the one domain that opens on metrics; say why in `@why`.
-- `/explore` break a metric down: `list-detail` with `FilterBar` + `BarList`, the selected slice's `TrendChart` beside it.
-- `/reports/:id` read a saved report: `record` with charts in the document column, its filters in the aside.
-- Ask about the numbers with `AssistantPanel` in the header's actions; the period and the filters on screen go in each suggestion's `prompt`.
+- For bulk reminders use `TablePanel` with ageing and selection; open individual invoices on their routes. `table-panel`. For reimbursement pair each line with the policy and recalculate the split (`receipt-policy-review`). Slide to send, approve money or pay.
+- On that record, use `SheetFacts` for dates and `SheetLines` for itemised amounts inside a `RecordSection`. Show the supplied total once, in `total.value` (use the figure size for the one amount that matters). Do not promote dates to peer `SheetFigures`, join amounts into prose or infer a missing total from partial lines. `AmountBreakdown` calculates a draft from additive minor units instead.
+- Judge affordability against remaining budget (`budget-pace`); match received quantities against the order and invoice (`purchase-order-match`); distribute a transfer across open balances (`payment-allocation`). Only independent requests are a straightforward `DecisionQueue`.
+- Comparing actuals across periods may need `ReportView` (`report-view`). Testing a proposed cost instead needs an adjustable assumption and a visible change in runway (`cash-runway-scenario`).
 
 ## Sales (CRM)
 
-- `/` move deals to close: `board` with `Board` (stages as columns, the column sum in `columnAside`), a deal in `RecordSheet`.
-- `/accounts` find a company: `list-detail` with `FilterBar` + `DataTable`, the account's `DetailList` and `ActivityFeed` beside it.
-- `/today` clear follow-ups: `queue` with `ActionList` (Call, Reply, Send quote as verbs).
-- `/accounts/:id` work one account: `record` with notes in the document column, contacts and deals in the aside.
-- Pipeline value over time is a `/reports` route.
+- For stage movement compare deal totals (`pipeline-board`). For follow-up, bring the next close and last customer exchange together (`table-panel`, `record-page`). For handoffs, trace mentions to accounts (`activity-timeline`).
 
-## Fleet and logistics
+## Help desk (support)
 
-- `/` dispatch today's stops: `map-list` with `PlaceMap` (vehicles or stops, a route line) and `PlaceList` (late first), a stop in `RecordSheet`.
-- `/vehicles` find a vehicle and its state: `list-detail` with `DataTable`, maintenance history as `ActivityFeed`.
-- `/maintenance` plan workshop slots: `schedule` with `Schedule` (week view).
-- `/alerts` clear exceptions: `queue` with `ActionList` (Reassign, Call driver).
+- If a response target drives work, rank by remaining time (`kanban-board`). For checking replies, pair the draft with the reason and the customer context on the ticket route (`support-inbox`). After sending, show who must act next.
 
-## Support
+## Call centre
 
-- `/` clear the queue: `list-detail` with `FilterBar` + a compact `DataTable` (subject, requester, age, priority) and the conversation beside it (`ChatThread` when an agent drafts replies, `ActivityFeed` otherwise).
-- `/tickets/:id` work one ticket: `record` with the thread in the document column, `DetailList` in the aside.
-- `/escalations` what breached: `queue` with `ActionList` (Take over as the verb).
-- Volume and response times are a `/reports` route.
+- An operator needs the next call and wait (`Elapsed`); a supervisor may need a threshold across all lines, live. A reviewer needs a passage in `call-transcript`, not a wallboard: jump from a decision to its moment (`document-review`).
 
-## Bookings (clinic, studio, rentals)
+## Bookings (studios, rooms, classes)
 
-- `/` see today and book the next slot: `schedule` with `Schedule` (day or week view, `onSlotSelect` to create), a booking in `RecordSheet`.
-- `/clients` find a person and their history: `list-detail` with `FilterBar` + `DataTable`, visits as `ActivityFeed`.
-- `/requests` confirm or decline requests: `queue` with `ActionList`.
-- Locations on a map only when there are several sites: `map-list` with `PlaceMap` + `PlaceList`.
+- A timetable can be the entire job: `team-calendar` for a week of appointments, `ResourceTimeline` with `CalendarBar` for spans by resource. For a joint hold, expose conflicts across selected assets and find a common window (`resource-timeline`).
+- If physical fit decides, change the layout against headcount (`room-layout-capacity`). If arrival decides, match a person to a usable place (`room-layout-capacity`). If a cancellation decides, preserve offer order and advance on a reply (`workshop-waitlist`).
 
-## Finance (invoices, expenses)
+## Clinic
 
-- `/` chase what is unpaid: `list-detail` with `FilterBar` (status, customer, due) + `DataTable` (number, customer, due, amount right-aligned), the invoice in `RecordSheet`.
-- `/approvals` approve expenses: `queue` with `ActionList` (amount as `trailing`, Approve as the verb).
-- `/invoices/:id` edit one invoice: `record` with line items in the document column, totals and customer in the aside.
-- Cash flow is a `/reports` route (`TrendChart`, `BarList`).
+- Read appointments in order (`month-calendar`) or call walk-ins to available counters, keeping busy counters visible through a no-show (`service-walk-in-queue`). Choosing a new appointment is different: `slot-picker`.
 
-## Back office (approvals, operations across modules)
+## Rental and fleet (units hired out)
 
-- `/` clear what needs attention across modules: `queue` with `ActionList`, one group per module, each row with its verb.
-- Each module gets its own route with the archetype of its own first job (a list, a board, a schedule).
-- A record opens in `RecordSheet` from any of them, with `ActivityFeed` for its audit trail.
-- Counts per module are the group headers of the queue, not stat tiles above it.
+- For dispatch compare availability with the promised return (`ResourceTimeline`, `resource-timeline`). Contrast planned work by stage (`kanban-board`) with checking one vehicle (`checklist`). To locate vehicles and routes use `RouteMap`; regional context alone can be `DottedMap`.
 
-## Inventory and catalogue
+## Field service (dispatch and visits)
 
-- `/` find an item and fix its stock: `list-detail` with `FilterBar` + `DataTable` (SKU, name, stock right-aligned, status), edit in `RecordSheet` with `FormSection`.
-- `/reorder` clear what is running low: `queue` with `ActionList` (Reorder as the verb, quantity as `trailing`).
-- `/locations` stock by site: `map-list` with `PlaceMap` + `PlaceList` when sites are places; otherwise a `DataTable`.
+- A dispatcher needs feasible assignments: availability and skill against each open job (`capacity-tradeoff`). A technician arriving on a phone needs the current stop, instructions and the evidence still missing to close it (`checklist`, `file-upload`, `signature-pad` as needed).
 
-## Operations monitoring (uptime, pipelines, agents)
+## Projects and work
 
-- `/` watch the system and react: `monitor` with `Figure` vitals, `TrendChart` for the signal, the incident feed as `ActivityFeed`. Say why in `@why`: the first job is watching.
-- `/incidents` work what is open: `list-detail` with `DataTable`, the incident timeline as `ActivityFeed`.
-- `/runs/:id` read one run: `record`.
+- Pull work by stage (`kanban-board`), trace the impact of a delay along dependencies (`project-timeline`) or weigh reassignment against both workloads and a qualification (`capacity-tradeoff`).
 
-## Knowledge and content (editor, prompts, docs)
+## Agent operations
 
-- `/` open a document and edit it: `record` with the editor in the document column and its properties (`FormSection`) in the aside.
-- `/library` find a document: `list-detail` with `FilterBar` + `DataTable`.
-- Draft or review with the agent beside the document: `AssistantPanel`, with the document's id or title in each suggestion's `prompt`.
+- Unblocking an agent needs the proposed change and preceding steps (`decision-queue`); diagnosing a run needs its timing and logs (`run-trace`). Compare model changes on the cases that regressed (`rate-comparison`). Agent activity is data, not another chat.
+
+## Operations monitoring
+
+- For outages, connect a service signal to the incident and the current owner (`health-strip`, `response-log`). For a slow overnight job, trace the critical path (`run-trace`).
+- For power, follow energy from source to load (`node-flow`). If choosing a reserve, show how a change affects the evening peak and cost (`threshold-gauge`).
+
+## Analytics (reports)
+
+- `ReportView` fits exploration by period and dimension. To investigate retention, connect a cohort cell to the people behind it (`retention-grid`); to diagnose abandonment, pair the drop with responses to that question (`funnel-chart`).
+
+## Wholesale and distribution
+
+- To promise delivery, vary order time across a cutoff (`delivery-promise-cutoff`). To book a pickup, check that the carrier and dock have a common slot (`resource-timeline`).
+- To pick, map stops to bins and log short counts (`warehouse-pick-path`). To pack, move contents between parcels against weight limits (`parcel-packing-bench`). To allocate scarce units, preview the effect of changing priority on other orders (`stock-allocation`).
+
+## Commerce and inventory
+
+- Compare incoming stock to the last reorder date (`usage-forecast`); select perishable lots by expiry excluding quarantines (`stock-allocation`); find a bundle's limiting part by varying quantities (`bundle-availability`). These are not three inventory tables.
+- Change prices across unlocked variants (`variant-price-grid`) or schedule staged changes and catch duplicate dates (`markdown-ladder`).
+
+## Documents and knowledge
+
+- Browsing folders (`file-browser`) differs from preparing a signature packet. Preserve signer order, field placement and checks for missing signatures (`signature-pad`). When importing, map columns and preview rejected rows (`csv-import`).
+- Trace a finding to an interview quote and its transcript moment (`call-transcript`). If the goal is an excerpt, select transcript lines and refine clip boundaries instead (`recording-editor`).
+
+## Admin (members, roles, audit, billing)
+
+- `/settings` is the page this repo ships (`src/pages/settings`); never a second one.
+- Compare permission scope and duration to grants about to expire (`permission-matrix`), or inspect who changed what after the fact (`activity-timeline`). Sign-in and the platform subscription stay with the platform.
 
 ## Assistant products
 
-- `/` talk to the agent: the `chat` template mounted at the index route (history in the rail, composer pinned, the voice call beside the composer).
-- An agent beside another screen is `AssistantPanel`, not a second chat page.
-- `/settings` is the `settings` template in every product.
-- A product that is a voice line to the agent opens on `conversation` with `useVoiceCall`: `VoiceCallBar` for the call and its `turns` as the transcript, not the text thread.
+- If conversation is the work, route into the existing full-width copilot. If the task is deciding something with an agent's help, lead with the evidence; `useCopilot().ask` passes that context. Never mount a second assistant.
 
-## Field service (technicians, inspections, deliveries on a phone)
+## What the catalogue does not have
 
-- `/` do the next visit: `queue` with `ActionList` (today's visits in order, Start as the verb), built for 375 px first.
-- `/visits/:id` complete one visit: `record` with the checklist as `FormSection`s and the customer in the aside.
-- `/map` see the day's route: `map-list` with `PlaceMap` (route line) + `PlaceList`.
-- The office's view of the same data is a different product: it opens on `map-list` or `schedule`.
-
-## Recruiting
-
-- `/` move candidates through the process: `board` with `Board` (stages as columns), the candidate in `RecordSheet` with the interview notes as `ActivityFeed`.
-- `/roles` find a role and who is in it: `list-detail` with `FilterBar` + `DataTable`.
-- `/interviews` see who meets whom this week: `schedule` with `Schedule` (week view).
-- `/review` clear the scorecards waiting for you: `queue` with `ActionList`.
-
-## Admin console (users, roles, audit)
-
-- `/` find an account and change it: `list-detail` with `FilterBar` + compact `DataTable` (bulk actions on the ticked rows), the account in `RecordSheet` with `FormSection`.
-- `/audit` read what happened: `list-detail` with `FilterBar` (actor, action, date) + `DataTable`, or `ActivityFeed` when it reads as a timeline.
-- `/settings` is the `settings` template; do not build a second one for workspace options.
+- **A PDF viewer.** The file opens in the browser.

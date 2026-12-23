@@ -1,91 +1,208 @@
 import type { ReactNode } from "react";
-import { useOptionalSession } from "@timbal-ai/timbal-react";
 import { Link, useLocation } from "react-router-dom";
 
-import { ChevronRight, LogOut, Moon, Sun, TimbalMark } from "@/ui/icons";
-import { RailLabel, RailToggle } from "@/shell/rail";
-import { Avatar } from "@/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
-import { activeNavItem, APP_TITLE, NAV, NAV_FOOTER, type NavItem } from "@/shell/nav";
-import { RAIL_ROW_ICON, railRow, useRail } from "@/shell/rail-state";
+import { Brand } from "@/app/brand";
+import { config } from "@/app/config";
+import { NAV, NAV_FOOTER } from "@/app/nav";
+import { RailStatus } from "@/house/agent/copilot-pill-face";
+import { useOptionalCopilot } from "@/house/agent/copilot-state";
+import { statusFace, useCopilotStatus } from "@/house/agent/copilot-status";
+import { MessageSquare, Moon, Search, Sun } from "@/house/icons";
+import { words } from "@/house/locale";
+import { useSearch } from "@/house/search/search-state";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { activeNavItem, type NavItem } from "@/shell/nav-model";
+import { RailLabel, RailToggle } from "@/shell/rail";
+import { RAIL_ROW_ICON, railRow, useRail } from "@/shell/rail-state";
+import { ScopeMenu } from "@/shell/scope-menu";
+
+const say = words.shell;
+
+/** The field's own colour thinning out over the rows that scroll past a fixed end of the rail. */
+const FADE = "after:pointer-events-none after:absolute after:inset-x-0 after:content-['']";
 
 /**
- * What the rail holds, top to bottom (timbal-platform `LeftDrawer.js`): one
- * header row with the fold control and the app's name, the rows from
- * `nav.ts` in their groups, whatever the app adds under them (`children`: the
- * chat template lists recent conversations there), the footer rows, and one
- * row for the account, or for the theme when nobody is signed in. 12px gutters; as a
- * drawer the header's controls grow to 44px.
+ * What the rail holds, top to bottom, in Shopify's admin's order: the
+ * product's mark (`app/brand.tsx`) and the fold control, the search field
+ * (⌘K), the places from `app/nav.ts` in their groups (the copilot, ⌘J, closes
+ * the first), each with what waits there, whatever the app adds under them
+ * (`children`), and pinned at the foot the footer rows, the theme, and the
+ * scope with the signed-in account (`ScopeMenu`).
+ *
+ * The rail is near-black with light ink, or the ground `config.rail` picks for
+ * the light theme. The rows scroll between the header and the footer, and
+ * neither cuts them: a row that runs under one fades into the ground (`FADE`).
  */
 export function AppSidebar({ children }: { children?: ReactNode }) {
   const { pathname } = useLocation();
   const { closeDrawer, isMobile } = useRail();
   const active = activeNavItem(pathname);
+  const search = useSearch();
+  const copilot = useOptionalCopilot();
+  // A run behind the closed panel says itself on the copilot's row too (`RailStatus`).
+  const { status } = useCopilotStatus();
+  const face = config.copilot ? statusFace(status, config.copilot.name) : null;
 
   return (
     <>
-      <div className={cn("flex shrink-0 items-center gap-1 pl-3", isMobile ? "min-h-15 py-2 pr-2" : "min-h-8 pt-3 pr-2.5")}>
-        <RailToggle className={cn("hover:bg-sidebar-accent", isMobile && "size-11 rounded-xl")} />
+      <div
+        data-boot-step
+        className={cn(
+          "relative z-10 flex shrink-0 items-center justify-between gap-1 pl-(--rail-gutter)",
+          FADE,
+          "after:top-full after:h-2 after:bg-linear-to-b after:from-sidebar after:to-transparent",
+          isMobile ? "min-h-15 py-2 pr-2" : "pt-3 pr-2.25",
+        )}
+      >
         <Link
           to="/"
           onClick={closeDrawer}
-          className={cn(
-            "flex min-w-0 flex-1 items-center gap-2 rounded-lg pr-2 pl-[7px] text-rail-ink-active outline-none focus-visible:shadow-(--shadow-focus)",
-            isMobile ? "h-11" : "h-8",
-          )}
+          aria-label={config.name}
+          className={cn("flex min-w-0 items-center rounded-(--rail-row-radius) px-(--rail-row-pl) text-rail-ink-active outline-none focus-visible:shadow-(--rail-focus)", isMobile ? "h-11" : "h-7")}
         >
-          <TimbalMark className="size-[18px] shrink-0" />
-          <span className="truncate">{APP_TITLE}</span>
+          <Brand large={isMobile} />
         </Link>
+        <RailToggle tone="rail" className={cn("shrink-0", isMobile && "size-11 rounded-xl")} />
       </div>
 
-      <nav
-        aria-label="Main"
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-(--rail-gutter) pt-2 pb-3"
-      >
+      <nav aria-label={say.main} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain px-(--rail-gutter) pt-3.25 pb-3">
+        <SearchField
+          onClick={() => {
+            closeDrawer();
+            search.setOpen(true);
+          }}
+        />
         {NAV.map((group, index) => (
-          <div key={group.label ?? index} className="flex flex-col gap-(--rail-row-gap)">
-            {group.label ? <RailLabel>{group.label}</RailLabel> : null}
+          <div key={group.label ?? index} className={cn("flex flex-col gap-(--rail-row-gap)", index === 0 && "mt-3")}>
+            {group.label ? <RailLabel>{group.label}</RailLabel> : index > 0 ? <div className="h-3" /> : null}
             {group.items.map((item) => (
               <NavRow key={item.to} item={item} selected={item === active} />
             ))}
+            {index === 0 && copilot && config.copilot ? (
+              <ToolRow
+                label={config.copilot.name}
+                keys="⌘J"
+                icon={<MessageSquare className={cn(RAIL_ROW_ICON, "group-aria-pressed/row:text-rail-icon-active")} />}
+                status={face ? <RailStatus face={face} working={status.kind === "working"} /> : undefined}
+                pressed={copilot.open}
+                onClick={() => {
+                  closeDrawer();
+                  copilot.toggle();
+                }}
+              />
+            ) : null}
           </div>
         ))}
         {children}
       </nav>
 
-      <div className="flex shrink-0 flex-col gap-(--rail-row-gap) px-(--rail-gutter) pt-1 pb-3">
+      <div
+        data-boot-step="foot"
+        className={cn(
+          "relative z-40 flex shrink-0 flex-col gap-(--rail-row-gap) px-(--rail-gutter) pt-1 pb-3.25",
+          FADE,
+          "after:bottom-full after:h-6 after:bg-linear-to-t after:from-sidebar after:to-transparent",
+        )}
+      >
         {NAV_FOOTER.map((item) => (
           <NavRow key={item.to} item={item} selected={item === active} />
         ))}
-        <Account />
+        <ThemeRow />
+        <div className="flex items-center empty:hidden">
+          <ScopeMenu />
+        </div>
       </div>
     </>
   );
 }
 
-function NavRow({ item, selected }: { item: NavItem; selected: boolean }) {
-  const { closeDrawer } = useRail();
-  const current = selected && !item.action;
+/** The key hint of a row or of the search field: the muted ink, regular weight. */
+function KeyHint({ children }: { children: ReactNode }) {
+  return <span className="shrink-0 font-normal text-rail-caption">{children}</span>;
+}
+
+/**
+ * The search, drawn as the filled field at the top of Shopify's rail: 28px,
+ * a 10px cut, the glyph and the placeholder where a row's glyph and label
+ * go, the key at the right. It is a button: it opens the app's search.
+ */
+function SearchField({ onClick }: { onClick: () => void }) {
+  const { isMobile } = useRail();
   return (
-    <Link
-      to={item.to}
-      onClick={closeDrawer}
-      aria-current={current ? "page" : undefined}
-      className={railRow({ active: current, emphasis: item.action })}
+    <button type="button" onClick={onClick} aria-keyshortcuts="Meta+K Control+K" className="rail-search">
+      <Search aria-hidden />
+      <span className="min-w-0 flex-1 truncate">{say.search}</span>
+      {isMobile ? null : <KeyHint>⌘K</KeyHint>}
+    </button>
+  );
+}
+
+/** What waits in a row: a 20px chip in the rail's badge fill, the count in 11px medium. Nothing while there is nothing. */
+function CountBadge({ useCount }: { useCount: () => number | undefined }) {
+  const count = useCount();
+  if (!count) return null;
+  return (
+    <span
+      className="grid h-5 min-w-5 shrink-0 place-items-center rounded-(--rail-badge-radius) bg-rail-badge px-1 text-(length:--rail-badge-text) leading-none font-medium text-rail-ink tabular-nums"
+      aria-label={say.waiting(count)}
     >
-      <item.icon className={RAIL_ROW_ICON} />
-      <span className="truncate">{item.label}</span>
-    </Link>
+      {count}
+    </span>
+  );
+}
+
+function NavRow({ item, selected }: { item: NavItem; selected: boolean }) {
+  const { pathname } = useLocation();
+  const { closeDrawer } = useRail();
+  const childActive = item.children?.some((child) => child.to === pathname) ?? false;
+  const current = selected && !item.action && !childActive;
+  return (
+    <>
+      <Link to={item.to} onClick={closeDrawer} aria-current={current ? "page" : undefined} className={railRow({ active: current, emphasis: item.action })}>
+        <item.icon className={RAIL_ROW_ICON} />
+        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+        {item.useCount ? <CountBadge useCount={item.useCount} /> : null}
+      </Link>
+      {item.children && (selected || childActive)
+        ? item.children.map((child) => (
+            <Link
+              key={child.to}
+              to={child.to}
+              onClick={closeDrawer}
+              aria-current={child.to === pathname ? "page" : undefined}
+              className={railRow({ child: true, active: child.to === pathname })}
+            >
+              <span className="min-w-0 flex-1 truncate">{child.label}</span>
+            </Link>
+          ))
+        : null}
+    </>
+  );
+}
+
+/**
+ * Something the rail opens over the screen rather than a place to go: the
+ * copilot. Its key sits where a count would. While what it opens is open it is
+ * pressed: the ground's hover step with the bright ink, and not the current
+ * row's pill and edge, so the rail never shows two current pages: the pill
+ * stays with the page under the panel.
+ */
+export function ToolRow({ label, keys, icon, status, pressed, onClick }: { label: string; keys: string; icon: ReactNode; status?: ReactNode; pressed: boolean; onClick: () => void }) {
+  const { isMobile } = useRail();
+  return (
+    <button type="button" aria-pressed={pressed} className={cn(railRow({ emphasis: pressed }), pressed && "bg-sidebar-accent")} onClick={onClick}>
+      {icon}
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {/* A run's state takes the key hint's room. */}
+      {status ? (
+        status
+      ) : isMobile ? null : (
+        <span className="mr-1.5 inline-flex">
+          <KeyHint>{keys}</KeyHint>
+        </span>
+      )}
+    </button>
   );
 }
 
@@ -93,62 +210,14 @@ function ThemeIcon({ mode, className }: { mode: "light" | "dark"; className?: st
   return mode === "dark" ? <Moon className={className} /> : <Sun className={className} />;
 }
 
-/**
- * The footer row (timbal-platform `UserWidget.js`): 32px, a 24px avatar, the
- * name, a small chevron. Signed in, it is the account: the email, the theme
- * and sign out live in its menu. With no session (auth off in local dev) it is
- * the theme switch.
- */
-function Account() {
-  const session = useOptionalSession();
-  const { isMobile } = useRail();
+/** Where Shopify has "Settings": the theme, a row like any other. It switches to the one it is not in. */
+function ThemeRow() {
   const { mode, setMode } = useTheme();
   const next = mode === "dark" ? "light" : "dark";
-  const themeLabel = next === "dark" ? "Dark theme" : "Light theme";
-  const user = session?.user;
-
-  if (!user) {
-    return (
-      <button type="button" className={railRow()} onClick={() => setMode(next)}>
-        <ThemeIcon mode={next} className={RAIL_ROW_ICON} />
-        <span className="truncate">{themeLabel}</span>
-      </button>
-    );
-  }
-
-  const name = user.user_name || user.user_email;
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            "group/account flex w-full items-center justify-between gap-1.5 rounded-(--rail-row-radius) px-(--rail-row-pl) text-left outline-none transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-sidebar-accent focus-visible:shadow-(--shadow-focus) aria-expanded:bg-sidebar-selected",
-            isMobile ? "h-11" : "h-8",
-          )}
-        >
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            <Avatar name={name} size="xs" />
-            <span className="truncate text-rail-ink-active">{name}</span>
-          </span>
-          <ChevronRight className="size-2.5 shrink-0 rotate-90 text-ink-tertiary transition-transform duration-(--duration-quick) ease-(--ease-smooth-out) group-aria-expanded/account:-rotate-90 motion-reduce:transition-none" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" sideOffset={6} className="min-w-56">
-        <DropdownMenuLabel className="grid pb-1.5 leading-tight">
-          <span className="truncate text-sm font-medium text-ink">{name}</span>
-          <span className="truncate">{user.user_email}</span>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => setMode(next)}>
-          <ThemeIcon mode={next} />
-          {themeLabel}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => session.logout()}>
-          <LogOut />
-          Sign out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <button type="button" className={railRow()} onClick={() => setMode(next)}>
+      <ThemeIcon mode={next} className={RAIL_ROW_ICON} />
+      <span className="truncate">{next === "dark" ? say.darkTheme : say.lightTheme}</span>
+    </button>
   );
 }

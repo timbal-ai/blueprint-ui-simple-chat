@@ -3,28 +3,42 @@
  * screenshots — shoot routes at 1280 and 375 px, light and dark, so a change
  * can be looked at before it ships.
  *
- *   bun run screenshots                          # boots vite, shoots every product route, exits
+ *   bun run screenshots                          # boots vite on the stand-in data, shoots every product route, exits
  *   bun run screenshots -- --routes /,/chat      # a subset
- *   bun run screenshots -- --fake                # also boots scripts/fake-api.mjs so chat has data
- *   bun run screenshots -- --showcase            # adds the examples and every catalogue demo
+ *   bun run screenshots -- --showcase            # also the house shelf, every house sample and the base shelf
+ *   bun run screenshots -- --compositions         # just the live references in registry/compositions.md
+ *   bun run screenshots -- --walk ./steps.mjs --out /tmp/shots  # /, then each shot() in a trusted local walk(page, shot)
+ *   bun run screenshots -- --api                 # the real /api (VITE_API_PROXY_TARGET) instead of the stand-in
  *   bun run screenshots -- --preview             # serve the built dist/ instead of the dev server
  *   bun run screenshots -- --base http://localhost:5173   # against a server that is already up
  *   bun run screenshots -- --widths 1280 --themes light   # fewer variants
+ *   bun run screenshots -- --docked              # also check each wide shot with the copilot docked
+ *   bun run smoke                                # every route at 1280 and 375, light, no pictures: the smoke test
  *
  * Output: screenshots/<route>-<width>[-dark].png (git-ignored). The whole
- * scrolling page is in the picture. Console errors, page errors and
- * horizontal overflow are printed per shot, and the process exits 1 if a page
- * threw, logged an error or overflowed. A catalogue demo's console errors are
- * printed but do not fail: its error states are there on purpose.
+ * scrolling page is in the picture, except in a walk (numbered frames at
+ * viewport height in one continuous session per width and theme).
+ * Console errors, page errors, a piece that
+ * crashed and horizontal overflow are printed per shot, and the process exits
+ * 1 if a page threw, logged an error, crashed or overflowed: the page or a
+ * frame of the shell that moves sideways, a house table (`TablePanel`) that
+ * does at all, or another frame inside that does so without the fade or with
+ * a bar (R13), or a piece that floats at the bottom of the sheet (the
+ * copilot's pill, a list's pager) off the sheet's float line. A base component's console errors
+ * are printed but do not fail: some of its samples show a failure on purpose.
  *
- * Needs Playwright, which is not a dependency of the app:
- *   bun add -d playwright && bunx playwright install chromium
+ * Playwright is a dev dependency. For a machine without Chrome:
+ *   node node_modules/playwright/cli.js install chromium
  * Without the bundled Chromium it falls back to the installed Chrome.
  */
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { hoverCornerProblems } from "./checks/hover-corners.mjs";
+import { headerLineProblems } from "./checks/header-line.mjs";
+import { floatLineProblems } from "./checks/sheet-foot.mjs";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -33,11 +47,26 @@ const option = (name, fallback) => {
 };
 const flag = (name) => args.includes(`--${name}`);
 
+const smoke = flag("smoke");
+const compositions = flag("compositions");
+const showcase = flag("showcase") || compositions;
 const OUT = resolve(option("out", "screenshots"));
 const WIDTHS = option("widths", "1280,375").split(",").map(Number);
-const THEMES = option("themes", "light,dark").split(",");
-const showcase = flag("showcase");
-const FAKE_API_PORT = 5301;
+const THEMES = option("themes", smoke ? "light" : "light,dark").split(",");
+
+// A walk can perform gestures. Keep it on an isolated stand-in and never
+// mix earlier shots into a fresh review.
+async function loadWalk() {
+  if (!flag("walk")) return null;
+  if (smoke || showcase || ["api", "base", "preview", "routes", "docked"].some(flag)) {
+    throw new Error("--walk starts the local stand-in at /; use it on its own with --out.");
+  }
+  const file = option("walk");
+  if (!file?.endsWith(".mjs") || !option("out") || existsSync(OUT)) throw new Error("Use --walk <steps.mjs> --out <new-directory>.");
+  const { default: run } = await import(pathToFileURL(resolve(file)).href);
+  if (typeof run !== "function") throw new Error("Export a default async function (page, shot) from the walk module.");
+  return run;
+}
 
 /** Static routes of the product, read from the router. Parameterised routes need `--routes`. */
 function productRoutes() {
@@ -46,49 +75,74 @@ function productRoutes() {
   return ["/", ...new Set(paths)];
 }
 
-/** The examples and one page per catalogue demo (every state stacked). */
+/**
+ * The showcase: the house shelf and each house piece that runs from a sample
+ * (`sample: true` in src/house/catalog.ts), the whole-screen examples (the
+ * static `screens/…` routes of src/gallery/gallery-routes.tsx), then 
+ * the base's three shelves. One base component is `--routes /gallery/components/<slug>`.
+ */
 function showcaseRoutes() {
-  const examples = [...readFileSync("src/examples/example-routes.tsx", "utf8").matchAll(/<Route\s+path="([^"*:]+)"/g)].map(
-    (match) => `/examples/${match[1]}`,
-  );
-  const demos = readdirSync("src/gallery/demos", { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .flatMap((layer) =>
-      readdirSync(`src/gallery/demos/${layer.name}`)
-        .filter((file) => file.endsWith(".demo.tsx"))
-        .map((file) => `/gallery/${layer.name}/${file.replace(/\.demo\.tsx$/, "")}`),
-    );
-  return [...examples, "/gallery", ...demos];
+  const catalogue = readFileSync("src/house/catalog.ts", "utf8");
+  const pieces = [...catalogue.matchAll(/slug: "([\w-]+)"[^}]*?sample: true/g)].map((match) => `/gallery/house/${match[1]}`);
+  const gallery = readFileSync("src/gallery/gallery-routes.tsx", "utf8");
+  const screens = [...gallery.matchAll(/<Route\s+path="(screens\/[^"*:]+)"/g)].map((match) => `/gallery/${match[1]}`);
+  return ["/gallery/house", ...pieces, ...screens, "/gallery/components"];
 }
 
-const ROUTES = option("routes")?.split(",") ?? [...productRoutes(), ...(showcase ? showcaseRoutes() : [])];
+function compositionRoutes() {
+  const text = readFileSync("registry/compositions.md", "utf8");
+  const routes = [...text.matchAll(/`(\/gallery\/[\w/-]+)`/g)].map((match) => match[1]);
+  if (!routes.length) throw new Error("No gallery references in registry/compositions.md");
+  return [...new Set(routes)];
+}
+
+/**
+ * Runs in the page. The page never moves sideways: neither the document nor
+ * any frame of the shell scrolls left, however it is pushed. What may (a frame
+ * wider than its column by nature) carries the fade the shell draws at its
+ * edge (`data-scroll-fade`, src/shell/scroll-edges.ts) and no bar.
+ */
+function sidewaysProblems() {
+  const errors = [];
+  const shell = '[data-slot="stage"], [data-slot="stage-row"], [data-slot="page-column"], [data-slot="page-sheet"], [data-slot="page"], [data-page-scroll]';
+  const frames = [document.scrollingElement, ...document.querySelectorAll(shell)];
+  for (const frame of frames) {
+    if (!frame) continue;
+    const before = frame.scrollLeft;
+    frame.scrollLeft = 64;
+    const moved = frame.scrollLeft;
+    frame.scrollLeft = before;
+    const name = frame === document.scrollingElement ? "the page" : `[${[...frame.attributes].find((a) => a.name.startsWith("data-"))?.name ?? frame.tagName}]`;
+    if (moved > 0) errors.push(`${name} moves sideways (${frame.scrollWidth - frame.clientWidth}px wider than it shows)`);
+  }
+  for (const el of document.body.getElementsByTagName("*")) {
+    if (!(el instanceof HTMLElement) || el.scrollWidth - el.clientWidth <= 1) continue;
+    const style = getComputedStyle(el);
+    if (style.overflowX !== "auto" && style.overflowX !== "scroll") continue;
+    if (frames.includes(el)) continue;
+    const what = `${el.tagName.toLowerCase()}${el.dataset.slot ? `[data-slot=${el.dataset.slot}]` : ""}.${[...el.classList].slice(0, 4).join(".")}`;
+    // A list of records is not wide by nature: on a fresh page (no column brought back) it fits, fade or not.
+    // Unless its screen asked for every column (`sideways`), and then it draws its own bar.
+    if (el.parentElement?.classList.contains("house-table") && !el.hasAttribute("data-sideways")) errors.push(`a TablePanel moves sideways (${el.scrollWidth - el.clientWidth}px): a list of records fits its frame`);
+    if (!el.hasAttribute("data-scroll-fade")) errors.push(`${what} moves sideways without the fade at its edge`);
+    const bar = el.offsetHeight - el.clientHeight - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth);
+    if (bar > 0) errors.push(`${what} draws a horizontal bar (${bar}px)`);
+  }
+  return errors;
+}
+
+const docked = flag("docked");
+const walk = await loadWalk();
+const ROUTES = walk ? ["/"] : option("routes")?.split(",") ??
+  (compositions ? compositionRoutes() : [...productRoutes(), ...(showcase ? showcaseRoutes() : [])]);
 
 let chromium;
 try {
   ({ chromium } = await import("playwright"));
 } catch {
-  console.error("playwright is not installed: bun add -d playwright && bunx playwright install chromium");
+  console.error("Missing Playwright dev dependency. Run bun install --frozen-lockfile.");
   process.exit(2);
 }
-
-const children = [];
-const start = (command, commandArgs, env) => {
-  const child = spawn(command, commandArgs, { env: { ...process.env, ...env }, stdio: "ignore", detached: true });
-  children.push(child);
-  return child;
-};
-const stopAll = () => {
-  for (const child of children) {
-    try {
-      process.kill(-child.pid, "SIGTERM");
-    } catch {
-      // already gone
-    }
-  }
-};
-process.on("exit", stopAll);
-process.on("SIGINT", () => process.exit(130));
-process.on("SIGTERM", () => process.exit(143));
 
 const freePort = () =>
   new Promise((done, fail) => {
@@ -115,21 +169,21 @@ async function waitFor(url, what) {
 
 let base = option("base", "");
 if (!base) {
-  const env = { ...(showcase ? { VITE_SHOWCASE: "1" } : {}) };
-  if (flag("fake")) {
-    start("node", ["scripts/fake-api.mjs"], { FAKE_API_PORT: String(FAKE_API_PORT) });
-    env.VITE_API_PROXY_TARGET = `http://localhost:${FAKE_API_PORT}`;
-  }
+  const env = { ...(showcase ? { VITE_SHOWCASE: "1" } : {}), ...(flag("api") ? {} : { VITE_DATA: "stand-in" }) };
+  if (walk) env.VITE_SHOWCASE = "0";
   const port = await freePort();
   base = `http://127.0.0.1:${port}`;
-  const viteArgs = flag("preview") ? ["vite", "preview"] : ["vite"];
-  start("npx", [...viteArgs, "--port", String(port), "--strictPort", "--host", "127.0.0.1"], env);
+  const viteArgs = [resolve("node_modules/vite/bin/vite.js"), ...(flag("preview") ? ["preview"] : []), "--port", String(port), "--strictPort", "--host", "127.0.0.1"];
+  const vite = spawn(process.execPath, viteArgs, { env: { ...process.env, ...env }, stdio: "ignore" });
+  process.on("exit", () => vite.kill());
+  process.on("SIGINT", () => process.exit(130));
+  process.on("SIGTERM", () => process.exit(143));
   await waitFor(base, "vite");
 }
 
-mkdirSync(OUT, { recursive: true });
-// Software WebGL, so a map draws in a headless browser.
-const launch = { args: ["--enable-unsafe-swiftshader"] };
+if (!smoke) mkdirSync(OUT, { recursive: true });
+// Software WebGL, so a map draws in a headless browser. Headless Chromium hides every scrollbar unless told not to: a bar the page would draw must show, in the picture and to the check.
+const launch = { args: ["--enable-unsafe-swiftshader"], ignoreDefaultArgs: ["--hide-scrollbars"] };
 const browser = await chromium.launch(launch).catch(() => chromium.launch({ ...launch, channel: "chrome" }));
 const fileName = (route) => (route === "/" ? "home" : route.replace(/^\//, "").replace(/[/?=&]+/g, "-"));
 let failed = false;
@@ -139,12 +193,20 @@ for (const route of ROUTES) {
     for (const theme of THEMES) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 2 });
       await context.addInitScript((mode) => window.localStorage.setItem("timbal:theme", mode), theme);
+      if (walk || compositions) {
+        const origin = new URL(base).origin;
+        await context.route("**/*", (request) => {
+          const url = new URL(request.request().url());
+          // The in-browser stand-in handles /api/ before it reaches the network.
+          return url.origin === origin && !url.pathname.startsWith("/api/") ? request.continue() : request.abort();
+        });
+      }
       const page = await context.newPage();
       const problems = [];
       const notes = [];
       // A catalogue demo shows error states on purpose (a failed request, a
       // refused call), and those log: printed, but not a failure.
-      const logged = route.startsWith("/gallery/") ? notes : problems;
+      const logged = route.startsWith("/gallery/") && !route.startsWith("/gallery/house") ? notes : problems;
       page.on("console", (message) => {
         // A missing /api backend is the environment's problem, not the page's.
         if (message.type() === "error" && !/Failed to load resource/.test(message.text())) {
@@ -152,10 +214,11 @@ for (const route of ROUTES) {
         }
       });
       page.on("pageerror", (error) => problems.push(`pageerror: ${error.message.slice(0, 300)}`));
-      await page.goto(base + route, { waitUntil: "networkidle" });
+      // `load`, not `networkidle`: a page that keeps a request open (live updates) never goes idle.
+      await page.goto(base + route, { waitUntil: "load" });
       // A lazy route shows its fallback (`data-pending`) until its code arrives.
       await page.waitForFunction(() => !document.querySelector("[data-pending]"), null, { timeout: 20_000 }).catch(() => problems.push("still loading after 20s"));
-      await page.waitForLoadState("networkidle");
+      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(700);
       // Pages scroll inside the sheet: grow the window until the whole page is in the picture.
       const height = await page.evaluate(() => {
@@ -163,15 +226,38 @@ for (const route of ROUTES) {
         if (!scroller) return document.documentElement.scrollHeight;
         return Math.ceil(scroller.scrollHeight + (window.innerHeight - scroller.clientHeight));
       });
-      if (height > 800) {
+      if (!walk && height > 800) {
         await page.setViewportSize({ width, height: Math.min(height, 6000) });
         await page.waitForTimeout(300);
       }
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      const file = `${OUT}/${fileName(route)}-${width}${theme === "dark" ? "-dark" : ""}.png`;
-      await page.screenshot({ path: file });
-      console.log(`${file}${overflow > 0 ? `  !! horizontal overflow ${overflow}px` : ""}`);
-      if (overflow > 0) failed = true;
+      if (await page.locator("[data-stack-crash], [data-stack-state=error]").count()) problems.push("a piece crashed or failed to load");
+      const inspect = async (prefix = "") => {
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (overflow > 0) problems.push(`${prefix}horizontal overflow ${overflow}px`);
+        const issues = [...(await page.evaluate(sidewaysProblems)), ...(await page.evaluate(floatLineProblems)), ...(await page.evaluate(headerLineProblems)), ...(width >= 1024 ? await hoverCornerProblems(page) : [])];
+        problems.push(...issues.map((issue) => prefix + issue));
+      };
+      await inspect();
+      // The copilot docked takes the page's room: the same checks again on what is left.
+      if (docked && width >= 1024 && !route.startsWith("/chat")) {
+        await page.keyboard.press("Control+j");
+        await page.waitForTimeout(900);
+        await inspect("docked: ");
+      }
+      const shot = async (name) => {
+        const file = `${OUT}/${name}-${width}${theme === "dark" ? "-dark" : ""}.png`;
+        if (!smoke) await page.screenshot({ path: file });
+        console.log(smoke ? route : file);
+      };
+      if (walk) {
+        let step = 1;
+        await shot("01");
+        await walk(page, async () => {
+          const name = String(++step).padStart(2, "0");
+          await inspect(`${name}: `);
+          await shot(name);
+        });
+      } else await shot(fileName(route));
       for (const note of notes) console.log(`  (expected) ${note}`);
       for (const problem of problems) {
         failed = true;
@@ -183,5 +269,4 @@ for (const route of ROUTES) {
 }
 
 await browser.close();
-stopAll();
 process.exit(failed ? 1 : 0);

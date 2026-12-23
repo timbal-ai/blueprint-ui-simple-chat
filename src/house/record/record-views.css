@@ -1,0 +1,36 @@
+/* Keep Tabs' keyboard handling. A narrow record wraps sections without a
+   horizontal scroller. Mark the active tab in place, without a travelling line. */
+.record-views [role="tablist"] {
+  width: 100%;
+  flex-wrap: wrap;
+}
+.record-views [role="tablist"] > [aria-hidden],
+.record-views [role="tab"] > [aria-hidden] {
+  display: none;
+}
+.record-views [role="tab"] {
+  max-width: 100%;
+  min-height: 2.25rem;
+  height: auto;
+}
+.record-views [role="tab"] > span:not([aria-hidden]) {
+  height: auto;
+  padding-block: 0.25rem;
+}
+.record-views [role="tab"] > span > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.record-views [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.5rem 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--ink);
+}
+@media (pointer: coarse) {
+  .record-views [role="tab"] {
+    min-height: 2.75rem;
+  }
+}
