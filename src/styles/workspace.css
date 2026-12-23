@@ -18,6 +18,10 @@
   --shadow-surface: 0 0 #0000;
   --r-card: 0px;
 }
+/* Nor a ground: in the dark a card is a lighter grey than the pane it stands in. */
+:is(.workspace-body, .workspace-section) > .bg-card {
+  background: none;
+}
 .workspace-pane + .workspace-pane {
   border-top: 1px solid var(--border);
 }
