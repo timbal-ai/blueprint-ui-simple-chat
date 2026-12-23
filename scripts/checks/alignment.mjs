@@ -4,6 +4,7 @@
  * whose left edges do, look like a mistake; a clear step (a deliberate inset, another row) does not.
  * The same goes for the lines of text that start a row: 2 to 6 px apart is a slip, not an indent.
  * And words that touch the edge of their own region have lost its inset.
+ * Controls that share a row (a search and its filters) share a height and a corner.
  */
 export function alignmentProblems() {
   const main = document.querySelector("main") ?? document.body;
@@ -72,6 +73,23 @@ export function alignmentProblems() {
       if (box.width < 160 || box.height < 56 || !edge) continue;
       if (left - box.left < 6 && left - box.left > -1) found.push(`"${text}" touches the left edge of its region`);
       break;
+    }
+  }
+  const faces = [...main.querySelectorAll("input:not([type=checkbox], [type=radio], [type=range]), [role=combobox], button[aria-haspopup=listbox]")].flatMap((element) => {
+    for (let face = element, step = 0; face && step < 4; face = face.parentElement, step++) {
+      const style = getComputedStyle(face);
+      if (style.boxShadow === "none" && style.backgroundColor === clear && !(parseFloat(style.borderTopWidth) > 0)) continue;
+      const box = face.getBoundingClientRect();
+      const text = (element.placeholder || element.getAttribute("aria-label") || element.textContent || "").trim().slice(0, 28);
+      return box.height > 20 && box.height < 60 && box.top < view.bottom ? [{ box, text, corner: Math.min(parseFloat(style.borderTopLeftRadius) || 0, box.height / 2) }] : [];
+    }
+    return [];
+  });
+  for (const [index, a] of faces.entries()) {
+    for (const b of faces.slice(index + 1)) {
+      const row = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > a.box.height / 2;
+      const apart = Math.max(a.box.left, b.box.left) - Math.min(a.box.right, b.box.right);
+      if (row && apart >= 0 && apart < 24 && (Math.abs(a.box.height - b.box.height) > 1 || Math.abs(a.corner - b.corner) > 3)) found.push(`"${a.text}" and "${b.text}" share a row with different heights or corners`);
     }
   }
   return [...new Set(found)].slice(0, 8);

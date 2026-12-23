@@ -2,7 +2,8 @@ import { cn } from "@/lib/utils";
 import { Select, type SelectGroup, type SelectOption } from "@/house/controls/select";
 
 /**
- * A filter in a toolbar that is not a table's: the house `Select`, small, as
+ * A filter in a toolbar that is not a table's: the house `Select` with the
+ * search's own face (one height, one capsule, one edge: they share a row), as
  * wide as the choice it shows, so its words are never cut (a calendar's team,
  * a board's kind). The first option is the one that narrows nothing
  * ("All teams").
@@ -32,7 +33,7 @@ export function FilterSelect({
     <Select
       size="sm"
       aria-label={label}
-      className={cn("w-fit! max-w-64 flex-none", className)}
+      className={cn("filter-face w-fit! max-w-64 flex-none", className)}
       value={value}
       onValueChange={onValueChange}
       options={all ? [all, ...options] : options}

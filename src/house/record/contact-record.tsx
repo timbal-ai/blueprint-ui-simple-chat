@@ -146,7 +146,7 @@ export function ContactRecord({
                         <ChevronDown className="size-4 text-ink-secondary" />
                       </>
                     }
-                    triggerClassName="inline-flex min-h-9 items-center gap-2 rounded-full border border-hairline px-3 text-body hover:bg-fill"
+                    triggerClassName="filter-face inline-flex items-center gap-1.5 px-3 text-body hover:bg-fill"
                     groups={[
                       {
                         items: field.options.map((o) => ({

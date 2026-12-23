@@ -656,6 +656,22 @@
   background-color: var(--table-ground);
   box-shadow: var(--shadow-table-bar);
 }
+/* What narrows a view stands beside its search, so it wears the search's face:
+   one height, one capsule, one edge. A form field's corners stay in forms. */
+.filter-face,
+.filter-face .choice-trigger {
+  height: var(--table-bar-h);
+  border-radius: 9999px;
+  background-color: var(--table-ground);
+  box-shadow: var(--shadow-table-bar);
+}
+.filter-face .choice-trigger {
+  padding-inline: 0.75rem;
+}
+div.filter-face {
+  background: none;
+  box-shadow: none;
+}
 /* A first query in the page's own scroller needs space for its 3px ring
    above the capsule, even with scrollTop at zero. */
 [data-page-scroll] > div:has(> [data-slot="search-input"]:first-child, > :first-child > [data-slot="search-input"]:first-child) {

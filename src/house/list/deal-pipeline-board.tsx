@@ -6,13 +6,14 @@ import { type SalesDeal, dealTotal } from "./sales-model";
 import { words } from "@/house/locale";
 import { num, minorCurrency } from "@/house/format";
 import { Select } from "@/house/controls/select";
+import { FilterSelect } from "@/house/layout/filter-select";
 import { DatePicker } from "@/house/controls/date-picker";
 import { localDay } from "@/house/controls/single-date";
 import { AmountInput } from "@/house/controls/amount-input";
 import { Dialog } from "@/house/controls/dialog";
 import { Input } from "@/stacks/ui/input";
 import { Button } from "@/stacks/ui/button";
-import { Plus } from "@/house/icons";
+import { Plus, Search } from "@/house/icons";
 import { useAction } from "@/house/assistant/actions";
 import { Blank } from "./people-parts";
 export interface DealPipelineBoardProps {
@@ -99,28 +100,29 @@ export function DealPipelineBoard({
     names.map((value) => ({ value, label: value }));
   return (
     <section className="people-work min-w-0 w-full space-y-4 text-body text-ink">
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
         {!page && <BlockHeader title={w.pipeline} line={totals} />}
-        <div className="grid w-full items-center gap-2 sm:w-auto sm:grid-cols-3">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Input
             type="search"
+            className="w-full sm:w-52"
+            leadingIcon={<Search />}
             placeholder={w.search}
             aria-label={w.search}
             value={query}
             onValueChange={(query) => narrow({ query })}
           />
-          <Select
-            aria-label={w.owner}
-            options={[{ value: "", label: w.owner }, ...options(owners)]}
+          <FilterSelect
+            label={w.owner}
+            all={{ value: "", label: w.owner }}
+            options={options(owners)}
             value={owner}
             onValueChange={(owner) => narrow({ owner })}
           />
-          <Select
-            aria-label={w.size}
-            options={[
-              { value: "", label: w.size },
-              ...options(sizes.map((s) => s.label)),
-            ]}
+          <FilterSelect
+            label={w.size}
+            all={{ value: "", label: w.size }}
+            options={options(sizes.map((s) => s.label))}
             value={size}
             onValueChange={(size) => narrow({ size })}
           />
