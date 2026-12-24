@@ -85,7 +85,7 @@ export function CountrySelect({ label, regions, value, onChange }: CountrySelect
   }
   return (
     <div className="choice-country w-full max-w-sm text-body">
-      <label className="mb-1.5 block font-medium" htmlFor={id}>{label}</label>
+      <label className="field-label" htmlFor={id}>{label}</label>
       <button type="button" ref={anchor} id={id} aria-haspopup={phone ? "dialog" : "listbox"} aria-expanded={open}
         className="choice-trigger form-field form-line flex w-full items-center gap-2 bg-card text-left outline-none"
         onClick={open ? dismiss : show} onKeyDown={event => {

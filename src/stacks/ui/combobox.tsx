@@ -255,7 +255,7 @@ export function Combobox({
   return (
     <div className={`flex w-full flex-col ${className}`}>
       {label && (
-        <label id={labelId} htmlFor={inputId} className="mb-1.5 w-fit text-sm font-medium leading-5 text-fg">
+        <label id={labelId} htmlFor={inputId} className="field-label">
           {label}
         </label>
       )}

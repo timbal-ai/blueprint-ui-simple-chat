@@ -92,6 +92,7 @@ export function DatePicker({
 
   return (
     <div className={cn("single-date min-w-0 w-full", className)} onKeyDown={keyDown}>
+      {label && <span aria-hidden className="field-label">{label}</span>}
       <button
         ref={anchor.trigger}
         type="button"
@@ -109,8 +110,7 @@ export function DatePicker({
         }}
       >
         <CalendarDays aria-hidden className="size-4 shrink-0 text-ink-tertiary" />
-        {label && <span className="flex-1 truncate text-ink-secondary">{label}</span>}
-        <span className={cn("truncate", !label && "flex-1", selected ? "text-(--fg) tabular-nums" : "text-(--fg-subtle)")}>
+        <span className={cn("flex-1 truncate", selected ? "text-(--fg) tabular-nums" : "text-(--fg-subtle)")}>
           {selected ? day(selected) : placeholder}
         </span>
         <FieldArrows aria-hidden className="size-4 shrink-0 text-ink-tertiary" />

@@ -117,7 +117,7 @@ export function Textarea({
   return (
     <div className={`flex w-full flex-col ${className}`}>
       {label && (
-        <label htmlFor={fieldId} className="mb-1.5 w-fit text-sm font-medium leading-5 text-fg">
+        <label htmlFor={fieldId} className="field-label">
           {label}
         </label>
       )}

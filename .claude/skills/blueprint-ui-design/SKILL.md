@@ -29,6 +29,7 @@ Before you build, open the three sheets in `registry/avoid/`: our own screens, w
 ## Where things come from
 
 A block or a piece: `@/house/<job>/<piece>`. A small control: `@/stacks/ui/<slug>`. A glyph: `@/house/icons`. Columns: `Workspace`; cards: `Row` and `Cell`.
+**A form**: `Fields`, `FieldRow`, `Field` (`@/house/controls/field`). Labels are the controls' own, all alike. A `Dialog` asks up to five things and scrolls by itself; more is a page.
 **A map is a real map, always**: `RouteMap` or `OperationsMap`, with real coordinates and nothing drawn by hand.
 Never install, never edit `src/stacks` by hand, never copy a gallery sample. If nothing fits, a small piece beside the page, in tokens, and one line in `DESIGN.md` saying why.
 

@@ -46,6 +46,8 @@ For a new product or a key decision:
    address): it is then the screen. A block that opens a dialog or draws a title without
    them is no reason to rebuild it. Never copy a gallery sample's data or edit src/stacks.
    Only if the decision differs, compose the block's own pieces instead.
+   A form is Fields, FieldRow and Field: pass `label` to each control, never write a label, a
+   grid of fields or a scroller of your own. More than five fields is a page, not a Dialog.
    A map is a real map, always, no exceptions: RouteMap or OperationsMap with real coordinates
    and no `geography`; routes on real roads. Never draw, sketch or fake one; if a place has no
    coordinates yet, list it and say so.

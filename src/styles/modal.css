@@ -53,8 +53,42 @@
 
 .modal-card {
   max-width: 25rem;
+  max-height: calc(100dvh - 2rem);
   border-radius: var(--r-frame);
   box-shadow: var(--modal-shadow);
+}
+
+.modal-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 1.5rem;
+}
+/* The room over the first field and under the last; while there is more that way, the fade that says so. */
+.modal-body::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  height: 0.75rem;
+  margin-bottom: -1rem;
+  background: linear-gradient(var(--card) 20%, transparent);
+  pointer-events: none;
+}
+.modal-body::after {
+  content: "";
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: 1.5rem;
+  margin-top: -1rem;
+  background: linear-gradient(transparent, var(--card) 80%);
+  pointer-events: none;
 }
 
 .modal-card > .modal-close {

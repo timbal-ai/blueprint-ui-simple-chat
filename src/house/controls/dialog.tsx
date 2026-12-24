@@ -3,6 +3,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 
 import { Loader } from "@/house/icons";
 import { words } from "@/house/locale";
+import { cn } from "@/lib/utils";
 import { Button } from "@/stacks/ui/button";
 import { useFocusTrap } from "./focus-trap";
 import { ModalClose } from "./modal-close";
@@ -83,20 +84,19 @@ function Decision({ title, description, children, footer, confirmLabel, cancelLa
         <motion.div
           ref={panel}
           tabIndex={-1}
-          className="modal-card relative w-full overflow-hidden bg-card outline-none"
+          className="modal-card relative flex w-full flex-col overflow-hidden bg-card outline-none"
           initial={{ opacity: 0, scale: reduce ? 1 : 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: reduce ? 0 : 0.16, ease: "easeOut" }}
           exit={{ opacity: 0, scale: reduce ? 1 : 0.96, transition: { duration: reduce ? 0 : 0.15, ease: "easeIn" } }}
         >
-          <div className="flex flex-col gap-4 p-6">
-            <div className="wrap-anywhere">
-              <h2 id={id} className="modal-title font-medium">{title}</h2>
-              {description && <div id={`${id}-help`} className="mt-1 text-sm leading-5 text-ink-secondary">{description}</div>}
-            </div>
-            {children}
+          <div className={cn("shrink-0 px-6 pt-6 wrap-anywhere", children ? "pb-1" : "pb-6")}>
+            <h2 id={id} className="modal-title font-medium">{title}</h2>
+            {description && <div id={`${id}-help`} className="mt-1 text-sm leading-5 text-ink-secondary">{description}</div>}
           </div>
-          <div className="flex items-center justify-end gap-2 px-6 pb-6">
+          {/* What does not fit scrolls here, with room at the sides for a field's edge and ring. A page never puts a scroller of its own in a dialog. */}
+          {children ? <div className="modal-body">{children}</div> : null}
+          <div className="flex shrink-0 items-center justify-end gap-2 px-6 pb-6">
             {footer ?? (
               <>
                 <Button className="modal-cancel" variant="secondary" disabled={busy} onClick={dismiss}>

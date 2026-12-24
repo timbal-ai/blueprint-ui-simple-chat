@@ -5,6 +5,7 @@
  * The same goes for the lines of text that start a row: 2 to 6 px apart is a slip, not an indent.
  * And words that touch the edge of their own region have lost its inset.
  * Controls that share a row (a search and its filters) share a height, a corner and a kind of edge.
+ * A form has one label: its size, weight and colour are the same over every field, and fields in a row start level.
  * A surface close inside another follows its curve: the outer corner is the inner one plus the gap.
  */
 export function alignmentProblems() {
@@ -94,6 +95,22 @@ export function alignmentProblems() {
       const apart = Math.max(a.box.left, b.box.left) - Math.min(a.box.right, b.box.right);
       if (row && apart >= 0 && apart < 24 && (Math.abs(a.box.height - b.box.height) > 1 || Math.abs(a.corner - b.corner) > 3)) found.push(`"${a.text}" and "${b.text}" share a row with different heights or corners`);
       else if (row && apart >= 0 && apart < 24 && a.edge !== b.edge) found.push(`"${a.text}" and "${b.text}" share a row, one ${a.edge} and one ${b.edge}: neighbours wear one face`);
+    }
+  }
+  const labels = [...document.querySelectorAll("main label, dialog label, [role=dialog] label, .field-label")].filter((element) => {
+    const box = element.getBoundingClientRect();
+    return box.width > 8 && box.height > 8 && !element.querySelector("input, button") && !element.closest(".sr-only, [data-slot=copilot-pill], table, .amount-control, [role=menu]") && !element.closest("[data-slot=page-title]");
+  });
+  for (const form of new Set(labels.map((element) => element.closest("form, dialog, [role=dialog], section") ?? main))) {
+    const own = labels.filter((element) => (element.closest("form, dialog, [role=dialog], section") ?? main) === form && !/^H/.test(element.tagName) && !(element.htmlFor && parseFloat(getComputedStyle(document.getElementById(element.htmlFor) ?? element).fontSize) > 20));
+    const faces = Map.groupBy(own, (element) => { const style = getComputedStyle(element); return `${style.fontSize} ${style.fontWeight} ${style.color}`; });
+    if (faces.size > 1) found.push(`labels in ${faces.size} faces in one form (${[...faces.values()].map(([first]) => `"${first.textContent.trim().slice(0, 18)}"`).join(", ")}): every field has the same label`);
+  }
+  for (const [index, a] of faces.entries()) {
+    for (const b of faces.slice(index + 1)) {
+      const level = Math.abs(a.box.top - b.box.top);
+      const beside = Math.max(a.box.left, b.box.left) - Math.min(a.box.right, b.box.right);
+      if (beside >= 0 && beside < 24 && level > 1 && level < 20) found.push(`"${a.text}" and "${b.text}" are side by side ${Math.round(level)}px apart: \`FieldRow\` keeps the boxes level`);
     }
   }
   const curved = [...main.querySelectorAll("section, article, aside, div, a, button, ul, form")].filter((element) => {

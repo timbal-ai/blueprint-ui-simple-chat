@@ -196,6 +196,21 @@ for (const path of [...own, app, main]) {
     }
   }
 
+  // A form's labels are the controls' own, so they are one size and the boxes meet; a dialog scrolls by itself.
+  if (/^pages\//.test(where) && path.endsWith(".tsx")) {
+    const CONTROL = "(?:Input|Textarea|Select|DatePicker|DateRangePicker|Combobox|TimeInput|NumberInput|CurrencyInput|AmountInput|CountrySelect|SegmentedControl|Slider|FileUpload|ToggleGroup|MultiLine)";
+    const own = /<label\b/.exec(code) ?? new RegExp(`<(span|p|div|h[2-6])\\b[^>]*\\bclassName="[^"]*\\btext-(?:xs|body|sm)\\b[^"]*"[^>]*>[^<>{}]{2,48}</\\1>\\s*<${CONTROL}\\b`).exec(code);
+    if (own) fail(path, lineOf(code, own.index), "a field's label written by hand: pass `label` to the control, or wrap one that has none in `Field`; side by side they go in `FieldRow` (@/house/controls/field, R11)");
+    for (const window of code.matchAll(/<(Dialog|SideSheet)\b[\s\S]*?<\/\1>/g)) {
+      const scroller = /\boverflow-(?:y-)?(?:auto|scroll)\b|\bmax-h-/.exec(window[0]);
+      if (scroller) fail(path, lineOf(code, window.index + scroller.index), `a scroller inside \`${window[1]}\`: it scrolls by itself, with room for a field's edge; one of your own cuts it (R11)`);
+      const fields = [...window[0].matchAll(new RegExp(`<${CONTROL}\\b`, "g"))].length;
+      if (window[1] === "Dialog" && fields > 5) fail(path, lineOf(code, window.index), `${fields} fields in a \`Dialog\`: an editor is a page with its own route; a dialog asks up to five things (R7)`);
+    }
+    const mixed = /<div\b[^>]*\bclassName="[^"]*\b(?:grid-cols-[2-4]|flex)\b[^"]*"[^>]*>\s*<(?:Input|Select|DatePicker|Combobox|NumberInput|TimeInput|CurrencyInput)\b[^>]*\blabel=/.exec(code);
+    if (mixed) fail(path, lineOf(code, mixed.index), "fields side by side in a grid of your own: `FieldRow` keeps their labels on one line and their boxes on the next (@/house/controls/field, R8)");
+  }
+
   // A map is always a real map: the figure brings the streets, a page never draws a city.
   if (/^(?:pages|domain)\//.test(where)) {
     const drawn = /\bRouteMapGeography\b|\bgeography=\{|\b(?:roads|rivers|land|parks|buildings)\s*:\s*\[\s*[[{]/.exec(code);

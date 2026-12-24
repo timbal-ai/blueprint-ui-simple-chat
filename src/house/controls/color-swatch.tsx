@@ -34,7 +34,7 @@ export function ColorSwatch({ options, value, onChange, label, limit, size = "md
   const active = shown.find(o => o.value === value && !o.disabled) ?? shown.find(o => !o.disabled);
   return (
     <div className="text-body">
-      {label && <div className="mb-1 flex gap-2 font-medium">{label}<span className="font-normal text-ink-secondary">{preview ?? selected?.label}</span></div>}
+      {label && <div className="field-label">{label}<span className="ml-2 font-normal text-ink-secondary">{preview ?? selected?.label}</span></div>}
       <div className="flex flex-wrap" role="radiogroup" aria-label={label ?? say.label}>
         {shown.map((item, i) => {
           const name = item.disabled ? `${item.label} · ${say.unavailable}` : item.label;

@@ -94,7 +94,7 @@ export function Select({ options, value, onValueChange, label, "aria-label": nam
 
   return (
     <div className={cn("w-full", className)}>
-      {label && <label htmlFor={id} className="mb-1.5 block text-sm leading-5 font-medium text-ink">{label}</label>}
+      {label && <label htmlFor={id} className="field-label">{label}</label>}
       <button ref={anchor.trigger} id={id} type="button" role="combobox" aria-label={accessibleName}
         aria-expanded={open} aria-controls={open ? `${id}-choices` : undefined} aria-activedescendant={list.active}
         aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} disabled={disabled}

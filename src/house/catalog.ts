@@ -878,8 +878,13 @@ export const HOUSE: HousePiece[] = [
     words: ["menu", "actions", "more", "options", "menú", "acciones", "opciones"],
   },
   {
+    slug: "field", name: "Field", also: ["Fields", "FieldRow"], from: "@/house/controls/field", job: "menu", sample: true,
+    does: "Lay out a form: `Fields` stacks them with one gap, `FieldRow` puts two or three side by side with their boxes on one line, and `Field` gives a label to a control that has none (a segmented control, a slider, a file). Text, choices, dates, times, numbers and money write their own `label`.",
+    words: ["form", "form layout", "label", "field row", "side by side fields", "form field", "formulario", "etiqueta", "campos", "fila de campos", "dos columnas"],
+  },
+  {
     slug: "dialog", name: "Dialog", from: "@/house/controls/dialog", job: "confirm", sample: true,
-    does: "A window over the page for one short task or question. For an act that cannot be undone use `ConfirmDialog`.",
+    does: "A window over the page for one short task or question, up to five fields; what does not fit scrolls inside it by itself. For an act that cannot be undone use `ConfirmDialog`.",
     words: ["modal", "window", "popup", "ventana", "diálogo", "emergente"],
   },
   {

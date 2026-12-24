@@ -119,7 +119,7 @@ export function Input({
   return (
     <div role={search ? "search" : undefined} data-slot={search ? "search-input" : undefined} className={`flex w-full flex-col ${className}`}>
       {label && (
-        <label htmlFor={inputId} className={`mb-1.5 w-fit font-medium text-fg ${size === "sm" ? "text-[13px] leading-5" : "text-sm leading-5"}`}>
+        <label htmlFor={inputId} className="field-label">
           {label}
         </label>
       )}

@@ -326,7 +326,7 @@ export function CurrencyInput({
   return (
     <div className={`flex w-full max-w-[320px] flex-col ${className}`}>
       {label && (
-        <label htmlFor={inputId} className="mb-1.5 w-fit text-sm font-medium leading-5 text-fg">
+        <label htmlFor={inputId} className="field-label">
           {label}
         </label>
       )}

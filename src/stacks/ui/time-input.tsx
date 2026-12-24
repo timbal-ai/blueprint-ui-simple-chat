@@ -486,7 +486,7 @@ export function TimeInput({
   return (
     <div ref={root} className={`inline-flex min-w-0 max-w-full flex-col self-start justify-self-start ${className}`}>
       {label && (
-        <label id={labelId} htmlFor={hourId} className="mb-1.5 w-fit text-sm font-medium leading-5 text-fg">
+        <label id={labelId} htmlFor={hourId} className="field-label">
           {label}
         </label>
       )}
