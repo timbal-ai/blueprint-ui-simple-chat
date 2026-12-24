@@ -4,8 +4,10 @@ import { Link, useLocation } from "react-router-dom";
 import { Brand } from "@/app/brand";
 import { config } from "@/app/config";
 import { NAV, NAV_FOOTER } from "@/app/nav";
+import { inCall } from "@/chat/voice/call-status";
+import { RailCall } from "@/house/agent/copilot-call";
 import { RailStatus } from "@/house/agent/copilot-pill-face";
-import { useOptionalCopilot } from "@/house/agent/copilot-state";
+import { useCopilotVoice, useOptionalCopilot } from "@/house/agent/copilot-state";
 import { statusFace, useCopilotStatus } from "@/house/agent/copilot-status";
 import { MessageSquare, Moon, Search, Sun } from "@/house/icons";
 import { words } from "@/house/locale";
@@ -40,9 +42,6 @@ export function AppSidebar({ children }: { children?: ReactNode }) {
   const active = activeNavItem(pathname);
   const search = useSearch();
   const copilot = useOptionalCopilot();
-  // A run behind the closed panel says itself on the copilot's row too (`RailStatus`).
-  const { status } = useCopilotStatus();
-  const face = config.copilot ? statusFace(status, config.copilot.name) : null;
 
   return (
     <>
@@ -80,12 +79,9 @@ export function AppSidebar({ children }: { children?: ReactNode }) {
               <NavRow key={item.to} item={item} selected={item === active} />
             ))}
             {index === 0 && copilot && config.copilot ? (
-              <ToolRow
-                label={config.copilot.name}
-                keys="⌘J"
-                icon={<MessageSquare className={cn(RAIL_ROW_ICON, "group-aria-pressed/row:text-rail-icon-active")} />}
-                status={face ? <RailStatus face={face} working={status.kind === "working"} /> : undefined}
-                pressed={copilot.open}
+              <CopilotRow
+                name={config.copilot.name}
+                open={copilot.open}
                 onClick={() => {
                   closeDrawer();
                   copilot.toggle();
@@ -203,6 +199,29 @@ export function ToolRow({ label, keys, icon, status, pressed, onClick }: { label
         </span>
       )}
     </button>
+  );
+}
+
+/**
+ * The copilot's row. What goes on behind the closed panel says itself here
+ * too: a run (`RailStatus`) or, with none, a voice call (`RailCall`), whose
+ * place is the pill. Its own component, so a word said on the call draws this
+ * row again and not the rail.
+ */
+function CopilotRow({ name, open, onClick }: { name: string; open: boolean; onClick: () => void }) {
+  const { status } = useCopilotStatus();
+  const voice = useCopilotVoice();
+  const face = statusFace(status, name);
+  const call = !open && inCall(voice) && voice.status !== "error" ? voice : null;
+  return (
+    <ToolRow
+      label={name}
+      keys="⌘J"
+      icon={<MessageSquare className={cn(RAIL_ROW_ICON, "group-aria-pressed/row:text-rail-icon-active")} />}
+      status={face ? <RailStatus face={face} working={status.kind === "working"} /> : call ? <RailCall call={call} name={name} /> : undefined}
+      pressed={open}
+      onClick={onClick}
+    />
   );
 }
 

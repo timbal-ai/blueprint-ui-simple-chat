@@ -549,9 +549,9 @@
   min-height: 100%;
 }
 
-/* A long range can truncate, but must leave the round button room. */
+/* A long range can truncate, but must leave the round button room, or a voice call's controls. */
 [data-slot="page-sheet"][data-pill="on"] .table-pager-slot {
-  max-width: min(22rem, calc(100cqi - 2 * var(--sheet-pad) - var(--copilot-pill-h) - 0.5rem));
+  max-width: min(22rem, calc(100cqi - 2 * var(--sheet-pad) - var(--pill-room, var(--copilot-pill-h)) - 0.5rem));
 }
 
 /* The pager: a capsule, its arrows 6 from the range. */

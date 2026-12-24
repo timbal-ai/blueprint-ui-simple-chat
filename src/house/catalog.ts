@@ -467,11 +467,11 @@ export const HOUSE: HousePiece[] = [
   {
     slug: "copilot-pill",
     name: "CopilotPill",
-    also: ["useCopilotStatus", "PillStatus", "PillRound", "RailStatus"],
+    also: ["useCopilotStatus", "PillStatus", "PillCall", "PillRound", "RailStatus"],
     from: "@/house/agent/copilot-pill",
     job: "agent",
-    does: "The copilot's way in at the foot of every page, and what a run behind the closed panel says there: working (the tool it is in, shimmering), waiting for the person, the answer ready, failed. The shell mounts it; a screen never does.",
-    words: ["copilot", "pill", "running", "working", "status", "answer ready", "background", "agent", "copiloto", "trabajando", "estado", "respuesta lista"],
+    does: "The copilot's way in at the foot of every page, and what a run behind the closed panel says there: working (the tool it is in, shimmering), waiting for the person, the answer ready, failed. A voice call goes on there too, with mute and hang up. The shell mounts it; a screen never does.",
+    words: ["copilot", "pill", "voice call", "llamada", "running", "working", "status", "answer ready", "background", "agent", "copiloto", "trabajando", "estado", "respuesta lista"],
     sample: true,
   },
   {

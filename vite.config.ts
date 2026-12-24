@@ -19,10 +19,11 @@ export default defineConfig(({ mode }) => {
   const port = parseInt(env.VITE_APP_PORT ? env.VITE_APP_PORT : "5173");
   // The dev and preview servers answer this machine only. A host that must reach them over the network says so: `DEV_HOST=0.0.0.0`.
   const host = process.env.DEV_HOST || "localhost";
+  const showcase = env.VITE_SHOWCASE === "1";
   return {
     // `stacksSources` goes first: it tells Tailwind which base files to scan before Tailwind reads the stylesheet.
     plugins: [
-      stacksSources(root, env.VITE_SHOWCASE === "1"), projectPage(root, env.VITE_APP_TITLE), timbalReactLocalDev(), react(), tailwindcss(),
+      stacksSources(root, showcase), projectPage(root, env.VITE_APP_TITLE), timbalReactLocalDev(), react(), tailwindcss(),
       {
         name: "maplibre-notice",
         apply: "build",
@@ -70,6 +71,8 @@ export default defineConfig(({ mode }) => {
       // `file:../timbal-react` installs nested copies — force one React.
       dedupe: ["react", "react-dom", "react/jsx-runtime", "@assistant-ui/react"],
       alias: [
+        // The showcase has no agent to call: its voice session is drawn (`src/gallery/voice-session.ts`), so the call can be seen without one.
+        ...(showcase && env.VITE_DATA === "stand-in" ? [{ find: "@timbal-ai/timbal-sdk/voice/livekit", replacement: path.join(root, "src/gallery/voice-session.ts") }] : []),
         { find: "@", replacement: path.join(root, "src") },
         // The runtime's MarkdownText enables `$…$` inline TeX by default, which
         // turns "$26,450 … $399/mo" into a formula. This stand-in keeps `$$`

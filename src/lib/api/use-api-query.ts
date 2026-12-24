@@ -74,7 +74,8 @@ export function useApiQuery<T>(path: string | null): ApiQuery<T> {
     },
     [path],
   );
-  const entry = useSyncExternalStore(subscribe, () => (path === null ? undefined : entries.get(path)));
+  // Rendered with no browser (a test), nothing has been read yet.
+  const entry = useSyncExternalStore(subscribe, () => (path === null ? undefined : entries.get(path)), () => undefined);
 
   useEffect(() => {
     if (path === null) return;

@@ -145,8 +145,8 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   asks for your approval"), with no "always allow", anything else as `ClarifyingQuestion`. The
   answer is fixed words with the request's id ("I approve request call_…"); the API checks it (S4).
 - **Voice** is the SDK's `LiveKitVoiceSession` through `useVoiceCall`, against
-  `POST /api/workforce/:id/voice/session`: one quiet row above the composer, no SDP, no
-  `livekit-client`, credentials server-side; `VITE_VOICE=0` removes the mic. **Dictation** records,
+  `POST /api/workforce/:id/voice/session`: one quiet row above the composer, credentials server-side,
+  no SDP, no `livekit-client`; `VITE_VOICE=0` removes the mic. Closing the panel leaves the call on, in the pill (`PillCall`). **Dictation** records,
   hands the audio to `copilot.transcribe` (`postAudio` in `src/chat/dictation/post-audio.ts`, once
   the API calls the SDK's `transcribeAudio`) and puts the words in the composer. Nothing is sent.
 - **Search** (⌘K) finds places, and records once `search.path` answers `?q=`; **scope** narrows

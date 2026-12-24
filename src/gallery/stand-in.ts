@@ -15,6 +15,8 @@ import { VISITS } from "./screens/visits-data";
 
 /** What the shelf's whole-screen examples read, answered in the browser in a showcase build with no API. */
 export const GALLERY_STAND_IN: StandInRoute[] = [
+  // The shelf's API also takes voice calls, so the copilot offers the mic; the call itself is drawn (`voice-session.ts`).
+  route("GET", "/api/api-spec/json", () => ({ paths: { "/files/upload": { post: {} }, "/runs": { get: {} }, "/workforce/{id}/voice/session": { post: {} } } })),
   // Before the collection, whose `/:id` would take "figures" for an id.
   route("GET", "/api/gallery/jobs/figures", ({ url }) => {
     const period = periodFromParam(`${url.searchParams.get("from")}..${url.searchParams.get("to")}`, [], "", JOB_FIGURE_BOUNDS);

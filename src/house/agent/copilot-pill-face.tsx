@@ -23,17 +23,18 @@ export function StatusMark({ face, className }: { face: StatusFace; className?: 
 
 /**
  * The capsule the pill is: 48 px on the sheet's float line, a short one at
- * rest and a wide one while something is typed in it. Its height never
- * depends on what it says.
+ * rest, a wide one while something is typed in it, and in between while it
+ * carries a voice call. Its height never depends on what it says.
  */
-export function PillCapsule({ grown = false, className, ...props }: ComponentProps<"div"> & { grown?: boolean }) {
+export function PillCapsule({ grown = false, call = false, className, ...props }: ComponentProps<"div"> & { grown?: boolean; call?: boolean }) {
   return (
     <div
       data-grown={grown ? "" : undefined}
+      data-call={call ? "" : undefined}
       {...props}
       className={cn(
         "flex min-h-(--copilot-pill-h) max-w-[calc(100vw-2rem)] items-center rounded-3xl bg-card pl-3.5 shadow-(--shadow-pill) transition-[width] duration-(--duration-medium) ease-(--ease-smooth-out) motion-reduce:transition-none",
-        grown ? "w-136" : "w-80 md:w-(--copilot-pill-rest)",
+        call ? "relative isolate w-(--copilot-pill-call)" : grown ? "w-136" : "w-80 md:w-(--copilot-pill-rest)",
         className,
       )}
     />

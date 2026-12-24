@@ -51,7 +51,7 @@ export interface VoiceCallState {
   /** Call from a click: lets the browser play the agent's audio. */
   resumeAudio: () => void;
   dismissError: () => void;
-  /** The microphone's level right now, 0 to 1. Read it in an animation frame. */
+  /** The level right now of whoever is speaking, the agent or the person, 0 to 1. Read it in an animation frame. */
   level: () => number;
 }
 
@@ -240,7 +240,11 @@ export function useVoiceCall({ agentId, connect }: UseVoiceCallOptions): VoiceCa
     setStatus("idle");
   }, []);
 
-  const level = useCallback(() => sessionRef.current?.inputVolume ?? 0, []);
+  const level = useCallback(() => {
+    const session = sessionRef.current;
+    if (!session) return 0;
+    return session.mode === "speaking" ? session.outputVolume : session.inputVolume;
+  }, []);
 
   // A call never outlives the component: abort a pending start, end a live call.
   useEffect(() => release, [release]);

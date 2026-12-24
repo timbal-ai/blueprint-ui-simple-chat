@@ -35,6 +35,8 @@
   --copilot-pill-text: 0.8125rem;
   /* At rest, as wide as the reference's (370 at 1280); narrower where a pager shares its line. */
   --copilot-pill-rest: 23rem;
+  /* With a voice call in it: room for its words, the time and three controls. */
+  --copilot-pill-call: 27rem;
 }
 .dark {
   --shadow-pill: 0 0 0 1px rgb(255 255 255 / 0.1), 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 24px -4px rgb(0 0 0 / 0.5);
@@ -62,8 +64,54 @@
 }
 [data-slot="copilot-pill"][data-compact] {
   justify-content: flex-end;
+}
+[data-slot="copilot-pill"][data-compact]:not([data-call]) {
   & > :first-child { display: none; }
   & > :last-child { display: flex; }
+}
+
+/* A voice call in the pill (`house/agent/copilot-call.tsx`). It gives up what
+   the room asks for: the panel's button first (the line opens it too), then
+   the time. Beside a pager on a phone, and above a page's own controls
+   (`noPill`), it is the level, mute and hang up. */
+@container pill (width < 26rem) {
+  [data-slot="copilot-call-panel"] { display: none; }
+}
+@container pill (width < 19rem) {
+  [data-slot="copilot-call-time"] { display: none; }
+}
+[data-slot="copilot-pill"]:is([data-compact], [data-raised]) [data-slot="copilot-capsule"][data-call] {
+  width: auto;
+  & :is([data-slot="copilot-call-words"], [data-slot="copilot-call-time"], [data-slot="copilot-call-panel"], [data-slot="copilot-call-more"]) { display: none; }
+  & [data-slot="copilot-call"] { padding-right: 0.5rem; }
+}
+[data-slot="copilot-pill"][data-raised] {
+  justify-content: flex-end;
+  padding-bottom: calc(var(--copilot-pill-h) + 0.75rem);
+}
+/* The pager beside it leaves that much room, not the round button's. */
+[data-slot="page-sheet"]:has(> [data-slot="copilot-pill"][data-call]) {
+  --pill-room: 8.25rem;
+}
+/* The voice around the capsule: one blue halo, at rest while nobody speaks. */
+[data-slot="copilot-call-halo"] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand) 55%, transparent),
+    0 0 20px 1px color-mix(in srgb, var(--brand) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-medium) var(--ease-smooth-out);
+}
+[data-slot="copilot-call-halo"][data-active] {
+  opacity: calc(0.22 + 0.78 * var(--voice, 0));
+  transition: none;
+}
+[data-slot="copilot-call-said"][data-over] {
+  mask-image: linear-gradient(to right, transparent, #000 1.5rem);
 }
 
 /* A run behind the closed panel, said by the way in (`house/agent/copilot-pill-face.tsx`).

@@ -42,7 +42,7 @@ const ready =
         import("@/house/stand-in/stand-in"),
         import("@/domain/stand-in"),
         import.meta.env.VITE_SHOWCASE === "1" ? import("@/gallery/stand-in").then((module) => module.GALLERY_STAND_IN) : [],
-      ]).then(([{ installStandIn }, { STAND_IN }, gallery]) => installStandIn([...STAND_IN, ...gallery]))
+      ]).then(([{ installStandIn }, { STAND_IN }, gallery]) => installStandIn([...gallery, ...STAND_IN]))
     : Promise.resolve();
 
 void ready.then(() =>

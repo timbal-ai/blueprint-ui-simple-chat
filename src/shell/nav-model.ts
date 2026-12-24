@@ -27,7 +27,8 @@ export interface NavItem {
   /**
    * The page runs to the sheet's edges with controls of its own along the
    * bottom (a map with its player): the copilot's pill does not float over
-   * it. The rail's row and ⌘J still open the panel there.
+   * it, except a voice call in progress, short and above those controls. The
+   * rail's row and ⌘J still open the panel there.
    */
   noPill?: boolean;
 }

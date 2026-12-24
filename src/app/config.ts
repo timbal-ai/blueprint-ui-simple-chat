@@ -2,6 +2,7 @@ import type { HouseConfig } from "@/house/config";
 
 const env = import.meta.env;
 const standIn = env.VITE_DATA === "stand-in";
+const showcase = env.VITE_SHOWCASE === "1";
 
 /**
  * The project's settings: what the house reads to speak, count, colour and
@@ -32,7 +33,8 @@ export const config: HouseConfig = {
   live: null,
   data: standIn ? "stand-in" : "api",
   auth: !standIn && (env.PROD || Boolean(env.VITE_TIMBAL_PROJECT_ID)),
-  showcase: env.VITE_SHOWCASE === "1",
-  voice: !standIn && env.VITE_VOICE !== "0",
+  showcase,
+  // The stand-in has no agent to call; the showcase draws one (`src/gallery/voice-session.ts`).
+  voice: (!standIn || showcase) && env.VITE_VOICE !== "0",
   attachments: env.VITE_ATTACHMENTS !== "0",
 };

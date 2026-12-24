@@ -3,6 +3,7 @@ import { TimbalRuntimeProvider, useTimbalRuntime, useWorkforces } from "@timbal-
 import { useLocation } from "react-router-dom";
 
 import { FirstMessage } from "@/chat/thread/first-message";
+import { inCall } from "@/chat/voice/call-status";
 import { useVoiceCall } from "@/chat/voice/use-voice-call";
 import { useIsMobile } from "@/lib/use-mobile";
 import { useCopilotCapabilities } from "@/house/agent/copilot-capabilities";
@@ -45,7 +46,7 @@ function initialView(): View {
  *
  * The agent is `copilot.agent`, or the first one the API lists. Because the
  * runtime wraps the whole app, docking, expanding and closing the panel never
- * remount the conversation. Whether it was open is remembered between
+ * remount the conversation, nor end a voice call. Whether it was open is remembered between
  * reloads; the layout never is.
  *
  * The runtime has no channel for page context, so the request carries it: the
@@ -74,12 +75,11 @@ export function CopilotProvider({ copilot, describe, children }: { copilot: Copi
     [agentId, listing, listed.isLoading, listed.error, retryAgent],
   );
 
-  // The call lives with the copilot, not with the panel: closing the panel ends it (below).
+  // The call lives with the copilot, not with the panel: closing the panel leaves it on, and the pill shows it (`PillCall`).
   const call = useVoiceCall({ agentId: agentId ?? "" });
-  const voice = capabilities.voice && agentId ? call : null;
+  // One that is up is never taken out of sight, whatever the API answers meanwhile.
+  const voice = agentId && (capabilities.voice || inCall(call)) ? call : null;
   const callStart = call.start;
-  const callEnd = call.end;
-  const callLive = call.status !== "idle";
 
   // The request reads the screen at the time a message goes out, not at the time the runtime was mounted.
   const screen = useRef("");
@@ -106,11 +106,6 @@ export function CopilotProvider({ copilot, describe, children }: { copilot: Copi
     setView((current) => (current.open ? current : { open: true, layout: "docked" }));
     callStart();
   }, [callStart]);
-
-  // A call never keeps listening behind a closed panel.
-  useEffect(() => {
-    if (!view.open && callLive) callEnd();
-  }, [view.open, callLive, callEnd]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

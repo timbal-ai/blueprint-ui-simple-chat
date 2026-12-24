@@ -22,6 +22,7 @@
  * open-source one. Import only what a screen uses.
  */
 import type { ComponentType, ReactNode, SVGProps } from "react";
+import { IconPhoneOutline18 } from "nucleo-ui-essential-outline-18";
 
 export {
   IconBoxArchiveOutline18 as Archive,
@@ -328,6 +329,11 @@ export function MoreHorizontal(props: IconProps) {
 /** The handle of something that can be dragged. */
 export function GripVertical(props: IconProps) {
   return <Dotted dots={[[7, 4.5], [11, 4.5], [7, 9], [11, 9], [7, 13.5], [11, 13.5]]} {...props} />;
+}
+
+/** End a call: the handset laid down. */
+export function HangUp({ className = "", ...props }: IconProps) {
+  return <IconPhoneOutline18 {...props} className={`rotate-135 ${className}`} />;
 }
 
 export function ArrowLeft(props: IconProps) {
