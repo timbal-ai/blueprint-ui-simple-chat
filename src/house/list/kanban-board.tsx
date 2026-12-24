@@ -13,7 +13,7 @@ import { useBoardMove } from "./board-move";
 import { Link } from "react-router-dom";
 import { useRecordClick } from "@/lib/list-return";
 import { safeHref } from "@/lib/safe-url";
-import type { ComponentProps, MouseEvent } from "react";
+import { Fragment, type ComponentProps, type MouseEvent } from "react";
 
 export type { KanbanCard, KanbanColumn, KanbanLabel, KanbanPriority } from "./board-model";
 
@@ -97,7 +97,7 @@ export function KanbanBoard({
   compactFacts, addInHeader, canSort = true, canAdd = true, onAdd, selectedId, onSelectedChange, onCardsChange,
 }: KanbanBoardProps) {
   const groups = groupBoard(cards, (card) => card.column);
-  const { root, move, instructions, message, bind, wasDragged } = useBoardMove(columns, cards, groups, onCardsChange);
+  const { root, move, lifted, landing, instructions, message, bind, wasDragged } = useBoardMove(columns, cards, groups, onCardsChange);
   return (
     <>
       <SideScroll ref={root} role="region" aria-label={label} className={cn("kanban-board flex items-start gap-3", className)}>
@@ -106,6 +106,13 @@ export function KanbanBoard({
           const target = move?.column === column.id;
           const peers = target ? rows.filter((card) => card.id !== move.id) : [];
           const before = target ? peers[move.index]?.id : undefined;
+          // Where it will land: an empty place its size under the pointer; by keyboard, the card itself.
+          const moving = target ? cards.find((card) => card.id === move.id) : undefined;
+          const slot = moving && (
+            <div data-board-slot aria-hidden className={cn("kanban-slot", !lifted && "kanban-card")} style={lifted ? { height: lifted.height } : undefined}>
+              {lifted ? null : <CardContent card={moving} compact={compactFacts} />}
+            </div>
+          );
           return (
             <section key={column.id} data-board-column={column.id} aria-label={column.title}
               className={cn("board-lane shrink-0 bg-surface-sunken", fill && "grow")} style={{ flexBasis: columnWidth }}>
@@ -129,22 +136,23 @@ export function KanbanBoard({
                   )}
                 </>}
               />
-              <div className="relative flex flex-col gap-2" data-drop-end={target && !before || undefined}>
+              <div className="relative flex flex-col gap-2">
                 {rows.map((card) => {
                   const to = safeHref(card.href);
                   const look = {
                     ...bind(card),
                     "data-moving": move?.id === card.id || undefined,
-                    "data-drop-before": before === card.id || undefined,
+                    "data-lifted": lifted?.id === card.id || undefined,
+                    "data-landing": landing === card.id || undefined,
                     // A finger on a link scrolls or opens it; the stage then changes on the record's page.
                     className: cn("kanban-card", onCardsChange && "cursor-grab", onCardsChange && !to && "touch-none"),
                   };
-                  return to ? (
-                  <CardLink key={card.id} to={to} {...look} wasDragged={wasDragged}>
+                  const face = to ? (
+                  <CardLink to={to} {...look} wasDragged={wasDragged}>
                     <CardContent card={card} compact={compactFacts} />
                   </CardLink>
                   ) : (
-                  <button type="button" key={card.id} {...look}
+                  <button type="button" {...look}
                     aria-pressed={onSelectedChange ? selectedId === card.id : undefined}
                     disabled={!onCardsChange && !onSelectedChange}
                     onClick={(event) => {
@@ -153,7 +161,9 @@ export function KanbanBoard({
                     <CardContent card={card} compact={compactFacts} />
                   </button>
                   );
+                  return <Fragment key={card.id}>{before === card.id && slot}{face}</Fragment>;
                 })}
+                {!before && slot}
               </div>
               {canAdd && onAdd && (
                 <GlyphButton variant="ghost" size="sm" label={words.boards.add(column.title)} onClick={() => onAdd(column.id)}>

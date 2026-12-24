@@ -79,30 +79,44 @@
   outline-offset: 1px;
 }
 
+/* A card on the move. Its own element keeps the pointer and the focus but leaves
+   the column; what is seen is the copy in the air (`.kanban-ghost`) and the place
+   it would take (`.kanban-slot`), with the others making room. */
 .kanban-card[data-moving] {
-  cursor: grabbing;
-  opacity: 0.65;
-}
-
-.kanban-card[data-drop-before] {
-  position: relative;
-}
-
-.kanban-card[data-drop-before]::before,
-.kanban-board [data-drop-end]::after {
   position: absolute;
-  content: "";
   inset-inline: 0;
-  height: 2px;
-  background: var(--brand);
+  opacity: 0;
+  pointer-events: none;
 }
-
-.kanban-card[data-drop-before]::before {
-  top: -5px;
+.kanban-card[data-lifted]:not([data-moving]) {
+  opacity: 0.4;
 }
-
-.kanban-board [data-drop-end]::after {
-  bottom: -5px;
+.kanban-card[data-landing] {
+  opacity: 0;
+}
+.kanban-slot {
+  flex: none;
+  border-radius: var(--panel-radius);
+}
+.kanban-slot:not(.kanban-card) {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.kanban-slot.kanban-card {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+.kanban-board:has([data-lifted]) * {
+  cursor: grabbing;
+}
+.kanban-ghost.kanban-card {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  outline: none;
+  background: color-mix(in oklab, var(--ink) 4%, var(--card));
+  box-shadow: 0 0 0 1px var(--border), 0 4px 10px rgb(0 0 0 / 0.1), 0 18px 40px rgb(0 0 0 / 0.22);
+  pointer-events: none;
+  will-change: transform;
 }
 
 .pipeline-board {
