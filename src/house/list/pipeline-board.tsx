@@ -1,4 +1,4 @@
-import type { MouseEventHandler } from "react";
+import type { CSSProperties, MouseEventHandler } from "react";
 
 import { SideScroll } from "@/house/layout/side-scroll";
 import { words } from "@/house/locale";
@@ -63,11 +63,11 @@ export function PipelineBoard<T extends PipelineItem>({
   }
   const groups = groupBoard(items, (item) => item.stage);
   return (
-    <SideScroll role="region" aria-label={label} className={cn("pipeline-board flex items-start gap-3", className)}>
+    <SideScroll role="region" aria-label={label} className={cn("pipeline-board flex items-start gap-3", className)} style={{ "--board-lanes": stages.length } as CSSProperties}>
       {stages.map((stage, index) => {
         const rows = groups.get(stage.id) ?? [];
         return (
-          <section key={stage.id} aria-label={stage.label} className="board-lane">
+          <section key={stage.id} data-shares aria-label={stage.label} className="board-lane">
             <BoardHeading column={stage} name={stage.label} size={rows.length} unit={unit}
               icon={
                 <svg aria-hidden viewBox="0 0 16 16" className="pipeline-progress size-4 shrink-0" fill="none" strokeWidth="2"

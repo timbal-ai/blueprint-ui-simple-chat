@@ -114,8 +114,8 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   money open `ConfirmDialog` (`ConfirmButton` brings its trigger), whose button names the act. Never a
   slide or a hold. One that can be undone happens at once, with Undo in its `toast`.
 - **R13 375 px works, and the page never moves sideways.** Rows fall to one column, a table's columns
-  step out by `priority`, the rail becomes a drawer, a sheet takes the screen. No horizontal bar but the one of a `TablePanel sideways` (orders, every column read): what
-  is wide by nature (a month on days) goes in `SideScroll`, which fades at its edge.
+  step out by `priority`, the rail becomes a drawer, a sheet takes the screen. No horizontal bar but a `TablePanel`'s (`sideways`: orders, every column read; or covered by the copilot):
+  what is wide by nature (a month on days) goes in `SideScroll`, which fades at its edge. The docked copilot covers the end of a table, a board or a calendar; it never squeezes it.
 - **R14 The layers import downwards** (the table above), and edits stay local: a `.tsx` exports
   components and types, formatters, data and hooks go in an adjacent `.ts`. Never edit `src/stacks` by hand (`stacks:sync` rewrites its words with the locale):
   a colour or a shape wrong in every piece is a token in `src/styles/stacks.css`; another behaviour is

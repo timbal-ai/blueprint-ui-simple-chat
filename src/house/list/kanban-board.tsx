@@ -13,7 +13,7 @@ import { useBoardMove } from "./board-move";
 import { Link } from "react-router-dom";
 import { useRecordClick } from "@/lib/list-return";
 import { safeHref } from "@/lib/safe-url";
-import { Fragment, type ComponentProps, type MouseEvent } from "react";
+import { Fragment, type ComponentProps, type CSSProperties, type MouseEvent } from "react";
 
 export type { KanbanCard, KanbanColumn, KanbanLabel, KanbanPriority } from "./board-model";
 
@@ -100,7 +100,7 @@ export function KanbanBoard({
   const { root, move, lifted, landing, instructions, message, bind, wasDragged } = useBoardMove(columns, cards, groups, onCardsChange);
   return (
     <>
-      <SideScroll ref={root} role="region" aria-label={label} className={cn("kanban-board flex items-start gap-3", className)}>
+      <SideScroll ref={root} role="region" aria-label={label} className={cn("kanban-board flex items-start gap-3", className)} style={{ "--board-lanes": columns.length } as CSSProperties}>
         {columns.map((column) => {
           const rows = groups.get(column.id) ?? [];
           const target = move?.column === column.id;
@@ -114,7 +114,7 @@ export function KanbanBoard({
             </div>
           );
           return (
-            <section key={column.id} data-board-column={column.id} aria-label={column.title}
+            <section key={column.id} data-board-column={column.id} data-shares={fill || undefined} aria-label={column.title}
               className={cn("board-lane shrink-0 bg-surface-sunken", fill && "grow")} style={{ flexBasis: columnWidth }}>
               <BoardHeading column={column} name={column.title} size={rows.length}
                 icon={column.icon ?? (compactFacts ? <span aria-hidden className="people-stage" data-stage={column.status} /> : <ColumnMark status={column.status} />)}

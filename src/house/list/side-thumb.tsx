@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * The bar at the end of a table a person chose to read whole (`sideways`):
+ * The bar at the end of a table that runs on sideways: one read whole
+ * (`sideways`), or a list whose end the docked copilot covers (`data-held`):
  * 4 px, as wide as the share on screen, held at the left while the columns
  * move under it. It can be dragged; the trackpad, the shift-wheel and the
  * arrow keys move the same frame. Gone when everything fits.

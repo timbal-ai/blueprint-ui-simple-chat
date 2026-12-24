@@ -27,6 +27,11 @@ const SCAN_EVERY = 160;
 const FRAMES = '[data-slot="stage"], [data-slot="stage-row"], [data-slot="page-column"], [data-slot="page-sheet"], [data-slot="page"], [data-page-scroll]';
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
+/** Writes only what changed: a frame that moves is painted sixty times a second. */
+const set = (el: HTMLElement, name: string, value: string) => {
+  if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+};
+
 const round = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * 100) / 100;
 
 /** Whether a person can move `el` sideways right now: it is wider inside than out, and its overflow lets them. */
@@ -75,15 +80,15 @@ export function startScrollEdges(): () => void {
   const paint = (el: HTMLElement) => {
     const range = Math.max(el.scrollWidth - el.clientWidth, 0);
     const at = Math.min(Math.abs(el.scrollLeft), range);
-    el.style.setProperty("--fade-start", String(round(at / RAMP)));
-    el.style.setProperty("--fade-end", String(round((range - at) / RAMP)));
+    set(el, "--fade-start", String(round(at / RAMP)));
+    set(el, "--fade-end", String(round((range - at) / RAMP)));
   };
 
   const measure = (el: HTMLElement) => {
     const held = heldInsets(el);
     if (held) {
-      el.style.setProperty("--fade-inset-start", `${held.start}px`);
-      el.style.setProperty("--fade-inset-end", `${held.end}px`);
+      set(el, "--fade-inset-start", `${held.start}px`);
+      set(el, "--fade-inset-end", `${held.end}px`);
     }
     paint(el);
   };

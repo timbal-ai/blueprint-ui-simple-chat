@@ -41,6 +41,8 @@ interface TableProps<T> {
   empty?: ReactNode;
   /** Every column keeps at least its `width` and the frame moves sideways, with a bar under the last row. */
   sideways?: boolean;
+  /** The same bar while the docked copilot covers the end of the table (`TablePanel`'s list screens). */
+  coveredBar?: boolean;
   className?: string;
   pageSize?: number;
   defaultSort?: DataTableSort;
@@ -111,7 +113,7 @@ function PageButtons({ current, pages, go }: { current: number; pages: number; g
 
 /** A standalone table or the scrolling surface of TablePanel, which supplies a page at a time. */
 export function DataTable<T>({
-  label, rows, getRowId, columns, className, variant, density, toolbar, rowActions, empty, sideways,
+  label, rows, getRowId, columns, className, variant, density, toolbar, rowActions, empty, sideways, coveredBar,
   itemLabel = words.table.rows, pageSize = 10, defaultSort = null, sort: suppliedSort, onSortChange,
   selectable, selected: suppliedSelection, onSelectedChange, rowDetail, renderHeading,
 }: TableProps<T>) {
@@ -237,7 +239,7 @@ export function DataTable<T>({
             )}
           </tbody>
         </table>
-        {sideways ? <SideThumb /> : null}
+        {sideways || coveredBar ? <SideThumb /> : null}
       </SideScroll>
       <div className={band}>
         <p className="text-ink-secondary" aria-live="polite">{`${summary} ${itemLabel}`}</p>

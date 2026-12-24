@@ -40,6 +40,7 @@ import { hoverCornerProblems } from "./checks/hover-corners.mjs";
 import { alignmentProblems } from "./checks/alignment.mjs";
 import { cluttered } from "./checks/clean.mjs";
 import { clippedProblems } from "./checks/clipped.mjs";
+import { squeezedFrames, wideFrames } from "./checks/docked.mjs";
 import { mapOrigin } from "./checks/map-origin.mjs";
 import { headerLineProblems } from "./checks/header-line.mjs";
 import { floatLineProblems } from "./checks/sheet-foot.mjs";
@@ -126,8 +127,10 @@ function sidewaysProblems() {
     if (frames.includes(el)) continue;
     const what = `${el.tagName.toLowerCase()}${el.dataset.slot ? `[data-slot=${el.dataset.slot}]` : ""}.${[...el.classList].slice(0, 4).join(".")}`;
     // A list of records is not wide by nature: on a fresh page (no column brought back) it fits, fade or not.
-    // Unless its screen asked for every column (`sideways`), and then it draws its own bar.
-    if (el.parentElement?.classList.contains("house-table") && !el.hasAttribute("data-sideways")) errors.push(`a TablePanel moves sideways (${el.scrollWidth - el.clientWidth}px): a list of records fits its frame`);
+    // Unless its screen asked for every column (`sideways`), and then it draws its own bar, or the docked copilot covers
+    // the end of it: it then fits the width it is held at (src/house/layout/held-width.ts).
+    const held = el.hasAttribute("data-held") && el.scrollWidth <= parseFloat(el.style.getPropertyValue("--held-width")) + 1;
+    if (el.parentElement?.classList.contains("house-table") && !el.hasAttribute("data-sideways") && !held) errors.push(`a TablePanel moves sideways (${el.scrollWidth - el.clientWidth}px): a list of records fits its frame`);
     if (!el.hasAttribute("data-scroll-fade")) errors.push(`${what} moves sideways without the fade at its edge`);
     const bar = el.offsetHeight - el.clientHeight - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth);
     if (bar > 0) errors.push(`${what} draws a horizontal bar (${bar}px)`);
@@ -257,8 +260,10 @@ for (const route of ROUTES) {
       if (width >= 1024 && !/^\/gallery/.test(route)) for (const note of await page.evaluate(cluttered)) console.log(`  note  ${route}: ${note}`);
       // The copilot docked takes the page's room: the same checks again on what is left.
       if (docked && width >= 1024 && !route.startsWith("/chat")) {
+        const closed = await page.evaluate(wideFrames);
         await page.keyboard.press("Control+j");
         await page.waitForTimeout(900);
+        problems.push(...squeezedFrames(closed, await page.evaluate(wideFrames)));
         await inspect("docked: ");
       }
       const shot = async (name) => {

@@ -17,6 +17,10 @@
 .kanban-board {
   padding-bottom: var(--board-inset);
 }
+/* Lanes that share the board's width keep their share of it while the docked copilot covers the last ones. */
+[data-held] > .board-lane[data-shares] {
+  min-width: calc((var(--held-width) - (var(--board-lanes) - 1) * 0.75rem) / var(--board-lanes));
+}
 
 .kanban-board .board-heading {
   padding-right: 0.125rem;

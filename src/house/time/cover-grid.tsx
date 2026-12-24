@@ -1,4 +1,4 @@
-import { Fragment, useMemo, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useMemo, type KeyboardEvent } from "react";
 
 import { STATES, type StateId } from "@/app/states";
 import { dayMonthYear, longDay, num, today as todayIso, weekday } from "@/house/format";
@@ -73,10 +73,10 @@ function stateOf(state: string | StateDef) {
  * It is the page's object, so it has no card: put `CalendarBar` above
  * date columns, and open a slot's record on its own route.
  *
- * Up to seven columns share the width; more (two weeks, a month) sit in
- * `SideScroll` with the row names held at the left. Where the grid is narrower
- * than a week needs (a phone, a docked copilot) it becomes the columns in
- * order, each with its rows, so nothing moves sideways.
+ * Up to seven columns share the width; more (two weeks, a month) move sideways
+ * with the row names held at the left, as a week does while the docked copilot
+ * covers its last days. Where the page is narrower than a week needs (a phone)
+ * it becomes the columns in order, each with its rows.
  *
  * @avoid People against their hours with open shifts to claim: that is
  *   `shift-schedule`. Ranges of leave on a timeline: `resource-timeline`.
@@ -102,17 +102,17 @@ export function CoverGrid({ label, columns, rows, cells, groups, today = todayIs
       at={at}
     />
   );
-  const sticky = wide ? "sticky left-0 z-10 bg-background" : undefined;
+  const sticky = wide ? "sticky left-0 z-10 bg-background" : "group-data-held/cover:sticky group-data-held/cover:left-0 group-data-held/cover:z-10 group-data-held/cover:bg-background";
 
   return (
-    <div className={cn("@container/cover min-w-0", className)}>
-      <div className="hidden @2xl/cover:block">
-        <Frame wide={wide}>
+    <SideScroll className={cn("group/cover", className)}>
+      <div className="@container/cover">
+        <div className="hidden @2xl/cover:block">
           <div
             role="grid"
             aria-label={label}
             onKeyDown={(event) => moveFocus(event, order.size, columns.length)}
-            className={cn("grid", wide && "pb-1")}
+            className={cn("grid", wide && "min-w-min pb-1")}
             style={{ gridTemplateColumns: `minmax(7.5rem, 11rem) repeat(${columns.length}, minmax(${wide ? "5.5rem" : "0"}, 1fr))` }}
           >
             <div role="row" className="contents">
@@ -150,8 +150,8 @@ export function CoverGrid({ label, columns, rows, cells, groups, today = todayIs
               <Fragment key={section.group?.id ?? "rows"}>
                 {section.group ? (
                   <div role="row" className="contents">
-                    <span role="rowheader" className={cn("col-span-full border-b border-hairline pt-4 pb-1.5 text-xs font-medium text-ink-secondary", wide && "sticky left-0 w-fit bg-background")}>
-                      {section.group.label}
+                    <span role="rowheader" className="col-span-full border-b border-hairline pt-4 pb-1.5 text-xs font-medium text-ink-secondary">
+                      <span className="sticky left-0 inline-block">{section.group.label}</span>
                     </span>
                   </div>
                 ) : null}
@@ -164,40 +164,36 @@ export function CoverGrid({ label, columns, rows, cells, groups, today = todayIs
               </Fragment>
             ))}
           </div>
-        </Frame>
-      </div>
+        </div>
 
-      <div aria-label={label} role="group" className="flex flex-col gap-5 @2xl/cover:hidden">
-        {columns.map((column) => {
-          const isToday = column.date !== undefined && column.date === today;
-          return (
-            <section key={column.id} aria-label={columnLong(column)} className="flex flex-col">
-              <h3 aria-current={isToday ? "date" : undefined} className={cn("pb-1.5 text-xs font-medium text-ink-secondary first-letter:uppercase", isToday && "text-brand-ink")}>
-                {columnLong(column)}
-              </h3>
-              <div className="flex flex-col divide-y divide-hairline border-t border-hairline">
-                {sections.map((section) => (
-                  <Fragment key={section.group?.id ?? "rows"}>
-                    {section.group ? <span className="pt-2 pb-1 text-xs text-ink-tertiary">{section.group.label}</span> : null}
-                    {section.rows.map((row) => (
-                      <div key={row.id} className="grid grid-cols-2 items-stretch gap-2 py-1">
-                        <RowHead row={row} href={rowHref?.(row)} />
-                        {cellOf(row, column)}
-                      </div>
-                    ))}
-                  </Fragment>
-                ))}
-              </div>
-            </section>
-          );
-        })}
+        <div aria-label={label} role="group" className="flex flex-col gap-5 @2xl/cover:hidden">
+          {columns.map((column) => {
+            const isToday = column.date !== undefined && column.date === today;
+            return (
+              <section key={column.id} aria-label={columnLong(column)} className="flex flex-col">
+                <h3 aria-current={isToday ? "date" : undefined} className={cn("pb-1.5 text-xs font-medium text-ink-secondary first-letter:uppercase", isToday && "text-brand-ink")}>
+                  {columnLong(column)}
+                </h3>
+                <div className="flex flex-col divide-y divide-hairline border-t border-hairline">
+                  {sections.map((section) => (
+                    <Fragment key={section.group?.id ?? "rows"}>
+                      {section.group ? <span className="pt-2 pb-1 text-xs text-ink-tertiary">{section.group.label}</span> : null}
+                      {section.rows.map((row) => (
+                        <div key={row.id} className="grid grid-cols-2 items-stretch gap-2 py-1">
+                          <RowHead row={row} href={rowHref?.(row)} />
+                          {cellOf(row, column)}
+                        </div>
+                      ))}
+                    </Fragment>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </SideScroll>
   );
-}
-
-function Frame({ wide, children }: { wide: boolean; children: ReactNode }) {
-  return wide ? <SideScroll>{children}</SideScroll> : <>{children}</>;
 }
 
 function RowHead({ row, grid, className, href }: { href?: string; row: CoverRow; grid?: boolean; className?: string }) {

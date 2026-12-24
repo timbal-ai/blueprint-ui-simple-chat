@@ -60,7 +60,7 @@ export function ListDetail({
   ) : null;
 
   return (
-    <div ref={ref} className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}>
+    <div ref={ref} data-shares-row={dock ? "" : undefined} className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}>
       {docked && dock ? (
         <div className={cn("min-h-0 flex-1 gap-4", wide ? "grid grid-cols-12" : "flex flex-col")}>
           <div className={cn("flex min-h-0 min-w-0 flex-col", wide && "col-span-8")}>{list}</div>

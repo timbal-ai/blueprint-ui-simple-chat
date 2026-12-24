@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import type { DataTableColumn } from "@/house/controls/data-table";
+import { heldWidth } from "@/house/layout/held-width";
 
 /**
  * A column of a house table (`TablePanel`): the base's column, plus how much
@@ -72,14 +73,26 @@ function squeezed(frame: HTMLElement): boolean {
   return false;
 }
 
+/** The room a frame gives its content: its own, or the width it is held at while the docked copilot covers its end. */
+const roomOf = (frame: HTMLElement) => Math.round(heldWidth(frame) ?? frame.clientWidth);
+
+/** What the frame asks for as it is drawn now: a step more, the last one back, or nothing. */
+function due(frame: HTMLElement, inner: HTMLElement, order: string[], out: { id: string; at: number }[]): "step" | "back" | null {
+  const room = roomOf(frame);
+  if (inner.scrollWidth > (inner === frame ? room : inner.clientWidth) + 1 || squeezed(inner)) return out.length < order.length ? "step" : null;
+  const last = out.at(-1);
+  return last && room > last.at ? "back" : null;
+}
+
 /**
  * Which steps (`fitSteps`: columns, and the two that are not) are taken so the table fits its frame. Measured on the table's own frame, so it answers to the room
- * the table really has (the page column, half a row, the copilot docked), never to the window. Each pass happens
+ * the table really has (the page column, half a row; under the docked copilot, the width it is held at), never to the window. Each pass happens
  * before the browser paints: the table is never seen too wide.
  *
  * While the table runs past its frame or squeezes a cut line under its floor, the next column in `order` steps out,
  * noting the width it left at; when the frame is wider than that again, the last one to leave comes back, and steps
- * out again if it still does not fit. Other rows (`content`) start again from every column.
+ * out again if it still does not fit. Other rows (`content`) start again from every column. A frame that moves (the
+ * rail folding, the copilot docking) draws the table again only when a step is due, never on every frame.
  *
  * `inner` is what overflows when it is not the frame itself (a bar's acts inside the bar): the room is still the
  * frame's, so a step that widens `inner` (a shorter count beside it) does not undo itself.
@@ -90,17 +103,21 @@ export function useColumnFit(frame: () => HTMLElement | null, order: string[], c
   const seen = useRef(`${order.join()}|${content}`);
   const observed = useRef<HTMLElement | null>(null);
   const observer = useRef<ResizeObserver | null>(null);
+  const latest = useRef({ order, out, inner });
 
   // Each pass measures what the last one drew, and stops once nothing changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
+    latest.current = { order, out, inner };
     const el = frame();
     if (observed.current !== el) {
       observer.current?.disconnect();
       observed.current = el;
       if (el && typeof ResizeObserver !== "undefined") {
         observer.current = new ResizeObserver(() => {
-          if (observed.current) flushSync(() => remeasure((tick) => tick + 1));
+          const { current: at } = observed;
+          const now = latest.current;
+          if (at && due(at, now.inner?.() ?? at, now.order, now.out)) flushSync(() => remeasure((tick) => tick + 1));
         });
         observer.current.observe(el);
         if (el.firstElementChild) observer.current.observe(el.firstElementChild);
@@ -113,15 +130,10 @@ export function useColumnFit(frame: () => HTMLElement | null, order: string[], c
       seen.current = signature;
       if (out.length) return setOut([]);
     }
-    const room = el.clientWidth;
-    const held = inner?.() ?? el;
-    if (held.scrollWidth > held.clientWidth + 1 || squeezed(held)) {
-      const next = order.find((id) => !out.some((column) => column.id === id));
-      if (next) setOut([...out, { id: next, at: room }]);
-      return;
-    }
-    const last = out.at(-1);
-    if (last && room > last.at) setOut(out.slice(0, -1));
+    const step = due(el, inner?.() ?? el, order, out);
+    if (step === "back") return setOut(out.slice(0, -1));
+    const next = step && order.find((id) => !out.some((column) => column.id === id));
+    if (next) setOut([...out, { id: next, at: roomOf(el) }]);
   });
 
   useLayoutEffect(

@@ -326,7 +326,7 @@ export const HOUSE: HousePiece[] = [
     name: "SideScroll",
     from: "@/house/layout/side-scroll",
     job: "layout",
-    does: "The one frame that moves sideways, for what is wide by nature (a month on days): no bar, a fade on the side that has more.",
+    does: "The one frame that moves sideways, for what is wide by nature (a month on days): no bar, a fade on the side that has more. The docked copilot covers its end instead of squeezing it.",
     words: ["horizontal scroll", "sideways", "wide", "timeline", "strip", "overflow", "desplazamiento horizontal", "ancho", "franja"],
   },
   {

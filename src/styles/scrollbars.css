@@ -61,10 +61,36 @@ body,
  * held column stays whole. A mask: it shows whatever surface is behind the box,
  * in light and dark, and never takes a click. `!important` over a vendored
  * piece's own fade (the base's DataTable draws one inline).
- * A table read
- * `sideways` draws a bar at its end instead, so its columns are cut clean.
+ * A table read `sideways` draws a bar at its end instead, so its columns are
+ * cut clean; once the copilot docks and covers it, it fades like the rest.
  */
-[data-scroll-fade]:not([data-sideways]) {
+/* Not inherited: the engine writes them as the frame moves, and no cell inside is styled again for it. */
+@property --fade-length {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-start {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --fade-end {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --fade-inset-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-inset-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+[data-scroll-fade] {
   --fade-length: 2rem;
   --fade-from: var(--fade-inset-start, 0px);
   --fade-to: calc(100% - var(--fade-inset-end, 0px));
@@ -86,6 +112,31 @@ body,
     rgb(0 0 0 / calc(1 - var(--fade-end, 0))) var(--fade-to),
     black var(--fade-to)
   ) !important;
+}
+[data-scroll-fade][data-sideways] {
+  --fade-length: 0px;
+  transition: --fade-length var(--duration-medium) var(--ease-smooth-out);
+}
+[data-scroll-fade][data-sideways][data-held] {
+  --fade-length: 2rem;
+}
+/*
+ * The docked copilot covers the end of a frame as wide as the page instead of
+ * squeezing it: what is inside keeps the width it has with the panel closed
+ * (`house/layout/held-width.ts`). A single piece sits in one track of that
+ * width, so a width of its own still counts. A board holds its lanes
+ * (`styles/boards.css`).
+ */
+/* A table gives up the blank between its columns first, so what fits stays in sight: never a line wrapped, never a column gone. */
+[data-held] > table {
+  width: max-content;
+  min-width: 100%;
+  max-width: var(--held-width);
+}
+[data-held]:has(> :only-child:not(table, .board-lane)) {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(var(--held-width), auto);
 }
 /* A box that takes the focus to be moved by the keyboard shows its ring inside its edge, where the mask does not reach. */
 [data-scroll-fade]:focus-visible {

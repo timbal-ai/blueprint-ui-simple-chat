@@ -111,14 +111,18 @@ export interface BulkAction<T> {
  *
  * The table fits its frame, never the window: a cut line gives up width first,
  * then the columns step out by `priority` (`TableColumn`, `table-fit.ts`),
- * measured on the room the table really has (the page column, half a row, the
- * copilot docked). Still short, the cells' inset tightens, the row acts leave
+ * measured on the room the table really has (the page column, half a row).
+ * Still short, the cells' inset tightens, the row acts leave
  * their column (with `selection`, the acts of the one row chosen join the bulk
  * bar), and last the columns marked 1, the rightmost first: a list of records
  * is not wide by nature and never moves sideways on its own. What steps out
  * stays in the columns menu as "No room"; bringing it back is the person's
  * choice, kept like the others, and only then may the table move sideways
  * inside its frame, with the fade at its edge.
+ *
+ * The docked copilot is not a narrower page: a table that runs the page's
+ * width keeps its columns and its rows, gives up the blank between them, and
+ * the panel covers what is left over under the fade (`held-width.ts`).
  *
  * `selection` gives each row a box. While rows are chosen the band is replaced
  * by a bar with their count and the acts; shift-click chooses a range, Escape
@@ -584,6 +588,7 @@ export function TablePanel<T>({
             selected={selected}
             onSelectedChange={onSelected}
             sideways={sideways}
+            coveredBar={fill}
           />
           {bulk && selection?.floating ? <div className="sticky bottom-2 z-10 mx-auto mt-2 w-full max-w-lg">{bulk}</div> : bulk}
           {fill ? (

@@ -249,6 +249,9 @@
 .house-table td .truncate[class*="max-w-"] {
   --spacing: max(var(--spacing-house), 100cqi / 308);
 }
+.house-table > [data-held] td .truncate[class*="max-w-"] {
+  --spacing: max(var(--spacing-house), var(--held-width) / 308);
+}
 .house-table td .truncate[class*="max-w-"] * {
   --spacing: var(--spacing-house);
 }
@@ -292,6 +295,10 @@
   .house-table [data-cell-wrap] {
     max-width: 26cqi;
   }
+}
+/* Covered by the docked copilot, the same two caps on the width the table is held at: 11rem, and past 60rem a 26 %. */
+.house-table > [data-held] [data-cell-wrap] {
+  max-width: calc(11rem + clamp(0px, (var(--held-width) - 60rem) * 9999 + 1px, var(--held-width) * 0.26 - 11rem));
 }
 /* A glyph in a cell: the table's 16 px box, in the ink beside its words; a
    glyph of a set that is off is the quiet grey. */
@@ -600,7 +607,8 @@
   left: 0;
   padding: 1px 0 8px;
 }
-.table-side[hidden] {
+.table-side[hidden],
+:not([data-sideways], [data-held]) > .table-side {
   display: none;
 }
 .table-side-thumb {
