@@ -110,7 +110,7 @@ For example, `receipt-policy-review` ties a numbered line to its policy and a de
 
 - **Cards on the twelve columns**: `<Row><Cell span={8}>…</Cell><Cell span={4}>…</Cell></Row>` (`@/house/layout/grid`). A row's cells share their top and bottom and fall to one column at 375. Never a hand-made `grid-cols-*` of cards.
 - **A titled region is a `Panel`** (title, «i», `aside`, `toolbar`); its body runs to the card's edges. A block or a figure that draws its own card goes beside panels, never inside one; `className="max-w-none!"` lets it fill its cell. Sections are space and, when they need a name, `SectionHeading`; not nested boxes, not rules.
-- **Controls over a view that is not a table** are `Toolbar` (`FilterSelect`, a `SegmentedControl`, the view's acts at its end).
+- **Controls over a view that is not a table** are `Toolbar` (`FilterSelect`, `PeriodPicker`, a `SegmentedControl`, the view's acts at its end as `size="xs"`). Its dropdowns are all one pill, 28 tall: never a bare `Select` or a button of another size among them.
 - **Purpose-built representations** can show real sequence, fit or spatial relationships in tokens. Keep units and corresponding text visible; offer keyboard actions for any pointer interaction. Verify decisions on both sides of a limit.
 
 ### What the components do not do

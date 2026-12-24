@@ -72,7 +72,8 @@
 
   /* ── The pill: what sets what a report covers (a saved view, the period,
      the comparison, a filter): the buttons' white raised face, 28 tall, a
-     capsule, 13 px type at 500, 14 px glyphs. ── */
+     capsule, 13 px type at 500, 14 px glyphs. The one dropdown over a view,
+     so a row of them is one height; under a finger, a button's 44. ── */
   --pill-h: 28px;
   --pill-px: 10px;
   --pill-radius: 9999px;
@@ -442,6 +443,12 @@
 }
 
 /* ── The pill ─────────────────────────────────────────────────────── */
+@media (pointer: coarse) {
+  :root {
+    --pill-h: 44px;
+    --pill-px: 14px;
+  }
+}
 .pill {
   display: inline-flex;
   height: var(--pill-h);

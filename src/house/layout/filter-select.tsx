@@ -2,11 +2,11 @@ import { cn } from "@/lib/utils";
 import { Select, type SelectGroup, type SelectOption } from "@/house/controls/select";
 
 /**
- * A filter in a toolbar that is not a table's: the house `Select` with the
- * search's own face (one height, one capsule, one edge: they share a row), as
- * wide as the choice it shows, so its words are never cut (a calendar's team,
- * a board's kind). The first option is the one that narrows nothing
- * ("All teams").
+ * A filter in a toolbar that is not a table's: the house `Select` as the pill
+ * (`.pill`), the same face as the period and a report's menus (`PeriodPicker`,
+ * `PillMenu`), so every dropdown over a view is one height. As wide as the
+ * choice it shows, so its words are never cut (a calendar's team, a board's
+ * kind). The first option is the one that narrows nothing ("All teams").
  *
  * A table's filters are never these: its fields are data and `TablePanel`
  * draws them in its one search-and-filter bar.
@@ -31,9 +31,9 @@ export function FilterSelect({
   if (all && options.length < 2) return null;
   return (
     <Select
-      size="sm"
+      face="pill"
       aria-label={label}
-      className={cn("filter-face w-fit! max-w-64 flex-none", className)}
+      className={cn("w-fit! max-w-64 flex-none", className)}
       value={value}
       onValueChange={onValueChange}
       options={all ? [all, ...options] : options}

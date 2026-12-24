@@ -248,7 +248,7 @@ export const HOUSE: HousePiece[] = [
     name: "FilterSelect",
     from: "@/house/layout/filter-select",
     job: "layout",
-    does: "A filter in a toolbar that is not a table's: a small Select as wide as its choice, with the choice that narrows nothing first.",
+    does: "A filter in a toolbar that is not a table's: the period's pill, as wide as its choice, with the choice that narrows nothing first.",
     words: ["filter", "dropdown", "select", "team", "kind", "filtro", "desplegable", "equipo"],
     instead: ["select"],
     sample: true,

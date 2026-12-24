@@ -1,6 +1,6 @@
-import { DropdownMenu } from "@/house/controls/dropdown-menu";
 import { GlyphButton } from "@/house/controls/glyph-button";
-import { ChevronDown, ChevronRight, ProgressPartial } from "@/house/icons";
+import { ChevronRight, ProgressPartial } from "@/house/icons";
+import { PillMenu } from "@/house/report/pill-menu";
 import { useRef, useState } from "react";
 import {
   shownRows,
@@ -138,15 +138,9 @@ export function ContactRecord({
               {fields.map((field) => {
                 const active = filters.find((f) => f.field === field.id);
                 return (
-                  <DropdownMenu
+                  <PillMenu
                     key={field.id}
-                    trigger={
-                      <>
-                        {field.label}
-                        <ChevronDown className="size-4 text-ink-secondary" />
-                      </>
-                    }
-                    triggerClassName="filter-face inline-flex items-center gap-1.5 px-3 text-body hover:bg-fill"
+                    label={field.label}
                     groups={[
                       {
                         items: field.options.map((o) => ({

@@ -1,7 +1,7 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
-import { FieldArrows, FieldCheck, FieldChevron, Info } from "@/house/icons";
+import { ChevronDown, FieldArrows, FieldCheck, FieldChevron, Info } from "@/house/icons";
 import { words } from "@/house/locale";
 import { cn } from "@/lib/utils";
 import { nextChoice, useListbox } from "./listbox";
@@ -27,12 +27,14 @@ interface SelectProps {
   "aria-label"?: string;
   placeholder?: string;
   size?: "sm" | "md";
+  /** `pill` is the face of what narrows a view (`.pill`, the period's): `FilterSelect` and nothing in a form. */
+  face?: "field" | "pill";
   className?: string;
   disabled?: boolean;
   error?: string;
 }
 
-export function Select({ options, value, onValueChange, label, "aria-label": name, placeholder, size, className, disabled, error }: SelectProps) {
+export function Select({ options, value, onValueChange, label, "aria-label": name, placeholder, size, face = "field", className, disabled, error }: SelectProps) {
   const id = useId();
   const [expanded, setExpanded] = useState(false);
   const open = expanded && !disabled;
@@ -42,6 +44,7 @@ export function Select({ options, value, onValueChange, label, "aria-label": nam
   const selected = positions.get(value) ?? -1;
   const list = useListbox(id, rows, open);
   const small = size === "sm";
+  const pill = face === "pill";
   const accessibleName = name ?? label ?? placeholder ?? words.controls.select;
 
   function show() {
@@ -98,13 +101,13 @@ export function Select({ options, value, onValueChange, label, "aria-label": nam
       <button ref={anchor.trigger} id={id} type="button" role="combobox" aria-label={accessibleName}
         aria-expanded={open} aria-controls={open ? `${id}-choices` : undefined} aria-activedescendant={list.active}
         aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} disabled={disabled}
-        className={cn("choice-trigger flex w-full items-center bg-card text-left text-body outline-none", small ? "h-8 gap-1.5 px-2.5" : "form-field form-line gap-2")}
+        className={pill ? "pill w-full" : cn("choice-trigger flex w-full items-center bg-card text-left text-body outline-none", small ? "h-8 gap-1.5 px-2.5" : "form-field form-line gap-2")}
         onClick={() => open ? setExpanded(false) : show()} onKeyDown={keyDown}>
-        <span className={cn("flex-1 truncate", selected < 0 ? "text-(--fg-subtle)" : "text-(--fg)")}>
+        <span className={cn("min-w-0 flex-1 truncate", !pill && (selected < 0 ? "text-(--fg-subtle)" : "text-(--fg)"))}>
           {rows[selected]?.label ?? placeholder ?? words.controls.select}
         </span>
         {error && <Info aria-hidden className="size-4 shrink-0 rotate-180 text-(--destructive)" />}
-        {small ? <FieldChevron aria-hidden className={cn("size-4 shrink-0 text-ink-tertiary", open && "rotate-180")} />
+        {pill ? <ChevronDown aria-hidden /> : small ? <FieldChevron aria-hidden className={cn("size-4 shrink-0 text-ink-tertiary", open && "rotate-180")} />
           : <FieldArrows aria-hidden strokeWidth={2} className="size-4 shrink-0 text-(--fg-subtle)" />}
       </button>
       {error && <p id={`${id}-error`} role="alert" className="pt-1.5 text-body text-(--tone-danger-fg)">{error}</p>}

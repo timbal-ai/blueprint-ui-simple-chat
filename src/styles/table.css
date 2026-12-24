@@ -656,22 +656,6 @@
   background-color: var(--table-ground);
   box-shadow: var(--shadow-table-bar);
 }
-/* What narrows a view stands beside its search, so it wears the search's face:
-   one height, one capsule, one edge. A form field's corners stay in forms. */
-.filter-face,
-.filter-face .choice-trigger {
-  height: var(--table-bar-h);
-  border-radius: 9999px;
-  background-color: var(--table-ground);
-  box-shadow: var(--shadow-table-bar);
-}
-.filter-face .choice-trigger {
-  padding-inline: 0.75rem;
-}
-div.filter-face {
-  background: none;
-  box-shadow: none;
-}
 .table-bar {
   gap: 0;
   padding: 0 4px 0 var(--table-inset);
@@ -878,12 +862,14 @@ button[data-slot="search-field"]:focus-visible {
 /* A search and its view switch share the bar's measure. Leave standalone
    switches, form fields, filter chips and the segmented size map alone. */
 .view-toolbar:has(> [role="search"]):has([data-slot="segmented-control"]),
+.view-toolbar:has(.pill):has([data-slot="segmented-control"]),
 :where(div, section):has(> [data-slot="search-input"]):has(> [data-slot="segmented-control"]) {
+  --view-h: var(--table-bar-h);
   --view-inset: var(--table-bar-inset);
-  --view-hit: calc(var(--table-bar-h) - 2 * var(--view-inset));
+  --view-hit: calc(var(--view-h) - 2 * var(--view-inset));
 
   & [data-slot="segmented-control"] {
-    height: var(--table-bar-h);
+    height: var(--view-h);
     padding: var(--view-inset);
   }
   & [data-slot="segment-pill"] {
@@ -912,6 +898,15 @@ button[data-slot="search-field"]:focus-visible {
   & .table-bar-button {
     width: var(--view-hit);
   }
+}
+/* A plain search beside filters takes their height: one row, one size. The
+   table's own bar keeps its measure, with controls of the pill's size in it. */
+div:has(> [data-slot="search-input"]):has(> .pill, > div > .pill) {
+  --table-bar-h: var(--pill-h);
+}
+/* With filters and no search, the row is the pill's height. */
+.view-toolbar:has(.pill):not(:has(> [role="search"], > [data-slot="search-input"])) {
+  --view-h: var(--pill-h);
 }
 .view-toolbar:has([data-slot="segmented-control"]) > [data-slot="search-input"] {
   min-width: 0;

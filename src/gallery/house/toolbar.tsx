@@ -69,7 +69,7 @@ export default function ToolbarSample() {
     <div className="flex flex-col gap-4">
       <Toolbar
         end={
-          <Button variant="secondary" size="sm" leadingIcon={<Plus />} onClick={add}>
+          <Button variant="secondary" size="xs" leadingIcon={<Plus />} onClick={add}>
             New request
           </Button>
         }
