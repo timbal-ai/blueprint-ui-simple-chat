@@ -245,6 +245,14 @@ for (const route of ROUTES) {
         problems.push(...issues.map((issue) => prefix + issue));
       };
       await inspect();
+      // From `lg` the rail's control is in the header only while the rail is folded: its line again, with it.
+      if (width >= 1024) {
+        await page.keyboard.press("Control+b");
+        await page.waitForTimeout(450);
+        problems.push(...(await page.evaluate(headerLineProblems)).map((issue) => `rail folded: ${issue}`));
+        await page.keyboard.press("Control+b");
+        await page.waitForTimeout(450);
+      }
       // Less is more: said, never a failure. Taking something out is a judgement.
       if (width >= 1024 && !/^\/gallery/.test(route)) for (const note of await page.evaluate(cluttered)) console.log(`  note  ${route}: ${note}`);
       // The copilot docked takes the page's room: the same checks again on what is left.

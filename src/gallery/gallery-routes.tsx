@@ -6,7 +6,7 @@ import LibraryPage from "@/gallery/library-page";
 import PiecePage from "@/gallery/piece-page";
 import BriefScreen from "@/gallery/screens/brief-screen";
 import FleetScreen, { PeopleScreen } from "@/gallery/screens/fleet-screen";
-import JobsScreen, { JobsScreenWithFigures } from "@/gallery/screens/jobs-screen";
+import JobsScreen, { JobsScreenWithFigures, JobsScreenWithHeaderFigures } from "@/gallery/screens/jobs-screen";
 import MachineEditorScreen from "@/gallery/screens/machine-editor-screen";
 import MachineScreen from "@/gallery/screens/machine-screen";
 import PersonScreen from "@/gallery/screens/person-screen";
@@ -51,6 +51,7 @@ export default function GalleryRoutes() {
       <Route path="screens/contacts/:id" element={<ContactScreen />} />
       <Route path="screens/jobs" element={<JobsScreen />} />
       <Route path="screens/jobs/figures" element={<JobsScreenWithFigures />} />
+      <Route path="screens/jobs/header-figures" element={<JobsScreenWithHeaderFigures />} />
       <Route path="screens/visits" element={<VisitsScreen />} />
       <Route path="screens/jobs/figures/:id" element={<JobScreen />} />
       <Route path="screens/jobs/:id" element={<JobScreen />} />

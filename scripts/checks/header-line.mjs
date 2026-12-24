@@ -1,6 +1,6 @@
 /** Runs in the page. The header is one line at every width: its controls and
  * its title share one axis, none runs past the bar, and the title keeps some
- * room. A strip of compact figures is the page's own, under that line. */
+ * room. A strip of compact figures shares that axis, or is whole under the title. */
 export function headerLineProblems() {
   const errors = [];
   const bar = document.querySelector('[data-slot="shell-bar"]');
@@ -17,6 +17,8 @@ export function headerLineProblems() {
     if (Math.abs(box.top + box.height / 2 - axis) > 3) errors.push(`"${name}" is off the header's line`);
     if (box.left < frame.left - 1 || box.right > frame.right + 1) errors.push(`"${name}" runs past the header`);
   }
+  const strip = bar.querySelector("[data-metric-size]")?.getBoundingClientRect();
+  if (strip && title?.getClientRects().length && strip.top < title.getBoundingClientRect().bottom && Math.abs(strip.top + strip.height / 2 - axis) > 3) errors.push("the figures are off the header's line");
   const text = title?.getClientRects().length ? title.querySelector("span") : null;
   if (text && text.scrollWidth > text.clientWidth + 1 && text.clientWidth < 56) errors.push(`the title has ${text.clientWidth}px left: fold an act (HeaderActions)`);
   return errors;

@@ -143,6 +143,8 @@
   /* The header row: the reference's admin centres its title 25 px under the sheet's top, its glyph a 15 px drawing
      10 px before 14 px semibold words, its buttons 28 tall (the discounts and orders screenshots at 0.785). */
   --sheet-bar: 3.125rem;
+  /* The header's line at this width: the bar, its title and the rail's control share it. */
+  --sheet-line: 3.5rem;
   --sheet-title: 0.875rem;
   /* The title form's title, at the top of a centred column: the reference's users page. */
   --page-title: 1.75rem;
@@ -682,6 +684,9 @@
   pointer-events: none;
 }
 @media (min-width: 64rem) {
+  :root {
+    --sheet-line: var(--sheet-bar);
+  }
   /* The gutter is the sheet's own margin: the rail beside it still starts at
      the top of the window. */
   [data-slot="page-sheet"] {
@@ -726,12 +731,16 @@
 }
 
 /* Compact figures belong in the existing status slot. Keep them in flow:
-   a long title or a docked assistant must not put actions on top of them. */
+   a long title or a docked assistant must not put actions on top of them.
+   Under the title they start where it starts, their cells' own inset aside. */
 [data-slot="shell-status"]:has(> [data-metric-size="compact"]) {
   position: static;
   translate: none;
   width: 100%;
   order: 1;
+  justify-content: flex-start;
+  margin-block: -0.375rem 0.625rem;
+  margin-inline-start: -0.375rem;
 }
 [data-slot="shell-status"] > [data-metric-size="compact"] {
   width: min(100%, 36rem);
@@ -740,6 +749,7 @@
   [data-slot="shell-status"]:has(> [data-metric-size="compact"]) {
     order: 0;
     width: 36rem;
+    margin-block: 0;
     margin-inline: auto;
   }
   [data-slot="shell-bar"]:has([data-metric-size="compact"]) [data-slot="shell-heading"] {
@@ -763,11 +773,22 @@
 [data-slot="shell-heading"] > :first-child {
   min-height: 1.5rem;
 }
-/* Compact figures are the page's own strip, under the bar's line. */
+/* With compact figures the bar can wrap, but its first line stays the bar's own
+   height: the title and the acts keep the axis of the rail's control, which is
+   pinned to that line, and no page moves them. */
 [data-slot="shell-bar"]:has([data-metric-size="compact"]) {
   flex-wrap: wrap;
-  row-gap: 0.5rem;
-  padding-block: 0.625rem;
+}
+[data-slot="shell-bar"]:has([data-metric-size="compact"])::before {
+  content: "";
+  height: var(--sheet-line);
+  margin-inline-end: -0.625rem;
+}
+/* Two lines of words fill the bar: from `lg`, where no line closes it, they keep some air over what follows. */
+@media (min-width: 64rem) {
+  [data-slot="shell-bar"]:has([data-metric-size="compact"]) {
+    padding-bottom: 0.5rem;
+  }
 }
 
 /* `back.groupControls`: the rail's control and the way back as two discs. */

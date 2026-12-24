@@ -171,7 +171,7 @@ function ShellHeader() {
   return (
     <header data-slot="shell-header" className="relative shrink-0 max-lg:border-b max-lg:border-hairline">
       {toggle && !grouped ? (
-        <div className="absolute top-0 left-(--sheet-pad) z-10 flex h-14 items-center lg:h-(--sheet-bar)">
+        <div className="absolute top-0 left-(--sheet-pad) z-10 flex h-(--sheet-line) items-center">
           <RailToggle size={toggle} className="-ml-2" />
         </div>
       ) : null}
@@ -179,7 +179,7 @@ function ShellHeader() {
         data-slot="shell-bar"
         data-rail-toggle={grouped ? undefined : toggle}
         data-grouped={grouped || undefined}
-        className="relative flex min-h-14 w-full items-center gap-x-2.5 px-(--sheet-pad) lg:min-h-(--sheet-bar)"
+        className="relative flex min-h-(--sheet-line) w-full items-center gap-x-2.5 px-(--sheet-pad)"
       >
         {grouped ? <RailToggle className="size-9 rounded-full bg-card shadow-(--shadow-btn-secondary)" /> : null}
         <ScreenHeaderLead title={title} />

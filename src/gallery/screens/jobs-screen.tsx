@@ -56,15 +56,20 @@ const COLUMNS: TableColumn<Job>[] = [
  * @act Open a job.
  */
 export default function JobsScreen() {
-  return <Jobs figures={false} list={JOBS_PATH} />;
+  return <Jobs list={JOBS_PATH} />;
 }
 
 /** The same screen with a line of figures over the bar: an addition, not part of the default. */
 export function JobsScreenWithFigures() {
-  return <Jobs figures list={`${JOBS_PATH}/figures`} />;
+  return <Jobs figures="line" list={`${JOBS_PATH}/figures`} />;
 }
 
-function Jobs({ figures, list }: { figures: boolean; list: string }) {
+/** The same screen with up to four short figures in the header: they stay on the title's line, or wrap under it when the page is narrow. */
+export function JobsScreenWithHeaderFigures() {
+  return <Jobs figures="header" list={JOBS_PATH} />;
+}
+
+function Jobs({ figures, list }: { figures?: "line" | "header"; list: string }) {
   const jobs = useApiQuery<Job[]>("/api/gallery/jobs");
   const address = useTableAddress({ filters: JOB_FILTERS });
   useListReturn();
@@ -80,11 +85,11 @@ function Jobs({ figures, list }: { figures: boolean; list: string }) {
 
   return (
     <PageFill>
-      <ScreenHeader />
+      <ScreenHeader status={figures === "header" && jobs.data ? <JobCounts jobs={jobs.data} /> : undefined} />
       <PageState query={jobs} skeleton="page" empty={{ title: "No jobs yet" }} isEmpty={(rows) => rows.length === 0}>
         {(rows) => (
           <>
-            {figures ? <JobFiguresLine /> : null}
+            {figures === "line" ? <JobFiguresLine /> : null}
             <TablePanel
               {...address}
               rows={rows}
@@ -106,6 +111,22 @@ function Jobs({ figures, list }: { figures: boolean; list: string }) {
         )}
       </PageState>
     </PageFill>
+  );
+}
+
+function JobCounts({ jobs }: { jobs: Job[] }) {
+  const count = (state: Job["state"]) => num(jobs.filter((job) => job.state === state).length);
+  return (
+    <MetricStrip
+      size="compact"
+      label="Jobs by state"
+      metrics={[
+        { label: "Late", value: count("late") },
+        { label: "Waiting", value: count("waiting") },
+        { label: "Open", value: count("open") },
+        { label: "Done", value: count("done") },
+      ]}
+    />
   );
 }
 
