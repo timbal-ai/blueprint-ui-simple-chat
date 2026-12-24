@@ -196,6 +196,12 @@ for (const path of [...own, app, main]) {
     }
   }
 
+  // A map is always a real map: the figure brings the streets, a page never draws a city.
+  if (/^(?:pages|domain)\//.test(where)) {
+    const drawn = /\bRouteMapGeography\b|\bgeography=\{|\b(?:roads|rivers|land|parks|buildings)\s*:\s*\[\s*[[{]/.exec(code);
+    if (drawn && /route-map|operations-map/.test(code)) fail(path, lineOf(code, drawn.index), "ground drawn by hand under a map: leave `geography` out and the map brings the real streets; a route's path comes from the API, or `bun run map:path` in a stand-in (registry/design.md)");
+  }
+
   // 6: the house, the shell and the chat say nothing in their code: every word is in the language layer.
   if (/^(?:house|shell|chat)\//.test(where) && !SPEAKS.test(where)) {
     const said = (match, text) => fail(path, lineOf(code, match.index), `"${text.trim().slice(0, 40)}" is written in the code: words on screen come from \`words\` (@/house/locale, en.ts and es.ts) (R15)`);

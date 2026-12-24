@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { constants, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { open } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
+import { mapOrigin } from "../checks/map-origin.mjs";
 import { galleryPath, resolveEntry, root } from "./registry.mjs";
 
 // Use the real gallery and skin. A separate process keeps Vite's logs and
@@ -91,6 +92,7 @@ export async function preview(id, width = 1280, theme = "light", signal) {
     ]);
     if (!Number.isInteger(port)) throw new Error("Invalid local gallery address.");
     const origin = `http://127.0.0.1:${port}`;
+    const streets = mapOrigin(root);
     const options = { args: ["--enable-unsafe-swiftshader"] };
     browser = await chromium.launch(options).catch(() => chromium.launch({ ...options, channel: "chrome" }))
       .catch(() => { throw new Error("Preview needs local Playwright Chromium or Chrome. No browser was installed."); });
@@ -101,7 +103,7 @@ export async function preview(id, width = 1280, theme = "light", signal) {
     await context.addInitScript((mode) => window.localStorage.setItem("timbal:theme", mode), theme);
     await context.route("**/*", (request) => {
       const url = new URL(request.request().url());
-      return url.origin === origin && !url.pathname.startsWith("/api/") ? request.continue() : request.abort();
+      return (url.origin === origin && !url.pathname.startsWith("/api/")) || url.origin === streets ? request.continue() : request.abort();
     });
     const page = await context.newPage();
     await page.goto(origin + route, { waitUntil: "load", timeout: 20000 });

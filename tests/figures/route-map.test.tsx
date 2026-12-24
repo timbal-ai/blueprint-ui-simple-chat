@@ -1,3 +1,5 @@
+import { config } from "@/app/config";
+import { STREETS, streetLayers } from "@/house/figures/map-streets";
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup as render } from "react-dom/server";
 
@@ -124,6 +126,16 @@ describe("RouteMap", () => {
     expect(input.land[0]).toHaveLength(3);
     expect(JSON.stringify(data)).not.toContain(url);
     expect(mapGeography({ ...input, bounds: [10, 0, 0, 10] }).bbox).toBeUndefined();
+  });
+
+  test("a map without its own ground is the real one: every layer reads the street tiles, and their credit shows", () => {
+    const { ground, names } = streetLayers((name) => `var(--${name})`);
+    expect([...ground, ...names].every((layer) => "source" in layer && layer.source === STREETS && layer["source-layer"])).toBe(true);
+    expect(new Set([...ground, ...names].map(({ id }) => id)).size).toBe(ground.length + names.length);
+    expect(JSON.stringify([ground, names])).not.toMatch(/#[0-9a-f]{3,8}|https?:/i);
+    const real = render(<RouteMap label="Fleet" points={[{ ...marker }]} />);
+    expect(real).toContain(config.map!.credit);
+    expect(render(<RouteMap label="Yard" points={[{ ...marker }]} geography={{ attribution: "Our own plan" }} />)).not.toContain(config.map!.credit);
   });
 
   test("before the renderer loads, the legend exposes routes, coordinates and selection without acting", () => {

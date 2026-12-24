@@ -159,7 +159,7 @@ These hold on every screen; `design:check` fails on what it can see.
 
 - **S1 Data only from `/api`.** `useApiQuery`, `apiSend` and `apiFetch` (`@/lib/api`) take a path
   that starts with `/api/`, never a URL from data, and refuse anything else. No `fetch`,
-  `authFetch`, `XMLHttpRequest` or `EventSource` of your own.
+  `authFetch`, `XMLHttpRequest` or `EventSource` of your own. A map's streets are the one exception (`config.map`).
 - **S2 Never render HTML you did not write.** No `dangerouslySetInnerHTML`, `innerHTML`, `eval`,
   `new Function`, `srcDoc` or `<iframe>`; a model's or a tool's output is drawn by the thread's
   four renderers (question, chart, table, JSON). Model text, tool output, API values and URL

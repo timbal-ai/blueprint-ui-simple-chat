@@ -40,6 +40,7 @@ import { hoverCornerProblems } from "./checks/hover-corners.mjs";
 import { alignmentProblems } from "./checks/alignment.mjs";
 import { cluttered } from "./checks/clean.mjs";
 import { clippedProblems } from "./checks/clipped.mjs";
+import { mapOrigin } from "./checks/map-origin.mjs";
 import { headerLineProblems } from "./checks/header-line.mjs";
 import { floatLineProblems } from "./checks/sheet-foot.mjs";
 
@@ -198,10 +199,11 @@ for (const route of ROUTES) {
       await context.addInitScript((mode) => window.localStorage.setItem("timbal:theme", mode), theme);
       if (walk || compositions) {
         const origin = new URL(base).origin;
+        const streets = mapOrigin(process.cwd());
         await context.route("**/*", (request) => {
           const url = new URL(request.request().url());
           // The in-browser stand-in handles /api/ before it reaches the network.
-          return url.origin === origin && !url.pathname.startsWith("/api/") ? request.continue() : request.abort();
+          return (url.origin === origin && !url.pathname.startsWith("/api/")) || url.origin === streets ? request.continue() : request.abort();
         });
       }
       const page = await context.newPage();

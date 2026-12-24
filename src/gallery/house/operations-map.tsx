@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { OperationsMap } from "@/house/figures/operations-map";
 import { Button } from "@/stacks/ui/button";
 
-import { BARCELONA, events, history, observation, zones } from "./operations-map-data";
+import { events, history, observation, zones } from "./operations-map-data";
 
 /** Only the gallery supplies a simulated clock and driver response. */
 export default function OperationsMapSample() {
@@ -22,7 +22,7 @@ export default function OperationsMapSample() {
   }, [notified]);
   const snapshot = useMemo(() => observation(60 + elapsed / 60, notified, reply), [elapsed, notified, reply]);
   return (
-    <OperationsMap title="Barcelona · Demo" geography={BARCELONA} snapshot={snapshot} history={history}
+    <OperationsMap title="Barcelona · Demo"  snapshot={snapshot} history={history}
       zones={zones} events={events}
       driverAction={() => <Button variant="outline" size="sm" shape="rounded" onClick={() => setNotified(true)}>Inform</Button>} />
   );

@@ -27,7 +27,7 @@ export type OperationsMapProps = {
   /** The area or network the operator is watching. */
   title: string;
   snapshot: OperationsSnapshot;
-  /** Local WGS84 shapes, never a URL, style, API key or vendor tile endpoint. */
+  /** Leave it out: the map brings the real streets. Only for ground no street map has (a yard, a port's berths). */
   geography?: RouteMapGeography;
   zones?: readonly OperationsZone[];
   events?: readonly OperationsEvent[];

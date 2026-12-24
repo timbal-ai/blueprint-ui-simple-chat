@@ -2,10 +2,12 @@ import type { FeatureCollection } from "geojson";
 import maplibregl, { type ExpressionSpecification, type GeoJSONSource, type LineLayerSpecification, type Map as GLMap, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
+import { config } from "@/app/config";
 import { num } from "@/house/format";
 import { words } from "@/house/locale";
 import { addOperations } from "./operations-map-gl";
 import type { OperationsScene } from "./operations-map-model";
+import { STREETS, streetLayers } from "./map-streets";
 import { mapBounds, mapFeatures, type MapTrack } from "./route-map-model";
 
 export interface RouteScene {
@@ -15,8 +17,12 @@ export interface RouteScene {
   operations?: OperationsScene;
 }
 
-/** No tiles, sprites or glyph service. With no glyphs URL MapLibre draws the system face locally. */
-function localStyle(token: (name: string) => string, board: boolean): StyleSpecification {
+/**
+ * Real streets under the page's own shapes, unless the page brings its own ground. No sprites or glyph
+ * service: with no glyphs URL MapLibre draws the system face locally.
+ */
+function mapStyle(token: (name: string) => string, board: boolean, tiles?: string): StyleSpecification {
+  const streets = tiles ? streetLayers(token) : { ground: [], names: [] };
   const source = () => ({ type: "geojson" as const, data: { type: "FeatureCollection" as const, features: [] } });
   const round = { "line-cap": "round", "line-join": "round" } as const;
   const text = { "text-font": ["system-ui", "Inter"], "text-size": 12, "text-field": ["get", "label"] as ["get", string] };
@@ -28,9 +34,10 @@ function localStyle(token: (name: string) => string, board: boolean): StyleSpeci
   const opacity: ExpressionSpecification = ["case", ["get", "dim"], 0.28, 1];
   return {
     version: 8,
-    sources: { geography: { ...source(), generateId: true }, tracks: source() },
+    sources: { ...(tiles ? { [STREETS]: { type: "vector", url: tiles } } : null), geography: { ...source(), generateId: true }, tracks: source(), taken: source() },
     layers: [
-      { id: "water", type: "background", paint: { "background-color": token("route-map-water") } },
+      { id: "water", type: "background", paint: { "background-color": token(tiles ? "route-land" : "route-map-water") } },
+      ...streets.ground,
       {
         id: "land", type: "fill", source: "geography", filter: ["==", "kind", "land"],
         paint: { "fill-color": token("route-land") },
@@ -64,6 +71,7 @@ function localStyle(token: (name: string) => string, board: boolean): StyleSpeci
         id: "places", type: "symbol", source: "geography", filter: ["==", "$type", "Point"],
         layout: { ...text, "text-padding": board ? 14 : 5 }, paint: { "text-color": token("route-place"), ...halo },
       },
+      ...streets.names,
       {
         id: "casing", type: "line", source: "tracks", layout: round,
         paint: {
@@ -99,6 +107,8 @@ function localStyle(token: (name: string) => string, board: boolean): StyleSpeci
         layout: { ...text, "text-size": 13, "text-variable-anchor": ["bottom", "top", "right", "left"], "text-radial-offset": 1.15 },
         paint: { ...halo, "text-color": token("ink"), "text-opacity": ["case", ["get", "dim"], 0.55, 1] },
       },
+      // Where a marker stands no name is written: this one is placed first and is never seen.
+      { id: "taken", type: "symbol", source: "taken", layout: { "text-font": ["system-ui", "Inter"], "text-field": "██", "text-size": 20, "text-allow-overlap": true }, paint: { "text-opacity": 0 } },
     ],
   };
 }
@@ -141,9 +151,14 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
     if (!colors.has(name)) colors.set(name, styles.getPropertyValue(`--${name}`).trim());
     return colors.get(name)!;
   };
+  const tiles = initial.geography.features.length ? undefined : config.map?.tiles;
   const map = new maplibregl.Map({
     container,
-    transformRequest: () => { throw new Error("RouteMap: URL"); },
+    // Only the street map leaves for the network: a style, a sprite or an address from data never does.
+    transformRequest: (url) => {
+      if (tiles && new URL(url, window.location.href).origin === new URL(tiles).origin) return { url };
+      throw new Error("RouteMap: URL");
+    },
     attributionControl: false,
     dragRotate: false, touchPitch: false, pitchWithRotate: false, trackResize: false, fadeDuration: 0,
     cooperativeGestures: true,
@@ -152,6 +167,9 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
   let scene = initial;
   let operations: ReturnType<typeof addOperations> | undefined;
   let loaded = false;
+  // Without its tiles the map is still a map: the coordinate grid stands in and the rest works.
+  let streets = Boolean(tiles);
+  let arrived = false;
   let frame = "";
   let region: FeatureCollection["bbox"] | null = null;
   const viewport = container.parentElement!;
@@ -203,7 +221,7 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
   const guides = () => {
     if (!loaded) return;
     if (!scene.geography.features.length) {
-      map.getSource<GeoJSONSource>("geography")?.setData(coordinateGrid(map));
+      if (!streets) map.getSource<GeoJSONSource>("geography")?.setData(coordinateGrid(map));
       return;
     }
     if (operations) return;
@@ -256,7 +274,7 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
     }
     if (previous.geography !== scene.geography || !frame) {
       const coast = scene.geography.features.some(({ properties }) => properties?.kind === "land");
-      map.setPaintProperty("water", "background-color", token(coast ? "route-map-water" : "route-land"));
+      map.setPaintProperty("water", "background-color", token(coast && !tiles ? "route-map-water" : "route-land"));
       map.getSource<GeoJSONSource>("geography")?.setData(scene.geography);
       if (!scene.geography.features.length) map.setFilter("places", ["==", "$type", "Point"]);
       guides();
@@ -267,6 +285,10 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
       const paths = board ? board.layers.routes ? board.routes : [] : scene.items;
       const data = mapFeatures(paths, scene.focus, (hue) => token(`hue-${hue}`), Boolean(board));
       map.getSource<GeoJSONSource>("tracks")?.setData(data);
+      map.getSource<GeoJSONSource>("taken")?.setData({ type: "FeatureCollection", features: scene.items.flatMap((item) => {
+        const at = item.trip ? item.split?.at : item.path.length === 1 ? item.path[0] : undefined;
+        return at ? [{ type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: at } }] : [];
+      }) });
     }
     const target = scene.items.find(({ id }) => id === scene.focus);
     const key = JSON.stringify([scene.focus, Boolean(target?.trip), board ? board.timeline : target ? mapBounds([target]) : all]);
@@ -281,12 +303,23 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
     return first;
   };
   const subscriptions = [
-    map.on("error", failed),
+    map.on("error", (event) => {
+      if (!("sourceId" in event) || event.sourceId !== STREETS) return failed();
+      // One tile that does not arrive leaves a hole; the map's own description missing leaves no map.
+      if (streets && !arrived) { streets = false; guides(); }
+    }),
+    map.on("sourcedata", (event) => {
+      if (event.sourceId !== STREETS || !event.tile || arrived) return;
+      arrived = true;
+      if (!streets) { streets = true; map.getSource<GeoJSONSource>("geography")?.setData(scene.geography); }
+    }),
     map.on("webglcontextlost", failed),
     map.on("style.load", () => {
       if (scene.operations) operations = addOperations(map, token);
       loaded = true;
       update(scene);
+      // Slow tiles arrive on a map that can already be used.
+      if (tiles) window.setTimeout(ready, 1500);
     }),
     map.on("load", ready),
     map.on("move", anchors),
@@ -314,7 +347,7 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
     observer.observe(container);
     map.keyboard.disableRotation();
     map.touchZoomRotate.disableRotation();
-    map.setStyle(localStyle(token, Boolean(initial.operations)));
+    map.setStyle(mapStyle(token, Boolean(initial.operations), tiles));
   } catch (error) {
     remove();
     throw error;

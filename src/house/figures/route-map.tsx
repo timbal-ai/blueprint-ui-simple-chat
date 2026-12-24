@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { config } from "@/app/config";
 import { Locate, Minus, Plus } from "@/house/icons";
 import { words } from "@/house/locale";
 import { safeHref } from "@/lib/safe-url";
@@ -22,7 +23,7 @@ export type RouteMapProps = {
   label: string;
   routes?: readonly RouteMapRoute[];
   points?: readonly RouteMapPoint[];
-  /** Supply local outlines and names. Without them the map shows a coordinate grid. */
+  /** Leave it out: the map brings the real streets. Only for ground no street map has (a yard, a floor plan). */
   geography?: RouteMapGeography;
   /** Single delivery destination: overlay the credit and reserve space for the address. */
   destination?: boolean;
@@ -121,7 +122,7 @@ export function RouteMap({ label, routes, points, geography, focus, onPick, driv
 
 /** Keep the source next to the map without covering the cartography. */
 export function MapCredit({ geography }: { geography?: RouteMapGeography }) {
-  const { attribution, attributionHref } = geography ?? {};
+  const { attribution, attributionHref } = geography ?? { attribution: config.map?.credit, attributionHref: config.map?.creditHref };
   if (typeof attribution !== "string" || !attribution.trim()) return null;
   const safeCredit = typeof attributionHref === "string" ? safeHref(attributionHref) : null;
   return (
@@ -141,7 +142,7 @@ interface ViewportProps {
   extraControl?: ReactNode;
 }
 
-/** Shared map lifecycle. Both figures use one WebGL context and the same local-only style. */
+/** Shared map lifecycle. Both figures use one WebGL context and the same real street map. */
 export function MapViewport(props: ViewportProps) {
   const { scene, pick } = props;
   const host = useRef<HTMLDivElement>(null);

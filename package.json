@@ -28,6 +28,7 @@
     "stacks:sync": "node scripts/stacks-sync.mjs",
     "stacks:find": "node scripts/catalogue.mjs find",
     "stacks:show": "node scripts/catalogue.mjs show",
+    "map:path": "node scripts/map-path.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "smoke": "node scripts/screenshots.mjs --smoke --showcase",
     "dev:ui": "VITE_DATA=stand-in vite",

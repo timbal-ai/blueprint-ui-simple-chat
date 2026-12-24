@@ -22,6 +22,11 @@ export const config: HouseConfig = {
     refresh: ["/api"],
     transcribe: null,
   },
+  map: {
+    tiles: env.VITE_MAP_TILES || "https://tiles.openfreemap.org/planet",
+    credit: "OpenFreeMap © OpenMapTiles · © OpenStreetMap",
+    creditHref: "https://www.openstreetmap.org/copyright",
+  },
   search: { path: null, kinds: [] },
   scope: null,
   live: null,

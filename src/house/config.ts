@@ -61,6 +61,15 @@ export interface LiveConfig {
   touches: Record<string, string[]>;
 }
 
+/** The street map under every map piece: real, everywhere, with no key. */
+export interface MapConfig {
+  /** A TileJSON of vector tiles in the OpenMapTiles schema. The only address outside `/api` the product reads (S1). */
+  tiles: string;
+  /** The credit its licence asks for, shown under each map. */
+  credit: string;
+  creditHref: string;
+}
+
 export interface HouseConfig {
   /** The product's name: the rail's head, the tab's title. */
   name: string;
@@ -78,6 +87,8 @@ export interface HouseConfig {
    */
   rail: "dark" | "navy" | "forest" | "white" | "light" | "sand" | "mist";
   copilot: CopilotConfig | null;
+  /** `null`: maps show only the shapes a page passes (a place with no way out to the internet). */
+  map: MapConfig | null;
   search: SearchConfig;
   scope: ScopeConfig | null;
   live: LiveConfig | null;

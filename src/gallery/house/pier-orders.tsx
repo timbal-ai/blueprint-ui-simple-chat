@@ -1,6 +1,6 @@
 import { addDays, dayMonth, time, today } from "@/house/format";
 import type { Purchase } from "@/house/stock/orders";
-import { HARTFORD, TRIPS } from "./route-map-data";
+import { TRIPS } from "./route-map-data";
 import { StudioPrint } from "./commerce-art";
 
 export function PierOrders() {
@@ -52,7 +52,7 @@ export function PierOrders() {
             ? { text: "Please wait until I confirm the new studio address.", action: "hold", active: false }
             : { text: "This print is a surprise. Please send a receipt without amounts.", action: "gift", active: false }
           : undefined,
-      map: { label: route.to ?? id, geography: HARTFORD, routes: [{ ...route, label: id, trip: undefined }] },
+      map: { label: route.to ?? id, routes: [{ ...route, label: id, trip: undefined }] },
       items: ["High tide", "Night ferry", "Blue hour"].slice(0, 3 - (i % 3)).map((label, j) => ({
         label,
         id: String(j),

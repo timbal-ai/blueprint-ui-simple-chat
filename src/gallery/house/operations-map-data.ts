@@ -1,11 +1,8 @@
 import type { OperationsEvent, OperationsPoint, OperationsSnapshot, OperationsZone } from "@/house/figures/operations-map";
-import type { RouteMapGeography, RouteMapRoute } from "@/house/figures/route-map";
+import type { RouteMapRoute } from "@/house/figures/route-map";
 import { time } from "@/house/format";
 
-import city from "./barcelona.json?raw";
-
-/** Real streets (see barcelona.md); all operations, incidents and times are illustrative. */
-export const BARCELONA: RouteMapGeography = { ...JSON.parse(city), attributionHref: "https://www.openstreetmap.org/copyright" };
+// All operations, incidents and times are illustrative; the streets are the map's own.
 const minute = 60000;
 export const start = new Date(2026, 11, 23, 9, 10).getTime();
 const at = (offset: number) => start + offset * minute;

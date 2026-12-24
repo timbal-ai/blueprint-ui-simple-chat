@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { RouteMap } from "@/house/figures/route-map";
 import { Button } from "@/stacks/ui/button";
 
-import { HARTFORD, TRIPS } from "./route-map-data";
+import { TRIPS } from "./route-map-data";
 
 /** The sample alone simulates the acknowledgement; RouteMap never sends or invents a reply. */
 export default function RouteMapSample() {
@@ -27,7 +27,6 @@ export default function RouteMapSample() {
   return (
     <RouteMap
       label="Simulated deliveries near Hartford"
-      geography={HARTFORD}
       routes={routes}
       focus={focus}
       onPick={setFocus}
