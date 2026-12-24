@@ -29,6 +29,7 @@ Before you build, open the three sheets in `registry/avoid/`: our own screens, w
 ## Where things come from
 
 A block or a piece: `@/house/<job>/<piece>`. A small control: `@/stacks/ui/<slug>`. A glyph: `@/house/icons`. Columns: `Workspace`; cards: `Row` and `Cell`.
+**A map is a real map, always**: `RouteMap` or `OperationsMap`, with real coordinates and nothing drawn by hand.
 Never install, never edit `src/stacks` by hand, never copy a gallery sample. If nothing fits, a small piece beside the page, in tokens, and one line in `DESIGN.md` saying why.
 
 ## Before you deliver: the last look
@@ -45,6 +46,7 @@ Never install, never edit `src/stacks` by hand, never copy a gallery sample. If 
 - [ ] Something was taken out of every screen since it first worked
 - [ ] Edges meet: one inset, headers on one line, nothing floats, nothing is cut
 - [ ] The last look was done on the final pictures, and its last pass changed nothing
+- [ ] If there is a map, its streets are real and its routes follow them
 - [ ] Every act does something real; records open by link and Back returns to the same place
 - [ ] Loading, empty and failed are as clean as the rest
 - [ ] It works with the keyboard, on a phone and with the copilot open

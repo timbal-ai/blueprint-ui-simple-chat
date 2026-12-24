@@ -55,7 +55,7 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 | See who is away and when | `CalendarBar` `ResourceTimeline` | single days only: `month-calendar` |
 | Check who covers each shift, post or unit day by day | `CoverGrid` `CalendarBar` | balancing hours to publish: `shift-planner`; one post at a time: `substitute-coverage` |
 | Accept a shift handoff with critical notes | `handoff-readback` | filling a vacancy rather than accepting responsibility: `substitute-coverage` |
-| Locate vehicles, sites and stops | `RouteMap` | operations centre with layers, alerts and replay: `OperationsMap`; regional overview: `DottedMap`; one address: `route-map` |
+| Locate vehicles, sites and stops | `RouteMap` | operations centre with layers, alerts and replay: `OperationsMap`; one address: `RouteMap`; totals by country or region, with no place to find: `DottedMap` |
 | See everyone's certificates or a timesheet at once | `CoverGrid` (a column per kind or per day) | one person's: `DocumentList` |
 | Book the next free slot | `slot-picker` `team-calendar` | someone already has priority: `workshop-waitlist` |
 | Offer a cancelled seat to the waitlist | `workshop-waitlist` | matching a party to physical space: `room-layout-capacity` |

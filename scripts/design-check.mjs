@@ -199,6 +199,11 @@ for (const path of [...own, app, main]) {
   // A map is always a real map: the figure brings the streets, a page never draws a city.
   if (/^(?:pages|domain)\//.test(where)) {
     const drawn = /\bRouteMapGeography\b|\bgeography=\{|\b(?:roads|rivers|land|parks|buildings)\s*:\s*\[\s*[[{]/.exec(code);
+    const library = /from\s+"((?:react-)?(?:maplibre|leaflet|mapbox|google-map|@react-google-maps|ol\b|pigeon-maps|react-simple-maps|@vis\.gl)[^"]*)"/.exec(code);
+    if (library) fail(path, lineOf(code, library.index), `imports ${library[1]}: the house has the map, real and in both themes: \`RouteMap\` or \`OperationsMap\` (R11)`);
+    const sketch = /<(?:svg|canvas|img|div)\b[^>]*(?:aria-label|alt|data-slot|className)=["{`]+[^"`}]*\b(?:map|mapa|callejero|street-?map)\b/i.exec(code);
+    if (sketch) fail(path, lineOf(code, sketch.index), "a map drawn on the page: a map is a real map, always: `RouteMap` or `OperationsMap` (R11)");
+    if (/house\/figures\/dotted-map/.test(code) && /\b(?:vehicle|driver|address|truck|fleet|veh[ií]culo|conductor|direcci[oó]n|cami[oó]n|flota)/i.test(code)) fail(path, 0, "`DottedMap` locating things: it only adds up regions; a place is found on a real map: `RouteMap` or `OperationsMap` (R11)");
     if (drawn && /route-map|operations-map/.test(code)) fail(path, lineOf(code, drawn.index), "ground drawn by hand under a map: leave `geography` out and the map brings the real streets; a route's path comes from the API, or `bun run map:path` in a stand-in (registry/design.md)");
   }
 
@@ -211,6 +216,12 @@ for (const path of [...own, app, main]) {
     }
     for (const match of code.matchAll(/"([A-Z][a-z]+ [a-z]+[^"\n]*)"|`([^`\n]*\b[A-Z][a-z]+ [a-z]+[^`\n]*)`/g)) said(match, match[1] ?? match[2]);
   }
+}
+
+// A product with a map has the street map on.
+if (/\bmap:\s*null\b/.test(stripComments(readFileSync(join(SRC, "app/config.ts"), "utf8")))
+  && walk(join(SRC, "pages")).some((path) => /house\/figures\/(?:route|operations)-map/.test(readFileSync(path, "utf8")))) {
+  fail(join(SRC, "app/config.ts"), 0, "`map: null` in a product with a map: its streets would be missing. Point `map.tiles` at a server it can reach (R11)");
 }
 
 /* ── 7: every routed page says its job ───────────────────────────── */

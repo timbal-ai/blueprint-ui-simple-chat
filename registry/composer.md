@@ -46,6 +46,9 @@ For a new product or a key decision:
    address): it is then the screen. A block that opens a dialog or draws a title without
    them is no reason to rebuild it. Never copy a gallery sample's data or edit src/stacks.
    Only if the decision differs, compose the block's own pieces instead.
+   A map is a real map, always, no exceptions: RouteMap or OperationsMap with real coordinates
+   and no `geography`; routes on real roads. Never draw, sketch or fake one; if a place has no
+   coordinates yet, list it and say so.
    Keep records and editors on routes. Use useApiQuery and apiSend through @/lib/api.
    One mounted copilot: useCopilot().ask. No question box, custom chat or login.
 5. Take the last look (the skill's own section) on the finished screens, or leave it to the

@@ -109,7 +109,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
 - **R11 No native pickers, no hand-made controls.** `Select`, `SegmentedControl`, `DatePicker` and `Slider` from `@/house/controls`,
   `Combobox`, `Checkbox`, `Switch`, `Input` from `@/stacks/ui`; a filter outside a table is
   `FilterSelect`. A calendar with no header of its own sits under `CalendarBar` with
-  `useCalendarKeys`; a report's span is `PeriodPicker`. People are `Avatar` initials.
+  `useCalendarKeys`; a report's span is `PeriodPicker`. People are `Avatar` initials. **A map is a real map, always**: `RouteMap` or `OperationsMap`, whose streets are real; never a drawing, a picture, a grid or a dotted outline in its place (`registry/design.md`).
 - **R12 An act that cannot be undone asks first**: paying, sending, deleting for good, approving
   money open `ConfirmDialog` (`ConfirmButton` brings its trigger), whose button names the act. Never a
   slide or a hold. One that can be undone happens at once, with Undo in its `toast`.
