@@ -118,8 +118,8 @@ export function PickOrCreate({
   }
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3", className)}>
-      <label htmlFor={id} id={`${id}-label`} className="w-fit text-sm font-semibold leading-5 text-ink-strong">{label}</label>
+    <div className={cn("flex min-w-0 flex-col", className)}>
+      <label htmlFor={id} id={`${id}-label`} className="field-label">{label}</label>
       <button
         type="button"
         id={id}
@@ -152,7 +152,7 @@ export function PickOrCreate({
         <ChevronsUpDown aria-hidden strokeWidth={2} className="size-4 shrink-0 text-icon" />
       </button>
       {name && <input type="hidden" name={name} value={value ?? ""} disabled={disabled} />}
-      {error && <span id={`${id}-error`} role="alert" className="text-xs text-destructive">{error}</span>}
+      {error && <span id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-destructive">{error}</span>}
       <FloatingPanel anchor={trigger} open={open} coverField onOutside={close} className="pick-panel">
         <div
           role="dialog"

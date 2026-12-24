@@ -88,7 +88,7 @@ export function ContactScreen() {
               </FactsGroup>
             }
           >
-            <RecordSection title="History" flush>
+            <RecordSection title="History">
               <ActivityTimeline label={`History with ${row.name}`} events={row.history} />
             </RecordSection>
           </RecordPage>

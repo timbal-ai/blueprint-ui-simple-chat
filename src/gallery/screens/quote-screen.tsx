@@ -18,7 +18,7 @@ export default function QuoteScreen() {
       <ScreenHeader />
       <div className="grid min-w-0 items-start gap-4 border-b border-hairline pb-5 @md/page:grid-cols-2">
         <QuoteContact />
-        <Input label={<span className="block pb-1.5 font-semibold text-ink-strong">{quote.ref}</span>} placeholder="ST-042" />
+        <Input label={quote.ref} placeholder="ST-042" />
       </div>
       <QuoteAmounts />
       <Textarea label={quote.notes} placeholder={quote.noteHint} minRows={2} />

@@ -164,7 +164,7 @@
 .pipeline-card {
   display: block;
   padding: 0.75rem;
-  border-radius: calc(var(--radius) + 0.125rem);
+  border-radius: var(--r-card);
   background: var(--popover);
   box-shadow: var(--shadow-surface);
 }
