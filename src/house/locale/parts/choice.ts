@@ -1,4 +1,4 @@
-/** The words of the `choice` parts: one key per piece, the same shape in both languages. */
+/** The words of the `choice` parts: one key per piece, the same shape in every language. */
 export const choiceEn = {
   color: { hue: "Hue", saturation: "Saturation", brightness: "Brightness", hex: "Hex", opacity: "Opacity", invalid: "Use six hexadecimal digits.", saved: "Saved colors", sample: "Sample screen" },
   swatch: { label: "Color", more: "More colors", unavailable: "Unavailable" },
@@ -21,4 +21,16 @@ export const choiceEs: typeof choiceEn = {
   transfer: { search: "Buscar", move: "Mover a", empty: "Sin elementos", all: "Seleccionar visibles" },
   country: { search: "País o prefijo", empty: "No hay países que coincidan", recent: "Recientes", all: "Países" },
   tune: { reset: "Restablecer" },
+};
+
+export const choiceCa: typeof choiceEn = {
+  color: { hue: "To", saturation: "Saturació", brightness: "Brillantor", hex: "Hex", opacity: "Opacitat", invalid: "Fes servir sis dígits hexadecimals.", saved: "Colors desats", sample: "Agafa’l de la pantalla" },
+  swatch: { label: "Color", more: "Més colors", unavailable: "No disponible" },
+  value: { minus: "Disminueix", plus: "Augmenta" },
+  labels: { search: "Cerca o crea una etiqueta", create: "Crea", remove: "Treu", empty: "Sense etiquetes" },
+  scale: { points: ["Molt en desacord", "En desacord", "Neutral", "D’acord", "Molt d’acord"], clear: "Esborra", submit: "Envia", saved: "Enviat", progress: "Respostes" },
+  tree: { all: "Selecciona-ho tot", empty: "Sense opcions" },
+  transfer: { search: "Cerca", move: "Mou a", empty: "Sense elements", all: "Selecciona els visibles" },
+  country: { search: "País o prefix", empty: "No hi ha països que coincideixin", recent: "Recents", all: "Països" },
+  tune: { reset: "Restableix" },
 };

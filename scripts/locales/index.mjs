@@ -1,16 +1,17 @@
 /**
  * The language a base component speaks: the project's, set once in
  * `src/app/config.ts` (`locale`, `currency`). English is the base's own and
- * needs no pack; another language is a pack beside this file (`es.mjs`), its
- * words as data. The sync applies rule 6 last, both after a source rebuild
+ * needs no pack; another language is a pack beside this file (`es.mjs`,
+ * `ca.mjs`), its words as data. The sync applies rule 6 last, both after a source rebuild
  * and when changing just the language of the vendored snapshot.
  */
 
 import { readFileSync } from "node:fs";
 
+import { ca } from "./ca.mjs";
 import { es } from "./es.mjs";
 
-const PACKS = { es };
+const PACKS = { es, ca };
 const CONFIG = new URL("../../src/app/config.ts", import.meta.url);
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

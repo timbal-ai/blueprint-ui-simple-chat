@@ -1,4 +1,4 @@
-/** The words of the `datagrid` parts: one key per piece, the same shape in both languages. */
+/** The words of the `datagrid` parts: one key per piece, the same shape in every language. */
 export const datagridEn = {
   comment: { remove: "Remove reply", removed: "Reply removed", clearDate: "Clear date" },
   facts: { title: "Details", none: "Not set", saved: "Change saved", find: "Search", unassigned: "Unassigned" },
@@ -41,4 +41,26 @@ export const datagridEs: typeof datagridEn = {
   itinerary: { empty: "Sin reservas", flight: "Vuelo", train: "Tren", hotel: "Hotel", car: "Coche", confirmed: "Confirmado", pending: "Pendiente", changed: "Modificado", cancelled: "Cancelado", wait: "Escala", mismatch: "Lugares distintos", conflict: "Horarios solapados", invalid: "Revisa las horas y las zonas horarias" },
   resizablePanels: { keys: "Las flechas ajustan el tamaño. Intro pliega o restaura. Escape cancela el arrastre." },
   swipeRow: { actions: "Acciones", close: "Cerrar acciones" },
+};
+
+export const datagridCa: typeof datagridEn = {
+  comment: { remove: "Treu la resposta", removed: "Resposta suprimida", clearDate: "Esborra la data" },
+  facts: { title: "Detalls", none: "Sense definir", saved: "Canvi desat", find: "Cerca", unassigned: "Sense assignar" },
+  group: { empty: "No hi ha registres que coincideixin", priority: "Prioritat", urgent: "Urgent" },
+  thread: { title: "Conversa", reply: "Respon", send: "Envia la resposta", sent: "Resposta publicada", react: "Afegeix una reacció", mention: "Menciona algú", resolve: "Resol", reopen: "Reobre", resolved: "Resolt", reopened: "Reobert", replies: "Respostes", copy: "Copia el text", copied: "Text copiat", empty: "Sense comentaris", more: "Accions del comentari", hide: "Amaga les respostes", confirm: "Vols enviar aquesta resposta?", noMatch: "Sense resultats" },
+  issues: { title: "Incidències", team: "Equip", mine: "Meves", all: "Totes", scope: "Mostra les incidències", state: "Estat", priority: "Prioritat", owner: "Responsable", labels: "Etiquetes", due: "Venç", estimate: "Estimació", points: "pts", completed: "punts completats", left: "dies restants", ended: "Cicle acabat", opened: "Creada per", change: "Canvi vinculat", missing: "Sense canvi vinculat", reset: "Esborra els filtres", previous: "Incidència anterior", next: "Incidència següent", back: "Torna a les incidències", move: "Recorre les incidències", fold: "Plega o desplega", hint: "Els canvis actualitzen el cicle a l’instant.", low: "Baixa", medium: "Normal", high: "Alta", urgent: "Urgent", none: "Sense prioritat", now: "Ara" },
+  contact: { email: "Correu", call: "Truca", tags: "Etiquetes", add: "Afegeix una etiqueta", remove: "Treu", local: "local", saved: "Etiquetes actualitzades", copy: "Copia" },
+  profile: { verified: "Verificat", joined: "Des de", message: "Missatge", follow: "Segueix", following: "Seguint", followers: "Seguidors", stopped: "Ja no segueixes aquest perfil" },
+  reviews: { title: "Ressenyes", empty: "Encara no hi ha ressenyes", helpful: "Útil", removed: "Vot retirat", verified: "Compra verificada", more: "Mostra’n més", stars: "Estrelles", shown: "Es mostren", of: "de" },
+  cycle: { scope: "Abast", started: "En curs", done: "Completat", today: "Avui", left: "Dies restants", late: "Amb retard", upcoming: "Pròxim" },
+  estimate: { task: "Feina per automatitzar", people: "Persones", hours: "Hores per persona / setmana", rate: "Cost per hora", saved: "Estalvi anual estimat", weekly: "Hores estalviades / setmana", annual: "Hores estalviades / any", ramp: "Setmanes fins al màxim", week: "Setmana", share: "Temps recuperat" },
+  compare: { before: "Abans", after: "Després" },
+  carousel: { next: "Següent", previous: "Anterior", pause: "Posa en pausa", play: "Reprodueix", slide: "Diapositiva" },
+  expandableTable: { expand: "Obre-ho tot", collapse: "Tanca-ho tot", empty: "Sense registres" },
+  comparisonTable: { pick: "Compara els plans", yes: "Inclòs", no: "No inclòs", empty: "Sense plans" },
+  orgChart: { search: "Cerca per nom o càrrec", none: "No s’han trobat persones", zoomIn: "Apropa", zoomOut: "Allunya", reset: "Restableix la vista", expand: "Obre-ho tot", collapse: "Tanca-ho tot" },
+  monthCalendar: { empty: "Sense esdeveniments", title: "Nom de l’esdeveniment", add: "Afegeix un esdeveniment", more: (n) => `+${n} més` },
+  itinerary: { empty: "Sense reserves", flight: "Vol", train: "Tren", hotel: "Hotel", car: "Cotxe", confirmed: "Confirmat", pending: "Pendent", changed: "Modificat", cancelled: "Cancel·lat", wait: "Escala", mismatch: "Llocs diferents", conflict: "Horaris encavalcats", invalid: "Revisa les hores i els fusos horaris" },
+  resizablePanels: { keys: "Les fletxes ajusten la mida. Retorn plega o restaura. Escapada cancel·la l’arrossegament." },
+  swipeRow: { actions: "Accions", close: "Tanca les accions" },
 };

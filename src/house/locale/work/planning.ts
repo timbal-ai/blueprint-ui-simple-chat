@@ -1,4 +1,4 @@
-/** The words of `src/house/planning`: one key per piece, the same shape in both languages. */
+/** The words of `src/house/planning`: one key per piece, the same shape in every language. */
 export const planningEn = {
   calendar: {
     fill:(shift:string)=>`Fill the ${shift} shift`, replace:(shift:string)=>`Reassign the ${shift} shift`,
@@ -67,4 +67,39 @@ export const planningEs: typeof planningEn = {
   loop: { start: "Inicio", earlier: "Adelantar", later: "Retrasar", conflict: "Ocupado", free: "Disponible", save: "Guardar horario", saved: "Horario guardado", empty: "Sin entrevistas programadas" },
   room: { count: "Asistentes", layout: "Distribución", seats: "Aforo", spare: "Plazas libres", short: "Plazas que faltan", exact: "Aforo exacto", empty: "Sin opciones", invalid: "Indica un número entero de asistentes." },
   queue: { waiting: "En espera", idle: "Libre", call: "Llamar", absent: "Ausente", done: "Finalizar", empty: "Sin turnos en espera", ask: (act, ticket, desk) => `¿${act} · ${ticket} en ${desk}?` },
+};
+
+export const planningCa: typeof planningEn = {
+  calendar: {
+    fill:(shift)=>`Cobreix el torn ${shift}`, replace:(shift)=>`Reassigna el torn ${shift}`,
+    after:(h,over)=>over?`${h} h per sobre de l’objectiu`:`Quedaran ${h} h disponibles`,
+    busy:(shift)=>`Ja treballa en el torn ${shift}.`, leave:"Té permís aquell dia.", overlap:"Coincideix amb un altre torn.",
+    rest:(h)=>`Només ${h} h entre torns`, target:"Compleix l’objectiu setmanal", waits:"Espera", opens:"Desbloqueja",
+    pace:(date,n)=>`A aquest ritme acabarà el ${date}, amb ${n} ${n==="1"?"dia":"dies"} de retard.`,
+    drag:"Arrossega una barra per canviar-ne la fi. Les tasques dependents es desplacen amb ella.",track:"En termini",
+    move:"Reprograma", cancel:"Cancel·la la reserva", cancelled:"Reserva cancel·lada",keep:"Mantén l’hora actual",current:"Reserva actual",
+    serving:"En atenció", ready:"A punt per atendre", next:(desk,ticket)=>`${desk} pot cridar ${ticket}.`,
+    shortage:(n)=>`Tria una distribució més gran o redueix la llista de convidats en ${n}.`,
+    together:"Reserva aquests equips junts.",held:(time)=>`La plaça es reserva fins a les ${time}.`,
+    offer:(name)=>`Ofereix primer la plaça lliure a ${name}.`,
+    clash:(name,lesson)=>`${name} imparteix ${lesson} a aquesta hora. Tria una altra persona.`,
+    missing:(name,subject)=>`${name} no té habilitació per impartir ${subject}.`,
+    can:(name,subject)=>`${name} té disponibilitat i habilitació per impartir ${subject}.`,
+  },
+  portfolio:{account:"Client",accounts:"Clients",plan:"Subscripció",monthly:"Ingressos mensuals",annual:"Ingressos anuals",seats:"Places ocupades",late:"Vençuts",active:"Última visita",all:"Tots",renewal:"Renovació",health:"Salut",contacts:"Contactes",deals:"Oportunitats",trend:"Evolució setmanal",weeks:"Ús setmanal",days:"Dies fins a renovar",sort:"Ordena per",columns:"Columnes",reset:"Restaura",save:"Desa la vista",fixed:"Fixa",room:"Espai lliure",beyond:"Sobren",drag:"Arrossega una capçalera o fes servir les fletxes.",cap:"Pressupost disponible",pace:"Totals per període",run:"Tancament anualitzat",revision:"Versió",revert:"Reverteix",copy:"Repeteix el primer",spread:"Reparteix a parts iguals",end:"Fi",range:"Prem Majúscules en fer clic per incloure les tasques intermèdies.",past:"Any anterior",changes:"Canvis pendents",unassigned:"Sense assignar"},
+  rota: {draft:"Esborrany", live:"Publicat", publish:"Publica els torns", planned:"Assignat", open:"Sense assignar", checks:"Comprovacions", over:"Hores extra", rest:"Descans", left:"Hores pendents", away:"Permís", off:"Lliure", clear:"Allibera el torn", hours:"Hores", assign:"Assigna", fit:"Suggeriment", ok:"Tot correcte", changed:"Torn actualitzat", required:"Necessàries", staff:"Personal"},
+  cover: {assign:"Confirma la suplència", needed:"Cal un suplent", subject:"Habilitació", busy:"Ja té classe", eligible:"Pot cobrir", no:"No disponible", class:"Classe", compare:"Compara suplents", covered:"Suplent"},
+  kit: {reserve:"Reserva l’equip", find:"Suggereix una franja", end:"Fins a", need:"Temps mínim", clash:"Conflicte", clear:"Equip disponible", short:"Temps insuficient", none:"Sense cap forat disponible", booked:"Reservat", window:"Franja sol·licitada"},
+  invite: {duration:"Durada", soon:"Primers forats", local:"Fus horari", late:"Fora de l’horari", hours:"Disponibilitat", name:"Nom complet", email:"Correu electrònic", note:"Temes", next:"Indica les dades", back:"Canvia l’hora", send:"Envia la invitació", days:"Dies disponibles", times:"Hores", again:"Agenda’n una altra"},
+  detail: {next:"Següent",since:"Des de",log:"Activitat",held:"En reserva",until:"Respon abans de",seat:"Plaça lliure",front:"Presentació", overflow:"Sense seient",end:"Fi",gap:"Pausa",free:"Horari comú",protect:"Respecta la concentració",away:"Absent",week:"Setmana",month:"Mes",all:"Tots els grups",progress:"Completat",target:"Previst",late:"Amb retard",launch:"Lliurament",slack:"Marge (dies)",priority:"Terminis més ajustats",move:"Ajusta la fi", forecast:"Fi estimada", apply:"Fes servir la previsió",people:"Convidats",title:"Assumpte"},
+  all: "Selecciona totes les files",
+  sheet: { raise:"Apuja un 5 %", lower:"Abaixa un 5 %", saving:(value:string)=>`Total en desar: ${value}`, total: "Total", change: "Canvi", fill: "Omple les files", value: "Valor nou", invalid: "Fes servir números amb dos decimals com a màxim.", outside: "L’interval enganxat no hi cap.", save: "Desa el pla", saved: "Pla desat", empty: "Sense files per planificar", changed: "Cel·les modificades" },
+  tasks: { task: "Tasca", tasks: "Tasques", status: "Estat", owner: "Responsable", due: "Venciment", edit: "Actualitza les tasques", saved: "Tasques actualitzades" },
+  team: { people: "Mostra els calendaris", free: "Lliure", focus: "Concentració", meeting: "Reunió", none: "Sense disponibilitat", book: "Reserva l’hora", booked: "Hora reservada", choose: "Tria una hora lliure", empty: "Tria un calendari" },
+  project: { work: "Feina", task: "Tasca", milestone: "Fita", depends: "Depèn de", next: "Desbloqueja", conflict: "Comença abans que acabi la tasca prèvia", empty: "Sense feina aquesta setmana" },
+  wait: { seats: "Places ocupades", waiting: "En espera", pending: "Pendent de resposta", offer: "Ofereix una plaça", ask: (name) => `Vols enviar la invitació a ${name}?`, full: "Classe completa", empty: "Ningú en espera", accepted: "S’hi ha afegit", declined: "Ha passat" },
+  zones: { all: "Tothom treballant", none: "Sense hores comunes", closed: "Fora d’horari", open: "En horari", empty: "Sense ciutats", pick: "Tria una hora UTC", base: "UTC" },
+  loop: { start: "Inici", earlier: "Avança", later: "Endarrereix", conflict: "Ocupat", free: "Disponible", save: "Desa l’horari", saved: "Horari desat", empty: "Sense entrevistes programades" },
+  room: { count: "Assistents", layout: "Distribució", seats: "Aforament", spare: "Places lliures", short: "Places que falten", exact: "Aforament exacte", empty: "Sense opcions", invalid: "Indica un nombre enter d’assistents." },
+  queue: { waiting: "En espera", idle: "Lliure", call: "Crida", absent: "Absent", done: "Finalitza", empty: "Sense torns en espera", ask: (act, ticket, desk) => `${act} · ${ticket} a ${desk}?` },
 };

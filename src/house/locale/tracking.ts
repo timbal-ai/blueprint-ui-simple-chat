@@ -1,3 +1,5 @@
+import { de } from "./ca-de";
+
 export const trackingEn = {
   noteFrom: (name: string) => `Note from ${name}`,
   applied: (label: string) => `${label}.`,
@@ -22,4 +24,17 @@ export const trackingEs: typeof trackingEn = {
   copy: "Copiar número de seguimiento",
   copied: "Número de seguimiento copiado",
   copyFailed: "No se pudo copiar el número de seguimiento",
+};
+
+export const trackingCa: typeof trackingEn = {
+  noteFrom: (name) => `Nota ${de(name)}`,
+  applied: (label) => `${label}.`,
+  undone: (label) => `${label}: acció desfeta.`,
+  done: "completat",
+  current: "actual",
+  upcoming: "pendent",
+  updates: "Novetats del lliurament",
+  copy: "Copia el número de seguiment",
+  copied: "Número de seguiment copiat",
+  copyFailed: "No s’ha pogut copiar el número de seguiment",
 };

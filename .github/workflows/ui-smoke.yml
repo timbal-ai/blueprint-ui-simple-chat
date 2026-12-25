@@ -39,7 +39,7 @@ jobs:
       - name: Test
         run: bun run test
 
-      - name: Test in the other language (Spanish, in euros)
+      - name: Test in the other languages (Spanish and Catalan, in euros)
         run: bun run test:locale
 
       - name: Build (the product, as a deploy builds it)

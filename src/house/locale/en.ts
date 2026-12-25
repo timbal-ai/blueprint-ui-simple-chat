@@ -30,7 +30,7 @@ import { sliderEn } from "./slider";
 import { inputsEn } from "./inputs";
 import { trackingEn } from "./tracking";
 
-/** The house's words in English: the default pack. `es.ts` has the same shape. */
+/** The house's words in English: the default pack. `es.ts` and `ca.ts` have the same shape. */
 export const en = {
   ...readyEn,
   singleDate: singleDateEn,

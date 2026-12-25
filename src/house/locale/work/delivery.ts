@@ -1,4 +1,4 @@
-/** The words of `src/house/delivery`: one key per piece, the same shape in both languages. */
+/** The words of `src/house/delivery`: one key per piece, the same shape in every language. */
 export const deliveryEn = {
   payloadView: { search: "Search request fields", source: "Show original JSON" },
   report: { all: "Show all", less: "Show fewer", review: "Review", events: "Events", issue: "Problem", team: "Owner", rate: "Flake rate", last: "Last failure", test: "Test", since: "Since", failed: "Failures" },
@@ -35,4 +35,23 @@ export const deliveryEs: typeof deliveryEn = {
   attempts: { retry: "Reintentar", ask: (id) => `¿Volver a enviar ${id}?`, response: "Última respuesta", empty: "Sin intentos", attempt: "Intento" },
   audience: { pass: "Cumple", fail: "No cumple", needs: "Requiere", missing: "Desconocido", all: "Sin restricciones", empty: "Sin ejemplos" },
   digest: { add: "Novedades", change: "Cambios", fix: "Correcciones", omit: "Excluir", copy: "Copiar Markdown", copied: "Markdown copiado", empty: "Nada que incluir", preview: "Vista previa" },
+};
+
+export const deliveryCa: typeof deliveryEn = {
+  payloadView: { search: "Cerca camps de la sol·licitud", source: "Mostra el JSON original" },
+  report: { all: "Mostra-ho tot", less: "Mostra’n menys", review: "Revisa", events: "Esdeveniments", issue: "Problema", team: "Responsable", rate: "Inestabilitat", last: "Última fallada", test: "Prova", since: "Des de", failed: "Fallades" },
+  hook: { sending:"S’està enviant…", copied:"Copiat", policy: "Pla de reintents", next: "Pròxim intent", manual: "Manual", auto: "Automàtic", payload: "Sol·licitud original", destination: "Destinació", timeout: "Temps límit", history: "Intents", remaining: "Restants", last: "Últim intent", copy: "Copia", retry: "Torna a enviar ara la sol·licitud original" },
+  rules: { title: "Condicions obligatòries", accounts: "Vista prèvia de comptes", seats: "places", save: "Aplica les regles", saved: "Regles aplicades", and: "i", disabled: "Inactiva" },
+  notes: { source: "Canvis integrats", visible: "Entrades públiques", hidden: "Exclosos", sections: "Seccions", reset: "Restableix", hint: "Exclou els canvis interns. Les seccions buides s’ometen del fitxer." },
+  gate: { ready: "A punt", hold: "En espera", minimum: "Mínim", maximum: "Màxim", none: "Sense comprovacions" },
+  usage: { used: "Consum", forecast: "Previsió", alert: "Alerta a", reached: "Llindar assolit", risk: "A aquest ritme se superarà el llindar", hint: "La previsió fa servir la mitjana diària fins avui." },
+  log: { done: "Completat", failed: "Fallit", reversed: "Revertit", empty: "Sense activitat" },
+  stopped: { stopped: "aturats", oldest: "el més antic", reasons: "Filtra per motiu", waits: "Depèn de", chased: "Ja reclamat", again: "torna-ho a mirar", upTo: (time) => `fins a ${time}`, past: (time) => `Més de ${time}`, empty: "No hi ha res aturat" },
+  queue: { target: "Objectiu", late: "Fora de termini", empty: "Res en espera" },
+  impact: { empty: "Sense incidències obertes", hourly: "Recompte per hora" },
+  retries: { empty: "Cap recuperació en reintentar", cost: "Temps extra", retries: "Reintents", restore: "Restaura", paused: "En pausa" },
+  score: { previous: "Abans", empty: "Sense mesures" },
+  attempts: { retry: "Torna-ho a provar", ask: (id) => `Vols tornar a enviar ${id}?`, response: "Última resposta", empty: "Sense intents", attempt: "Intent" },
+  audience: { pass: "Compleix", fail: "No compleix", needs: "Requereix", missing: "Desconegut", all: "Sense restriccions", empty: "Sense exemples" },
+  digest: { add: "Novetats", change: "Canvis", fix: "Correccions", omit: "Exclou", copy: "Copia el Markdown", copied: "Markdown copiat", empty: "Res per incloure", preview: "Vista prèvia" },
 };

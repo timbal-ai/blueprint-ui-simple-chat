@@ -25,3 +25,17 @@ export const datesEs: typeof datesEn = {
   applied: "Aplicado",
   cancel: "Cancelar",
 };
+
+export const datesCa: typeof datesEn = {
+  presets: "Intervals ràpids",
+  previousMonth: "Mes anterior",
+  nextMonth: "Mes següent",
+  start: "inici",
+  end: "fi",
+  unavailable: "no disponible",
+  chooseEnd: "tria una data de fi",
+  announceStart: (day) => `Inici: ${day}. Tria una data de fi.`,
+  days: (n) => `${n} ${n === 1 ? "dia" : "dies"}`,
+  applied: "Aplicat",
+  cancel: "Cancel·la",
+};

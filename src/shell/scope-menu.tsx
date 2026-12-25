@@ -3,9 +3,10 @@ import { createPortal } from "react-dom";
 import { useOptionalSession } from "@timbal-ai/timbal-react";
 
 import { config } from "@/app/config";
-import { Building, Check, LogOut } from "@/house/icons";
+import { Building, Check, LogOut, User } from "@/house/icons";
 import { words } from "@/house/locale";
 import { useScope } from "@/house/scope/scope-state";
+import { personName } from "@/lib/person-name";
 import { signOut } from "@/lib/sign-out";
 import { usePresence } from "@/lib/use-presence";
 import { cn } from "@/lib/utils";
@@ -58,8 +59,9 @@ export function ScopeMenu() {
 
   const scoped = config.scope !== null;
   const current = scope.id ?? WHOLE_SET;
-  const person = user ? user.user_name || user.user_email : "";
-  const name = scoped ? scope.label : person;
+  const person = personName(user);
+  // A session can bring no name and no email: the row says "Account" with a person's glyph.
+  const name = scoped ? scope.label : person || say.account;
 
   const groups: { label?: string; items: { id: string; label: string; initials?: string }[] }[] = config.scope
     ? [
@@ -216,7 +218,7 @@ export function ScopeMenu() {
         className="flex h-(--rail-row-h) min-w-0 flex-1 items-center gap-1.5 rounded-(--rail-row-radius) pr-1 pl-1.25 text-left text-(length:--rail-row-text) leading-5 font-medium text-rail-ink outline-none transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-sidebar-accent focus-visible:shadow-(--rail-focus) active:bg-(--rail-pressed) aria-expanded:bg-sidebar-accent"
       >
         <span className="grid size-5 shrink-0 place-items-center rounded-(--rail-avatar-radius) bg-rail-avatar text-(length:--rail-avatar-text) leading-none font-semibold text-rail-ink-active">
-          {scoped && !scope.id ? <Building className="size-3" /> : initials(name)}
+          {scoped && !scope.id ? <Building className="size-3" /> : scoped || person ? initials(name) : <User className="size-3" />}
         </span>
         <span className="min-w-0 flex-1 truncate">{name}</span>
       </button>
@@ -270,10 +272,10 @@ export function ScopeMenu() {
                   <>
                     {groups.length ? <div role="separator" className="menu-rule" /> : null}
                     <div role="presentation" className="flex items-center gap-2 px-2.5 py-1.5">
-                      <Avatar name={user.user_name || user.user_email} size="xs" shape="square" />
+                      <Avatar name={person || undefined} size="xs" shape="square" />
                       <span className="menu-text">
-                        <span className="font-semibold">{user.user_name || user.user_email}</span>
-                        {user.user_name ? <span className="menu-sub">{user.user_email}</span> : null}
+                        <span className="font-semibold">{person || say.account}</span>
+                        {user.user_name && user.user_email ? <span className="menu-sub">{user.user_email}</span> : null}
                       </span>
                     </div>
                     {row({

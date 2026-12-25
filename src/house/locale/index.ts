@@ -1,12 +1,13 @@
 import { config } from "@/app/config";
 import type { Locale } from "@/house/config";
 
+import { ca } from "./ca";
 import { en, type Words } from "./en";
 import { es } from "./es";
 
 export type { Words };
 
-const PACKS: Record<Locale, Words> = { en, es };
+const PACKS: Record<Locale, Words> = { en, es, ca };
 
 /**
  * Every word the house, the shell and the chat say, in the config's language.

@@ -1,4 +1,4 @@
-/** The words of the `talk` parts: one key per piece, the same shape in both languages. */
+/** The words of the `talk` parts: one key per piece, the same shape in every language. */
 export const talkEn = {
   viewer: { find: "Find in conversation", previous: "Previous match", next: "Next match", note: "Internal note", assistant: "Assistant", email: "Email", empty: "No messages yet", missing: "No matches" },
   search: { find: "Search conversations", empty: "No conversations found" },
@@ -17,4 +17,14 @@ export const talkEs: typeof talkEn = {
   drive: { root: "Todos los archivos", name: "Nombre", owner: "Responsable", size: "Tamaño", storage: "Almacenamiento", other: "Otros", items: "Elementos" },
   review: { approved: "Aprobado", waiting: "Pendiente", history: "Historial de versiones", comments: "Comentarios" },
   security: { methods: "Métodos de acceso", sessions: "Sesiones", history: "Historial", enabled: "Activa", disabled: "Inactiva" },
+};
+
+export const talkCa: typeof talkEn = {
+  viewer: { find: "Cerca a la conversa", previous: "Coincidència anterior", next: "Coincidència següent", note: "Nota interna", assistant: "Assistent", email: "Correu", empty: "Encara no hi ha missatges", missing: "Sense coincidències" },
+  search: { find: "Cerca converses", empty: "No s’han trobat converses" },
+  call: { live: "En trucada", mute: "Silencia", unmute: "Activa el micro", muted: "Micròfon apagat", end: "Penja", confirm: "Vols acabar la trucada?", waiting: "T’escolto…" },
+  transcript: { find: "Cerca a la transcripció", empty: "Transcripció no disponible", unavailable: "Gravació no disponible" },
+  drive: { root: "Tots els fitxers", name: "Nom", owner: "Responsable", size: "Mida", storage: "Emmagatzematge", other: "Altres", items: "Elements" },
+  review: { approved: "Aprovat", waiting: "Pendent", history: "Historial de versions", comments: "Comentaris" },
+  security: { methods: "Mètodes d’accés", sessions: "Sessions", history: "Historial", enabled: "Activa", disabled: "Inactiva" },
 };

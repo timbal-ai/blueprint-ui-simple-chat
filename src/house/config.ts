@@ -1,7 +1,7 @@
 import type { IconComponent } from "@/house/icons";
 
 /** The languages the house speaks: its own words (`@/house/locale`) and the base's (`scripts/locales`). */
-export type Locale = "en" | "es";
+export type Locale = "en" | "es" | "ca";
 
 /** Speech to text for the composer's dictation: the recorded audio in, the words out. */
 export type Transcribe = (audio: Blob, signal: AbortSignal) => Promise<string>;

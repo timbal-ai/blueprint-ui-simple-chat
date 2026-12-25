@@ -45,3 +45,27 @@ export const figuresEs: typeof figuresEn = {
   down: "Baja",
   decimal: ",",
 };
+
+export const figuresCa: typeof figuresEn = {
+  json: "JSON",
+  search: "Cerca claus",
+  clear: "Esborra la cerca",
+  expand: "Desplega-ho tot",
+  collapse: "Plega-ho tot",
+  copy: (path) => `Copia la ruta ${path}`,
+  copied: (path) => `Ruta copiada: ${path}`,
+  copyFailed: "No s’ha pogut copiar la ruta",
+  pick: "Tria una clau per veure’n la ruta",
+  noMatch: (term) => `Cap clau coincideix amb «${term}».`,
+  matches: (n) => (n === 1 ? "coincidència" : "coincidències"),
+  keys: (n) => (n === 1 ? "clau" : "claus"),
+  items: (n) => (n === 1 ? "element" : "elements"),
+  chart: "Gràfic de línies",
+  read: (name) => `${name}. Fes servir les fletxes per llegir cada punt.`,
+  series: "Sèries",
+  previous: "Anterior",
+  comparison: "vs. període anterior",
+  up: "Puja",
+  down: "Baixa",
+  decimal: ",",
+};

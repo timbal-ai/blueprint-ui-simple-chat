@@ -1,4 +1,4 @@
-/** The words of the `fields` parts: one key per piece, the same shape in both languages. */
+/** The words of the `fields` parts: one key per piece, the same shape in every language. */
 export const fieldsEn = {
   editor: {
     write: "Write", preview: "Preview", format: "Formatting", paragraph: "Paragraph", heading: "Heading", quote: "Quote",
@@ -29,4 +29,20 @@ export const fieldsEs: typeof fieldsEn = {
   unit: { label: "Unidad", invalid: "Introduce un número." },
   url: { invalid: "Introduce una dirección web válida.", insecure: "No seguro", scheme: "Protocolo" },
   stepper: { less: "Disminuir", more: "Aumentar" },
+};
+
+export const fieldsCa: typeof fieldsEn = {
+  editor: {
+    write: "Escriu", preview: "Vista prèvia", format: "Format", paragraph: "Paràgraf", heading: "Títol", quote: "Citació",
+    bold: "Negreta", italic: "Cursiva", strike: "Ratllat", code: "Codi", link: "Enllaç", list: "Pics", ordered: "Llista numerada", task: "Llista de tasques",
+    undo: "Desfés", redo: "Refés", ask: "Consulta l’assistent", placeholder: "Comença a escriure…", empty: "Sense contingut", count: n => `Paraules: ${n}`,
+  },
+  address: { search: "Carrer i número", manual: "Escriu-la a mà", loading: "S’estan cercant adreces…", none: "Sense resultats", failed: "Cerca no disponible" },
+  card: { label: "Targeta de pagament", loading: "S’està carregant el camp segur…", note: "Només el proveïdor de pagaments rep les dades de la teva targeta." },
+  signature: { draw: "Dibuixa", type: "Escriu", name: "Nom complet", label: "Signatura", sign: "Signa aquí", clear: "Esborra", undo: "Desfés", export: "Fes servir la signatura", failed: "No s’ha pogut desar la signatura", signed: "Signatura" },
+  keypad: { label: "Teclat", erase: "Esborra un dígit", clear: "Esborra" },
+  duration: { invalid: "Fes servir 1h 30, 90m o 1:30.", units: ["hora", "minut", "segon"], suffix: ["h", "m", "s"] },
+  unit: { label: "Unitat", invalid: "Introdueix un número." },
+  url: { invalid: "Introdueix una adreça web vàlida.", insecure: "No segur", scheme: "Protocol" },
+  stepper: { less: "Disminueix", more: "Augmenta" },
 };

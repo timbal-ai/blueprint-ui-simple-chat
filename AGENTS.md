@@ -121,9 +121,9 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   a colour or a shape wrong in every piece is a token in `src/styles/stacks.css`; another behaviour is
   a small wrapper beside the page.
 - **R15 One language.** The house, the shell and the chat write no word in their code: their words
-  are `words` from `@/house/locale`. After changing `locale` or `currency` in `src/app/config.ts`, run
-  `bun run stacks:sync`. The product's rail, states and pages are written
-  in its language. Numbers, money and dates go through `@/house/format`.
+  are `words` from `@/house/locale`. Set `locale` (`en`, `es`, `ca`) and `currency` in `src/app/config.ts`
+  to the product's, then run `bun run stacks:sync`: until then lint and tests fail. The rail, states and pages are written
+  in that language. Numbers, money and dates go through `@/house/format`.
 
 ## Data, the copilot and voice
 

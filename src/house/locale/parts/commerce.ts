@@ -1,4 +1,4 @@
-/** The words of the `commerce` parts: one key per piece, the same shape in both languages. */
+/** The words of the `commerce` parts: one key per piece, the same shape in every language. */
 export const commerceEn = {
   common: { subtotal: "Subtotal", tax: "Tax", total: "Total", remove: "Remove", quantity: "Quantity", invalid: "Check the amounts and limits.", rate: "Unit price", saved: "Changes saved" },
   product: { add: "Add to cart", save: "Save product", rating: "Rating", unavailable: "Out of stock", removed: "Removed from cart", updated: "Cart updated" },
@@ -27,4 +27,19 @@ export const commerceEs: typeof commerceEn = {
   split: { equal: "Por igual", shares: "Por partes", exact: "Exacto", method: "Reparto", left: "Sin asignar", over: "Exceso", request: "Solicitar pagos", ready: "Todo repartido" },
   loan: { principal: "Capital", rate: "Interés anual", term: "Plazo en meses", payment: "Cuota mensual", interest: "Intereses totales", schedule: "Calendario de pagos", balance: "Saldo", month: "Mes", chart: "Saldo a fin de año", paid: "Capital amortizado", cost: "Interés" },
   tax: { due: "A pagar", refund: "Devolución estimada", standard: "Estándar", itemized: "Detallada", deduction: "Deducción", withheld: "Retenciones", taxable: "Base imponible", income: "Ingresos", effective: "Tipo efectivo", marginal: "Tipo marginal" },
+};
+
+export const commerceCa: typeof commerceEn = {
+  common: { subtotal: "Subtotal", tax: "Impostos", total: "Total", remove: "Treu", quantity: "Quantitat", invalid: "Revisa els imports i els límits.", rate: "Preu unitari", saved: "Canvis desats" },
+  product: { add: "Afegeix al carretó", save: "Desa el producte", rating: "Valoració", unavailable: "Exhaurit", removed: "Tret del carretó", updated: "Carretó actualitzat" },
+  supplier: { best: "Millor preu", fast: "Més ràpid", lowest: "Comanda mínima més baixa", minimum: "Mínim", days: "dies", choose: "Tria", chosen: "Triat", late: "Fora de termini", freight: "Transport", lead: "Termini", below: "No arriba al mínim" },
+  pricing: { seats: "Llicències", usage: "Consum", month: "Mensual", year: "Anual", save: "Estalvi anual", change: "Diferència amb el pla actual", frequency: "Facturació", estimate: "Fes servir el pressupost" },
+  refund: { act: "Sol·licita el reemborsament", sent: "Reemborsament sol·licitat", reason: "Motiu de la devolució", destination: "Destinació", expected: "Data prevista" },
+  fares: { outbound: "Tria l’anada", inbound: "Tria la tornada", low: "Tarifa mínima", previous: "Mes anterior", next: "Mes següent", trip: "Anada i tornada", continue: "Continua" },
+  checkout: { address: "Lliura a", payment: "Pagament", holiday: "Festiu · següent dia laborable", free: "Gratis" },
+  invoice: { client: "Factura a", item: "Concepte", discount: "Descompte", preview: "Vista prèvia", send: "Envia la factura", add: "Afegeix una línia" },
+  fx: { from: "De", to: "A", swap: "Intercanvia les divises", updated: "Tipus de canvi del", refresh: "Actualitza el canvi" },
+  split: { equal: "A parts iguals", shares: "Per parts", exact: "Exacte", method: "Repartiment", left: "Sense assignar", over: "Excés", request: "Sol·licita els pagaments", ready: "Tot repartit" },
+  loan: { principal: "Capital", rate: "Interès anual", term: "Termini en mesos", payment: "Quota mensual", interest: "Interessos totals", schedule: "Calendari de pagaments", balance: "Saldo", month: "Mes", chart: "Saldo a final d’any", paid: "Capital amortitzat", cost: "Interès" },
+  tax: { due: "A pagar", refund: "Devolució estimada", standard: "Estàndard", itemized: "Detallada", deduction: "Deducció", withheld: "Retencions", taxable: "Base imposable", income: "Ingressos", effective: "Tipus efectiu", marginal: "Tipus marginal" },
 };

@@ -133,9 +133,17 @@ describe("RouteMap", () => {
     expect([...ground, ...names].every((layer) => "source" in layer && layer.source === STREETS && layer["source-layer"])).toBe(true);
     expect(new Set([...ground, ...names].map(({ id }) => id)).size).toBe(ground.length + names.length);
     expect(JSON.stringify([ground, names])).not.toMatch(/#[0-9a-f]{3,8}|https?:/i);
-    const real = render(<RouteMap label="Fleet" points={[{ ...marker }]} />);
-    expect(real).toContain(config.map!.credit);
-    expect(render(<RouteMap label="Yard" points={[{ ...marker }]} geography={{ attribution: "Our own plan" }} />)).not.toContain(config.map!.credit);
+    // The street source is the test's own: a product may name another one, or none.
+    const own = config.map;
+    try {
+      config.map = { tiles: "https://tiles.test/planet", credit: "Street credit", creditHref: "https://tiles.test/credit" };
+      expect(render(<RouteMap label="Fleet" points={[{ ...marker }]} />)).toContain("Street credit");
+      expect(render(<RouteMap label="Yard" points={[{ ...marker }]} geography={{ attribution: "Our own plan" }} />)).not.toContain("Street credit");
+      config.map = null;
+      expect(render(<RouteMap label="Fleet" points={[{ ...marker }]} />)).toContain(marker.label);
+    } finally {
+      config.map = own;
+    }
   });
 
   test("before the renderer loads, the legend exposes routes, coordinates and selection without acting", () => {

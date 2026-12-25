@@ -13,7 +13,7 @@ export function shiftMonth(iso: string, step: number) {
   return last.toISOString().slice(0, 10);
 }
 
-const firstWeekday = LOCALE === "es-ES" ? 1 : 0;
+const firstWeekday = LOCALE === "en-US" ? 0 : 1;
 const column = (iso: string) => (calendarDay(iso).getUTCDay() + 7 - firstWeekday) % 7;
 const full = new Intl.DateTimeFormat(LOCALE, { dateStyle: "full", timeZone: "UTC" });
 const weekdayName = new Intl.DateTimeFormat(LOCALE, { weekday: "long", timeZone: "UTC" });

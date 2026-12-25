@@ -5,3 +5,7 @@ export const singleDateEn = {
 export const singleDateEs: typeof singleDateEn = {
   placeholder: "Elige una fecha",
 };
+
+export const singleDateCa: typeof singleDateEn = {
+  placeholder: "Tria una data",
+};

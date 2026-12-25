@@ -14,3 +14,11 @@ export const indicatorsEs: typeof indicatorsEn = {
   since: (amount, label) => `${amount} desde ${label}`,
   step: (label, amount, balance) => `${label}: ${amount}${balance ? `, acumulado ${balance}` : ""}`,
 };
+
+export const indicatorsCa: typeof indicatorsEn = {
+  net: "net",
+  runningTotal: "Acumulat",
+  starting: "Punt de partida",
+  since: (amount, label) => `${amount} des de ${label}`,
+  step: (label, amount, balance) => `${label}: ${amount}${balance ? `, acumulat ${balance}` : ""}`,
+};

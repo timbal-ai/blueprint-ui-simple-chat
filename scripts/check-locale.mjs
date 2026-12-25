@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The tests in the kit's other language. A product in Spanish starts by changing `locale`, so
-// the tests must pass there too. Works on a throwaway copy: this checkout is never rewritten.
+// The tests in the kit's other languages. A product in Spanish or Catalan starts by changing `locale`,
+// so the tests must pass there too. Works on a throwaway copy: this checkout is never rewritten.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,14 +20,15 @@ try {
 
   const config = join(copy, "src/app/config.ts");
   const before = readFileSync(config, "utf8");
-  const [from, to, currency] = /locale: "en"/.test(before) ? ["en", "es", "EUR"] : ["es", "en", "USD"];
-  const after = before.replace(`locale: "${from}"`, `locale: "${to}"`).replace(/currency: "[A-Z]{3}"/, `currency: "${currency}"`);
-  if (after === before) throw new Error("src/app/config.ts: no `locale` to change");
-  writeFileSync(config, after);
-
-  run(process.execPath, ["scripts/stacks-sync.mjs", "--offline"]);
-  run("bun", ["test"]);
-  console.log(`check-locale: the tests also pass in "${to}" with ${currency}.`);
+  const own = /locale: "(\w+)"/.exec(before)?.[1];
+  if (!own) throw new Error("src/app/config.ts: no `locale` to change");
+  const currencies = { en: "USD", es: "EUR", ca: "EUR" };
+  for (const [locale, currency] of Object.entries(currencies).filter(([name]) => name !== own)) {
+    writeFileSync(config, before.replace(`locale: "${own}"`, `locale: "${locale}"`).replace(/currency: "[A-Z]{3}"/, `currency: "${currency}"`));
+    run(process.execPath, ["scripts/stacks-sync.mjs", "--offline"]);
+    run("bun", ["test"]);
+    console.log(`check-locale: the tests also pass in "${locale}" with ${currency}.`);
+  }
 } finally {
   rmSync(copy, { recursive: true, force: true });
 }

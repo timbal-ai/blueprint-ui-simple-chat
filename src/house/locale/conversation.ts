@@ -39,3 +39,24 @@ export const conversationEs: typeof conversationEn = {
   change: "Cambiar",
   runProgress: (done, total) => `${done} de ${total} pasos`,
 };
+
+export const conversationCa: typeof conversationEn = {
+  attachedFiles: "Fitxers adjunts",
+  attach: "Adjunta un fitxer",
+  voiceInput: "Entrada de veu",
+  send: "Envia",
+  stop: "Atura",
+  pause: "Posa en pausa",
+  cancelRecording: "Cancel·la la gravació",
+  transcribe: "Atura la gravació i transcriu-la",
+  removeFile: (name) => `Treu ${name}`,
+  thought: (seconds) => `Ha pensat durant ${seconds} s`,
+  running: "En curs",
+  success: "Correcte",
+  input: "Entrada",
+  output: "Sortida",
+  answers: "Respostes",
+  ownAnswer: "Escriu la teva resposta…",
+  change: "Canvia",
+  runProgress: (done, total) => `${done} de ${total} passos`,
+};

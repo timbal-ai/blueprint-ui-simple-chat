@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
 import { addDays, clock, daysBetween, formatFor, minutes } from "@/house/format";
+import { ca } from "@/house/locale/ca";
 import { en } from "@/house/locale/en";
 import { es } from "@/house/locale/es";
 
-// Both languages are read through `formatFor`, whatever `config.locale` says, so the tests pass in either.
+// Every language is read through `formatFor`, whatever `config.locale` says, so the tests pass in any.
 const E = formatFor({ words: en, currency: "USD", timeZone: "UTC" });
 const S = formatFor({ words: es, currency: "EUR", timeZone: "UTC" });
+const C = formatFor({ words: ca, currency: "EUR", timeZone: "UTC" });
 /** Intl parts a figure from its sign with a no-break space; the tests read any space as one. */
 const flat = (text: string) => text.replace(/\s/g, " ");
 
@@ -39,6 +41,16 @@ describe("numbers in English", () => {
     expect(E.signed(-3.1, "%")).toBe("−3.1%");
     expect(E.signed(0)).toBe("0");
   });
+});
+
+test("numbers and dates in Catalan", () => {
+  expect(C.num(1380)).toBe("1.380");
+  expect(flat(C.money(12.5, true))).toBe("12,50 €");
+  expect(flat(C.moneyShort(76_490))).toBe("76 k€");
+  // "21 des" or "21 de des", as the engine's own data has it.
+  expect(C.day("2026-12-21")).toMatch(/^dl, 21 (?:de )?des$/);
+  expect(C.longDay("2026-12-21")).toBe("dilluns, 21 de desembre");
+  expect(C.greeting(new Date("2026-12-21T09:00:00Z"))).toBe("Bon dia");
 });
 
 describe("numbers in Spanish", () => {

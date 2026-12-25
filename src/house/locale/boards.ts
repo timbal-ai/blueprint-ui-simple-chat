@@ -29,3 +29,19 @@ export const boardsEs: typeof boardsEn = {
   cancelled: "Movimiento cancelado",
   moved: (name: string, stage: string) => `${name} se ha movido a ${stage}`,
 };
+
+export const boardsCa: typeof boardsEn = {
+  kanban: "Tauler",
+  pipeline: "Etapes",
+  unit: ["element", "elements"],
+  empty: "Sense elements a {stage}",
+  sort: (name: string) => `Ordena ${name}`,
+  byPriority: "Ordena per prioritat",
+  byDue: "Ordena per data de lliurament",
+  add: (name: string) => `Afegeix una targeta a ${name}`,
+  priority: { urgent: "Urgent", high: "Prioritat alta", medium: "Prioritat mitjana", low: "Prioritat baixa" },
+  instructions: "Prem Espai per agafar la targeta, fletxes per moure-la, Espai per deixar-la o Escapada per cancel·lar.",
+  position: (name: string, index: string) => `${name}, posició ${index}`,
+  cancelled: "Moviment cancel·lat",
+  moved: (name: string, stage: string) => `${name} s’ha mogut a ${stage}`,
+};

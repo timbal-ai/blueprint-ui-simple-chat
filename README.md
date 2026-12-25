@@ -37,7 +37,7 @@ evaluation/        briefs to judge what a builder makes, outside the app
 
 Local overrides: `.env.example`. Hosted under `ui/`: [Composer](registry/composer.md) and `bun run composer:check`.
 
-Spanish: set `locale: "es"` and e.g. `currency: "EUR"` in `src/app/config.ts`, then
+Spanish or Catalan: set `locale: "es"` or `"ca"` and e.g. `currency: "EUR"` in `src/app/config.ts`, then
 `bun run stacks:sync` to put the base components in it. Nothing is downloaded and there is no key.
 
 ## Licences

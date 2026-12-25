@@ -15,3 +15,12 @@ export const tableEs: typeof tableEn = {
   page: (number) => `Página ${number}`,
   pagination: "Paginación",
 };
+
+export const tableCa: typeof tableEn = {
+  selectPage: "Selecciona totes les files d’aquesta pàgina",
+  selectRow: (name) => `Selecciona ${name}`,
+  empty: "No hi ha files per mostrar",
+  showing: (range) => `Es mostren ${range}`,
+  page: (number) => `Pàgina ${number}`,
+  pagination: "Paginació",
+};

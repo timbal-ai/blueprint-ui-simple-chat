@@ -1,4 +1,4 @@
-/** The words of the `moving` parts: one key per piece, the same shape in both languages. */
+/** The words of the `moving` parts: one key per piece, the same shape in every language. */
 export const movingEn = {
   apps: { label: "Switch apps", search: "Find an app" },
   contents: { label: "On this page", depth: "Heading depth", level: (n: string) => `H${n}` },
@@ -21,4 +21,16 @@ export const movingEs: typeof movingEn = {
   invite: { role: "Entrar como", expiry: "Validez", until: (day) => `Caduca el ${day}`, reset: "Restablecer enlace", question: "¿Sustituir el enlace?", detail: "El enlace actual dejará de funcionar.", copy: "Copiar", copied: "Copiado", invalid: "Enlace no disponible" },
   failed: "No se pudo completar la acción",
   undo: "Deshacer",
+};
+
+export const movingCa: typeof movingEn = {
+  apps: { label: "Canvia d’aplicació", search: "Cerca una aplicació" },
+  contents: { label: "En aquesta pàgina", depth: "Nivell de títols", level: (n) => `H${n}` },
+  steps: { back: "Enrere", next: "Continua", finish: "Acaba", done: "Completat" },
+  side: { filter: "Filtra", more: (n) => `${n}+` },
+  bar: { all: "Selecciona-ho tot", working: "S’està aplicant…" },
+  result: { working: "S’està desant…", retry: "Torna-ho a provar", cancel: "Cancel·la", save: "Desa" },
+  invite: { role: "Entra com a", expiry: "Validesa", until: (day) => `Caduca el ${day}`, reset: "Restableix l’enllaç", question: "Vols substituir l’enllaç?", detail: "L’enllaç actual deixarà de funcionar.", copy: "Copia", copied: "Copiat", invalid: "Enllaç no disponible" },
+  failed: "No s’ha pogut completar l’acció",
+  undo: "Desfés",
 };

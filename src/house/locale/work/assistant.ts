@@ -1,4 +1,4 @@
-/** The words of `src/house/assistant`: one key per piece, the same shape in both languages. */
+/** The words of `src/house/assistant`: one key per piece, the same shape in every language. */
 export const assistantEn = {
   actions: { undo: "Undo", saved: "Changes saved", empty: "Nothing here yet" },
   notices: { read: "Mark read", unread: "Mark unread", mute: "Mute", muted: "Muted", settings: "Notifications" },
@@ -25,4 +25,18 @@ export const assistantEs: typeof assistantEn = {
   setup: { name: "Nombre", instructions: "Instrucciones", knowledge: "Conocimiento", tools: "Herramientas", test: "Chat de prueba", save: "Guardar cambios" },
   session: { pause: "Pausar", resume: "Reanudar", ask: "¿Dejar que el agente continúe?", active: "En directo", paused: "En pausa", done: "Finalizado", log: "Acciones" },
   support: { reply: "Respuesta sugerida", send: "Enviar respuesta", ask: (to) => `¿Enviar esta respuesta a ${to}?`, sent: "Respuesta enviada" },
+};
+
+export const assistantCa: typeof assistantEn = {
+  actions: { undo: "Desfés", saved: "Canvis desats", empty: "Res de moment" },
+  notices: { read: "Marca com a llegida", unread: "Marca com a no llegida", mute: "Silencia", muted: "Silenciat", settings: "Notificacions" },
+  answer: { sources: "Fonts", good: "Útil", bad: "Poc útil", rated: "Valoració actualitzada" },
+  knowledge: { ready: "Al dia", syncing: "S’està sincronitzant", failed: "Error en sincronitzar", retry: "Torna-ho a provar", learned: "Temes indexats" },
+  writing: { tone: "To", accept: "Accepta", skip: "Descarta", suggestions: "Suggeriments", changed: "Revisió aplicada" },
+  fleet: { running: "En curs", waiting: "Demana atenció", failed: "Ha fallat", done: "Completat", retry: "Torna-ho a provar", retryAsk: "Vols repetir aquesta execució?", attempts: "Reintents", credits: "Crèdits restants aquest mes", log: "Registre d’execució" },
+  workspace: { files: "Fitxers modificats", preview: "Vista prèvia", refresh: "Actualitza", reviewed: "Revisat", changed: "Revisió actualitzada" },
+  workflow: { add: "Afegeix un pas", remove: "Treu", tools: "Eines permeses", run: "Executa", ask: "Vols executar aquest flux?", steps: "Ordre dels passos", running: "En curs", done: "Completat", failed: "Ha fallat", moved: "Flux editat", up: "Puja", down: "Baixa", starting: "S’està iniciant el flux" },
+  setup: { name: "Nom", instructions: "Instruccions", knowledge: "Coneixement", tools: "Eines", test: "Xat de prova", save: "Desa els canvis" },
+  session: { pause: "Posa en pausa", resume: "Reprèn", ask: "Vols deixar que l’agent continuï?", active: "En directe", paused: "En pausa", done: "Finalitzat", log: "Accions" },
+  support: { reply: "Resposta suggerida", send: "Envia la resposta", ask: (to) => `Vols enviar aquesta resposta a ${to}?`, sent: "Resposta enviada" },
 };

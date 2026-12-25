@@ -1,6 +1,7 @@
 import { useOptionalSession } from "@timbal-ai/timbal-react";
 
 import { words } from "@/house/locale";
+import { personName } from "@/lib/person-name";
 import { signOut } from "@/lib/sign-out";
 import { SettingsItem } from "@/pages/settings/settings-parts";
 import { Avatar } from "@/stacks/ui/avatar";
@@ -24,10 +25,10 @@ export function AccountSection() {
     );
   }
 
-  const name = user.user_name || user.user_email;
+  const name = personName(user);
   return (
     <SettingsGroup title={words.settings.profile.title} description={words.settings.profile.manage} className="max-w-none!">
-      <SettingsItem media={<Avatar name={name} size="md" />} label={name} description={user.user_name ? user.user_email : undefined}>
+      <SettingsItem media={<Avatar name={name || undefined} size="md" />} label={name || words.settings.tabs.account} description={user.user_name ? user.user_email : undefined}>
         <Button variant="secondary" size="sm" onClick={() => signOut(session)}>
           {words.settings.profile.signOut}
         </Button>

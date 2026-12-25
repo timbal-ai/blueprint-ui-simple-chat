@@ -1,4 +1,4 @@
-/** The words of `src/house/charts`: one key per piece, the same shape in both languages. */
+/** The words of `src/house/charts`: one key per piece, the same shape in every language. */
 export const chartsEn = {
   tilePeak: "Highest",
   flow: { incoming: "In", outgoing: "Out", idle: "Idle", net: "Net flow", route: (a: string, b: string) => `${a} to ${b}` },
@@ -63,4 +63,37 @@ export const chartsEs: typeof chartsEn = {
   missing: "Sin datos",
   since: (date) => `desde ${date}`,
   range: (low, high) => `entre ${low} y ${high}`,
+};
+
+export const chartsCa: typeof chartsEn = {
+  tilePeak: "Màxim",
+  flow: { incoming: "Entrada", outgoing: "Sortida", idle: "Sense flux", net: "Flux net", route: (a, b) => `De ${a} a ${b}` },
+  lineStatus: { rate: "Ritme", output: "Producció de la línia", bottleneck: "Coll d’ampolla", target: "Objectiu", buffer: "En espera" },
+  shareTotal: "Total",
+  sharePart: "Proporció",
+  goalAverage: "Mitjana",
+  goalProgress: "Progrés",
+  scatter: { trend: "Tendència", size: "Mida", outlier: "Valor atípic" },
+  spread: { points: "Punts", median: "Mediana", lower: "Bigoti inferior", upper: "Bigoti superior", whiskers: "Bigotis", outliers: "Atípics", middle: "50 % central" },
+  histogram: { width: "Interval", below: "menys de", count: "Observacions" },
+  heat: { less: "Menys", more: "Més", peak: "Hora punta", total: "Total", day: "Total del dia", hour: "Total de l’hora" },
+  candle: { open: "Obertura", high: "Màxim", low: "Mínim", close: "Tancament", volume: "Volum", up: "Puja", down: "Baixa" },
+  conversion: "Conversió total",
+  lost: (amount) => `Pèrdua: ${amount}`,
+  allPaths: "Totes les rutes",
+  lastVisit: "Última visita",
+  sinceVisit: (date) => `des de la teva visita del ${date}`,
+  uptime: "Disponibilitat en dies supervisats",
+  monitored: (days) => `${days} dies supervisats`,
+  actual: "Real",
+  compare: {
+    target: "Objectiu", below: "Per sota de l’objectiu", met: "Objectiu assolit",
+    bands: ["Baix", "Mitjà", "Alt"],
+    gap: "Diferència", average: "Mitjana",
+  },
+  forecast: "Previsió",
+  previous: "Període anterior",
+  missing: "Sense dades",
+  since: (date) => `des de ${date}`,
+  range: (low, high) => `entre ${low} i ${high}`,
 };

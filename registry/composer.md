@@ -63,7 +63,9 @@ For a new product or a key decision:
 
 - One owner integrates `DESIGN.md`, `src/App.tsx`, `src/app/`, the entry and agreed domain
   contracts. Other owners edit only their assigned page/domain files and return their design
-  rows and routes. Only the integrator runs `bun run stacks:sync` for locale changes.
+  rows and routes. The integrator sets `locale` to the brief's language (`en`, `es`, `ca`) and
+  `currency`, and alone runs `bun run stacks:sync` after either changes. For a language with no
+  pack, report the gap: the kit's own words stay in another one.
 - Keep platform auth, the same-origin API and the real runtime. Stand-ins are for explicit
   UI-only work; never mask an API failure. `src/app/config.ts` owns locale and copilot config.
 - Launch the known stdio command **in the project sandbox** (`registry/mcp.md`). Do not
