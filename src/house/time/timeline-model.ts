@@ -1,7 +1,7 @@
-import { dayMonth, daysBetween } from "@/house/format";
+import { calendarDay, daysBetween, LOCALE } from "@/house/format";
 
-/** "Dec": the number is under it already. */
-export const monthWord = (date: string) => dayMonth(date).replace(/[\d\s.]+/g, "");
+/** "Dec": the number is under it already. Asked for alone: beside a day, Catalan writes "21 de des". */
+export const monthWord = (date: string, locale = LOCALE) => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(calendarDay(date)).replace(".", "");
 
 export interface TimelineRow {
   id: string;

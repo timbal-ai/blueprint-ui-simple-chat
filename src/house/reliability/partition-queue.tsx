@@ -192,7 +192,7 @@ function Inventory({
                   )}
                 >
                   <span className="flex w-full items-center justify-between @sm/calendar:flex-col @sm/calendar:items-start @sm/calendar:gap-1">
-                    <span className="@sm/calendar:hidden">{weekday(date).slice(0, 1)}</span>
+                    <span className="@sm/calendar:hidden">{weekday(date).slice(0, 2)}</span>
                     {num(Number(date.slice(-2)))}
                     {skip.includes(date) ? (
                       <X className="size-3.5" />

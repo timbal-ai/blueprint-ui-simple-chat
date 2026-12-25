@@ -36,7 +36,7 @@ export function ExpandableTable<T>({ label, columns, rows, rowId, rowLabel, deta
   return (
     <Panel
       title={label}
-      bodyClassName="@container"
+      bodyClassName="@container overflow-hidden rounded-b-(--r-card)"
       aside={
         multiple &&
         rows.length > 1 && (
