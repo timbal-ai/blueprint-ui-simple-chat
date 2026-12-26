@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 
 import { num } from "@/house/format";
 import { words } from "@/house/locale";
-import { readTypedDot } from "@/lib/typed-decimal";
+import { keepsTypedDot, readTypedDot } from "@/lib/typed-decimal";
 
 export interface AmountCurrency {
   code: string;
@@ -22,7 +22,7 @@ const decimal = num(1.1, 1)[1];
  * showed). The external value is in major units (not cents), with null distinct
  * from zero: a sign alone is not an amount yet. */
 export function editAmount(text: string, digits: number, before = text) {
-  const read = readTypedDot(text, before, decimal);
+  const read = readTypedDot(text, before, decimal, digits);
   const sign = /^\D*[-\u2212]/.test(read) ? "-" : "";
   const [whole, ...fraction] = digits || read !== text ? read.split(decimal) : [read];
   const integer = whole.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 12);
@@ -30,7 +30,7 @@ export function editAmount(text: string, digits: number, before = text) {
   const cents = fraction.join("").replace(/\D/g, "").slice(0, digits);
   const amount = Number(`${integer || "0"}.${cents}`);
   return {
-    text: sign + num(Number(integer)) + (digits && fraction.length ? (read === text ? decimal : ".") + cents : ""),
+    text: sign + num(Number(integer)) + (digits && fraction.length ? (read !== text && keepsTypedDot(digits) ? "." : decimal) + cents : ""),
     value: sign && amount ? -amount : amount,
   };
 }

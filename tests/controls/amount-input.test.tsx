@@ -44,6 +44,15 @@ describe("amount input", () => {
     expect(editAmount(grouped.slice(0, -1), 2, grouped).value).toBe(123);
   });
 
+  test("three decimals survive being read back from what the field shows", () => {
+    for (const [keys, value] of [["0.129", 0.129], ["20.500", 20.5], ["1234.567", 1234.567], ["-0.129", -0.129]] as const) {
+      const shown = [...keys].reduce((text, key) => editAmount(text + key, 3, text).text, "");
+      expect(editAmount(shown, 3).value).toBe(value);
+      expect(editAmount(shown + "9", 3, shown).value).toBe(value);
+    }
+    expect(editAmount(num(1234), 3).value).toBe(1234);
+  });
+
   test("the caret stays by its digit around a typed dot", () => {
     const next = editAmount("12394.5", 2, "1234.5").text;
     expect(next).toBe(`${num(12394)}.5`);

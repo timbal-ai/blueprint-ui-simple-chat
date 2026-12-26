@@ -19,11 +19,14 @@ function Native({ children, onClose }: { children: ReactNode; onClose: () => voi
 export function Example() {
   const [open, setOpen] = useState<"native" | "form">();
   const [price, setPrice] = useState<number | null>(null);
+  const [dinars, setDinars] = useState<number | null>(null);
   const close = () => setOpen(undefined);
   return (
     <>
       <CurrencyInput label="Price" locale="es-ES" value={price} onValueChange={setPrice} />
       <output id="price">{String(price)}</output>
+      <CurrencyInput label="Dinars" locale="es-ES" currencies={[{ code: "KWD", symbol: "KD", name: "Dinar", region: "KW", decimals: 3 }]} value={dinars} onValueChange={setDinars} />
+      <output id="dinars">{String(dinars)}</output>
       <button onClick={() => setOpen("native")}>Open the native dialog</button>
       <button onClick={() => setOpen("form")}>Open the form</button>
       {open === "native" && <Native onClose={close}><Textarea label="Note" /></Native>}

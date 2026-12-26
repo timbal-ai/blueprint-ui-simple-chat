@@ -36,6 +36,18 @@ describe("a dot typed where decimals take a comma", () => {
     }
   });
 
+  test("a currency of three decimals takes a dot with three digits, unless other dots group", () => {
+    const fils = (text: string, before: string) => readTypedDot(text, before, ",", 3);
+    expect(fils("20.", "20")).toBe("20,");
+    expect(fils("20.500", "")).toBe("20,500");
+    expect(fils("0.129", "")).toBe("0,129");
+    expect(fils("1,234.567", "")).toBe("1 234,567");
+    expect(fils("1.234.567", "")).toBe("1.234.567");
+    // Grouping the field wrote.
+    expect(fils("1.234", "1.234")).toBe("1.234");
+    expect(fils("12.3456", "12.345")).toBe("12.3456");
+  });
+
   test("only a key edits what is on screen", () => {
     const event = (inputType?: string) => ({ inputType }) as unknown as Event;
     expect(editedFrom(event("insertText"), "1.234")).toBe("1.234");

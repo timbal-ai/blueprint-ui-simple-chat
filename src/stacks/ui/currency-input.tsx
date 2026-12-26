@@ -2,7 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
-import { editedFrom, readTypedDot } from "@/lib/typed-decimal";
+import { editedFrom, keepsTypedDot, readTypedDot } from "@/lib/typed-decimal";
 
 export interface CurrencyOption {
   /** ISO code, e.g. "USD". */
@@ -243,14 +243,14 @@ export function CurrencyInput({
   const onChange = (e: ChangeEvent<HTMLInputElement>) => write(e.target.value, e.target.selectionStart ?? e.target.value.length, editedFrom(e.nativeEvent, shown));
   // Shapes the raw text and keeps the caret after the same digit.
   const write = (raw: string, at: number, before: string) => {
-    const read = readTypedDot(raw, before, dec);
+    const read = readTypedDot(raw, before, dec, d);
     let next = shape(read, d);
     // Put the caret back after the same number of digits and decimal marks.
     const keep = count(read.slice(0, at));
     let pos = 0;
     for (let seen = 0; pos < next.length && seen < keep; pos++) if (counted.test(next[pos])) seen++;
     // A decimal typed as a dot stays a dot until the field is left, where it is the locale's.
-    if (read !== raw) next = next.replace(dec, ".");
+    if (read !== raw && keepsTypedDot(d)) next = next.replace(dec, ".");
     if (next === shown && input.current) {
       // Only a separator was removed: nothing re-renders, so put the text and the caret back by hand.
       input.current.value = next;

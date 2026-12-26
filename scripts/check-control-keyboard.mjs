@@ -156,6 +156,16 @@ async function fields(page) {
   await price.pressSequentially("-9");
   assert.equal(await stored.textContent(), "-9123");
 
+  const dinars = page.getByLabel("Dinars");
+  for (const [keys, shown, value] of [["0.129", "0,129", "0.129"], ["20.500", "20,500", "20.5"], ["1234", "1234,000", "1234"]]) {
+    await dinars.fill("");
+    await dinars.pressSequentially(keys);
+    assert.equal(await page.locator("#dinars").textContent(), value);
+    await dinars.blur();
+    assert.equal(await dinars.inputValue(), shown);
+    assert.equal(await page.locator("#dinars").textContent(), value);
+  }
+
   const note = page.getByLabel("Note");
   await page.getByRole("button", { name: "Open the native dialog" }).click();
   const height = await note.evaluate((field) => field.offsetHeight);
