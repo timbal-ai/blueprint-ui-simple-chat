@@ -120,7 +120,60 @@ async function choices(page) {
   assert.equal(await trigger.getAttribute("aria-expanded"), "false");
 }
 
-const run = { choices, table, modal }[scenario];
+/** One click that changes two things in a list keeps both in the address. */
+async function list(page) {
+  const search = (want) => page.waitForFunction((want) => location.search === want, want, { timeout: 8000 });
+  await page.goto("/gallery/screens/orders");
+  await page.getByRole("search").getByRole("combobox").click();
+  await page.getByRole("option", { name: /^(Date|Fecha)/ }).click();
+  await page.getByRole("option", { name: /^(This week|Esta semana|Aquesta setmana)/ }).click();
+  await search("?at=week");
+  await page.goto("/gallery/screens/orders?q=nothing-has-this-name&at=week");
+  await page.getByRole("button", { name: /^(Clear filters|Quitar filtros|Treu els filtres)$/ }).click();
+  await search("");
+}
+
+/** The fields of `tests/controls/form-fields.fixture.tsx`, typed in and opened in a dialog. */
+async function fields(page) {
+  page.setDefaultTimeout(8000);
+  await page.route("**/src/main.tsx*", (route) => route.fulfill({ contentType: "text/javascript", body: 'import "/tests/controls/form-fields.fixture.tsx";' }));
+  await page.goto("/");
+  const price = page.getByLabel("Price");
+  const stored = page.locator("#price");
+  for (const [keys, shown, value] of [["20.50", "20,50", "20.5"], ["1.234", "1234,00", "1234"], ["12345.6", "12.345,60", "12345.6"], ["-5", "-5,00", "-5"], ["-", "", "null"]]) {
+    await price.fill("");
+    await price.pressSequentially(keys);
+    await price.blur();
+    assert.equal(await price.inputValue(), shown);
+    assert.equal(await stored.textContent(), value);
+  }
+  await price.fill("");
+  await price.pressSequentially("12345");
+  await price.press("Backspace");
+  await price.press("Backspace");
+  assert.equal(await stored.textContent(), "123");
+  await price.press("Home");
+  await price.pressSequentially("-9");
+  assert.equal(await stored.textContent(), "-9123");
+
+  const note = page.getByLabel("Note");
+  await page.getByRole("button", { name: "Open the native dialog" }).click();
+  const height = await note.evaluate((field) => field.offsetHeight);
+  assert.ok(height >= 60, `the text field opened ${height}px tall in a dialog`);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Open the form" }).click();
+  await page.getByRole("button", { name: /^Delivery/ }).click();
+  const calendar = page.locator(".single-date-popup");
+  const [popup, body] = await calendar.evaluate((popup) => [popup, popup.closest(".modal-body")].map((element) => {
+    const { left, right, width } = element.getBoundingClientRect();
+    return { left, right, width };
+  }));
+  assert.ok(popup.width >= 280, `the calendar is ${popup.width}px wide`);
+  assert.ok(popup.left >= body.left && popup.right <= body.right, "the dialog cuts the calendar");
+}
+
+const run = { choices, table, modal, list, fields }[scenario];
 assert.ok(run && baseURL && width);
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }));
 try {

@@ -21,4 +21,10 @@ for (const width of [1280, 375]) {
   test.skipIf(!baseURL)(`modal focus, nested Escape and return at ${width}px`, () => {
     controlBrowser("modal", baseURL!, width);
   }, 60000);
+  test.skipIf(!baseURL)(`typed amounts, and a text field and a calendar in a dialog at ${width}px`, () => {
+    controlBrowser("fields", baseURL!, width);
+  }, 60000);
+  test.skipIf(!baseURL)(`one click that changes two things in a list keeps both at ${width}px`, () => {
+    controlBrowser("list", baseURL!, width);
+  }, 60000);
 }
