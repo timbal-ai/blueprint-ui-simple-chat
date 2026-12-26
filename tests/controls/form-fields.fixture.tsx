@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "@/index.css";
+import { AmountInput } from "@/house/controls/amount-input";
 import { DatePicker } from "@/house/controls/date-picker";
 import { Dialog } from "@/house/controls/dialog";
 import { FieldRow } from "@/house/controls/field";
@@ -27,6 +28,7 @@ export function Example() {
       <output id="price">{String(price)}</output>
       <CurrencyInput label="Dinars" locale="es-ES" currencies={[{ code: "KWD", symbol: "KD", name: "Dinar", region: "KW", decimals: 3 }]} value={dinars} onValueChange={setDinars} />
       <output id="dinars">{String(dinars)}</output>
+      <AmountInput label="Total" />
       <button onClick={() => setOpen("native")}>Open the native dialog</button>
       <button onClick={() => setOpen("form")}>Open the form</button>
       {open === "native" && <Native onClose={close}><Textarea label="Note" /></Native>}

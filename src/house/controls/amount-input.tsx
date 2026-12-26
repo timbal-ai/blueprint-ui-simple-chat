@@ -172,7 +172,7 @@ export function AmountInput({
         <div className="amount-value-box min-w-0" ref={box}>
           <label htmlFor={id} className="block cursor-text font-medium text-ink-secondary">{label}</label>
           <div className="amount-line-edit" onClick={() => input.current?.focus()}>
-            <span className="amount-ruler" ref={ruler} aria-hidden><span>{unit.symbol}</span>{text || hint}</span>
+            <span className="amount-ruler" ref={ruler} aria-hidden><span>{unit.symbol}</span>{text || hint}{!field && <span>{unit.symbol}</span>}</span>
             <span aria-hidden className="amount-symbol">{unit.symbol}</span>
             <span className="relative min-w-0">
               <span aria-hidden className="invisible block whitespace-pre">{text || hint}</span>
@@ -189,6 +189,8 @@ export function AmountInput({
                   change(next.value);
                 }} />
             </span>
+            {/* As wide as the symbol, so that the figures are what is centred under the label. */}
+            {!field && <span aria-hidden className="amount-symbol invisible">{unit.symbol}</span>}
           </div>
         </div>
         <CurrencyChoice field={field} available={available} disabled={disabled} unit={unit} onPick={(next) => {

@@ -64,7 +64,9 @@ export function useAmountFit(text: string, field: boolean) {
     if (!container || !measure) return;
     const fit = () => {
       const nominal = field ? 28 : 48;
-      const factor = (container.clientWidth - 8) / Math.max(1, measure.getBoundingClientRect().width);
+      // Centred, the symbol and the room that mirrors it keep their size while the figures shrink.
+      const sides = field ? 0 : Array.from(measure.children).reduce((sum, side) => sum + side.getBoundingClientRect().width + parseFloat(getComputedStyle(measure).columnGap), 0);
+      const factor = (container.clientWidth - 8 - sides) / Math.max(1, measure.getBoundingClientRect().width - sides);
       const size = Math.max(16, Math.min(nominal, Math.floor(nominal * factor * 2) / 2));
       container.style.setProperty("--amount-size", `${size}px`);
     };

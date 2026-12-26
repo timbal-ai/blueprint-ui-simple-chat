@@ -166,6 +166,21 @@ async function fields(page) {
     assert.equal(await page.locator("#dinars").textContent(), value);
   }
 
+  // The figures, not the figures and their symbol, sit under the label, and none of them is cut.
+  const total = page.getByLabel("Total");
+  for (const keys of ["", "5", "-5", "2050", "-123456789012"]) {
+    await total.fill(keys);
+    const { off, cut } = await total.evaluate((field) => {
+      const middle = ({ left, right }) => (left + right) / 2;
+      const figures = field.previousElementSibling;
+      const label = document.createRange();
+      label.selectNodeContents(field.labels[0]);
+      return { off: middle(figures.getBoundingClientRect()) - middle(label.getBoundingClientRect()), cut: figures.scrollWidth - figures.clientWidth };
+    });
+    assert.ok(Math.abs(off) <= 1, `"${keys}" is ${off}px off the middle`);
+    assert.ok(cut <= 0, `"${keys}" is cut by ${cut}px`);
+  }
+
   const note = page.getByLabel("Note");
   await page.getByRole("button", { name: "Open the native dialog" }).click();
   const height = await note.evaluate((field) => field.offsetHeight);
