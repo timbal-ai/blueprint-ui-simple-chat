@@ -26,5 +26,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src/stacks/ui", "src/vite-env.d.ts"]
+  "include": ["src/stacks/ui", "src/lib/typed-decimal.ts", "src/vite-env.d.ts"]
 }

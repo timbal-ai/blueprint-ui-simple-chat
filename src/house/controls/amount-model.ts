@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 
 import { num } from "@/house/format";
 import { words } from "@/house/locale";
+import { readTypedDot } from "@/lib/typed-decimal";
 
 export interface AmountCurrency {
   code: string;
@@ -16,16 +17,21 @@ export const currencies: AmountCurrency[] = Object.entries(symbols).map(([code, 
 
 const decimal = num(1.1, 1)[1];
 
-/** Editing keeps a trailing separator or zero. The external value is in
- * major units (not cents), with null distinct from zero. */
-export function editAmount(text: string, digits: number) {
-  const [whole, ...fraction] = digits ? text.split(decimal) : [text];
+/** Editing keeps a sign, a trailing separator or zero, and a decimal typed as a
+ * dot until the field is left (`@/lib/typed-decimal`; `before` is what the field
+ * showed). The external value is in major units (not cents), with null distinct
+ * from zero: a sign alone is not an amount yet. */
+export function editAmount(text: string, digits: number, before = text) {
+  const read = readTypedDot(text, before, decimal);
+  const sign = /^\D*[-\u2212]/.test(read) ? "-" : "";
+  const [whole, ...fraction] = digits || read !== text ? read.split(decimal) : [read];
   const integer = whole.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 12);
-  if (!integer && !fraction.length) return { text: "", value: null };
+  if (!integer && !(digits && fraction.length)) return { text: sign, value: null };
   const cents = fraction.join("").replace(/\D/g, "").slice(0, digits);
+  const amount = Number(`${integer || "0"}.${cents}`);
   return {
-    text: num(Number(integer)) + (fraction.length ? decimal + cents : ""),
-    value: Number(`${integer || "0"}.${cents}`),
+    text: sign + num(Number(integer)) + (digits && fraction.length ? (read === text ? decimal : ".") + cents : ""),
+    value: sign && amount ? -amount : amount,
   };
 }
 
@@ -35,11 +41,13 @@ export function displayAmount(value: number | null, digits: number) {
   return digits ? `${integer}${decimal}${fraction.padEnd(digits, "0")}` : integer;
 }
 
-/** Map the caret through the insertion/removal of grouping separators. */
-export function amountCaret(before: string, position: number, after: string) {
-  if (position === before.length) return after.length;
+/** Map the caret through the insertion/removal of grouping separators: from
+ * `position` in the text as typed to its place in the text to show. */
+export function amountCaret(typed: string, position: number, next: string, before = typed) {
+  if (position === typed.length) return next.length;
   const meaningful = (char: string) => char === decimal || /\d/.test(char);
-  let remaining = Array.from(before.slice(position)).filter(meaningful).length;
+  let remaining = Array.from(readTypedDot(typed, before, decimal).slice(position)).filter(meaningful).length;
+  const after = readTypedDot(next, next, decimal);
   let cursor = after.length;
   while (cursor && remaining) if (meaningful(after[--cursor])) remaining--;
   return cursor;

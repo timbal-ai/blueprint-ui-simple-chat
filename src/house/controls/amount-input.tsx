@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { FieldCheck, FieldChevron, Info, Wallet } from "@/house/icons";
 import { words } from "@/house/locale";
+import { editedFrom } from "@/lib/typed-decimal";
 import { cn } from "@/lib/utils";
 import { amountCaret, currencies, displayAmount, editAmount, useAmountFit, type AmountCurrency } from "./amount-model";
 import { useListbox } from "./listbox";
@@ -180,8 +181,9 @@ export function AmountInput({
                 onBlur={() => setDraft(undefined)}
                 onChange={(event) => {
                   const element = event.currentTarget;
-                  const next = editAmount(element.value, digits);
-                  caret.current = amountCaret(element.value, element.selectionStart ?? element.value.length, next.text);
+                  const before = editedFrom(event.nativeEvent, text);
+                  const next = editAmount(element.value, digits, before);
+                  caret.current = amountCaret(element.value, element.selectionStart ?? element.value.length, next.text, before);
                   setNotice("");
                   setDraft(next);
                   change(next.value);

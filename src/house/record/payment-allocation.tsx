@@ -4,6 +4,7 @@ import { ConfirmButton } from "@/house/confirm/confirm-dialog";
 import { displayAmount, editAmount } from "@/house/controls/amount-model";
 import { dayMonth, minorCurrency, today as todayOf } from "@/house/format";
 import { words } from "@/house/locale";
+import { editedFrom } from "@/lib/typed-decimal";
 import { cn } from "@/lib/utils";
 import { Button } from "@/stacks/ui/button";
 import { Input } from "@/stacks/ui/input";
@@ -138,9 +139,12 @@ export function PaymentAllocation({
                     aria-label={say.amountFor(invoice.label)}
                     placeholder={displayAmount(0, digits)}
                     value={drafts[invoice.id] ?? ""}
-                    onValueChange={(next) => setDrafts({ ...drafts, [invoice.id]: editAmount(next, digits).text })}
+                    onChange={(event) => {
+                      const before = editedFrom(event.nativeEvent, drafts[invoice.id] ?? "");
+                      setDrafts({ ...drafts, [invoice.id]: editAmount(event.target.value, digits, before).text });
+                    }}
                     onBlur={() =>
-                      split[invoice.id] && setDrafts({ ...drafts, [invoice.id]: displayAmount(split[invoice.id] / unit, digits) })
+                      setDrafts({ ...drafts, [invoice.id]: split[invoice.id] ? displayAmount(split[invoice.id] / unit, digits) : "" })
                     }
                     error={over.includes(invoice.id) ? say.tooMuch : undefined}
                     className="tabular-nums"
