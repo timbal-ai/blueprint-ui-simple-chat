@@ -34,7 +34,7 @@ export function DatePicker({
   const selected = localDay(value === undefined ? local : value);
   const bounds = dateBounds(min, max);
   const unavailable = disabled || bounds.min > bounds.max;
-  const { anchor, open, inline, now, cursor, show, close, move, turn } = useSingleDate(selected, bounds, unavailable);
+  const { anchor, open, inline, style, now, cursor, show, close, move, turn } = useSingleDate(selected, bounds, unavailable);
   const month = monthStart(cursor);
   const title = name ?? label ?? placeholder;
   const say = words.dateControls;
@@ -67,7 +67,7 @@ export function DatePicker({
       aria-label={title}
       data-slot="field-popup"
       className="single-date-popup menu-card z-50"
-      style={inline ? undefined : anchor.style}
+      style={style}
     >
       <div className="single-date-heading flex items-center gap-0.5">
         <p className="flex-1 truncate pl-2 text-heading leading-6 font-medium" aria-live="polite">{monthName(month)}</p>
