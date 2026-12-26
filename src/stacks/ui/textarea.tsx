@@ -94,11 +94,23 @@ export function Textarea({
   useLayoutEffect(() => {
     const el = inner.current;
     if (!el || !autoGrow) return;
-    el.style.height = "auto";
-    const cs = getComputedStyle(el);
-    const max = parseFloat(cs.lineHeight) * maxRows + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    el.style.height = `${Math.min(el.scrollHeight, max)}px`;
-    el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
+    let width = -1;
+    const fit = () => {
+      if (el.offsetWidth === width) return;
+      width = el.offsetWidth;
+      el.style.height = "auto";
+      // Not on screen yet (a closed dialog, a hidden tab): there is nothing to measure, and `rows` holds its place.
+      if (!width) return;
+      const cs = getComputedStyle(el);
+      const max = parseFloat(cs.lineHeight) * maxRows + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      el.style.height = `${Math.min(el.scrollHeight, max)}px`;
+      el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
+    };
+    fit();
+    // Shown, or as wide as something else: the same words take other lines.
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [current, autoGrow, maxRows, rows]);
 
   const filled = variant === "filled" && !readOnly;
