@@ -1,0 +1,122 @@
+name: Claude Code
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [opened, assigned]
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  claude:
+    # The platform clones this repo into generated apps, where this must not run.
+    if: |
+      github.repository == 'timbal-ai/blueprint-ui-simple-chat' && (
+        (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+        (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+        (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
+        (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      # Always v4, also for a pull request: the action checks out the PR's own
+      # branch itself, after it has checked who is asking. This repo is public, so
+      # checking out a PR head here would run a stranger's code in the steps below.
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: v4
+          fetch-depth: 1
+
+      # In the clone's own exclude file, so it holds on every branch Claude works on.
+      - name: Keep screenshots out of commits
+        run: echo '.claude-screenshots/' >> .git/info/exclude
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install playwright chromium
+        run: node node_modules/playwright/cli.js install --with-deps chromium
+
+      # A request picks its model with a line of its own:
+      #   claude-model: claude-opus-5-6
+      # The comment or review wins over the issue or PR body. Without one, Claude
+      # Code uses its default model.
+      - name: Read the requested model
+        id: model
+        env:
+          REQUEST: ${{ github.event.comment.body || github.event.review.body }}
+          BODY: ${{ github.event.issue.body || github.event.pull_request.body }}
+        run: |
+          model="$(printf '%s\n%s\n' "$REQUEST" "$BODY" |
+            sed -nE 's/^[[:space:]]*(@claude[[:space:]]+)?claude-model:[[:space:]]*([A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9]+\])?)[[:space:]]*$/\2/p' |
+            head -n 1)"
+          echo "Model: ${model:-Claude Code default}"
+          echo "args=${model:+--model \"$model\"}" >> "$GITHUB_OUTPUT"
+
+      # claude-code-action@v1 still installs Claude Code 2.1.345 and Opus 5.6 needs
+      # 2.1.354. The latest CLI also keeps up with whatever model a request names.
+      - name: Install Claude Code
+        id: cli
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 https://claude.ai/install.sh | bash -s -- latest
+          "$HOME/.local/bin/claude" --version
+          echo "path=$HOME/.local/bin/claude" >> "$GITHUB_OUTPUT"
+
+      # --permission-mode auto is the action's default, but it falls back to
+      # acceptEdits when given its own CLI, which denies most shell commands and with
+      # them the browser checks. --allowedTools covers models without auto mode.
+      #
+      # restrict_untrusted_prs denies bun, node and npx on PRs by authors without
+      # write access, and counts every bot as one. It stays on except for the PRs
+      # Claude opened itself, or it could not check its own follow-ups.
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          path_to_claude_code_executable: ${{ steps.cli.outputs.path }}
+          base_branch: v4
+          restrict_untrusted_prs: ${{ (github.event.issue.user.login || github.event.pull_request.user.login) != 'claude[bot]' }}
+          claude_args: |
+            --permission-mode auto
+            --allowedTools "Bash(bun:*),Bash(bunx:*),Bash(node:*),Bash(npx:*),Bash(gh pr create:*)"
+            --append-system-prompt "Repository rules for this run. (1) Pull requests: when you changed files for an issue, or for a closed pull request, push your branch and then open the pull request yourself with gh pr create --base v4, and link it in your comment instead of a Create a PR link. On an open pull request push to its branch and do not open another. Never merge, and never push to v4 or main. (2) Setup: the v4 dependencies and Playwright Chromium are installed; run bun install --frozen-lockfile again if the branch has another lockfile. (3) Look at UI changes in the browser at 1280 and 375 px, light and dark, and save the screenshots in .claude-screenshots/, which is uploaded as a public artifact of the run. Never commit them. (4) The real dev API is https://api.dev.timbal.ai, with the key in TIMBAL_API_KEY_DEV. Never print the key, and never write it to a file, a VITE_ variable, a commit, a comment or a screenshot."
+            ${{ steps.model.outputs.args }}
+          settings: |
+            {
+              "env": {
+                "TIMBAL_API_KEY_DEV": "${{ secrets.TIMBAL_API_KEY_DEV }}"
+              }
+            }
+        env:
+          TIMBAL_API_KEY_DEV: ${{ secrets.TIMBAL_API_KEY_DEV }}
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-screenshots-${{ github.run_id }}
+          path: .claude-screenshots/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
