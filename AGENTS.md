@@ -9,19 +9,19 @@ one menu face, a near-black rail, quiet states with a word and mark, one blue, t
 
 ## Less is more
 
-The rule above every other: a screen is finished when there is nothing left to take out. Clean, always.
-- **One question per screen, one primary act.** What does not change the answer goes to its own route, behind a fold, or nowhere.
-- **A row is a name, one line and one figure or state.** The rest is on its page.
-- **Say it once, in the fewest words.** No subtitle that repeats a title, no explanation, no act that few people use.
-- **Space separates.** A line only where space cannot; a card only for what is picked up as one; colour only for an exception.
-- **Before you deliver, take something out of every screen** and look again. Adding needs a reason in `DESIGN.md`; removing never does.
+The rule above every other. Before drawing anything ask: **does this person have to do this, or see this?** What the product can
+know it does not ask, what it can do it does, and what would not change the next act is not on the screen.
+- **A screen**: one question, one object that leads, one primary act, at most two titled boxes. Say it once, in the fewest words.
+- **A row**: a name and one line, five or six columns, one state, one act. An amount never breaks (`AmountCell`). The rest is on its page.
+- **Yellow is for what someone must do now.** New and planned are grey, under way blue, done green; a priority is a word, not a state.
+- **Space separates**, a line only where it cannot; a card only for what is picked up as one. **Before you deliver, take something out** and look again. `design:check` counts these; `scripts/checks/crowded.mjs` measures them in a browser.
 
 ## Order of work
 
 Paths are relative to the UI root; hosted projects start at `registry/composer.md`. A small edit keeps the existing choice.
 1. **Understand** who arrives, with what evidence, to decide what. Label assumptions.
-2. **Imagine** three ways in, each led by a different object (`registry/INDEX.md` §2). Keep the one a newcomer reads in three seconds.
-3. **Look** at the closest blocks (`registry/mcp.md`), mount one, and record the choice in `DESIGN.md`.
+2. **Imagine** three ways in, each led by a different object; the stack of "Urgent, Today, Next" boxes is the one to rule out (`registry/INDEX.md` §2).
+3. **Look** at the pictures of the blocks (`registry/look/`), mount the closest, and record the choice in `DESIGN.md`.
 4. **Build** with `registry/screens.md`, look at the result, take out, look again (`registry/design.md` §1).
 
 ## Project conventions
@@ -77,7 +77,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
 - **R3 Start from a block.** For each screen take the block whose decision is closest and mount it whole as the page (`page`, `rowHref`,
   `onNew`, `address`), with typed product data and callbacks that do real work. A missing field is no reason to rebuild it: leave
   its slot out or put the extra beside it. Only when none decides the same thing compose pieces, and say which came closest in
-  `DESIGN.md` (`no block: <slug>, <what it lacks>`). A plain register is `TablePanel`. Never import or copy a gallery sample.
+  `DESIGN.md` (`no block: <slug>, <what it lacks>`). **Records one after another are a `TablePanel`, always**, never cards or rows of your own (`@list <reason>` if none can). Never import or copy a gallery sample.
 - **R4 Every screen is a route** in `src/App.tsx`, under the shell, with its row in
   `src/app/nav.ts`. Never switch screens with state. The copilot's full width is `/chat`.
 - **R5 The shell owns the header.** No `<h1>`, no second `PageHeader` or `Sidebar*`. A page
@@ -107,8 +107,8 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   copy, previous, next, more) is a `GlyphButton` beside what it acts on; what decides, pays or creates keeps its words. No sparkle,
   wand or star for "AI": the assistant is named by its label.
 - **R11 No native pickers, no hand-made controls.** `Select`, `SegmentedControl`, `DatePicker` and `Slider` from `@/house/controls`,
-  `Combobox`, `Checkbox`, `Switch`, `Input` from `@/stacks/ui`. **A form is `Fields`, `FieldRow` and `Field`** (`@/house/controls/field`): each control writes its own `label`, never the page. A filter outside a table is
-  `FilterSelect`. A calendar with no header of its own sits under `CalendarBar` with
+  `Combobox`, `Checkbox`, `Switch`, `Input` from `@/stacks/ui`. **A form is `Fields`, `FieldRow` and `Field`** (`@/house/controls/field`): each control writes its own `label`, never the page. **A list's filters all live in its bar**, typed or picked: a `fields` entry each, `kind: "date"` for dates; never a dropdown, or From and To, beside it. A board or a map
+  takes the same bar, `SearchFilterBar`. A calendar with no header of its own sits under `CalendarBar` with
   `useCalendarKeys`; a report's span is `PeriodPicker`. People are `Avatar` initials. **A map is a real map, always**: `RouteMap` or `OperationsMap`, whose streets are real; never a drawing, a picture, a grid or a dotted outline in its place (`registry/design.md`).
 - **R12 An act that cannot be undone asks first**: paying, sending, deleting for good, approving
   money open `ConfirmDialog` (`ConfirmButton` brings its trigger), whose button names the act. Never a
@@ -168,7 +168,7 @@ These hold on every screen; `design:check` fails on what it can see.
   one, in `.env.example` or in code. A credential lives in the API.
 - **S4 Every write is a person's gesture** (a click, a submit), never an effect, a page
   load, a link, a URL parameter or what the agent says. The server checks approvals.
-- **S5 Links from data go through `safeHref`** (`@/lib/safe-url`: http, https, mailto, a path); a
+- **S5 Links from data go through `safeHref`** (`@/lib/safe-url`: http, https, mailto, tel, a path); a
   new tab is `rel="noopener noreferrer"`; a remote image from data is a link, not an `<img>`.
 - **S6 The browser keeps only preferences**, under `storageKey()` (`@/lib/storage`): a layout, a
   column choice, recent search words; never a record or a token. Sign out with `signOut`

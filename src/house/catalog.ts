@@ -57,8 +57,8 @@ export const HOUSE: HousePiece[] = [
     also: ["BulkAction", "TableSummary"],
     from: "@/house/list/table-panel",
     job: "list",
-    does: "A list of records: one search-and-filter bar with an optional `summary` over a compact table, views, columns, a pager, row selection with bulk acts. Each row links to its record (rowHref). No title for the screen's list; a title makes a card for a secondary list.",
-    words: ["table", "list", "records", "rows", "filter", "search", "columns", "views", "pager", "bulk", "select", "summary", "tabla", "listado", "registros", "filas", "filtro", "buscar", "columnas", "vistas", "seleccionar", "resumen"],
+    does: "A list of records: one bar that holds the search and every filter, dates too (`kind: \"date\"`: this week, next 7 days, two days), typed or picked, over a compact table, with an optional `summary`, views, columns, a pager, row selection with bulk acts. Each row links to its record (rowHref). No title for the screen's list; a title makes a card for a secondary list.",
+    words: ["table", "list", "records", "rows", "filter", "search", "date range", "from", "until", "due", "desde", "hasta", "fechas", "vencimiento", "columns", "views", "pager", "bulk", "select", "summary", "tabla", "listado", "registros", "filas", "filtro", "buscar", "columnas", "vistas", "seleccionar", "resumen"],
     instead: ["data-table", "toolbar", "search-input", "pagination", "selection-bar", "filter-chips"],
     compare: { "stock-allocation": "allocate scarce stock and see which orders will still be short" },
     with: ["table-cells"],
@@ -67,11 +67,11 @@ export const HOUSE: HousePiece[] = [
   {
     slug: "table-cells",
     name: "TitleCell",
-    also: ["IconCell", "IconSet", "PersonCell"],
+    also: ["AmountCell", "IconCell", "IconSet", "PersonCell"],
     from: "@/house/list/cells",
     job: "list",
-    does: "The kinds of cell a list needs, with no markup of your own: a name over a description that wraps (the row grows), a person (initials, name, detail), a glyph with words or alone, a few glyphs that each say yes or no.",
-    words: ["cell", "column", "title", "description", "subtitle", "person", "people", "employee", "member", "glyph", "icon", "flags", "channels", "celda", "columna", "título", "descripción", "persona", "empleado", "miembro", "icono", "canales"],
+    does: "The kinds of cell a list needs, with no markup of your own: a name over a grey description on one line (`wrap` lets it take more), a person (initials, name, detail), an amount that is part of another (`AmountCell`: the figure, and the whole under it, never broken), a glyph with words or alone, a few glyphs that each say yes or no.",
+    words: ["amount", "budget", "outstanding", "of total", "importe", "presupuesto", "pendiente", "de un total", "cell", "column", "title", "description", "subtitle", "person", "people", "employee", "member", "glyph", "icon", "flags", "channels", "celda", "columna", "título", "descripción", "persona", "empleado", "miembro", "icono", "canales"],
     instead: ["status-icon", "priority-icon"],
     with: ["table-panel", "status-badge"],
     sample: true,
@@ -127,11 +127,11 @@ export const HOUSE: HousePiece[] = [
   {
     slug: "record-fields",
     name: "FactsGroup",
-    also: ["FactRow", "FactSelect", "FieldAdder", "FieldAdders", "ValueChip", "TitleField"],
+    also: ["Facts", "FactRow", "FactSelect", "FieldAdder", "FieldAdders", "ValueChip", "TitleField"],
     from: "@/house/record/record-fields",
     job: "record",
-    does: "The small parts of a record's page: a side group of facts with a value chosen in place, a dashed adder for an optional field, a label and its value in one chip, the name as a field.",
-    words: ["facts", "side column", "inline select", "optional field", "add field", "label and value", "chip", "token", "title field", "datos", "columna lateral", "campo opcional", "añadir campo", "etiqueta y valor"],
+    does: "The small parts of a record's page: its facts to read (`Facts`), each label beside its value, and amounts that add up; a side group with a value chosen in place, a dashed adder for an optional field, a label and its value in one chip, the name as a field.",
+    words: ["facts", "read-only details", "key and value", "subtotal and total", "side column", "inline select", "optional field", "add field", "label and value", "chip", "token", "title field", "datos", "datos leídos", "ficha", "base e iva", "columna lateral", "campo opcional", "añadir campo", "etiqueta y valor"],
     sample: true,
   },
   {
@@ -1082,7 +1082,7 @@ export const HOUSE: HousePiece[] = [
   },
   {
     slug: "search-filter-bar", name: "SearchFilterBar", from: "@/house/list/search-filter-bar", job: "list", sample: true,
-    does: "The house's search and filters in one bar, for a board, a map, a calendar or cards: type to search, pick a field and its values as tokens. It holds no rows: `shownRows` applies what it says, `useTableAddress` keeps it in the URL. A table already has it (TablePanel).",
+    does: "The house's search and filters in one bar, for a board, a map, a calendar or cards: type to search, pick a field and its values as tokens, a date as a stretch of days. It holds no rows: `shownRows` applies what it says, `useTableAddress` keeps it in the URL. A table already has it (TablePanel).",
     words: ["search", "filter", "bar", "tokens", "facets", "board", "cards", "map", "not a table", "buscador", "buscar", "filtros", "barra", "tablero", "tarjetas", "mapa", "sin tabla"],
     instead: ["search-input", "filter-chips"],
   },
@@ -1093,7 +1093,7 @@ export const HOUSE: HousePiece[] = [
   },
   {
     slug: "deal-pipeline-board", name: "DealPipelineBoard", from: "@/house/list/deal-pipeline-board", job: "list", sample: true,
-    does: "Forecast revenue by moving deals through stages and filtering by size and seller.",
+    does: "Forecast revenue by moving deals through stages; seller, size and closing date are filters in its one bar.",
     words: ["pipeline", "deals", "forecast", "kanban", "embudo", "ventas", "previsión"],
   },
   {

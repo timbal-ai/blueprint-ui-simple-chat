@@ -10,8 +10,9 @@ import { Toolbar } from "@/house/layout/toolbar";
 import { ColumnsMenu } from "@/house/list/columns-menu";
 import { SearchFilterBar, type BarField } from "@/house/list/search-filter-bar";
 import { arrange, isDefault, orderedIds, useColumnPrefs } from "@/house/list/table-columns";
+export type { TableColumn } from "@/house/list/table-fit";
 import { byPriority, fitSteps, FOLD_ACTIONS, isColumnStep, TIGHT, useColumnFit, type TableColumn } from "@/house/list/table-fit";
-import { countsFor, fold, shownRows, type TableField, type TableFilter, type TableSpec, type TableView } from "@/house/list/table-filter";
+import { choicesOf, fold, offers, shownRows, type TableField, type TableFilter, type TableSpec, type TableView } from "@/house/list/table-filter";
 import { TablePager } from "@/house/list/table-pager";
 import { changedRow, keepPresent, toggleRow } from "@/house/list/table-selection";
 import { words } from "@/house/locale";
@@ -94,7 +95,8 @@ export interface BulkAction<T> {
  * The bar replaces a search box and a row of dropdowns. A page describes what
  * the list can be narrowed by as data (`fields`: id, label, options built from
  * the rows, and how to read a row's value) and the panel draws the bar, keeps
- * the tokens and filters the rows: pass it ALL the rows. `search.text` is what
+ * the tokens and filters the rows: pass it ALL the rows. A date is a field too
+ * (`kind: "date"`), never a "From" and a "To" beside the bar. `search.text` is what
  * a row is found by when someone types. `views` is the one primary split of a
  * list (states, mine / all), the small menu at the start of the bar, never a
  * row of tabs.
@@ -195,11 +197,11 @@ export function TablePanel<T>({
   /** Each with its `priority` when the table is narrow (`TableColumn`): what matters most stays, the rest steps out to the columns menu. */
   columns: TableColumn<T>[];
   getRowId: (row: T) => string;
-  /** What a row is found by when someone types in the bar. Leave it out for a list with nothing to search. */
+  /** What a row is found by when someone types in the bar, beside the words of its `fields`, which are always read. Leave it out for a list with nothing to search. */
   search?: { text: (row: T) => string };
   /** Figures or a short custom summary, closed until requested in the bar. */
   summary?: TableSummary;
-  /** What the list can be narrowed by. A field with fewer than two options is not offered. */
+  /** What the list can be narrowed by: every filter the screen has, dates included (`kind: "date"`). A field with fewer than two options is not offered. */
   fields?: TableField<T>[];
   /** Give both to keep the filters in the address or to set them from elsewhere; leave them out and the panel keeps them. */
   filters?: TableFilter[];
@@ -357,11 +359,8 @@ export function TablePanel<T>({
   const barFields = useMemo<BarField[]>(
     () =>
       (fields ?? [])
-        .filter((field) => field.options.length >= 2 || filters.some((filter) => filter.field === field.id))
-        .map((field) => {
-          const counts = countsFor(rows, { ...spec, filters, sort: null }, field);
-          return { id: field.id, label: field.label, options: field.options.map((option) => ({ ...option, count: option.count ?? counts.get(option.value) ?? 0 })) };
-        }),
+        .filter((field) => offers(rows, field) || filters.some((filter) => filter.field === field.id))
+        .map((field) => ({ id: field.id, label: field.label, kind: field.kind, options: choicesOf(rows, { ...spec, filters, sort: null }, field) })),
     [fields, filters, rows, spec],
   );
   const hasBar = Boolean(search || barFields.length || views?.length);

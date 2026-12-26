@@ -28,7 +28,10 @@ export function FilterSelect({
   all?: { value: string; label: string };
   className?: string;
 }) {
-  if (all && options.length < 2) return null;
+  if (all && options.length < 2) {
+    if (import.meta.env.DEV) console.warn(`FilterSelect "${label}" has ${options.length} choice${options.length === 1 ? "" : "s"}, so it is not shown: take it out, or check the data it reads.`);
+    return null;
+  }
   return (
     <Select
       face="pill"

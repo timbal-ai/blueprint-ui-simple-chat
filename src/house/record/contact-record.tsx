@@ -1,17 +1,12 @@
 import { GlyphButton } from "@/house/controls/glyph-button";
 import { ChevronRight, ProgressPartial } from "@/house/icons";
-import { PillMenu } from "@/house/report/pill-menu";
 import { useRef, useState } from "react";
-import {
-  shownRows,
-  withFilter,
-  type TableFilter,
-} from "@/house/list/table-filter";
+import { optionsFrom, shownRows, type TableField, type TableFilter } from "@/house/list/table-filter";
 import type { DataTableSort } from "@/house/controls/data-table";
 import { TablePanel } from "@/house/list/table-panel";
 import { Person, PeoplePanel } from "@/house/list/people-parts";
 import { words } from "@/house/locale";
-import { dayMonth, num } from "@/house/format";
+import { dayMonth } from "@/house/format";
 import { Mail, Phone } from "@/house/icons";
 import { useAction } from "@/house/assistant/actions";
 import { ActivityTimeline, type ActivityEvent } from "./activity-timeline";
@@ -49,7 +44,7 @@ export interface ContactRecordProps {
   contacts: readonly Contact[];
   /** Each contact's own page. The panel beside the list is then a preview with its link; where it does not fit, the row opens the page. */
   rowHref?: (contact: Contact) => string;
-  /** The search, filters, order and page in the URL (`useTableAddress({ filters: { owner: "owner", stage: "stage" } })`). */
+  /** The search, filters, order and page in the URL (`useTableAddress({ filters: { owner: "owner", stage: "stage", last: "last" } })`). */
   address?: ListAddress;
   owners: readonly string[];
   stages: readonly string[];
@@ -94,19 +89,11 @@ export function ContactRecord({
   const search = {
     text: (r: Contact) => [r.name, r.company, r.email, r.position].join(" "),
   };
-  const fields = (
-    [
-      { id: "owner", label: w.owner },
-      { id: "stage", label: w.life },
-    ] as const
-  ).map((field) => ({
-    ...field,
-    options: [...new Set(contacts.map((r) => r[field.id]))].map((value) => ({
-      value,
-      label: value,
-    })),
-    value: (r: Contact) => r[field.id],
-  }));
+  const fields: TableField<Contact>[] = [
+    { id: "owner", label: w.owner, options: optionsFrom([...contacts], (r) => r.owner), value: (r) => r.owner },
+    { id: "stage", label: w.life, options: optionsFrom([...contacts], (r) => r.stage), value: (r) => r.stage },
+    { id: "last", label: w.lastContact, kind: "date", value: (r) => r.last },
+  ];
   const sortBy = (r: Contact) =>
     sort?.id === "name"
       ? r.name
@@ -133,37 +120,6 @@ export function ContactRecord({
         <TablePanel
           className="people-contacts @4xl:col-span-2"
           title={<span className="sr-only">{w.contacts}</span>}
-          end={
-            <>
-              {fields.map((field) => {
-                const active = filters.find((f) => f.field === field.id);
-                return (
-                  <PillMenu
-                    key={field.id}
-                    label={field.label}
-                    groups={[
-                      {
-                        items: field.options.map((o) => ({
-                          id: o.value,
-                          label: o.label,
-                          checkbox: true,
-                        })),
-                      },
-                    ]}
-                    value={active?.values ?? []}
-                    onValueChange={(values) =>
-                      onFiltersChange(
-                        withFilter(filters, field.id, values, active?.not),
-                      )
-                    }
-                  />
-                );
-              })}
-              <span className="ml-auto text-xs tabular-nums text-ink-secondary">
-                {w.contacts} · {num(found.length)}
-              </span>
-            </>
-          }
           id="people-contacts"
           rows={[...contacts]}
           itemLabel={w.contacts}

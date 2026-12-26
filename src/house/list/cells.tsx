@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { money } from "@/house/format";
+import { Truncated } from "@/house/layout/truncated";
 import { words } from "@/house/locale";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/stacks/ui/avatar";
@@ -14,19 +16,40 @@ import { Tooltip } from "@/stacks/ui/tooltip";
  *
  *   { id: "name", header: "Job", cell: (job) => <TitleCell title={job.name} description={job.summary} /> }
  *   { id: "site", header: "Site", cell: (job) => <IconCell icon={<Building />}>{job.site}</IconCell> }
+ *   { id: "due", header: "To collect", numeric: true, cell: (job) => <AmountCell value={job.due} of={job.total} /> }
  *   { id: "needs", header: "Needs", cell: (job) => <IconSet items={needs(job)} /> }
  */
 
 /**
- * A record's name over what it is, in a narrow column: the description wraps
- * to two or three lines and the row grows with it, while the other cells stay
- * centred beside it. The name is the row's one semibold word.
+ * A record's name over the one fact that tells it from the next: the name is
+ * the row's semibold word, the fact is grey and stays on one line, whole on
+ * hover, so every row is as tall as the others. `wrap` lets a description that
+ * decides something take the lines it needs.
  */
-export function TitleCell({ title, description, className }: { title: ReactNode; description?: ReactNode; className?: string }) {
+export function TitleCell({ title, description, wrap = false, className }: { title: ReactNode; description?: ReactNode; wrap?: boolean; className?: string }) {
   return (
     <span data-cell-wrap className={cn("flex flex-col", className)}>
       <span className="font-semibold text-ink-strong">{title}</span>
-      {description ? <span className="text-ink">{description}</span> : null}
+      {description ? (
+        <span className="font-normal text-ink-secondary">
+          {!wrap && typeof description === "string" ? <Truncated text={description} /> : description}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/**
+ * An amount that is part of another ("€25,000 of €43,000"): the figure that
+ * matters on the first line, the whole under it in grey. Neither ever breaks
+ * and the column stays narrow, so it goes in a `numeric` column. Whole units,
+ * unless the cents decide something. One amount alone is `money()`.
+ */
+export function AmountCell({ value, of, cents, className }: { value: number | null; of?: number | null; cents?: boolean; className?: string }) {
+  return (
+    <span className={cn("inline-flex flex-col items-end whitespace-nowrap tabular-nums", className)}>
+      <span>{money(value, cents)}</span>
+      {of === undefined || of === null ? null : <span className="text-xs text-ink-secondary">{words.table.ofTotal(money(of, cents))}</span>}
     </span>
   );
 }

@@ -2,8 +2,6 @@ import type { ListAddress } from "@/house/list/use-table-address";
 import { matchesWords } from "@/house/list/table-filter";
 import { previewOnReturn, useBeside } from "@/house/list/use-beside";
 import { RecordLink } from "@/lib/record-link";
-import { SegmentedControl } from "@/house/controls/segmented-control";
-import { SideScroll } from "@/house/layout/side-scroll";
 import { StatusBadge } from "@/house/state/status-badge";
 import { ArrowDownRight, ArrowUpRight } from "@/house/icons";
 import { useId, useState } from "react";
@@ -91,33 +89,24 @@ export function DispatchQueue({
   const view = address ? dispatchView(address, tracking) : ownView;
   const { format } = minorCurrency(currency);
   return (
-    <div className="min-w-0 space-y-2">
-      <SideScroll className="p-1">
-        <SegmentedControl
-          size="sm"
-          className="min-w-max"
-          aria-label={t.status}
-          options={[
-            { value: "all", label: shop.all },
-            { value: "queue", label: t.toShip },
-            { value: "sent", label: t.shipped },
-            { value: "done", label: t.done },
-          ]}
-          value={view}
-          onValueChange={(id) => {
-            (address?.onViewChange ?? setView)(id);
-            const first = rows.find((r) => id === "all" || queue(r.stage) === id);
-            onPick(first?.id ?? "");
-          }}
-        />
-      </SideScroll>
+    <div className="min-w-0">
       <TablePanel<Purchase>
         {...address}
+        viewId={view}
+        onViewChange={(id) => {
+          (address?.onViewChange ?? setView)(id);
+          onPick(rows.find((r) => id === "all" || queue(r.stage) === id)?.id ?? "");
+        }}
+        views={[
+          { id: "all", label: shop.all },
+          { id: "queue", label: t.toShip, match: (r) => queue(r.stage) === "queue" },
+          { id: "sent", label: t.shipped, match: (r) => queue(r.stage) === "sent" },
+          { id: "done", label: t.done, match: (r) => queue(r.stage) === "done" },
+        ]}
         rowHref={rowHref}
-        key={view}
         id={tracking ? "parcels" : "purchases"}
         title={t.order}
-        rows={rows.filter((r) => view === "all" || queue(r.stage) === view)}
+        rows={[...rows]}
         pageSize={5}
         openId={selected}
         onOpen={(r) => onPick(r.id)}

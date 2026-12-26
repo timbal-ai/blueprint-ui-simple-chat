@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { sampleStateProgress, sampleStateTone, type SampleState } from "../sample-states";
-import { Plus, ProgressComplete, ProgressNone, ProgressPartial } from "@/house/icons";
+import { Plus, ProgressAlert, ProgressComplete, ProgressNone, ProgressPartial } from "@/house/icons";
 import { FilterSelect } from "@/house/layout/filter-select";
 import { Toolbar } from "@/house/layout/toolbar";
 import { progressOf } from "@/house/state/define";
@@ -9,7 +9,7 @@ import { Button } from "@/stacks/ui/button";
 import { KanbanBoard, type KanbanCard, type KanbanColumn } from "@/house/list/kanban-board";
 import { toast } from "@/house/controls/toast";
 
-const MARK = { none: ProgressNone, partial: ProgressPartial, complete: ProgressComplete };
+const MARK = { none: ProgressNone, partial: ProgressPartial, complete: ProgressComplete, alert: ProgressAlert };
 
 /** A column that is a state wears the mark its badge wears, in its tone; the title is its word. */
 function StateMarkOf({ state }: { state: SampleState }) {

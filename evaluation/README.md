@@ -4,7 +4,7 @@ Solo para quien coordina. Nada aquí se importa en la aplicación. No se invoca 
 
 ## 1. Aislar
 
-Desde la raíz del blueprint, elige **un** archivo de `briefs/` (01 a 08). Ejemplo:
+Desde la raíz del blueprint, elige **un** archivo de `briefs/` (01 a 11; del 09 al 11 son productos enteros, contados como los cuenta un cliente). Ejemplo:
 
 ```sh
 run=$(node evaluation/prepare.mjs 04)

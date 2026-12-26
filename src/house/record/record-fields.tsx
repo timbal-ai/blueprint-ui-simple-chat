@@ -85,6 +85,35 @@ export function FactsGroup({ title, action, children }: { title?: string; action
 }
 
 /**
+ * What is known of a record, to read: each label beside its value, never at
+ * the other end of the page. In a wide section the facts take two columns; in
+ * a pane, one. `sum` is for amounts that add up: the figures line up at the
+ * right of a narrow block and the last one is the total.
+ *
+ * Show what someone checks before they act; the rest waits in the history.
+ */
+export function Facts({ items, sum = false, className }: { items: { label: string; value: ReactNode }[]; sum?: boolean; className?: string }) {
+  return (
+    <div className={cn("@container min-w-0", className)}>
+      <dl className={cn("grid min-w-0 text-body", sum ? "max-w-sm gap-y-1.5" : "gap-x-12 gap-y-2 @2xl:grid-cols-2")}>
+        {items.map(({ label, value }) => (
+          <div
+            key={label}
+            className={cn(
+              "min-w-0",
+              sum ? "flex items-baseline justify-between gap-4 not-only:last:border-t not-only:last:border-hairline not-only:last:pt-1.5 not-only:last:font-semibold" : "grid grid-cols-3 items-baseline gap-3",
+            )}
+          >
+            <dt className="min-w-0 wrap-anywhere text-ink-secondary">{label}</dt>
+            <dd className={cn("min-w-0 text-ink tabular-nums", sum ? "text-right whitespace-nowrap" : "col-span-2 wrap-anywhere")}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/**
  * A fact in a side group. With a `label`, the label at the left in ink and the
  * value at the right in grey, on one 28 px line (a `FactSelect` there changes
  * it in place); without one, a line of its own, and `quiet` greys what says

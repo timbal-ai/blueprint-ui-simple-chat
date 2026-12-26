@@ -1,7 +1,8 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
-import { EnterKey, Search, SelectChevrons, Tick, X } from "@/house/icons";
-import { matchesWords, withFilter, type TableFilter, type TableOption } from "@/house/list/table-filter";
+import { ChevronRight, EnterKey, Search, SelectChevrons, Tick, X } from "@/house/icons";
+import { DateSpanPanel } from "@/house/list/date-span-panel";
+import { matchesWords, periodOfValue, SPAN_OPTIONS, spanLabel, spanValue, startsAWord, withFilter, type TableFilter, type TableOption } from "@/house/list/table-filter";
 import { words } from "@/house/locale";
 import { FloatingPanel } from "@/house/menu/floating-panel";
 import { useEscape } from "@/house/menu/use-escape";
@@ -13,7 +14,9 @@ import { Tooltip } from "@/stacks/ui/tooltip";
 export interface BarField {
   id: string;
   label: string;
-  options: TableOption[];
+  kind?: "choice" | "date";
+  /** Its values. A `date` field may leave them out: the bar offers this week, next 7 days… and "Between two days…". */
+  options?: TableOption[];
 }
 
 export interface BarView {
@@ -24,8 +27,18 @@ export interface BarView {
 
 type Item =
   | { kind: "field"; key: string; field: BarField }
+  | { kind: "value"; key: string; field: BarField; option: TableOption }
+  | { kind: "between"; key: string; on: boolean }
   | { kind: "option"; key: string; option: TableOption; on: boolean }
   | { kind: "operator"; key: string; not: boolean; label: string; on: boolean };
+
+/** How many values the bar offers while someone types: enough to be the answer, few enough to read. */
+const OFFERED = 6;
+
+const optionsOf = (field: BarField): TableOption[] => field.options ?? (field.kind === "date" ? SPAN_OPTIONS : []);
+const nameOf = (field: BarField, value: string) => (field.kind === "date" ? spanLabel(value) : (optionsOf(field).find((option) => option.value === value)?.label ?? value));
+/** "Status is", "Status is not", "Due:": what a token says before its values. */
+const leadOf = (field: BarField, not?: boolean) => (not ? `${field.label} ${words.table.isNot}` : field.kind === "date" ? `${field.label}:` : `${field.label} ${words.table.is}`);
 
 /** The key hint on the row Enter would act on, as the reference shows it: a small keycap with the return arrow and its name. */
 function Hint() {
@@ -90,9 +103,12 @@ function ViewMenu({ views, view, onViewChange }: { views: BarView[]; view: BarVi
  * The one bar above a list: the view menu, a field you type in, and what is
  * applied as tokens. Clicking it opens the fields the list can be narrowed
  * by; picking one puts a token in the bar and offers that field's values as
- * checkboxes with an operator under them ("Is" / "Is not"). Typing searches
- * the rows and narrows what the menu offers. Backspace in the empty field
- * removes the last token. The menu is drawn in the body: nothing clips it.
+ * checkboxes with an operator under them ("Is" / "Is not"); a date field
+ * offers its stretches ("This week") and two days on a small calendar. Typing
+ * searches the rows and offers what it names: a field ("Sta…" → Status) or a
+ * value of any field ("late" → Status is Late), one Enter from a filter.
+ * Backspace in the empty field removes the last token. The menu is drawn in
+ * the body: nothing clips it.
  *
  * The bar holds no rows: `TablePanel` owns the state and passes it in.
  */
@@ -127,6 +143,8 @@ export function SearchFilterBar({
   const [pick, setPick] = useState<string | null>(null);
   const [pendingNot, setPendingNot] = useState(false);
   const [hot, setHot] = useState(0);
+  /** The calendar of a date field, in the menu's place. */
+  const [between, setBetween] = useState(false);
 
   const picked = pick ? fields.find((field) => field.id === pick) : undefined;
   const current = pick ? filters.find((filter) => filter.field === pick) : undefined;
@@ -134,16 +152,31 @@ export function SearchFilterBar({
 
   const items = useMemo<Item[]>(() => {
     if (!picked) {
-      return fields.filter((field) => matchesWords(field.label, query)).map((field) => ({ kind: "field", key: field.id, field }));
+      const named = fields.filter((field) => matchesWords(field.label, query)).map((field): Item => ({ kind: "field", key: field.id, field }));
+      if (query.trim().length < 2) return named;
+      const values = fields.flatMap((field) => {
+        const has = filters.find((filter) => filter.field === field.id)?.values ?? [];
+        return optionsOf(field)
+          .filter((option) => option.count !== 0 && !has.includes(option.value) && startsAWord(option.label, query))
+          .slice(0, 3)
+          .map((option): Item => ({ kind: "value", key: `v:${field.id}:${option.value}`, field, option }));
+      });
+      return [...named, ...values.slice(0, OFFERED)];
     }
     const on = new Set(current?.values ?? []);
-    const options = picked.options.filter((option) => matchesWords(option.label, query));
+    const options = optionsOf(picked).filter((option) => matchesWords(option.label, query));
+    if (picked.kind === "date") {
+      return [
+        ...options.map((option): Item => ({ kind: "option", key: `o:${option.value}`, option, on: on.has(option.value) })),
+        { kind: "between", key: "between", on: (current?.values ?? []).some((value) => periodOfValue(value)) },
+      ];
+    }
     return [
       ...options.map((option): Item => ({ kind: "option", key: `o:${option.value}`, option, on: on.has(option.value) })),
       { kind: "operator", key: "op:is", not: false, label: words.table.isOption, on: !not },
       { kind: "operator", key: "op:not", not: true, label: words.table.isNotOption, on: not },
     ];
-  }, [fields, picked, current, query, not]);
+  }, [fields, filters, picked, current, query, not]);
 
   const at = Math.min(hot, Math.max(0, items.length - 1));
   const listId = `${uid}list`;
@@ -153,12 +186,14 @@ export function SearchFilterBar({
     setOpen(false);
     setPick(null);
     setPendingNot(false);
+    setBetween(false);
     setHot(0);
   };
 
   const show = (field: string | null) => {
     setPick(field);
     setPendingNot(false);
+    setBetween(false);
     setHot(0);
     setOpen(true);
     input.current?.focus();
@@ -167,6 +202,12 @@ export function SearchFilterBar({
   const toggle = (value: string) => {
     if (!pick) return;
     const have = current?.values ?? [];
+    // One stretch of time at a time: picking it is the answer, so the menu closes on it.
+    if (picked?.kind === "date") {
+      onFiltersChange(withFilter(filters, pick, have.includes(value) ? [] : [value]));
+      onQueryChange("");
+      return close();
+    }
     onFiltersChange(withFilter(filters, pick, have.includes(value) ? have.filter((item) => item !== value) : [...have, value], not));
   };
 
@@ -180,7 +221,14 @@ export function SearchFilterBar({
     if (item.kind === "field") {
       onQueryChange("");
       show(item.field.id);
+    } else if (item.kind === "value") {
+      const had = filters.find((filter) => filter.field === item.field.id);
+      const values = item.field.kind === "date" || had?.not ? [item.option.value] : [...(had?.values ?? []), item.option.value];
+      onQueryChange("");
+      onFiltersChange(withFilter(filters, item.field.id, values));
+      close();
     } else if (item.kind === "option") toggle(item.option.value);
+    else if (item.kind === "between") setBetween(true);
     else setOperator(item.not);
   };
 
@@ -223,8 +271,8 @@ export function SearchFilterBar({
   });
   const showPending = Boolean(picked && !current);
   // The field menu is 320 wide; a field's values take 202 and grow only as far as their longest label asks.
-  const longest = picked ? Math.max(0, ...picked.options.map((option) => option.label.length)) : 0;
-  const menuWidth = picked ? Math.min(320, Math.max(202, longest * 7.4 + 112)) : 320;
+  const longest = picked ? Math.max(0, ...optionsOf(picked).map((option) => option.label.length)) : 0;
+  const menuWidth = between ? 280 : picked ? Math.min(320, Math.max(202, longest * 7.4 + 112)) : 320;
 
   return (
     <div
@@ -242,14 +290,14 @@ export function SearchFilterBar({
 
       <div data-slot="field-area" className="table-bar-field">
         {tokens.map(({ filter, field }) => {
-          const names = filter.values.map((value) => field.options.find((option) => option.value === value)?.label ?? value).join(", ");
-          const verb = filter.not ? words.table.isNot : words.table.is;
-          const text = `${field.label} ${verb} ${names}`;
+          const names = filter.values.map((value) => nameOf(field, value)).join(", ");
+          const lead = leadOf(field, filter.not);
+          const text = `${lead} ${names}`;
           return (
             <span key={filter.field} className={cn("inline-flex h-5 max-w-full min-w-0 items-center rounded-md bg-table-key text-table leading-5 text-ink", pick === filter.field && "bg-table-key-edge")}>
               <Tooltip content={text} className="min-w-0">
                 <button type="button" onClick={() => show(filter.field)} className="min-w-0 truncate rounded-md pr-1 pl-1.5 text-left outline-none focus-visible:shadow-(--shadow-focus)">
-                  {field.label} {verb} <span className="font-semibold">{names}</span>
+                  {lead} <span className="font-semibold">{names}</span>
                 </button>
               </Tooltip>
               <button
@@ -268,7 +316,7 @@ export function SearchFilterBar({
         })}
         {showPending && picked ? (
           <span className="inline-flex h-5 items-center rounded-md bg-table-key px-1.5 text-table leading-5 text-ink">
-            {picked.label} {not ? words.table.isNot : words.table.is}
+            {leadOf(picked, not)}
           </span>
         ) : null}
         <input
@@ -321,9 +369,21 @@ export function SearchFilterBar({
         id={listId}
         label={picked ? picked.label : words.table.fields}
       >
-        <div role="listbox" aria-multiselectable={picked ? true : undefined} className="flex min-h-0 flex-col">
-          {picked ? <ValueMenu items={items} at={at} itemId={itemId} onHot={setHot} onAct={act} /> : <FieldMenu items={items} at={at} itemId={itemId} onHot={setHot} onAct={act} />}
+        {between && picked ? (
+          <DateSpanPanel
+            value={periodOfValue(current?.values[0] ?? "")}
+            onPick={(period) => {
+              onFiltersChange(withFilter(filters, picked.id, [spanValue(period)]));
+              close();
+              input.current?.focus();
+              setOpen(false);
+            }}
+          />
+        ) : (
+        <div role="listbox" aria-multiselectable={picked && picked.kind !== "date" ? true : undefined} className="flex min-h-0 flex-col">
+          {picked?.kind === "date" ? <SpanMenu items={items} at={at} itemId={itemId} onHot={setHot} onAct={act} /> : picked ? <ValueMenu items={items} at={at} itemId={itemId} onHot={setHot} onAct={act} /> : <FieldMenu items={items} at={at} itemId={itemId} onHot={setHot} onAct={act} />}
         </div>
+        )}
       </FloatingPanel>
     </div>
   );
@@ -346,6 +406,52 @@ function FieldMenu({ items, at, itemId, onHot, onAct }: { items: Item[]; at: num
             className="menu-row"
           >
             <span className="min-w-0 flex-1 truncate">{item.field.label}</span>
+            {index === at ? <Hint /> : null}
+          </div>
+        ) : item.kind === "value" ? (
+          <div
+            key={item.key}
+            id={itemId(index)}
+            role="option"
+            aria-selected={index === at}
+            data-active={index === at || undefined}
+            onMouseMove={() => onHot(index)}
+            onClick={() => onAct(item)}
+            className="menu-row"
+          >
+            <span className="min-w-0 flex-1 truncate">
+              <span className="text-ink-secondary">{leadOf(item.field)}</span> {item.option.label}
+            </span>
+            {item.option.count !== undefined && index !== at ? <span className="text-xs text-ink-secondary tabular-nums">{item.option.count}</span> : null}
+            {index === at ? <Hint /> : null}
+          </div>
+        ) : null,
+      )}
+    </div>
+  );
+}
+
+/** A date field's stretches, one at a time, and the way to two days of one's own. */
+function SpanMenu({ items, at, itemId, onHot, onAct }: { items: Item[]; at: number; itemId: (index: number) => string; onHot: (index: number) => void; onAct: (item: Item) => void }) {
+  return (
+    <div className="min-h-0 overflow-y-auto">
+      {items.map((item, index) =>
+        item.kind === "option" || item.kind === "between" ? (
+          <div
+            key={item.key}
+            id={itemId(index)}
+            role="option"
+            aria-selected={item.on}
+            data-active={index === at || undefined}
+            data-current={item.on || undefined}
+            onMouseMove={() => onHot(index)}
+            onClick={() => onAct(item)}
+            className="menu-row px-1.5!"
+          >
+            <Tick aria-hidden className={cn("menu-icon", !item.on && "opacity-0")} />
+            <span className="min-w-0 flex-1 truncate">{item.kind === "option" ? item.option.label : words.table.dates.between}</span>
+            {item.kind === "option" && item.option.count !== undefined && index !== at ? <span className="text-xs text-ink-secondary tabular-nums">{item.option.count}</span> : null}
+            {item.kind === "between" && index !== at ? <ChevronRight aria-hidden className="menu-icon" /> : null}
             {index === at ? <Hint /> : null}
           </div>
         ) : null,

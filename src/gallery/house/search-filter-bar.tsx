@@ -21,6 +21,7 @@ const options = (key: "pier" | "state") => [...new Set(MOORINGS.map((row) => row
 const FIELDS: TableField<Mooring>[] = [
   { id: "pier", label: "Pier", options: options("pier"), value: (row) => row.pier },
   { id: "state", label: "State", options: options("state"), value: (row) => row.state },
+  { id: "until", label: "Until", kind: "date", value: (row) => row.until },
 ];
 
 export default function SearchFilterBarSample() {

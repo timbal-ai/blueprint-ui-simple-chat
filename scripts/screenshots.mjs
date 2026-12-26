@@ -39,6 +39,7 @@ import { pathToFileURL } from "node:url";
 import { hoverCornerProblems } from "./checks/hover-corners.mjs";
 import { alignmentProblems } from "./checks/alignment.mjs";
 import { cluttered } from "./checks/clean.mjs";
+import { crowded } from "./checks/crowded.mjs";
 import { clippedProblems } from "./checks/clipped.mjs";
 import { squeezedFrames, wideFrames } from "./checks/docked.mjs";
 import { mapOrigin } from "./checks/map-origin.mjs";
@@ -255,6 +256,11 @@ for (const route of ROUTES) {
         problems.push(...(await page.evaluate(headerLineProblems)).map((issue) => `rail folded: ${issue}`));
         await page.keyboard.press("Control+b");
         await page.waitForTimeout(450);
+      }
+      // What makes the work hard to take in is a failure on a product's screen; on an example it is said.
+      if (!/^\/gallery\/(?:house|components)/.test(route)) {
+        const heavy = await page.evaluate(crowded);
+        (/^\/gallery/.test(route) ? notes : problems).push(...heavy);
       }
       // Less is more: said, never a failure. Taking something out is a judgement.
       if (width >= 1024 && !/^\/gallery/.test(route)) for (const note of await page.evaluate(cluttered)) console.log(`  note  ${route}: ${note}`);

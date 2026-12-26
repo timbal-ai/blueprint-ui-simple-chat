@@ -64,6 +64,10 @@
 .workspace-section + .workspace-section {
   border-top: 1px solid var(--border);
 }
+/* Rows that run to the edge of a pane start on its line of text, as `RecordRows` do in a card on the card's. */
+:is(.workspace-body, .workspace-section)[data-flush] {
+  --row-inset: var(--pane-inset);
+}
 .workspace-section[data-flush] {
   padding-inline: 0 !important;
 }

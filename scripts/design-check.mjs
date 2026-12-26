@@ -41,6 +41,10 @@
  *      do not rely on a platform stop hook.
  *  12. A note, never a failure: how much of the base and of the house the
  *      product's screens use, and which page is built from generic controls.
+ *  15. What a screen asks of the person who opens it (`checks/screen-load.mjs`):
+ *      no list of records drawn by hand, no filter beside a table's bar, one
+ *      state and at most two acts in a cell, no line of four facts, no entry
+ *      of stacked boxes, no palette of states that are all the same yellow.
  *  13. Security, the S-rules: no HTML or code from data, the session only to
  *      this origin's /api/, no key in the code, links and storage through the
  *      house's helpers, the thread's registry closed, message events checked.
@@ -51,6 +55,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, join, relative, resolve } from "node:path";
 
 import { drawerProblems } from "./checks/drawer.mjs";
+import { loadProblems, toneProblems } from "./checks/screen-load.mjs";
 import { BASICS, designRows, pageUsage, productRoutes, repeatedStructures, showsPiece } from "./checks/product-pages.mjs";
 import { houseCatalog, isBlock } from "./catalogue/rows.mjs";
 
@@ -301,7 +306,9 @@ const declared = designRows(design);
 const placeholder = decisions.get(entry)?.placeholder && declared.get("/")?.object === "empty";
 // A citation is an inspectable reference, not an import, a quota or proof
 // of good design. Validate names only when the author claims an adaptation.
-const blockSlugs = new Set((await houseCatalog()).rows.filter(isBlock).map(({ slug }) => slug));
+const houseRows = (await houseCatalog()).rows;
+const blockSlugs = new Set(houseRows.filter(isBlock).map(({ slug }) => slug));
+const houseSlugs = new Set(houseRows.map(({ slug }) => slug));
 for (const [route, { pieces }] of declared) {
   for (const [, slug] of pieces.matchAll(/\bblock:([\w-]+)/g)) {
     if (!blockSlugs.has(slug)) fail(designPath, 0, `${route} cites unknown block:${slug}. Use an active block ID from the registry (R3).`);
@@ -314,8 +321,10 @@ if (!placeholder && arrival) {
     const code = stripComments(readFileSync(file, "utf8"));
     if (/\bgreeting\(|"(?:Good (?:morning|afternoon|evening)|Welcome back|Buen[oa]s (?:d[ií]as|tardes|noches)|Hola|Bienvenid[oa])\b/i.test(code)) fail(file, 0, "the entry greets: open on the object that decides the day, at full size (R1)");
   }
-  const rivals = [...new Set(arrival.regions)];
-  if (rivals.length > 2) warn(entry, 0, `${rivals.length} regions share the first screen (${rivals.slice(0, 6).join(", ")}): which one leads? Give it the first viewport and move the rest to its own route (R1, registry/INDEX.md §2).`);
+  // A workspace is one object, with its panes; what a region is framed or opened with does not compete with it.
+  const PART = /^(?:Pane\w*|Workspace|OpenLink|\w*Button|Record\w*Link|StateMark|StatusBadge)$/;
+  const rivals = [...new Set(arrival.regions)].filter((name) => !PART.test(name));
+  if (rivals.length > 2 && !arrival.regions.includes("Workspace")) warn(entry, 0, `${rivals.length} regions share the first screen (${rivals.slice(0, 6).join(", ")}): which one leads? Give it the first viewport and move the rest to its own route (R1, registry/INDEX.md §2).`);
 }
 if (!placeholder && arrival?.structure.includes("MetricStrip") && arrival.regions.includes("TablePanel")) {
   warn(entry, 0, "Figures and a table on arrival: does the first viewport orient a returning user? Compare a real block preview before settling on this hierarchy. `bun run design:review /` (R1).");
@@ -504,7 +513,7 @@ if (!placeholder) for (const { route, path } of mounted) {
   if (!row || own || /\bblock:[\w-]+/.test(row.pieces)) continue;
   const closest = /\bno block:\s*`?([\w-]+)`?\s*,\s*\S/.exec(row.pieces)?.[1];
   if (!closest) fail(designPath, 0, `\`${route}\` starts from no block. Mount the closest one as the page and cite it (\`block:slug\`), or write \`no block: <closest slug>, <what it lacks>\` in Pieces (R3)`);
-  else if (!blockSlugs.has(closest)) fail(designPath, 0, `\`${route}\`: \`${closest}\` is not a block. Name the closest one you looked at (R3)`);
+  else if (!houseSlugs.has(closest)) fail(designPath, 0, `\`${route}\`: the house has no \`${closest}\`. Name the closest block or piece you looked at (R3)`);
 }
 // R8: columns measured on the page are the kit's, or their tops and edges drift apart.
 for (const path of walk(join(SRC, "pages"))) {
@@ -751,7 +760,6 @@ if (existsSync(platformLint)) {
   }
 }
 
-for (const warning of warnings) console.warn(`  warn  ${warning}`);
 // 14. No drawer for a record (R7): the product's pages and the example screens open a record on its own route.
 for (const folder of ["pages", "gallery/screens"]) {
   const root = join(SRC, folder);
@@ -761,6 +769,27 @@ for (const folder of ["pages", "gallery/screens"]) {
   }
 }
 
+// 15. How much a screen asks (R1, R3, R7, R9). Each page is read with the files beside it that it draws.
+{
+  const read = (path) => ({ path, text: readFileSync(path, "utf8") });
+  const told = new Set();
+  const tell = ({ path, line, message, warn: soft }) => {
+    const once = `${path}:${line}:${message}`;
+    if (told.has(once)) return;
+    told.add(once);
+    (soft ? warn : fail)(path, line, message);
+  };
+  if (!placeholder) for (const [path, { files }] of screens) loadProblems([...files].map(read), { entry: path === entry }).forEach(tell);
+  toneProblems([join(SRC, "app/states.ts"), ...walk(join(SRC, "pages")), ...(existsSync(join(SRC, "domain")) ? walk(join(SRC, "domain")) : [])].filter((path) => existsSync(path)).map(read)).forEach(tell);
+  // The kit is blocks first: a product of several screens that mounts none was drawn from scratch.
+  const mountedBlocks = new Set([...screens.values()].flatMap(({ rendered }) => [...blockSlugs].filter((slug) => rendered.has(slug.replaceAll("-", "")))));
+  const work = mounted.filter(({ route }) => !/^\/(?:chat|settings|gallery)|:\w+|\/(?:new|edit|nuev[oa]|editar|nou|nova)\b/.test(route));
+  if (!placeholder && work.length > 3 && !mountedBlocks.size) {
+    fail(designPath, 0, `${work.length} places to work and none of the house's ${blockSlugs.size} blocks: each was drawn from scratch, so they all look alike. Look at the closest ones (\`preview\`, registry/mcp.md) for the entry and the key step, and mount one whole (R3)`);
+  }
+}
+
+for (const warning of warnings) console.warn(`  warn  ${warning}`);
 if (failures.length > 0) {
   console.error(`design-check: ${failures.length} problem${failures.length === 1 ? "" : "s"}\n`);
   for (const failure of failures) console.error(`  ${failure}`);

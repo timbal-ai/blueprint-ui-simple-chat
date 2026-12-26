@@ -180,17 +180,18 @@ button:is(
   height: var(--form-height);
   padding-inline: var(--form-inset);
 }
-/* The label of a field: one, whatever the control. A page never writes its own
+/* The label of a field: one, whatever the control, and quieter than what is
+   written in the field, which is what the eye comes for. A page never writes its own
    (`Field`, `FieldRow` in `house/controls/field.tsx`). */
 .field-label {
   display: block;
   width: fit-content;
   max-width: 100%;
-  margin-bottom: 0.375rem;
-  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+  font-size: var(--text-body);
   line-height: 1.25rem;
-  font-weight: 500;
-  color: var(--ink);
+  font-weight: 400;
+  color: var(--ink-secondary);
 }
 /* Side by side: labels share a line, boxes share the next and help the last,
    so a longer label or an error in one never moves the other. */

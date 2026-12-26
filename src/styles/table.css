@@ -290,6 +290,10 @@
   min-width: 8rem;
   max-width: 11rem;
 }
+/* Its column keeps that least width even when a line in it is cut, or it would run over the next one. */
+.house-table td > [data-cell]:has([data-cell-wrap]) {
+  grid-template-columns: minmax(8rem, max-content);
+}
 /* A wide table has room: a long name need not take four lines beside an empty column. Narrower, the room goes to the other columns first. */
 @container (min-width: 60rem) {
   .house-table [data-cell-wrap] {
@@ -826,6 +830,20 @@ button[data-slot="search-field"]:focus-visible {
   height: 16px;
 }
 
+/* A date field's calendar, in the bar's menu: its month and the two arrows. */
+.table-dates-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.table-dates-head p {
+  min-width: 0;
+  flex: 1;
+  padding-left: 8px;
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
 /* The key hint: the return arrow and "Enter" in a small keycap. */
 .table-key {
   height: 20px;
@@ -929,6 +947,8 @@ div:has(> [data-slot="search-input"]):has(> .pill, > div > .pill) {
    word ends 6 from the right edge, as measured at 4x on the reference. Nothing
    else sets a badge's size. */
 [data-badge="state"] {
+  /* Its own width wherever it is laid: a column or a grid never stretches it. */
+  width: fit-content;
   height: 20px;
   gap: 4.5px;
   padding-left: 4px;
@@ -940,6 +960,9 @@ div:has(> [data-slot="search-input"]):has(> .pill, > div > .pill) {
 [data-badge="state"] svg {
   width: 16px;
   height: 16px;
+}
+[data-badge="state"][data-late] {
+  font-weight: 650;
 }
 /* A badge in a cell sits on the row's middle, not on the text's baseline (which left it 6.5 under the row's top and 9.5 over its line). the base's `Badge` is known by its 8 px corner class. */
 [data-badge="state"],

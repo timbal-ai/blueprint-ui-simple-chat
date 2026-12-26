@@ -40,6 +40,10 @@ After review (`registry/design.md` §1), update the decision if the screenshots 
 
 ## Decisions
 
+- 2026-12-26 · A list has one bar and it holds every filter, dates too (`kind: "date"`): a select or a From and To beside a table asked the person to learn a second place for the same act.
+- 2026-12-26 · Late is a state of its own (`late` in `src/app/states.ts`): the full yellow and an alert mark. The pale yellow is what waits on this person, and new, high or in progress wear none: when everything is yellow, nothing is.
+- 2026-12-26 · A row says its name and one grey line. What a table cannot say in that is a column, or the record. Figures are always grouped (3.331,13 €), so a column of amounts is read by its length.
+- 2026-12-26 · The first screen takes the shape of the work (a place, a stretch of time, a pair to match), chosen from pictures (`registry/look/`). Boxes named "Urgent" and "Today" fit every product, and a queue with one case open is the next habit to question.
 - 2026-12-23 · `OperationsMap` (`/gallery/house/operations-map`) uses glass panels, a shared map camera and a time cursor. Select an incident from the feed or the map, inspect its location or vehicle, then replay the preceding snapshots without losing the selection. On a narrow surface only one panel opens at once. A trip-only view cannot compare nearby sites and incidents; a stand-alone incident queue loses their positions. The city extract and simulated events belong to the gallery.
 - 2026-12-23 · `RouteMap` (showcase: `/gallery/house/route-map`) reads a trip as the dispatcher does. The solid leg ends at the vehicle; explicit stops and the dashed leg lead to the ETA. Pick a trip, inspect its vehicle and close back onto the same area. A compact overlay leaves the route visible beside it, or above it on a phone. The shipment-tracking block's scan history cannot show that spatial relationship. Vehicle readings and driver actions are optional; the gallery alone simulates the exchange.
 - 2026-12-22 · A frame's scroll mode does not decide its width. A short decision can stay centred even on a wide sheet; a comparison keeps the space its axes need.

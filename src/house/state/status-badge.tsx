@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { STATES, type StateId } from "@/app/states";
-import { ProgressComplete, ProgressNone, ProgressPartial } from "@/house/icons";
+import { ProgressAlert, ProgressComplete, ProgressNone, ProgressPartial } from "@/house/icons";
 import { badgeTone, emphasisOf, humanize, progressOf, type Emphasis, type Progress, type StateDef, type Tone } from "@/house/state/define";
 import { Badge } from "@/stacks/ui/badge";
 
@@ -9,19 +9,24 @@ const MARK: Record<Progress, typeof ProgressComplete> = {
   none: ProgressNone,
   partial: ProgressPartial,
   complete: ProgressComplete,
+  alert: ProgressAlert,
 };
 
 /**
  * The state of a record, wherever it is said (a table's row, a record's
  * header, a card, a sheet): the base's `Badge` with the small mark before the
  * word. A filled disc is done or settled, a ring is not started or waiting on
- * a person, a ring with a bar across is under way. The mark never carries the
- * meaning alone: the word is beside it.
+ * a person, a ring with a bar across is under way, a larger disc with a "!"
+ * is late or failed. The mark never carries the meaning alone: the word is
+ * beside it.
  *
- * Only what a person has to act on is filled, in the one attention yellow
- * (waiting, late, failed: a state is never red); the normal course of things
- * is the grey chip with a grey mark, so a column of states is calm and the
- * exception stands out.
+ * Only what a person has to act on is filled, in the one attention yellow (a
+ * state is never red): lighter while it waits, full and with a heavier word
+ * once it is late or failed. The normal course of things is the grey chip
+ * whose small mark alone takes the tone's colour (blue under way, green done),
+ * so a column of states is calm, each is told apart, and the exception stands
+ * out. A cell says one state: a second badge under it is a second column, or
+ * nothing.
  * A state can say otherwise once (`emphasis` in `src/app/states.ts`), a
  * badge for itself (`emphasis`).
  *
@@ -54,9 +59,10 @@ export function StatusBadge({
     <Badge
       data-badge="state"
       data-emphasis={filled ? "filled" : "quiet"}
+      data-late={(filled && shown === "danger") || undefined}
       tone={badge.tone}
       style={badge.style}
-      icon={<Mark aria-hidden />}
+      icon={filled || shown === "neutral" ? <Mark aria-hidden /> : <Mark aria-hidden data-tone={shown} className="text-tone-mark" />}
       className={className}
     >
       {children ?? def?.label}

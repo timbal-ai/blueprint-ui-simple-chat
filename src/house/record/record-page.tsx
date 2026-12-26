@@ -337,7 +337,7 @@ export function RecordRows({ rows, columns = false, onOpen, href }: { rows: Reco
           </>
         );
         // Where the label and the value do not fit side by side, the value wraps under the label: the label is never cut for it.
-        const look = cn("flex min-h-11 w-full items-center gap-x-4 gap-y-1 px-4 py-2.5 text-left", columns ? null : "flex-wrap");
+        const look = cn("flex min-h-11 w-full items-center gap-x-4 gap-y-1 px-(--row-inset,1rem) py-2.5 text-left", columns ? null : "flex-wrap");
         const opens = "outline-none transition-colors duration-(--duration-quick) hover:bg-fill-hover focus-visible:bg-fill-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-brand";
         return (
           <li key={row.id}>

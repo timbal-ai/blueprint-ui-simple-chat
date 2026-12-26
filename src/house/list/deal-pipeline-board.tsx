@@ -1,19 +1,21 @@
 import { BlockHeader } from "@/house/layout/block-header";
 import { useState } from "react";
 import { boardDue } from "./board-model";
+import { SearchFilterBar } from "./search-filter-bar";
+import { choicesOf, offers, shownRows, type TableField, type TableFilter, type TableSpec } from "./table-filter";
+import type { ListAddress } from "./use-table-address";
 import { PipelineBoard, type PipelineStage } from "./pipeline-board";
 import { type SalesDeal, dealTotal } from "./sales-model";
 import { words } from "@/house/locale";
 import { num, minorCurrency } from "@/house/format";
 import { Select } from "@/house/controls/select";
-import { FilterSelect } from "@/house/layout/filter-select";
 import { DatePicker } from "@/house/controls/date-picker";
 import { localDay } from "@/house/controls/single-date";
 import { AmountInput } from "@/house/controls/amount-input";
 import { Dialog } from "@/house/controls/dialog";
 import { Input } from "@/stacks/ui/input";
 import { Button } from "@/stacks/ui/button";
-import { Plus, Search } from "@/house/icons";
+import { Plus } from "@/house/icons";
 import { useAction } from "@/house/assistant/actions";
 import { Blank } from "./people-parts";
 export interface DealPipelineBoardProps {
@@ -35,16 +37,9 @@ export interface DealPipelineBoardProps {
   create?: (stage: string) => SalesDeal;
   /** The board is the screen: the page's header names it and holds the act that creates. */
   page?: boolean;
-  /** Keep the filters in the address (`useUrlState`), so Back finds the board as it was. */
-  filters?: DealFilters;
-  onFiltersChange?: (next: DealFilters) => void;
+  /** The search and filters in the URL (`useTableAddress({ filters: { owner: "owner", size: "size", close: "close" } })`), so Back finds the board as it was. */
+  address?: Pick<ListAddress, "query" | "onQueryChange" | "filters" | "onFiltersChange">;
 }
-export interface DealFilters {
-  query: string;
-  owner: string;
-  size: string;
-}
-const NONE: DealFilters = { query: "", owner: "", size: "" };
 export function DealPipelineBoard({
   deals,
   stages,
@@ -56,29 +51,26 @@ export function DealPipelineBoard({
   rowHref,
   onNew,
   page,
-  filters,
-  onFiltersChange,
+  address,
 }: DealPipelineBoardProps) {
   const w = words.work.people,
-    [own, keep] = useState(NONE),
+    [ownQuery, search] = useState(""),
+    [ownFilters, filter] = useState<TableFilter[]>([]),
     [draft, edit] = useState<SalesDeal>();
-  const { query, owner, size } = filters ?? own,
-    narrow = (change: Partial<DealFilters>) =>
-      (onFiltersChange ?? keep)({ query, owner, size, ...change });
+  const { query, onQueryChange, filters, onFiltersChange } = address ?? { query: ownQuery, onQueryChange: search, filters: ownFilters, onFiltersChange: filter };
   const add =
     onNew ?? (create ? (stage: string) => edit(create(stage)) : undefined);
   const { busy, run } = useAction(),
     { unit } = minorCurrency();
   const bands = [...sizes].sort((a, b) => b.minimum - a.minimum);
-  const shown = deals.filter(
-    (d) =>
-      (!owner || d.owner === owner) &&
-      (!size || bands.find((s) => s.minimum <= d.amount)?.label === size) &&
-      [d.company, d.name, d.id, d.owner]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+  const options = (names: readonly string[]) => names.map((value) => ({ value, label: value }));
+  const fields: TableField<SalesDeal>[] = [
+    { id: "owner", label: w.owner, options: options(owners), value: (d) => d.owner },
+    { id: "size", label: w.size, options: options(sizes.map((s) => s.label)), value: (d) => bands.find((s) => s.minimum <= d.amount)?.label },
+    { id: "close", label: w.close, kind: "date", value: (d) => d.close },
+  ];
+  const spec: TableSpec<SalesDeal> = { search: { text: (d) => [d.company, d.name, d.id].join(" ") }, fields, filters, query };
+  const shown = shownRows([...deals], spec);
   const open = deals.filter((d) => d.stage !== wonStage);
   function save(next: SalesDeal[], changed?: SalesDeal) {
     void run(
@@ -96,59 +88,25 @@ export function DealPipelineBoard({
       {dealTotal(deals.filter((d) => d.stage === wonStage))}
     </>
   );
-  const options = (names: readonly string[]) =>
-    names.map((value) => ({ value, label: value }));
   return (
     <section className="people-work min-w-0 w-full space-y-4 text-body text-ink">
-      <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
-        {!page && <BlockHeader title={w.pipeline} line={totals} />}
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <Input
-            type="search"
-            className="w-full sm:w-52"
-            leadingIcon={<Search />}
-            placeholder={w.search}
-            aria-label={w.search}
-            value={query}
-            onValueChange={(query) => narrow({ query })}
-          />
-          <FilterSelect
-            label={w.owner}
-            all={{ value: "", label: w.owner }}
-            options={options(owners)}
-            value={owner}
-            onValueChange={(owner) => narrow({ owner })}
-          />
-          <FilterSelect
-            label={w.size}
-            all={{ value: "", label: w.size }}
-            options={options(sizes.map((s) => s.label))}
-            value={size}
-            onValueChange={(size) => narrow({ size })}
-          />
-        </div>
-        {page ? (
-          <p className="text-body text-ink-secondary">{totals}</p>
-        ) : (
-          add && (
-            <Button
-              disabled={!stages.length || busy}
-              leadingIcon={<Plus />}
-              onClick={() => add(stages[0].id)}
-            >
+      {!page && (
+        <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
+          <BlockHeader title={w.pipeline} line={totals} />
+          {add && (
+            <Button disabled={!stages.length || busy} leadingIcon={<Plus />} onClick={() => add(stages[0].id)}>
               {w.newDeal}
             </Button>
-          )
-        )}
-      </header>
-      {(query || owner || size) && (
-        <div className="flex items-center gap-2 text-xs text-ink-secondary">
-          {num(shown.length)}/{num(deals.length)} {w.deals}
-          <Button size="sm" variant="ghost" onClick={() => narrow(NONE)}>
-            {w.clear}
-          </Button>
-        </div>
+          )}
+        </header>
       )}
+      <SearchFilterBar
+        fields={fields.filter((field) => offers([...deals], field)).map((field) => ({ id: field.id, label: field.label, kind: field.kind, options: choicesOf([...deals], spec, field) }))}
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+        query={query}
+        onQueryChange={onQueryChange}
+      />
       {!shown.length && <Blank />}
       <PipelineBoard
         label={w.pipeline}

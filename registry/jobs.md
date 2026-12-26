@@ -8,7 +8,7 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 |---|---|---|
 | Find, look up and filter records (invoices, customers, orders) by name or state in a long list | `TablePanel` `useTableAddress` | a short set read for context: `grouped-list` |
 | Work through rows in bulk (archive, send, assign) | `TablePanel` (selection) `ConfirmDialog` | each row needs its own reading first: `decision-queue` |
-| Keep a list's filters in a link | `useTableAddress` `TablePanel` | the filters are private to one person's session |
+| Narrow a list by dates, a person or a state, and keep it in a link | `TablePanel` `fields` (`kind: "date"` for dates), its one bar; `useTableAddress` | a report's span: `PeriodPicker` |
 | Read one record and act on it | `RecordPage` on its own route; lead with what changes the decision | a comparison needs several records: compare first, link to each |
 | Return from a record to the filtered list | `useTableAddress` `useListReturn` `useRecordReturn` `ScreenHeader` with back | the source is a board or calendar: keep its view with `useUrlState` |
 | Step to the previous and next record | `HeaderActions` with `step` from `shownRows`, a route per record | a direct link without a source list |

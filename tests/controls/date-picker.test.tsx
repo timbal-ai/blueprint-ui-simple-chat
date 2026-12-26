@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { clampDay, describeDay, moveDay } from "@/house/controls/calendar-days";
 import { DatePicker } from "@/house/controls/date-picker";
 import { dateBounds, localDay } from "@/house/controls/single-date";
-import { day } from "@/house/format";
+import { day, dayMonthYear, today } from "@/house/format";
 import { words } from "@/house/locale";
 import { dateOf } from "@/house/time/period";
 
@@ -24,9 +24,16 @@ describe("single date", () => {
   test("short visible date and full accessible date refer to the same local day", () => {
     const iso = "2027-05-31";
     const html = renderToStaticMarkup(<DatePicker label="Due date" value={dateOf(iso)} />);
+    expect(html).toContain(dayMonthYear(iso));
+    expect(html).toContain(`aria-label="Due date, ${describeDay(iso)}"`);
+    expect(renderToStaticMarkup(<DatePicker defaultValue={dateOf(iso)} />)).toContain(dayMonthYear(iso));
+  });
+
+  test("a day of this year needs no year on screen", () => {
+    const iso = `${today().slice(0, 4)}-05-31`;
+    const html = renderToStaticMarkup(<DatePicker label="Due date" value={dateOf(iso)} />);
     expect(html).toContain(day(iso));
     expect(html).toContain(`aria-label="Due date, ${describeDay(iso)}"`);
-    expect(renderToStaticMarkup(<DatePicker defaultValue={dateOf(iso)} />)).toContain(day(iso));
   });
 
   test("invalid dates show a placeholder and impossible ranges disable the field", () => {

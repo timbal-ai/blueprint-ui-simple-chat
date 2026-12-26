@@ -26,7 +26,7 @@ import { DELIVERY, draftOrder, itemsLabel, needsWork, orderDate, orderFigures, P
 const PATH = "/api/gallery/orders";
 const SCHEMA = { period: urlChoice("period", PERIODS.map((period) => period.value)) };
 const DEFAULTS = { period: PERIODS[0].value };
-const ADDRESS = { filters: { payment: "payment", preparation: "preparation", delivery: "delivery", channel: "channel" }, defaultView: "all" };
+const ADDRESS = { filters: { payment: "payment", preparation: "preparation", delivery: "delivery", channel: "channel", at: "at" }, defaultView: "all" };
 const SEARCH = { text: (order: Order) => `#${order.id} ${order.customer ?? ""}` };
 
 const badge = (state: StateDef) => <StatusBadge tone={state.tone} progress={state.progress} emphasis={state.emphasis}>{state.label}</StatusBadge>;
@@ -84,6 +84,7 @@ export default function OrdersScreen() {
     { id: "preparation", label: say("Preparación", "Fulfillment"), value: (order) => order.preparation, options: optionsFrom(rows, (order) => order.preparation, (value) => PREPARATION[value as Order["preparation"]].label) },
     { id: "delivery", label: say("Entrega", "Delivery"), value: (order) => order.delivery, options: optionsFrom(rows, (order) => order.delivery, (value) => DELIVERY[value as NonNullable<Order["delivery"]>].label) },
     { id: "channel", label: say("Canal", "Channel"), value: (order) => order.channel, options: optionsFrom(rows, (order) => order.channel) },
+    { id: "at", label: say("Fecha", "Date"), kind: "date", value: (order) => order.at },
   ], [rows]);
   const period = PERIODS.find((item) => item.value === state.period) ?? PERIODS[0];
 

@@ -55,16 +55,18 @@ test("numbers and dates in Catalan", () => {
 
 describe("numbers in Spanish", () => {
   test("figures and full amounts", () => {
-    expect(S.num(1380)).toBe("1380");
+    // Always parted, so a column that mixes four and five digits lines up.
+    expect(S.num(1380)).toBe("1.380");
     expect(S.num(12_380)).toBe("12.380");
     expect(S.num(6.14, 1)).toBe("6,1");
-    expect(flat(S.money(1240))).toBe("1240 €");
+    expect(flat(S.money(1240))).toBe("1.240 €");
+    expect(flat(S.money(3331.13, true))).toBe("3.331,13 €");
     expect(flat(S.money(12_400))).toBe("12.400 €");
     expect(flat(S.money(12.5, true))).toBe("12,50 €");
   });
 
   test("a short amount: k for thousands with no decimals, no space before the sign", () => {
-    expect(flat(S.moneyShort(4350))).toBe("4350 €");
+    expect(flat(S.moneyShort(4350))).toBe("4.350 €");
     expect(flat(S.moneyShort(76_490))).toBe("76 k€");
     expect(flat(S.moneyShort(1_040_000))).toBe("1,04 M€");
     expect(flat(S.moneyShort(999_600))).toBe("1 M€");

@@ -34,6 +34,9 @@
     0 12px 12px rgb(0 0 0 / 6%),
     0 24px 24px rgb(0 0 0 / 4%),
     0 16px 48px rgb(0 0 0 / 12%);
+  /* Mounted only while it is open, and opened after its content is laid out: a text field that grows
+     with its words measures itself before that, and hidden it would measure nothing. */
+  display: block;
   position: fixed;
   inset: 0;
   margin: 0;

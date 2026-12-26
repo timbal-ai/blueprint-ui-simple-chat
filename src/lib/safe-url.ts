@@ -14,8 +14,8 @@ const OTHER_HOST = /^[\\/]{2}/;
 
 /**
  * The address for a link a person clicks, or `null` when it is not one to
- * follow: only `http:`, `https:`, `mailto:`, and paths and anchors on this
- * origin. Anything else (`javascript:`, `data:`, `blob:`, another scheme, a
+ * follow: only `http:`, `https:`, `mailto:`, `tel:` with a number, and paths
+ * and anchors on this origin. Anything else (`javascript:`, `data:`, `blob:`, another scheme, a
  * protocol-relative `//host`) is not a link.
  */
 export function safeHref(href: string | undefined | null): string | null {
@@ -24,6 +24,8 @@ export function safeHref(href: string | undefined | null): string | null {
   if (!value) return null;
   const probe = noise(value);
   if (/^(https?:|mailto:)/i.test(probe)) return value;
+  // A number to ring, and nothing else: `*21*…#` would divert the person's calls.
+  if (/^tel:/i.test(probe)) return /^tel:\+?[\d().-]{3,24}(;ext=\d+)?$/i.test(probe) ? value : null;
   if (/^[a-z][a-z0-9+.-]*:/i.test(probe) || OTHER_HOST.test(probe)) return null;
   return value;
 }

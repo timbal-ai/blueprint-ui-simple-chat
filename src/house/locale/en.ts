@@ -127,6 +127,8 @@ export const en = {
     reset: "Reset",
     range: (from: string, to: string, count: string) => `${from}–${to} of ${count}`,
     inTotal: (total: string) => `${total} in total`,
+    /** The whole an amount is part of, under it: "of €43,000". */
+    ofTotal: (total: string) => `of ${total}`,
     pagesOf: (noun: string) => `Pages of ${noun}`,
     previous: "Previous page",
     next: "Next page",
@@ -135,6 +137,21 @@ export const en = {
     clearSelection: "Clear selection",
     actions: "Actions for the selected rows",
     actionsMenu: "Actions",
+    /** The stretches a date field of the bar offers, and two days of the person's own. */
+    dates: {
+      past: "Before today",
+      today: "Today",
+      week: "This week",
+      next7: "Next 7 days",
+      month: "This month",
+      lastMonth: "Last month",
+      last30: "Last 30 days",
+      between: "Between two days…",
+      pickFrom: "First day",
+      pickTo: "Last day",
+      since: (day: string) => `from ${day}`,
+      until: (day: string) => `until ${day}`,
+    },
   },
 
   record: {
@@ -281,7 +298,7 @@ export const en = {
     failedText: "The search did not answer.",
     retry: "Try again",
     noMatch: (query: string) => `Nothing matches “${query}”`,
-    noMatchText: "Try another word, a name or a number.",
+    noMatchText: (records: boolean): string => (records ? "Try another word, a name or a number." : "Only pages are searched here. To find a record, search in its list."),
     noneFound: (records: boolean): string => (records ? "No page or record matches." : "No page matches."),
     open: "Open",
     find: "Search",

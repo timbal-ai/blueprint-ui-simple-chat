@@ -1,7 +1,7 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
-import { day, monthName } from "@/house/format";
+import { dayThisYear, monthName } from "@/house/format";
 import { CalendarDays, ChevronLeft, ChevronRight, FieldArrows } from "@/house/icons";
 import { words } from "@/house/locale";
 import { dateOf } from "@/house/time/period";
@@ -24,7 +24,7 @@ export interface DatePickerProps {
   className?: string;
 }
 
-/** The trigger shows a short weekday; its accessible name includes the year. */
+/** The trigger shows a short weekday this year ("Mon, Dec 15") and the year on any other ("Jan 23, 2027"); its accessible name always has it. */
 export function DatePicker({
   label, "aria-label": name, placeholder = words.singleDate.placeholder, value, defaultValue,
   onValueChange, min, max, disabled, className,
@@ -111,7 +111,7 @@ export function DatePicker({
       >
         <CalendarDays aria-hidden className="size-4 shrink-0 text-ink-tertiary" />
         <span className={cn("flex-1 truncate", selected ? "text-(--fg) tabular-nums" : "text-(--fg-subtle)")}>
-          {selected ? day(selected) : placeholder}
+          {selected ? dayThisYear(selected, now) : placeholder}
         </span>
         <FieldArrows aria-hidden className="size-4 shrink-0 text-ink-tertiary" />
       </button>

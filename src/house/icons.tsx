@@ -590,6 +590,15 @@ export function ProgressPartial(props: Omit<IconProps, "strokeWidth">) {
   );
 }
 
+/** Late, failed, lapsed: a filled disc, larger than the other marks, with the "!" cut out of it. */
+export function ProgressAlert(props: Omit<IconProps, "strokeWidth">) {
+  return (
+    <Frame grid={16} {...props}>
+      <path fillRule="evenodd" fill="currentColor" d="M8 1.75a6.25 6.25 0 1 0 0 12.5a6.25 6.25 0 0 0 0-12.5ZM7.1 4.6h1.8l-.25 4.1h-1.3ZM8 9.75a.95.95 0 1 1 0 1.9a.95.95 0 0 1 0-1.9Z" />
+    </Frame>
+  );
+}
+
 /** Play, filled: media controls. */
 export function Play(props: Omit<IconProps, "strokeWidth">) {
   return (

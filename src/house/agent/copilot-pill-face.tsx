@@ -1,18 +1,19 @@
 import type { ComponentProps } from "react";
 
 import type { StatusFace } from "@/house/agent/copilot-status";
-import { MessageSquare, PanelRight, ProgressComplete, ProgressNone, ProgressPartial, X } from "@/house/icons";
+import { MessageSquare, PanelRight, ProgressAlert, ProgressComplete, ProgressNone, ProgressPartial, X } from "@/house/icons";
 import { words } from "@/house/locale";
 import { StatusBadge } from "@/house/state/status-badge";
 import { cn } from "@/lib/utils";
 import { IconButton } from "@/stacks/ui/icon-button";
 import { Tooltip } from "@/stacks/ui/tooltip";
 
-const MARK = { none: ProgressNone, partial: ProgressPartial, complete: ProgressComplete } as const;
+const MARK = { none: ProgressNone, partial: ProgressPartial, complete: ProgressComplete, alert: ProgressAlert } as const;
 
 /**
  * The state's mark, as the house's state badges draw it: a ring with a bar across
- * for under way, a ring for waiting on a person, a disc for done. In the
+ * for under way, a ring for waiting on a person, a disc for done, a disc with
+ * an exclamation mark for what failed. In the
  * tone's ink for the plain ground (the badge's fill would fade on the card),
  * and never alone: its words stand beside it.
  */

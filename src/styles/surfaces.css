@@ -37,14 +37,16 @@
   --tone-warning-fg: var(--tone-warning-on);
   --tone-warning-chip: var(--state-warning-chip);
   --tone-warning-chip-on: var(--state-warning-chip-on);
-  /* A state is never red: what failed or is late takes the one attention
-     yellow, and its word says which. Red is left to an act that destroys
-     (`--danger-solid`, the button that deletes), which reads `--state-danger-*`. */
+  /* A state is never red: what failed or is late takes the attention yellow at
+     its fullest, with a "!" for a mark and a heavier word (`StatusBadge`),
+     where what only waits is the lighter chip. Red is left to an act that
+     destroys (`--danger-solid`, the button that deletes), which reads
+     `--state-danger-*`. */
   --tone-danger-mark: var(--tone-warning-mark);
   --tone-danger-on: var(--tone-warning-on);
   --tone-danger-fg: var(--tone-warning-fg);
-  --tone-danger-chip: var(--tone-warning-chip);
-  --tone-danger-chip-on: var(--tone-warning-chip-on);
+  --tone-danger-chip: var(--tone-warning-mark);
+  --tone-danger-chip-on: var(--tone-warning-on);
   /* In progress: a strong blue of its own token. It may sit near the brand
      blue (the accent of a control, a link, a selection), and stays separate. */
   --tone-info-mark: var(--state-info-fill);

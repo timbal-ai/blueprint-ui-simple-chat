@@ -30,14 +30,16 @@ export interface FormatSettings {
 
 export function formatFor({ words, currency, timeZone }: FormatSettings) {
   const locale = words.intl;
+  // Spanish leaves 4 digits unparted ("3331 €" over "11.112 €"); in a column of figures the thousands line up, so they are always parted.
+  const useGrouping = true;
   const numbers = new Map<number, Intl.NumberFormat>();
   const numberFormat = (digits: number) => {
     let format = numbers.get(digits);
-    if (!format) numbers.set(digits, (format = new Intl.NumberFormat(locale, { maximumFractionDigits: digits })));
+    if (!format) numbers.set(digits, (format = new Intl.NumberFormat(locale, { maximumFractionDigits: digits, useGrouping })));
     return format;
   };
-  const MONEY = new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 });
-  const MONEY_CENTS = new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const MONEY = new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0, useGrouping });
+  const MONEY_CENTS = new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping });
   const COMPACT = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const PERCENT = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
   const PERCENT_MOVED = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" });
@@ -64,7 +66,7 @@ export function formatFor({ words, currency, timeZone }: FormatSettings) {
   const money = (n: Numeric, cents = false) => (value(n) === null ? NONE : (cents ? MONEY_CENTS : MONEY).format(value(n)!));
   /**
    * An amount at the size a figure needs: "$1.04M", "$76K", "$4,350" ("1,04 M€",
-   * "76 k€", "4350 €" in Spanish). Thousands carry no decimals, millions up to
+   * "76 k€", "4.350 €" in Spanish). Thousands carry no decimals, millions up to
    * two; under ten thousand it is the full amount.
    */
   const moneyShort = (n: Numeric) => {
@@ -124,6 +126,12 @@ export function formatFor({ words, currency, timeZone }: FormatSettings) {
   /** Today on the config's clock, "2026-12-21". */
   const today = (now = new Date()): string => new Intl.DateTimeFormat("en-CA", { timeZone }).format(now);
 
+  const otherYear = (iso: string, now: string) => iso.slice(0, 4) !== now.slice(0, 4);
+  /** A day that may fall in another year (a due date, an expiry): "Mon, Dec 21" this year, "Jan 23, 2027" on any other. */
+  const dayThisYear = (iso?: string | null, now = today()) => (iso && otherYear(iso, now) ? dayMonthYear(iso) : day(iso));
+  /** The same for a column, with no weekday: "Dec 21" this year, "Jan 23, 2027" on any other. */
+  const shortDate = (iso?: string | null, now = today()) => (iso && otherYear(iso, now) ? dayMonthYear(iso) : dayMonth(iso));
+
   /** "Good morning" before 12:00, "Good afternoon" until 18:00 (the language's own hours), on the config's clock. */
   const greeting = (now = new Date()): string => {
     const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone }).format(now));
@@ -134,7 +142,7 @@ export function formatFor({ words, currency, timeZone }: FormatSettings) {
   /** Sorts two labels the way the language reads them, numbers by value: "Unit 2" before "Unit 10". */
   const collate = (a: string, b: string) => a.localeCompare(b, locale, { numeric: true });
 
-  return { locale, num, money, moneyShort, compact, pct, pctMoved, signed, day, dayMonth, dayMonthYear, longDay, monthName, weekday, time, dateTime, ago, today, greeting, collate };
+  return { locale, num, money, moneyShort, compact, pct, pctMoved, signed, day, dayMonth, dayMonthYear, dayThisYear, shortDate, longDay, monthName, weekday, time, dateTime, ago, today, greeting, collate };
 }
 
 /** Minutes → "45 min", "4 h", "4 h 9 min". */
@@ -180,12 +188,12 @@ export function daysBetween(from: string, to: string): number {
 const house = formatFor({ words: configured, currency: config.currency, timeZone: config.timeZone });
 
 export const LOCALE = house.locale;
-export const { num, money, moneyShort, compact, pct, pctMoved, signed, day, dayMonth, dayMonthYear, longDay, monthName, weekday, time, dateTime, ago, today, greeting, collate } = house;
+export const { num, money, moneyShort, compact, pct, pctMoved, signed, day, dayMonth, dayMonthYear, dayThisYear, shortDate, longDay, monthName, weekday, time, dateTime, ago, today, greeting, collate } = house;
 
 /** Exact document amounts: add signed minor units, format only at the edge.
  * Unlike `money(n, true)`, honour the currency's own zero, two or three decimals. */
 export function minorCurrency(currency = config.currency, locale = LOCALE) {
-  const formatter = new Intl.NumberFormat(locale, { style: "currency", currency });
+  const formatter = new Intl.NumberFormat(locale, { style: "currency", currency, useGrouping: true });
   const { maximumFractionDigits = 0, currency: code } = formatter.resolvedOptions();
   const unit = 10 ** maximumFractionDigits;
   const symbol = formatter.formatToParts(0).find((part) => part.type === "currency")?.value;

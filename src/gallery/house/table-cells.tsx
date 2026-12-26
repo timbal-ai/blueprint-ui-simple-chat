@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Building, Lock, LockOpen, Phone, Refresh, ShieldCheck, Truck, Wrench } from "@/house/icons";
-import { IconCell, IconSet, PersonCell, TitleCell } from "@/house/list/cells";
+import { AmountCell, IconCell, IconSet, PersonCell, TitleCell } from "@/house/list/cells";
 import type { TableColumn } from "@/house/list/table-fit";
 import { TablePanel } from "@/house/list/table-panel";
 import { StatusBadge } from "@/house/state/status-badge";
@@ -30,6 +30,7 @@ const COLUMNS: TableColumn<Job>[] = [
     ),
   },
   { id: "visits", header: "Visits", numeric: true },
+  { id: "bill", header: "To bill", numeric: true, priority: 2, cell: (job) => <AmountCell value={(job.visits + 2) * 180} of={(job.visits + 2) * 310} /> },
 ];
 
 /**
@@ -37,7 +38,7 @@ const COLUMNS: TableColumn<Job>[] = [
  * description that wraps (its row grows, the other cells stay centred), a
  * state, a person (narrow, their site comes under them), a glyph with its
  * words, a glyph alone (hover it for what it says), a set of glyphs dim when
- * off, and a figure on the right. A row opens (`onOpen`): the whole row is
+ * off, a figure and an amount that is part of another on the right. A row opens (`onOpen`): the whole row is
  * the target and the open one is marked.
  */
 export default function TableCellsSample() {

@@ -5,6 +5,14 @@
 For a small edit keep the existing decision, check the affected contract and test the change.
 For a new product, entry or consequential flow use the local MCP or CLI (`registry/mcp.md`).
 
+## 0. Does this person have to do this, or see this?
+
+Go through the brief's words one by one, before any layout. Write the answers in one line each.
+- **Can the product know it?** Then it is not asked for. **Can it propose it?** Then it arrives filled in, to correct.
+- **Can it do it alone?** Then it does, and says so only when it fails.
+- **Would the next act change if it were not there?** If not, it is not on this screen. A brief lists what the
+  product *holds*; a screen shows what one person needs *now*. Everything else is a search, a filter or a record away.
+
 ## 1. Learn from a flow, not a layout
 
 Reconstruct one arrival: who, when, on what device, with what intent? What is at stake?
@@ -12,60 +20,65 @@ Start with the user's material and observed practices. Use relevant experience *
 imagining the work**: what must be seen together at the decision? Which gesture changes what?
 What stays in context, and how does someone recover or return without starting over?
 
-If an analogy helps, look for the same constraint in a task you can substantiate, even in
-another field. `bun run ux:find <short action and constraint>` searches local interaction
-notes only. For example, `bun run ux:find traspaso entre almacenes` finds an edit that
-updates a shared balance and preserves both amounts for correction when it goes negative.
-Borrow that relationship only if it matters here. A local example isn't user research; a still
-doesn't prove what a gesture does. Label inferences as hypotheses. No suitable reference?
-Work from the brief. Never invent a source or require an external service.
+If an analogy helps, look for the same constraint in another field: `bun run ux:find <short
+action and constraint>` searches local interaction notes. It isn't user research: label
+inferences as hypotheses, and never invent a source.
 
 ## 2. Sketch before naming components
 
-For the entry and decisive steps only, sketch three different organisations in one line each.
-Change what leads, the reading order, what stays together or where the person acts. Use the
-evidence above to challenge each option. No catalogue, gallery or preset page types yet.
-Walk the **same case** through all three, then change a fact that blocks or redirects the
-action. At 375 px, which facts would get separated, and what can disappear? Which region
-needs width? Would the same arrangement work unchanged for a different decision?
+For the entry and decisive steps only, sketch three different organisations in one line each:
+change what leads, what stays together, where the person acts. Walk the **same case** through
+all three, then change a fact that blocks it. What can disappear at 375 px?
+
+**One of the three is always the same, and it is the wrong one**: *the attention stack*, a column of boxes
+("Urgent", "Today", "Next"), each row a name, a line of facts, a yellow badge and a button. It fits any product, so it
+says nothing about this one, and nothing leads. Write it down to rule it out. The work has a shape of its own:
+
+| The work | The stack everyone draws | What it looks like |
+|---|---|---|
+| Repairs in a hotel | "Critical", "Overdue", "Upcoming" | the building: floors by rooms, what is broken where; press a room and act |
+| Money a firm is owed | four figures over a list of late payers | the coming weeks, what enters and leaves each; press a week and see whose |
+| Supplier invoices to check | cards with four buttons each | one invoice beside its order, the differences marked; decide, and the next comes |
+
+They show the move, not three layouts to copy: find the axis (place, time, a pair to match, a limit to share) in *this* brief.
+
+**The second default is a queue with one case open.** It is right when each case is judged on evidence that only it has
+(an invoice against its order). It is lazy when the cases compete for the same thing: hours, rooms, money or a week
+show on their axis, and a queue hides that. If two of your products open on it, ask which one would be better otherwise.
+
+**On a phone what is acted on comes first**, the plan or the map it hangs from after it, or behind a tab.
 
 **What leads follows what is compared, never the kind of product.** *The day in order*, when time rules: the next
 call large, the rest after it. *One case open*, the next behind it, when decisions come one by one. *The whole set on
 its axis* (stages, places, dates, people), when balance rules. *One measure and its cause*, when a deviation starts the
 work. *The thing being made* (a quote, a rota), when making it is the job. Record which leads, the runner-up and what left.
 
-| What leads | Blocks that can be the whole screen (`page`); look at them before drawing your own |
+**Open the pictures before you choose**: one sheet per row, readable without a browser.
+
+| What leads | Its sheet, and the blocks on it |
 |---|---|
-| The day in order | `team-calendar` `shift-planner` `equipment-booking-board` `service-walk-in-queue` `project-timeline` |
-| One case open | `support-inbox` `approvals-inbox` `issues-split-view` `invoices-workspace` `transactions-ledger`, or yours in `workspace` |
-| The set on its axis | `deal-pipeline-board` `project-hub` `orders-workspace` `accounts-table` `contact-record` `operations-map` |
-| What is stuck | `blocked-work` `waiting-queue` `workshop-waitlist` |
-| A measure and its cause | `revenue-overview` `growth-analytics` `budget-pace` `period-scorecard` |
-| The thing being made | `invoice-editor` `sheet-editor` `document-review` `workflow-studio` |
+| The day in order | [the-day](look/the-day.jpg) `team-calendar` `shift-planner` `equipment-booking-board` `service-walk-in-queue` `project-timeline` `price-calendar` |
+| One case open | [one-case](look/one-case.jpg) `support-inbox` `approvals-inbox` `issues-split-view` `invoices-workspace` `purchase-order-match` `receipt-policy-review` |
+| The set on its axis | [the-set](look/the-set.jpg) `deal-pipeline-board` `project-hub` `orders-workspace` `accounts-table` `contact-record` `room-layout-capacity` |
+| What is stuck | [stuck](look/stuck.jpg) `blocked-work` `waiting-queue` `workshop-waitlist` `deals-closing-soon` |
+| A measure and its cause | [a-measure](look/a-measure.jpg) `revenue-overview` `budget-pace` `cash-runway-scenario` `period-scorecard` `share-table` `growth-analytics` |
+| The thing being made | [being-made](look/being-made.jpg) `invoice-editor` `sheet-editor` `document-review` `workflow-studio` `payment-allocation` `milestone-billing-schedule` |
+
+Outside the sheets: `cover-grid` (people, rooms or posts by day), `operations-map`, `resource-timeline`, and `workspace` for a case of your own.
 
 At most two supporting blocks may share that screen, under it or beside it on the same grid, if they serve the same decision.
 A greeting over a question box and cards fits any product, so it says nothing.
 
 ## 3. Compare real candidates before committing
 
-**Look first**: `preview` the two or three closest blocks where images are available; a name does not show a layout.
-Search per region in English or Spanish, inspect contracts and callbacks, and try the same case.
-`registry/jobs.md` and `registry/recipes.md` give trade-offs. A stronger example can change
-the plan. No template, family priority or usage quota. Record the outcome, grouping, width
-and closest alternative in `DESIGN.md`; keep the reason, not a design diary.
+**Look first**: the sheet, then `preview` or `stacks:show` for the two or three closest; a name does not show a layout.
+Search per region in English or Spanish and try the same case. `registry/jobs.md` and
+`registry/recipes.md` give trade-offs. A stronger example can change the plan.
 
-Build with `registry/screens.md`. Give each literal route a row in `DESIGN.md`, including nested
-paths and parameters. Page owners return rows to the integrator. Use the brief's language.
-
-**Main object** can name the actual work, e.g. a split across outstanding balances.
-Name a rendered JSX component or slug there or in **Pieces**. Shorthand still works;
-the familiar contract names don't define the design space.
-
-Describe the actual choice briefly. **Reuse** means importing a house piece or UI component.
-**Use a block** by importing it with product data: name its slug and
-what survived. **Compose** means arranging pieces around a relationship particular to this
-brief. A search hit or a similar name is not evidence of fit.
-Never import example pages, data or chrome.
+Build with `registry/screens.md`. Give each literal route a row in `DESIGN.md`, nested paths and
+parameters too: its **Main object** in the words of the work, and in **Pieces** the component or
+slug that draws it (`block:slug`, and what survived). Keep the reason and the closest
+alternative, not a design diary. Page owners return their rows to the integrator.
 
 Each page's default export carries its `@job`, `@see` and `@act` (R1), for example:
 
@@ -75,9 +88,6 @@ Each page's default export carries its `@job`, `@see` and `@act` (R1), for examp
 
 ## 4. Check the result
 
-Verify or hand off each distinct outcome requested for the main decision, including recovery
-and return where relevant; for irreversible actions, check that the effect and finality are
-clear beforehand and that completed work is distinct from pending work afterwards.
-Apply the visual and swap checks and independent handoff in `registry/design.md` §1.
-Only if a specific visual question remains, contrast the working screen with an example
-in `registry/compositions.md`. This is optional.
+Walk each outcome the main decision asks for, with its recovery and return; for an act that
+cannot be undone, that its effect is clear before and after. Then the checks and the
+independent read in `registry/design.md` §1, and the last look of the skill.

@@ -99,7 +99,7 @@ export function alignmentProblems() {
   }
   const labels = [...document.querySelectorAll("main label, dialog label, [role=dialog] label, .field-label")].filter((element) => {
     const box = element.getBoundingClientRect();
-    return box.width > 8 && box.height > 8 && !element.querySelector("input, button") && !element.closest(".sr-only, [data-slot=copilot-pill], table, .amount-control, [role=menu]") && !element.closest("[data-slot=page-title]");
+    return box.width > 8 && box.height > 8 && !element.querySelector("input, button") && !document.getElementById(element.htmlFor || "-")?.matches("[role=switch], [role=checkbox], [type=checkbox], [type=radio]") && !element.closest(".sr-only, [data-slot=copilot-pill], table, .amount-control, [role=menu]") && !element.closest("[data-slot=page-title]");
   });
   for (const form of new Set(labels.map((element) => element.closest("form, dialog, [role=dialog], section") ?? main))) {
     const own = labels.filter((element) => (element.closest("form, dialog, [role=dialog], section") ?? main) === form && !/^H/.test(element.tagName) && !(element.htmlFor && parseFloat(getComputedStyle(document.getElementById(element.htmlFor) ?? element).fontSize) > 20));

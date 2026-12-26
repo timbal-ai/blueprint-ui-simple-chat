@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { STATES, type StateId } from "@/app/states";
-import { ProgressComplete, ProgressNone, ProgressPartial } from "@/house/icons";
+import { ProgressAlert, ProgressComplete, ProgressNone, ProgressPartial } from "@/house/icons";
 import { humanize, progressOf, type Progress, type StateDef, type Tone } from "@/house/state/define";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,7 @@ const MARK: Record<Progress, typeof ProgressComplete> = {
   none: ProgressNone,
   partial: ProgressPartial,
   complete: ProgressComplete,
+  alert: ProgressAlert,
 };
 
 /**
@@ -23,7 +24,7 @@ export function StateMark({ state, tone, progress, children, className }: { stat
   const shown = tone ?? def?.tone ?? "neutral";
   const Mark = MARK[progressOf({ tone: shown, progress: progress ?? def?.progress })];
   return (
-    <span data-tone={shown} className={cn("inline-flex min-w-0 items-center gap-1.5 text-body text-ink", className)}>
+    <span data-tone={shown} className={cn("inline-flex min-w-0 items-center gap-1.5 text-body text-ink", shown === "danger" && "font-semibold", className)}>
       <Mark aria-hidden className="size-3.5 shrink-0 text-tone-mark" />
       <span className="min-w-0 wrap-anywhere">{children ?? def?.label}</span>
     </span>

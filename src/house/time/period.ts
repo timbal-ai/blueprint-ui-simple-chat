@@ -44,6 +44,10 @@ export const lengthOf = (period: Period) => daysBetween(period.from, period.to) 
 const monday = (day: string) => addDays(day, -((calendarDay(day).getUTCDay() + 6) % 7));
 const firstOfMonth = (day: string) => `${day.slice(0, 7)}-01`;
 
+/** The whole week and the whole month a day is in, the days to come included: what a due date is looked up by. */
+export const weekOf = (day: string): Period => ({ from: monday(day), to: addDays(monday(day), 6) });
+export const monthOf = (day: string): Period => ({ from: firstOfMonth(day), to: addDays(firstOfMonth(addDays(firstOfMonth(day), 32)), -1) });
+
 /** The presets a report can offer, in the order the picker lists them. Only those inside the data's bounds are shown. */
 export const PERIOD_PRESETS: PeriodPreset[] = [
   { id: "today", label: words.period.today, range: (today) => ({ from: today, to: today }) },

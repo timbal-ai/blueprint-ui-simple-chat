@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { FactRow, FactSelect, FactsGroup, FieldAdders, TitleField, ValueChip } from "@/house/record/record-fields";
+import { FactRow, Facts, FactSelect, FactsGroup, FieldAdders, TitleField, ValueChip } from "@/house/record/record-fields";
 import { RecordSection } from "@/house/record/record-page";
 import { StateMark } from "@/house/state/state-mark";
 import { Input } from "@/stacks/ui/input";
@@ -41,6 +41,12 @@ export default function RecordFieldsSample() {
               <ValueChip label="Charge VAT" control={<Switch size="sm" aria-label="Charge VAT" checked={vat} onCheckedChange={setVat} />} />
               <ValueChip label="Note" value="A very long value that does not fit in its chip and is cut with its tooltip" />
             </div>
+          </div>
+        </RecordSection>
+        <RecordSection title="Last rental">
+          <div className="flex flex-col gap-5">
+            <Facts items={[{ label: "Customer", value: "Áridos Moncayo" }, { label: "Contract", value: "CT-2291" }, { label: "Out", value: "4 Mar" }, { label: "Back", value: "18 Mar" }]} />
+            <Facts sum items={[{ label: "14 days", value: "€1,330.00" }, { label: "VAT 21%", value: "€279.30" }, { label: "Total", value: "€1,609.30" }]} />
           </div>
         </RecordSection>
       </div>

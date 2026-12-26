@@ -23,7 +23,7 @@ const rel = (path) => relative(ROOT, path).split("\\").join("/");
 const BUDGETS = {
   "AGENTS.md": 190,
   "README.md": 55,
-  "registry/INDEX.md": 86,
+  "registry/INDEX.md": 96,
   "registry/mcp.md": 60,
   "registry/compositions.md": 50,
   "registry/jobs.md": 120,

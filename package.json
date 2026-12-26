@@ -23,6 +23,7 @@
     "design:mcp": "node scripts/design-mcp.mjs",
     "design:compose": "node scripts/catalogue.mjs compose",
     "design:preview": "node scripts/catalogue/preview.mjs",
+    "design:look": "node scripts/catalogue/look.mjs",
     "design:review": "node scripts/catalogue.mjs review",
     "ux:find": "node scripts/catalogue.mjs flows",
     "stacks:sync": "node scripts/stacks-sync.mjs",

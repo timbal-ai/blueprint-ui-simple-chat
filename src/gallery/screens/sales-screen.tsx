@@ -12,7 +12,7 @@ import { minorCurrency, moneyShort } from "@/house/format";
 import { apiSend } from "@/lib/api/request";
 import { useApiQuery } from "@/lib/api/use-api-query";
 import { useListReturn } from "@/lib/list-return";
-import { urlChoice, urlText, useUrlState } from "@/lib/use-url-state";
+import { urlChoice, useUrlState } from "@/lib/use-url-state";
 import { PageBody } from "@/shell/page-body";
 import { ScreenHeader } from "@/shell/screen-header";
 
@@ -20,8 +20,8 @@ import { dealPath, OWNERS, SALES_PATH, STAGES } from "./sales-data";
 
 const PATH = "/api/gallery/deals";
 const VIEWS = ["board", "closing"] as const;
-const SCHEMA = { view: urlChoice("view", VIEWS), query: urlText("q"), owner: urlText("owner"), size: urlText("size") };
-const DEFAULTS = { view: "board" as (typeof VIEWS)[number], query: "", owner: "", size: "" };
+const SCHEMA = { view: urlChoice("view", VIEWS) };
+const DEFAULTS = { view: "board" as (typeof VIEWS)[number] };
 const CUT = 20000;
 
 /**
@@ -36,7 +36,7 @@ const CUT = 20000;
 export default function SalesScreen() {
   const deals = useApiQuery<SalesDeal[]>(PATH);
   const { state, setState } = useUrlState(SCHEMA, DEFAULTS);
-  const address = useTableAddress();
+  const address = useTableAddress({ filters: { owner: "owner", size: "size", close: "close" } });
   const navigate = useNavigate();
   useListReturn();
 
@@ -74,8 +74,7 @@ export default function SalesScreen() {
                 { label: `< ${moneyShort(CUT)}`, minimum: 0 },
                 { label: `≥ ${moneyShort(CUT)}`, minimum: CUT * minorCurrency().unit },
               ]}
-              filters={state}
-              onFiltersChange={(filters) => setState((current) => ({ ...current, ...filters }))}
+              address={address}
               rowHref={dealPath}
               onNew={(stage) => navigate(`${SALES_PATH}/new?stage=${encodeURIComponent(stage)}`)}
               onChange={(_, changed) => write(changed)}

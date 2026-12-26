@@ -434,7 +434,7 @@ function SearchPalette({
                 variant="no-results"
                 size="sm"
                 title={say.noMatch(query.trim())}
-                description={say.noMatchText}
+                description={say.noMatchText(Boolean(config.search.path))}
                 className="my-auto self-center"
               />
             ) : null}

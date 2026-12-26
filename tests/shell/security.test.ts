@@ -65,8 +65,8 @@ describe("the session goes only to this origin's /api/ (S1)", () => {
 
 describe("links and images from data (S5)", () => {
   test("a link is http, https, mailto or a path", () => {
-    for (const href of ["https://example.com/a", "http://x.y", "mailto:a@b.c", "/records/7", "#part", "page?x=1"]) expect(safeHref(href)).toBe(href);
-    for (const href of ["javascript:alert(1)", " JaVaScRiPt:alert(1)", "java\tscript:alert(1)", "data:text/html,<b>", "blob:https://x/y", "vbscript:x", "//evil.example", "\\\\evil", "/\\evil", "\\/evil", "\\\t/evil", "", null]) expect(safeHref(href)).toBeNull();
+    for (const href of ["https://example.com/a", "http://x.y", "mailto:a@b.c", "tel:+34900100201", "tel:900-100-201", "/records/7", "#part", "page?x=1"]) expect(safeHref(href)).toBe(href);
+    for (const href of ["javascript:alert(1)", " JaVaScRiPt:alert(1)", "java\tscript:alert(1)", "data:text/html,<b>", "blob:https://x/y", "vbscript:x", "tel:*21*600000000%23", "tel:", "//evil.example", "\\\\evil", "/\\evil", "\\/evil", "\\\t/evil", "", null]) expect(safeHref(href)).toBeNull();
   });
 
   test("an image loads by itself only from this origin, data or blob", () => {

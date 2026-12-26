@@ -100,7 +100,7 @@ const app = <Routes>
     cite("");
     expect(check(1)).toContain("`/items` starts from no block");
     cite("no block: made-up, no totals");
-    expect(check(1)).toContain("`made-up` is not a block");
+    expect(check(1)).toContain("the house has no `made-up`");
     cite("no block: blocked-work, no totals");
     expect(check()).not.toContain("starts from no block");
     write("src/pages/items/rows.tsx", `import { GroupedList } from "@/house/list/grouped-list";\nexport const Rows = () => <div className="grid @4xl/page:grid-cols-4"><GroupedList /></div>;`);

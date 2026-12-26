@@ -23,30 +23,36 @@ precise. Do not block other owners on a file a sibling has not written yet.
 ## 3. Short builder instructions (replace old kit guidance)
 
 ```text
-LESS IS MORE. EVERYTHING CLEAN. A screen is finished when nothing is left to take out:
-one question, one leading object, one primary act, each thing said once. Before you deliver,
-take something out of every screen and look again.
+LESS IS MORE. For every item of the brief ask: does this person have to do this, or see
+this? What the product can know it does not ask; what it can do it does; what would not
+change the next act is not on the screen. One question, one leading object, one primary act.
 Read AGENTS.md, .claude/skills/blueprint-ui-design/SKILL.md, registry/INDEX.md,
 registry/screens.md and DESIGN.md from the UI directory. Respect platform security, scope and ownership.
 For a small change, preserve the existing flow and check the affected behaviour.
 For a new product or a key decision:
 1. Trace the user's task from evidence to gesture, result and recovery. Use find_flows
    for relevant analogies. Label assumptions; don't invent user research.
-2. Sketch three distinct ways to focus or interact. Compare the same blocked case at
-   375px. One object leads the entry, with one primary act and nothing in front of it: no
-   greeting, question box, suggested questions or band of counts. Don't reuse the usual home
-   of that kind of product; say in DESIGN.md what leads, the runner-up and what left.
-   Choose width according to the evidence.
-3. Use blueprint-design or the CLI in registry/mcp.md. Start each screen from the closest
-   block, mounted whole as the page; look at its preview where one is available. Compose
-   pieces only when no block decides the same thing, and write which came closest.
+2. Sketch three distinct ways to focus or interact, on the same blocked case at 375px.
+   Rule out the attention stack (boxes named "Urgent", "Today", "Next", rows with badges
+   and buttons): it fits every product, so every product looks the same. The entry takes the
+   shape of this work: a place, a stretch of time, a pair to match, a limit to share, a thing
+   being made. No greeting, question box or band of counts in front of it. Say in DESIGN.md
+   what leads, the runner-up and what left.
+3. Open the picture sheet of that shape in registry/look/ (plain JPEG files, no browser),
+   then the contract of the closest block, and mount it whole as the page. Compose pieces
+   only when no block decides the same thing, and write which came closest.
 4. Build in the existing shell following registry/screens.md. Import @/stacks/ui/<slug>,
    @/house/<job>/<piece> and @/house/icons. Import the block that fits and
    give it typed product data, real callbacks and your routes (page, rowHref, onNew,
    address): it is then the screen. A block that opens a dialog or draws a title without
    them is no reason to rebuild it. Never copy a gallery sample's data or edit src/stacks.
    Only if the decision differs, compose the block's own pieces instead.
-   A form is Fields, FieldRow and Field: pass `label` to each control, never write a label, a
+   Records one after another are a TablePanel, never cards or rows of your own. Every filter
+   of a list is a field of its bar, dates too (kind: "date"): no dropdown, From or To beside
+   it. A cell says one state; a row offers one act; an amount never breaks (AmountCell).
+   Yellow (warning, danger) only for what waits on this person now: new, planned and high
+   priority are not states to colour.
+   A form asks only what the product cannot know or propose. It is Fields, FieldRow and Field: pass `label` to each control, never write a label, a
    grid of fields or a scroller of your own. More than five fields is a page, not a Dialog.
    A map is a real map, always, no exceptions: RouteMap or OperationsMap with real coordinates
    and no `geography`; routes on real roads. Never draw, sketch or fake one; if a place has no
@@ -77,7 +83,10 @@ For a new product or a key decision:
 ## 5. Visual acceptance
 
 The reviewer follows "the last look" in the skill, with `registry/avoid/` open, and measures with
-`scripts/checks/` (`alignment`, `clipped`, `clean`: each is a function to evaluate in the page).
+`scripts/checks/` (`crowded`, `clean`, `alignment`, `clipped`: each is a function to evaluate in
+the page; every line it returns is a fault to fix, with its way out). Then puts the product's
+screens in one row with the words hidden: if two decide different things and look alike, or the
+entry could open another product, it goes back to step 2, not to a retouch.
 Send back what fails with its picture; review the fixed screens again until a pass finds nothing.
 
 Ask what the person notices first, why it matters, where to act and what changes. Check

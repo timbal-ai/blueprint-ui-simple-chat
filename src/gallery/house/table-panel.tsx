@@ -29,7 +29,7 @@ const COLUMNS: TableColumn<Invoice>[] = [
 /**
  * Forty invoices of a studio as a screen's list: no card and no title (the
  * screen's header names it), the search-and-filter bar with its views and
- * three fields, columns that leave as the frame narrows, the rows that wait
+ * four fields (one a date, "Due": this week, or two days), columns that leave as the frame narrows, the rows that wait
  * on someone drawn dark, and a selection with two bulk acts (marking as paid
  * asks first). The panel keeps the state. A `title` would put
  * it in a card, for a secondary list under a record or a report (the
@@ -43,6 +43,7 @@ export default function TablePanelSample() {
       { id: "customer", label: "Customer", options: optionsFrom(rows, (row) => row.customer), value: (row) => row.customer },
       { id: "work", label: "Work", options: optionsFrom(rows, (row) => row.work), value: (row) => row.work },
       { id: "owner", label: "Owner", options: optionsFrom(rows, (row) => row.owner), value: (row) => row.owner },
+      { id: "due", label: "Due", kind: "date", value: (row) => row.due },
     ],
     [rows],
   );
