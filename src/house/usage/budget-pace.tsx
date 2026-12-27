@@ -7,6 +7,7 @@ import { displayAmount, editAmount } from "@/house/controls/amount-model";
 
 import { minorCurrency, num, compact } from "@/house/format";
 import { words } from "@/house/locale";
+import { editedFrom } from "@/lib/typed-decimal";
 import { Button } from "@/stacks/ui/button";
 import { Input } from "@/stacks/ui/input";
 import { forecast, ratio } from "./analysis";
@@ -97,7 +98,7 @@ export function BudgetPace({
                   hint={say.effect}
                   inputMode="decimal"
                   value={draft ?? displayAmount(limit / unit, digits)}
-                  onValueChange={(text) => set(editAmount(text, digits).text)}
+                  onChange={(event) => set(editAmount(event.target.value, digits, editedFrom(event.nativeEvent, draft ?? "")).text)}
                   error={open && next < spent ? say.invalid : undefined}
                 />
                 <div className="flex justify-end gap-2">

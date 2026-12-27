@@ -26,6 +26,9 @@ function useReduce() {
 export type TimeInputSize = "sm" | "md";
 export type HourCycle = 12 | 24;
 
+/** The clock of the language the sync writes here: 12 hours in English, 24 in Spanish and Catalan. */
+const HOUR_CYCLE: HourCycle = new Intl.DateTimeFormat("en-US", { hour: "numeric" }).resolvedOptions().hour12 ? 12 : 24;
+
 /** Drive the suggestions from code, e.g. in a product tour. None of these move focus except `focus`. */
 export interface TimeInputHandle {
   /** Focuses the hour. */
@@ -40,7 +43,7 @@ export interface TimeInputProps {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** 12 shows 1–12 with an AM/PM toggle, 24 shows 00–23. The value is always 24-hour. */
+  /** 12 shows 1–12 with an AM/PM toggle, 24 shows 00–23. Default: the clock of the app's language. The value is always 24-hour. */
   hourCycle?: HourCycle;
   /** Minutes per arrow press on the minutes. Typed minutes can be anything. */
   step?: number;
@@ -112,7 +115,7 @@ function valueOf(p: Parts, cycle: HourCycle) {
 }
 
 /** 990 → "4:30 PM" (12-hour) or "16:30" (24-hour). */
-export function formatTime(t: number, cycle: HourCycle = 12) {
+export function formatTime(t: number, cycle: HourCycle = HOUR_CYCLE) {
   const [H, M] = [Math.floor(t / 60), t % 60];
   return cycle === 12 ? `${H % 12 || 12}:${pad(M)} ${H >= 12 ? "PM" : "AM"}` : `${pad(H)}:${pad(M)}`;
 }
@@ -130,7 +133,7 @@ export function TimeInput({
   value,
   defaultValue = "",
   onValueChange,
-  hourCycle = 12,
+  hourCycle = HOUR_CYCLE,
   step = 1,
   suggestions,
   min,

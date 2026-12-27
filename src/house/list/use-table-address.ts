@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useMemo, useOptimistic } from "react";
+import { startTransition, useCallback, useLayoutEffect, useMemo, useOptimistic, useRef } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 
 import { readAddress, writeAddress, type TableAddress, type TableAddressSpec } from "@/house/list/table-address";
@@ -27,16 +27,21 @@ export function useTableAddress(spec: TableAddressSpec = {}) {
   // merge the next gesture with the visible state (e.g. switch view, then
   // clear the search before the first navigation has rendered).
   const [state, show] = useOptimistic(address);
+  // One gesture may change two things (a filter, and the words that found it) before anything renders:
+  // each change starts from the one before it, and every render puts this back on what is shown.
+  const latest = useRef(state);
+  useLayoutEffect(() => { latest.current = state; });
 
   const update = useCallback(
     (change: Partial<TableAddress>) => {
-      const next = { ...state, page: 1, ...change };
+      const next = { ...latest.current, page: 1, ...change };
+      latest.current = next;
       startTransition(() => {
         show(next);
         setParams((current) => writeAddress(next, stable, current), { replace: true, state: historyState });
       });
     },
-    [state, show, setParams, stable, historyState],
+    [show, setParams, stable, historyState],
   );
 
   return {

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { clampDay, describeDay, moveDay } from "@/house/controls/calendar-days";
 import { DatePicker } from "@/house/controls/date-picker";
-import { dateBounds, localDay } from "@/house/controls/single-date";
+import { dateBounds, inlinePlace, localDay } from "@/house/controls/single-date";
 import { day, dayMonthYear, today } from "@/house/format";
 import { words } from "@/house/locale";
 import { dateOf } from "@/house/time/period";
@@ -43,6 +43,15 @@ describe("single date", () => {
     expect(html).toContain('aria-label="Choose"');
     expect(html).toContain('disabled=""');
     expect(html).not.toContain("Invalid Date");
+  });
+
+  test("in a dialog a calendar takes the room of the row, not of a narrow field", () => {
+    const body = { left: 464, right: 816 };
+    expect(inlinePlace({ left: 464, width: 352 }, body)).toBeUndefined();
+    expect(inlinePlace({ left: 464, width: 170 }, body)).toEqual({ width: 304, marginLeft: 0 });
+    expect(inlinePlace({ left: 646, width: 170 }, body)).toEqual({ width: 304, marginLeft: -134 });
+    // A phone's dialog is narrower than the calendar would like.
+    expect(inlinePlace({ left: 193.5, width: 141.5 }, { left: 40, right: 335 })).toEqual({ width: 295, marginLeft: -153.5 });
   });
 
   test("renewal limits use inclusive local days across a month and DST", () => {

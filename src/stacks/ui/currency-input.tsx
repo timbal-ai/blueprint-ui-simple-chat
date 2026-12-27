@@ -2,6 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
+import { editedFrom, keepsTypedDot, readTypedDot } from "@/lib/typed-decimal";
 
 export interface CurrencyOption {
   /** ISO code, e.g. "USD". */
@@ -68,22 +69,27 @@ function notation(locale: string) {
   const mark = dec.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const other = new RegExp(`[^\\d${mark}]`, "g");
   const marks = new RegExp(mark, "g");
-  const counted = new RegExp(`[\\d${mark}]`);
-  /** Groups the whole part and keeps what is typed after the decimal mark (up to `d` places). */
+  const counted = new RegExp(`[-\\d${mark}]`);
+  const signed = /^\D*[-\u2212]/;
+  /** How many characters of an amount a text holds: its sign, its digits and its decimal mark. */
+  const count = (text: string) => text.replace(other, "").length + (signed.test(text) ? 1 : 0);
+  /** Groups the whole part and keeps the sign and what is typed after the decimal mark (up to `d` places). */
   const shape = (raw: string, d: number) => {
+    const sign = signed.test(raw) ? "-" : "";
     const clean = raw.replace(other, "");
     const dot = d > 0 ? clean.indexOf(dec) : -1;
     const int = (dot >= 0 ? clean.slice(0, dot) : clean).replace(marks, "").replace(/^0+(?=\d)/, "");
     const frac = dot >= 0 ? clean.slice(dot + 1).replace(marks, "").slice(0, d) : "";
     const grouped = int ? whole.format(BigInt(int)) : "";
-    return dot >= 0 ? `${grouped || "0"}${dec}${frac}` : grouped;
+    return sign + (dot >= 0 ? `${grouped || "0"}${dec}${frac}` : grouped);
   };
   const parse = (text: string) => {
-    const plain = (/[-\u2212]/.test(text) ? "-" : "") + text.replace(other, "").replace(dec, ".");
-    return plain === "" ? null : Number(plain);
+    const plain = readTypedDot(text, text, dec).replace(other, "").replace(dec, ".");
+    // A sign alone is not an amount yet, and "-0" is zero.
+    return plain === "" ? null : (signed.test(text) ? -1 : 1) * Number(plain) + 0;
   };
   const full = (n: number, d: number) => n.toLocaleString(locale, { ...latn, minimumFractionDigits: d, maximumFractionDigits: d });
-  return { dec, other, counted, shape, parse, full };
+  return { dec, counted, count, shape, parse, full };
 }
 
 const UNION = (
@@ -207,7 +213,7 @@ export function CurrencyInput({
   const current = currencies.find((c) => c.code === (currencyProp ?? ownCurrency)) ?? currencies[0];
   const d = current.decimals ?? 2;
   const fmt = useMemo(() => notation(locale), [locale]);
-  const { dec, other, counted, shape, parse, full } = fmt;
+  const { dec, counted, count, shape, parse, full } = fmt;
 
   const [text, setText] = useState(defaultValue === null ? "" : full(defaultValue, d));
   // A new locale rewrites the text: read with the old marks, "1,234.56" would otherwise turn into 1.23456.
@@ -234,14 +240,17 @@ export function CurrencyInput({
     if (n !== parse(shown)) onValueChange?.(n);
   };
 
-  const onChange = (e: ChangeEvent<HTMLInputElement>) => write(e.target.value, e.target.selectionStart ?? e.target.value.length);
+  const onChange = (e: ChangeEvent<HTMLInputElement>) => write(e.target.value, e.target.selectionStart ?? e.target.value.length, editedFrom(e.nativeEvent, shown));
   // Shapes the raw text and keeps the caret after the same digit.
-  const write = (raw: string, at: number) => {
-    const next = shape(raw, d);
+  const write = (raw: string, at: number, before: string) => {
+    const read = readTypedDot(raw, before, dec, d);
+    let next = shape(read, d);
     // Put the caret back after the same number of digits and decimal marks.
-    const keep = raw.slice(0, at).replace(other, "").length;
+    const keep = count(read.slice(0, at));
     let pos = 0;
     for (let seen = 0; pos < next.length && seen < keep; pos++) if (counted.test(next[pos])) seen++;
+    // A decimal typed as a dot stays a dot until the field is left, where it is the locale's.
+    if (read !== raw && keepsTypedDot(d)) next = next.replace(dec, ".");
     if (next === shown && input.current) {
       // Only a separator was removed: nothing re-renders, so put the text and the caret back by hand.
       input.current.value = next;
@@ -407,18 +416,18 @@ export function CurrencyInput({
               onPaste?.(e);
               if (e.defaultPrevented || d > 0) return;
               // A whole-unit currency drops a pasted fraction ("1,234.56" → 1,234) instead of joining its digits.
-              const text = e.clipboardData.getData("text");
+              const text = readTypedDot(e.clipboardData.getData("text"), "", dec);
               if (!text.includes(dec)) return;
               e.preventDefault();
               const el = e.currentTarget;
               const start = el.selectionStart ?? el.value.length;
               const end = el.selectionEnd ?? start;
               const piece = text.slice(0, text.indexOf(dec));
-              write(el.value.slice(0, start) + piece + el.value.slice(end), start + piece.length);
+              write(el.value.slice(0, start) + piece + el.value.slice(end), start + piece.length, shown);
             }}
             onBlur={(e) => {
               const n = parse(shown);
-              if (n !== null) setText(full(n, d));
+              setText(n === null ? "" : full(n, d));
               onBlur?.(e);
             }}
             className="h-full min-w-0 flex-1 bg-transparent text-[14px] font-medium leading-5 text-fg tabular-nums outline-none placeholder:font-medium placeholder:text-fg-subtle disabled:cursor-not-allowed"

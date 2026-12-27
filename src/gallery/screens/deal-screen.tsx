@@ -85,7 +85,7 @@ export function NewDealScreen() {
   const [params] = useSearchParams();
   const asked = params.get("stage");
   const [draft, edit] = useState({ company: "", name: "", owner: OWNERS[0], amount: null as number | null, stage: STAGES.some((stage) => stage.id === asked) ? asked! : STAGES[0].id });
-  const ready = Boolean(draft.company.trim() && draft.name.trim() && draft.amount);
+  const ready = Boolean(draft.company.trim() && draft.name.trim() && draft.amount && draft.amount > 0);
   const create = async () => {
     const made = await save({
       send: () => apiSend<SalesDeal>(PATH, "POST", { ...draft, amount: Math.round((draft.amount ?? 0) * minorCurrency().unit) }),
