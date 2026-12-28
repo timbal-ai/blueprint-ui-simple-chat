@@ -38,11 +38,11 @@ export interface ChartCardProps {
 export function ChartCard({ page, title, titleMark, note, figure, change, caption, actions, selector, children, legend, className }: ChartCardProps) {
   const Arrow = change?.up ? ArrowUpRight : ArrowDownRight;
   return (
-    <section aria-label={title} className={cn(page ? "w-full min-w-0 text-body text-ink" : "chart-card w-full min-w-0 rounded-2xl bg-card p-5 text-body text-ink", className)}>
+    <section aria-label={title} className={cn(page ? "w-full min-w-0 text-body text-ink" : "chart-card w-full min-w-0 rounded-2xl bg-card px-4 pt-3 pb-4 text-body text-ink", className)}>
       <div className="flex items-start justify-between gap-4">
         {!page && titleMark}
         <div className={cn("min-w-0", titleMark && "flex-1")}>
-          {!page && <h2 className="truncate text-heading font-medium">{title}</h2>}
+          {!page && <h2 className="truncate text-heading font-semibold">{title}</h2>}
           {note ? <p className="truncate text-ink-secondary">{note}</p> : null}
         </div>
         {actions ? <div className="shrink-0">{actions}</div> : null}

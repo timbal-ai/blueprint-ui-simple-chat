@@ -4,15 +4,15 @@ React 19 · Vite · Tailwind v4 · react-router · **the house** (`src/house`), 
 pieces every product here shares, over a small open-source base (`src/stacks/ui`) ·
 `@timbal-ai/timbal-react` (auth, streaming, the thread) · `@timbal-ai/timbal-sdk` (voice).
 
-Share the shell, controls, accessibility, type, spacing and tokens, **not a page plan**:
-one menu face, a near-black rail, quiet states with a word and mark, one blue, the system typeface, no sparkle.
+Every product shares the controls, accessibility, type, spacing and quiet states, **not a page plan and not a look**: its accent, its menu, its ground
+and its corners are its own (`look` in `src/app/config.ts`), and so is the way it opens. One accent on a neutral ground, the system typeface, no sparkle.
 
 ## Less is more
 
 The rule above every other. Before drawing anything ask: **does this person have to do this, or see this?** What the product can
 know it does not ask, what it can do it does, and what would not change the next act is not on the screen.
-- **A screen**: one question, one object that leads, one primary act, at most two titled boxes. Say it once, in the fewest words.
-- **A row**: a name and one line, five or six columns, one state, one act. An amount never breaks (`AmountCell`). The rest is on its page.
+- **A screen**: one question, one object that leads, one primary act, at most two titled boxes, and **no wider than what is read together**: a list of four columns across the whole window is a name and a figure a metre apart.
+- **A row**: a name and one line, five or six columns, one state, one act. An amount never breaks (`AmountCell`). The rest is on its page, and there **every fact the person asked to keep is still found**.
 - **Yellow is for what someone must do now.** New and planned are grey, under way blue, done green; a priority is a word, not a state.
 - **Space separates**, a line only where it cannot; a card only for what is picked up as one. **Before you deliver, take something out** and look again. `design:check` counts these; `scripts/checks/crowded.mjs` measures them in a browser.
 
@@ -21,7 +21,7 @@ know it does not ask, what it can do it does, and what would not change the next
 Paths are relative to the UI root; hosted projects start at `registry/composer.md`. A small edit keeps the existing choice.
 1. **Understand** who arrives, with what evidence, to decide what. Label assumptions.
 2. **Imagine** three ways in, each led by a different object; the stack of "Urgent, Today, Next" boxes is the one to rule out (`registry/INDEX.md` §2).
-3. **Look** at the pictures of the blocks (`registry/look/`), mount the closest, and record the choice in `DESIGN.md`.
+3. **Draw and look.** A new product takes its direction from the draw (`bun run design:direction`). See the pictures of the blocks (`registry/look/`), mount the closest, record the choice in `DESIGN.md`.
 4. **Build** with `registry/screens.md`, look at the result, take out, look again (`registry/design.md` §1).
 
 ## Project conventions
@@ -67,26 +67,26 @@ The shell and the chat never import the domain; nothing imports the pages or the
 
 Each rule has an id: `design:check` names it when it fails, and `docs:check` keeps the ids true.
 
-- **R1 One thing leads.** `/` opens on the work: one object holds most of the first viewport, with one primary act, and a newcomer
-  can say in three seconds what it is and what to do. No greeting, question box, band of counts or cards of equal weight: what
-  else matters has its own route. An entry with figures says which decision they change (`@why`).
-  Give each page `@job` (verb and object in the brief's language), `@see` (evidence) and `@act` (move).
+- **R1 The start shows the work; one thing leads on the rest.** `/` is `StartPage` (`registry/starts.md`): it greets by name, says in one computed
+  sentence what today holds and shows the work, in the one of its seven openings that fits: a map from edge to edge, one case at a time, the day by
+  hours, a few sentences, a picture with cards. An example lends one idea, never its page (`design:variety` compares). A tool that is one surface used all day opens on it (`@surface <reason>`). Every other
+  screen has one object at full size and one primary act. Each page says `@job`, `@see` (evidence) and `@act`; an entry with figures, `@why`: which decision they change.
 - **R2 Fit the work.** Name each route's main object in `DESIGN.md`, in domain terms when appropriate.
   Hide names and labels on the entry and core paths. Could a different job use them unchanged? If so,
   rebuild around what must be compared, its sequence and the effect of acting. Keep similar tasks consistent.
-- **R3 Start from a block.** For each screen take the block whose decision is closest and mount it whole as the page (`page`, `rowHref`,
-  `onNew`, `address`), with typed product data and callbacks that do real work. A missing field is no reason to rebuild it: leave
-  its slot out or put the extra beside it. Only when none decides the same thing compose pieces, and say which came closest in
-  `DESIGN.md` (`no block: <slug>, <what it lacks>`). **Records one after another are a `TablePanel`, always**, never cards or rows of your own (`@list <reason>` if none can). Never import or copy a gallery sample.
+- **R3 Start from a block, and search before you draw.** The kit has over three hundred pieces (`bun run ux:find`): take what answers a question, never one more to reach a number.
+  For each screen mount whole, as the page, the block whose decision is closest (`page`, `rowHref`, `onNew`, `address`), with typed product data and
+  callbacks that do real work; leave out the slots that do not apply, put extras beside it. Only when none decides the same thing compose pieces, and say
+  in `DESIGN.md` which came closest (`no block: <slug>, <what it lacks>`). **Records one after another are a `TablePanel`, always** (`@list <reason>` if none can).
 - **R4 Every screen is a route** in `src/App.tsx`, under the shell, with its row in
   `src/app/nav.ts`. Never switch screens with state. The copilot's full width is `/chat`.
 - **R5 The shell owns the header.** No `<h1>`, no second `PageHeader` or `Sidebar*`. A page
   passes `HeaderActions`, never loose buttons, to `<ScreenHeader actions />`: the bar is one line and what does
   not fit folds into «…», a bottom drawer on a phone. `description` is one live value ("3 overdue"), never a sentence.
   A record's page passes `title` and `back`; a report adds `hint` and `status`. The frame is `PageBody` (the page
-  scrolls) or `PageFill` (the content scrolls inside), from `@/shell/page-body`; nothing pads around it. Its
-  `width` picks the header's form: `full` for a wide surface, title in the bar; `column`, `reading`
-  or `form` for centred work, large title. `RecordPage` sets its own width and title (`registry/screens.md` §1).
+  scrolls) or `PageFill` (the content scrolls inside), from `@/shell/page-body`; nothing pads around it. **Every page
+  chooses its `width`**, the least that serves: `form`, `reading` or `column` (centred, large title) for a form, a decision, a short list;
+  `full` (title in the bar) only for time, a map, a board or many columns (`registry/screens.md` §1). `RecordPage` sets its own, inside a `full` one.
 - **R6 States are part of the screen.** `PageState` takes the query and draws the skeleton, the
   error with its retry and the empty state; never a spinner. A notice that stays true is
   `AlertBanner`; the result of an act is `toast` from `@/house/controls/toast`.
@@ -98,7 +98,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   `className="max-w-none!"` lets it fill its column. A page never draws its own columns: working ones (who is next, the case, the answer)
   are `Workspace` (`@/house/layout/workspace`), cards are `Row` and `Cell` (`@/house/layout/grid`), so tops, bottoms and edges meet; but a record
   is never a `Row` of `Panel`s. A titled region is `Panel`; the controls over a view that is not a table are `Toolbar`.
-- **R9 Tokens only, the ground neutral.** Your markup takes `text-ink`, `text-ink-secondary`, `text-ink-tertiary`, `bg-card`,
+- **R9 Tokens only, the ground neutral.** The product's one colour is `look.accent`; every shade and its contrast come from it. Your markup takes `text-ink`, `text-ink-secondary`, `text-ink-tertiary`, `bg-card`,
   `bg-surface-sunken`, `bg-fill`, `border-hairline`, `border-dash`, merged with `cn` (`@/lib/utils`). Type is a role: `text-xs` a
   chip or date, `text-body` facts and actions, `text-sm` a row's name and prose, `text-heading` sections, `text-title` a block's title,
   `text-figure`, `text-2xl` and `text-display` figures by weight; the page's title is `PageTitle`'s (`TitleField`'s where it is edited). No other size, hex, palette class, `dark:`,

@@ -56,6 +56,10 @@ import { dirname, join, relative, resolve } from "node:path";
 
 import { drawerProblems } from "./checks/drawer.mjs";
 import { loadProblems, toneProblems } from "./checks/screen-load.mjs";
+import { lookProblems } from "./checks/look.mjs";
+import { frameWidth, widthProblems } from "./checks/page-width.mjs";
+import { contentPieces, startProblems } from "./checks/start-screen.mjs";
+import { closest, COPIED, examplePrints, productPrint } from "./catalogue/variety.mjs";
 import { BASICS, designRows, pageUsage, productRoutes, repeatedStructures, showsPiece } from "./checks/product-pages.mjs";
 import { houseCatalog, isBlock } from "./catalogue/rows.mjs";
 
@@ -76,7 +80,7 @@ const STAT_TILES = /^@\/(?:stacks\/ui\/(?:stat-card|kpi-card|stat-row|metric-str
 const PALETTE =
   /\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|divide|decoration|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d{2,3})?(?![\w-])/;
 const TOKEN_RULES = [
-  [/(?<![\w&/#-])#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/, "a hex colour: use a token (text-ink, bg-card, border-hairline …) (R9)"],
+  [/(?<![\w&/#-]|\baccent:\s")#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/, "a hex colour: use a token (text-ink, bg-card, border-hairline …); a product's one colour is `look.accent` in src/app/config.ts (R9)"],
   [/\b(?:rgba?|hsla?|oklch|oklab)\(/, "a literal colour function: use a token (text-ink, bg-card, border-hairline …) (R9)"],
   [PALETTE, "a palette class: use the semantic tokens (text-ink, bg-card, border-hairline …) (R9)"],
   [/(?<![\w-])dark:(?=[\w[-])/, "a `dark:` override: the .dark class flips the tokens (R9)"],
@@ -109,7 +113,7 @@ const LAYERS = [
   {
     folder: "pages",
     deny: ["@/gallery/", "@/stacks/samples/"],
-    only: { "@/shell/": ["page-body", "screen-header"], "@/chat/": [], "@/house/agent/": ["copilot-state"] },
+    only: { "@/shell/": ["page-body", "screen-header"], "@/chat/": [], "@/house/agent/": ["copilot-state", "start-page", "start-brief", "start-day", "start-turn"] },
   },
   { folder: "gallery", deny: [] },
 ];
@@ -197,7 +201,7 @@ for (const path of [...own, app, main]) {
     const denied = layer.deny.find((prefix) => specifier.startsWith(prefix));
     if (denied) fail(path, 0, `imports ${specifier}: ${layer.folder} does not import ${denied.slice(0, -1)} (R14)`);
     for (const [prefix, allowed] of Object.entries(layer.only ?? {})) {
-      if (specifier.startsWith(prefix) && !allowed.includes(specifier.slice(prefix.length))) fail(path, 0, `imports ${specifier}: from ${prefix.slice(0, -1)}, ${allowed.length ? `${layer.folder} takes only ${allowed.join(", ")}` : "a page takes nothing; the pill asks on every one, so no question box of its own"} (R14)`);
+      if (specifier.startsWith(prefix) && !allowed.includes(specifier.slice(prefix.length))) fail(path, 0, `imports ${specifier}: from ${prefix.slice(0, -1)}, ${allowed.length ? `${layer.folder} takes only ${allowed.join(", ")}` : "a page takes nothing; the start's question box is `StartPage`'s `ask`, and the pill asks everywhere else"} (R14)`);
     }
   }
 
@@ -223,7 +227,7 @@ for (const path of [...own, app, main]) {
     if (library) fail(path, lineOf(code, library.index), `imports ${library[1]}: the house has the map, real and in both themes: \`RouteMap\` or \`OperationsMap\` (R11)`);
     const sketch = /<(?:svg|canvas|img|div)\b[^>]*(?:aria-label|alt|data-slot|className)=["{`]+[^"`}]*\b(?:map|mapa|callejero|street-?map)\b/i.exec(code);
     if (sketch) fail(path, lineOf(code, sketch.index), "a map drawn on the page: a map is a real map, always: `RouteMap` or `OperationsMap` (R11)");
-    if (/house\/figures\/dotted-map/.test(code) && /\b(?:vehicle|driver|address|truck|fleet|veh[ií]culo|conductor|direcci[oó]n|cami[oó]n|flota)/i.test(code)) fail(path, 0, "`DottedMap` locating things: it only adds up regions; a place is found on a real map: `RouteMap` or `OperationsMap` (R11)");
+    if (/house\/figures\/dotted-map/.test(code) && !/house\/agent\/start-page/.test(code) && /\b(?:vehicle|driver|address|truck|fleet|veh[ií]culo|conductor|direcci[oó]n|cami[oó]n|flota)/i.test(code)) fail(path, 0, "`DottedMap` locating things: it only adds up regions; a place is found on a real map: `RouteMap` or `OperationsMap` (R11)");
     if (drawn && /route-map|operations-map/.test(code)) fail(path, lineOf(code, drawn.index), "ground drawn by hand under a map: leave `geography` out and the map brings the real streets; a route's path comes from the API, or `bun run map:path` in a stand-in (registry/design.md)");
   }
 
@@ -263,7 +267,7 @@ function decisionOf(path) {
 
 const decisions = new Map(pageFiles.map((path) => [path, decisionOf(path)]));
 for (const [path, decision] of decisions) {
-  if (decision.placeholder) warn(path, 0, "blueprint placeholder: decide which one object leads the first screen and its one act, and write it in DESIGN.md (R1)");
+  if (decision.placeholder) warn(path, 0, "blueprint placeholder: choose the opening, the scene and the cards of the first screen (registry/starts.md) and write them in DESIGN.md (R1)");
   if (!decision.job) fail(path, 0, "no `@job` on the page's default export: say what the person does on this screen, as a verb with its object (R1)");
   else if (!decision.see || !decision.act) warn(path, 0, `no ${[!decision.see && "`@see`", !decision.act && "`@act`"].filter(Boolean).join(" or ")} under \`@job\`: answer the questions (registry/design.md §1): where the eye lands first, and the one primary action (R1)`);
 }
@@ -316,18 +320,10 @@ for (const [route, { pieces }] of declared) {
 }
 const arrival = screens.get(entry);
 if (!placeholder && arrival) {
-  // The same home fits any product: a greeting, a box to ask, counts and cards. R1 opens on the work instead.
-  for (const file of arrival.files) {
-    const code = stripComments(readFileSync(file, "utf8"));
-    if (/\bgreeting\(|"(?:Good (?:morning|afternoon|evening)|Welcome back|Buen[oa]s (?:d[ií]as|tardes|noches)|Hola|Bienvenid[oa])\b/i.test(code)) fail(file, 0, "the entry greets: open on the object that decides the day, at full size (R1)");
-  }
-  // A workspace is one object, with its panes; what a region is framed or opened with does not compete with it.
-  const PART = /^(?:Pane\w*|Workspace|OpenLink|\w*Button|Record\w*Link|StateMark|StatusBadge)$/;
-  const rivals = [...new Set(arrival.regions)].filter((name) => !PART.test(name));
-  if (rivals.length > 2 && !arrival.regions.includes("Workspace")) warn(entry, 0, `${rivals.length} regions share the first screen (${rivals.slice(0, 6).join(", ")}): which one leads? Give it the first viewport and move the rest to its own route (R1, registry/INDEX.md §2).`);
-}
-if (!placeholder && arrival?.structure.includes("MetricStrip") && arrival.regions.includes("TablePanel")) {
-  warn(entry, 0, "Figures and a table on arrival: does the first viewport orient a returning user? Compare a real block preview before settling on this hierarchy. `bun run design:review /` (R1).");
+  const parts = [entry, ...[...arrival.files].filter((file) => file !== entry)].map((path) => ({ path, text: stripComments(readFileSync(path, "utf8")) }));
+  // The reason for an entry with no `StartPage` is in its comment, so the page itself goes as it is.
+  parts[0].text = readFileSync(entry, "utf8");
+  for (const { path, line, message, warn: soft } of startProblems(parts)) (soft ? warn : fail)(path, line, message);
 }
 // A table's role comes from the page using it, including tables in page-local files.
 // A part shared with a primary list must still meet that list's rules.
@@ -340,7 +336,17 @@ for (const { route, path } of mounted) {
   const primary = !object || /^(?:list|table-?panel)$/.test(object) || (object !== "record" && !otherContent);
   for (const file of screen.files) primaryTables.set(file, primary || primaryTables.get(file) === true);
 }
-for (const axis of ["Product", "First job", "Entry"]) {
+// The look and the opening are this product's: neither the kit's own colour nor an example again.
+const configPath = join(SRC, "app/config.ts");
+const navPath = join(SRC, "app/nav.ts");
+if (!placeholder && existsSync(configPath)) {
+  for (const { where, message, warn: soft } of lookProblems(readFileSync(configPath, "utf8"), existsSync(navPath) ? readFileSync(navPath, "utf8") : "")) (soft ? warn : fail)(where === "nav" ? navPath : configPath, 0, message);
+  const own = productPrint(ROOT);
+  // The page alone: a colour both happen to have is no copy.
+  const near = own && closest(own, examplePrints(ROOT), { look: false });
+  if (near?.score >= COPIED) fail(entry, 0, `this start is ${near.name} with other words (${near.same.join(", ")}): an example lends one idea, not its page. \`bun run design:direction "<product>"\` gives this product its own order to choose from (registry/starts.md, R1)`);
+}
+for (const axis of ["Product", "First job", "Entry", "Look"]) {
   const value = new RegExp(`^\\|\\s*${axis}\\s*\\|([^|]*)\\|`, "m").exec(design)?.[1].trim() ?? "";
   if (!value || (!placeholder && /^_.*_$/.test(value))) fail(designPath, 0, `the \`${axis}\` row is not filled in: write the decision before the screen (R1)`);
 }
@@ -357,6 +363,7 @@ const HEADLESS = new Set("cover-grid resource-timeline".split(" "));
 for (const path of walk(join(SRC, "pages"))) {
   const code = stripComments(readFileSync(path, "utf8"));
   for (const match of code.matchAll(/<ScreenHeader\b[^>]*\bdescription="([^"]*)"/g)) {
+    if (/\d/.test(match[1]) && match[1].split(/\s+/).length <= 6) continue;
     fail(path, lineOf(code, match.index), "a header description written as a sentence: the header has none, or one live value (a count, a date) computed on the page (R5)");
   }
   for (const match of code.matchAll(/<p\b[^>]*>\s*([^<{}]+?)\s*<\/p>/g)) {
@@ -506,15 +513,22 @@ for (const { route, path } of mounted) {
     fail(designPath, 0, `\`${route}\`: for "${row.object}", name a rendered component (local JSX name or component slug) in Main object or Pieces, not just a reference, a frame or a basic control such as Input or Select (R2)`);
   }
 }
+const unblocked = [];
 // R3: a screen starts from a block. Forms, records, a plain register, settings and the conversation have contracts of their own.
 if (!placeholder) for (const { route, path } of mounted) {
   const row = declared.get(route);
+  // The start is composed from an example, not from one block (registry/starts.md).
+  if (path === entry && screens.get(path)?.rendered.has("startpage")) continue;
   const own = /(?::\w+|\/(?:new|edit|nuev[oa]|editar)|^\/chat|^\/settings)/.test(route) || screens.get(path)?.rendered.has("recordpage") || (route !== "/" && screens.get(path)?.rendered.has("tablepanel"));
   if (!row || own || /\bblock:[\w-]+/.test(row.pieces)) continue;
   const closest = /\bno block:\s*`?([\w-]+)`?\s*,\s*\S/.exec(row.pieces)?.[1];
+  if (closest) unblocked.push(route);
   if (!closest) fail(designPath, 0, `\`${route}\` starts from no block. Mount the closest one as the page and cite it (\`block:slug\`), or write \`no block: <closest slug>, <what it lacks>\` in Pieces (R3)`);
   else if (!houseSlugs.has(closest)) fail(designPath, 0, `\`${route}\`: the house has no \`${closest}\`. Name the closest block or piece you looked at (R3)`);
 }
+// One screen in three may have no block that decides the same thing. More is a product drawn from scratch with an excuse a line.
+const spare = Math.max(1, Math.floor(mounted.length / 3));
+if (unblocked.length > spare) fail(designPath, 0, `${unblocked.length} screens say \`no block\` (${unblocked.join(", ")}): at most ${spare} here. Mount the closest block as the page and leave out what does not apply (R3)`);
 // R8: columns measured on the page are the kit's, or their tops and edges drift apart.
 for (const path of walk(join(SRC, "pages"))) {
   const code = stripComments(readFileSync(path, "utf8"));
@@ -545,8 +559,10 @@ for (const path of walk(join(SRC, "pages"))) {
   const header = /<ScreenHeader\b/.exec(code);
   if (!header || !/\bback=/.test(tagAt(code, header.index))) continue;
   const page = [code, ...besideOf(path, code)].join("\n");
-  if (!importsOf(page).includes(RECORD_PAGE) || !/<RecordPage\b/.test(page)) {
-    fail(path, lineOf(code, header.index), "a record's own page (its header has `back`) not built on `RecordPage` (@/house/record/record-page): the title large, a few sections each titled outside its card, the history last; `figures` and `aside` when the record needs them (R1, registry/screens.md §3)");
+  // A form or one block to decide on has Back too: its frame draws the title. Facts and sections are a record's.
+  const task = /<PageBody\b[^>]*\bwidth="(?:form|reading|column)"/.test(page) && !/<(?:Facts|FactsGroup|RecordSection|RecordRows)\b/.test(page);
+  if (!task && (!importsOf(page).includes(RECORD_PAGE) || !/<RecordPage\b/.test(page))) {
+    fail(path, lineOf(code, header.index), "a record's own page (its header has `back`) not built on `RecordPage` (@/house/record/record-page; a form or a single decision is a `PageBody` with `width` `form` or `reading` instead): the title large, a few sections each titled outside its card, the history last; `figures` and `aside` when the record needs them (R1, registry/screens.md §3)");
   }
   const panels = (page.match(/<Panel\b/g) ?? []).length;
   if (panels > 3 || (panels >= 2 && /<Row\b/.test(page))) {
@@ -780,12 +796,25 @@ for (const folder of ["pages", "gallery/screens"]) {
     (soft ? warn : fail)(path, line, message);
   };
   if (!placeholder) for (const [path, { files }] of screens) loadProblems([...files].map(read), { entry: path === entry }).forEach(tell);
+  // How wide each page is (R8): the reason is the work's, and a product where nobody chose is all `full`.
+  if (!placeholder) {
+    const widths = new Map([...screens].filter(([path]) => path !== entry && !/\/settings\//.test(path)).map(([path, { files }]) => [path, [...files].map(read)]));
+    for (const files of widths.values()) widthProblems(files).forEach(tell);
+    const frames = [...widths.values()].map(frameWidth).filter((width) => width && width !== "record");
+    if (frames.length > 4 && frames.every((width) => width === "full")) warn(designPath, 0, `${frames.length} pages and every one as wide as the window: a decision, a short list or a form reads better in \`column\`, \`reading\` or \`form\` (registry/screens.md §1, R8)`);
+  }
   toneProblems([join(SRC, "app/states.ts"), ...walk(join(SRC, "pages")), ...(existsSync(join(SRC, "domain")) ? walk(join(SRC, "domain")) : [])].filter((path) => existsSync(path)).map(read)).forEach(tell);
   // The kit is blocks first: a product of several screens that mounts none was drawn from scratch.
   const mountedBlocks = new Set([...screens.values()].flatMap(({ rendered }) => [...blockSlugs].filter((slug) => rendered.has(slug.replaceAll("-", "")))));
   const work = mounted.filter(({ route }) => !/^\/(?:chat|settings|gallery)|:\w+|\/(?:new|edit|nuev[oa]|editar|nou|nova)\b/.test(route));
+  // Advisory: a floor here only makes a builder add pieces to reach it.
+  const drawn = contentPieces([...screens.values()].flatMap(({ imports }) => [...imports]));
+  if (!placeholder && work.length > 3 && drawn.length < 8) {
+    warn(designPath, 0, `${work.length} places to work drawn with ${drawn.length} pieces of over three hundred (${drawn.map((name) => name.split("/").at(-1)).join(", ")}): is each screen showing its own thing, or the same list with other words? Search for what each one has to show (\`bun run ux:find <what it says>\`), and add nothing that answers no question (R3)`);
+  }
   if (!placeholder && work.length > 3 && !mountedBlocks.size) {
-    fail(designPath, 0, `${work.length} places to work and none of the house's ${blockSlugs.size} blocks: each was drawn from scratch, so they all look alike. Look at the closest ones (\`preview\`, registry/mcp.md) for the entry and the key step, and mount one whole (R3)`);
+    // Advisory too: as a failure it put a block nobody needed on the first screen.
+    warn(designPath, 0, `${work.length} places to work and none of the house's ${blockSlugs.size} blocks: was each drawn from scratch? Look at the closest ones (\`preview\`, registry/mcp.md) for the key step, and mount one whole where it fits the work (R3)`);
   }
 }
 

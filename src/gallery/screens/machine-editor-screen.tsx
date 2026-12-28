@@ -79,7 +79,7 @@ function MachineEditor({ id }: { id: string }) {
   };
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         back={{ to: back, label: "Fleet" }}
         title={machine.data?.name}

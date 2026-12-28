@@ -318,6 +318,8 @@ export const en = {
     closeLabel: (name: string) => `Close ${name}`,
     openLabel: (name: string) => `Open ${name}`,
     askLabel: (name: string) => `Ask ${name}`,
+    waitingForYou: "Waiting for you",
+    nextInLine: "Next in line",
     /**
      * A run behind the closed panel, said by the pill (the line), the rail's row
      * (`short`) and, once when it changes, to a screen reader (`heard`).

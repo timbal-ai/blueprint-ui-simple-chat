@@ -1,5 +1,5 @@
 import { HealthStrip } from "@/house/reliability/health-strip";
-import { world } from "./reliability-coast";
+import { WORLD_OUTLINE } from "@/house/figures/world-outline";
 
 export default function Regions() {
   return (
@@ -7,7 +7,7 @@ export default function Regions() {
       label="Edge response"
       note="Dispatch API · hourly median against the past week"
       kind="region"
-      outline={world}
+      outline={WORLD_OUTLINE}
       rows={[
         { id: "us", label: "na-central", context: "Denver", lng: -105, lat: 40, median: 47, usual: 46, target: 80 },
         { id: "eu", label: "eu-south", context: "Madrid", lng: -4, lat: 40, median: 159, usual: 95, target: 125 },

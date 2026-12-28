@@ -43,7 +43,7 @@ export default function DealScreen() {
     });
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         back={{ to: way.back, label: "Sales" }}
         title={deal.data?.company}

@@ -7,7 +7,7 @@
 export type Axis = "x" | "y";
 
 /** The thumb's hit box across the track: wide enough to grab, the drawn bar is narrower. */
-export const HIT = 14;
+const HIT = 14;
 /** The gap between the thumb and the scroller's edge. */
 const INSET = 4;
 const MIN_THUMB = 36;
@@ -31,7 +31,7 @@ export type ThumbGeometry = {
   dark: boolean;
 };
 
-export const viewportScroller = () => document.scrollingElement ?? document.documentElement;
+const viewportScroller = () => document.scrollingElement ?? document.documentElement;
 
 /** The document's scroll is locked (a dialog sets `overflow: hidden` on the root) or has nowhere to go. */
 function viewportOverflow(axis: Axis): boolean {

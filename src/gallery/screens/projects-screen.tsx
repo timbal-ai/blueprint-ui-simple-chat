@@ -52,7 +52,7 @@ export default function ProjectsScreen() {
   const totals = es ? "Proyectos por fase" : "Projects by stage";
 
   return (
-    <PageFill>
+    <PageFill width="column">
       <ScreenHeader />
       <Toolbar end={
         <SegmentedControl size="sm" aria-label={es ? "Vista" : "View"} content={narrow ? "icon" : "icon-label"}

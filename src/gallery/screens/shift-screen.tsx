@@ -59,7 +59,7 @@ export default function ShiftScreen() {
   };
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         back={{ to: way.back, label: "Cover" }}
         title={shift.data ? slotOf(shift.data)?.label : undefined}

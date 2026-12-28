@@ -110,7 +110,7 @@ export default function OrdersScreen() {
   };
 
   return (
-    <PageFill>
+    <PageFill width="full">
       <ScreenHeader
         actions={
           <HeaderActions

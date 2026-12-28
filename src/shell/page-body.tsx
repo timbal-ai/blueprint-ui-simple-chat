@@ -5,11 +5,13 @@ import { cn } from "@/lib/utils";
 import { useScreenHeaderState, useScreenTitle } from "@/shell/screen-header-state";
 
 /**
- * Both frames take the same width, independent of which one scrolls.
- * `full` uses the sheet for a comparison or a working surface. Otherwise
- * keep a task and its context together (`column`), a decision at reading
- * width (`reading`) or a short input sequence compact (`form`).
- * `RecordPage` sets its own width inside a full `PageBody`.
+ * Both frames take the same width, independent of which one scrolls, and
+ * every page says its own: the least that holds what is read together.
+ * `form` for a few fields, `reading` for one decision, a document or a short
+ * list, `column` for a list of up to five columns or a task with its context,
+ * and `full` only for what is wide by nature: time, a map, a board, many
+ * columns side by side. `RecordPage` sets its own width inside a full
+ * `PageBody`.
  *
  * The width also picks the header's form: `full` has the bar form (the
  * place's name small in the bar), a capped column the title form (the title
@@ -36,11 +38,11 @@ function FrameTitle() {
  * comes first; Back and actions stay at the edges of the sheet.
  */
 export function PageBody({
-  width = "full",
+  width,
   className,
   children,
 }: {
-  width?: PageWidth;
+  width: PageWidth;
   className?: string;
   children: ReactNode;
 }) {
@@ -68,9 +70,7 @@ export function PageFill({
   bleed = false,
   className,
   children,
-}: {
-  width?: PageWidth;
-  bleed?: boolean;
+}: ({ width?: undefined; bleed: true } | { width: PageWidth; bleed?: false }) & {
   className?: string;
   children: ReactNode;
 }) {

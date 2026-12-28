@@ -314,6 +314,8 @@ export const es: Words = {
     closeLabel: (name: string) => `Cerrar ${name}`,
     openLabel: (name: string) => `Abrir ${name}`,
     askLabel: (name: string) => `Pregunta a ${name}`,
+    waitingForYou: "Lo que te espera",
+    nextInLine: "Después",
     run: {
       working: "Trabajando…",
       writing: "Redactando la respuesta…",

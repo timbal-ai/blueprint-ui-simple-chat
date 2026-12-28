@@ -70,6 +70,22 @@ export interface MapConfig {
   creditHref: string;
 }
 
+/** What tells this product from the next one built with the same pieces. The accent's shades and their contrast are worked out from the one colour. */
+export interface LookConfig {
+  /** One colour, `#rrggbb`: the brand's own, or one that suits the business. Never the red of what destroys. */
+  accent: string;
+  /** Where the places are, from 1024px: a rail at the left, or a bar across the top for a product with few places. */
+  nav: "rail" | "top";
+  /**
+   * The ground of the rail or the bar in the light theme (`src/styles/identity.css`): `dark` near-black, `navy`, `forest` or `brand`
+   * (the accent, very deep) for a dark one; `white`, `light` grey, warm `sand`, cool `mist` or `tint` (a breath of the accent)
+   * for a light one. The dark theme is always near-black.
+   */
+  rail: "dark" | "navy" | "forest" | "brand" | "white" | "light" | "sand" | "mist" | "tint";
+  /** `soft` rounds the cards and makes capsules of the buttons; `tight` cuts them almost square. */
+  corners: "soft" | "tight";
+}
+
 export interface HouseConfig {
   /** The product's name: the rail's head, the tab's title. */
   name: string;
@@ -80,12 +96,7 @@ export interface HouseConfig {
   timeZone: string | undefined;
   /** `compact` for screens read all day; `comfortable` for occasional use. */
   density: "compact" | "comfortable";
-  /**
-   * The rail's ground in the light theme (its colours are in `src/styles/theme.css`): `dark` near-black,
-   * `navy` and `forest` for a dark brand, `white`, `light` grey, warm `sand` or cool `mist` for a lighter
-   * product. The dark theme is always near-black.
-   */
-  rail: "dark" | "navy" | "forest" | "white" | "light" | "sand" | "mist";
+  look: LookConfig;
   copilot: CopilotConfig | null;
   /** `null`: maps show only the shapes a page passes (a place with no way out to the internet). */
   map: MapConfig | null;

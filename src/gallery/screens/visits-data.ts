@@ -39,7 +39,7 @@ export const VISIT_MARK: Record<VisitState, { label: string; tone: Tone; progres
 export const ENGINEER_ROWS: TimelineRow[] = ENGINEERS.map((engineer) => ({ id: engineer.name.split(" ")[0]!.toLowerCase(), label: engineer.name, meta: engineer.trade }));
 
 /** Four weeks back and four ahead of `around`: what is over is done, today's visits are on site, a few ahead wait for the site's key. */
-export function visitsAround(around: string): Visit[] {
+function visitsAround(around: string): Visit[] {
   const visits: Visit[] = [];
   ENGINEER_ROWS.forEach((engineer, row) => {
     for (let offset = -26 + row * 2, n = 0; offset < 30; n++) {

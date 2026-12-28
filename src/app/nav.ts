@@ -19,6 +19,21 @@ export const NAV: NavGroup[] = [
             { to: "/gallery/components", label: "Base components", icon: Box },
           ],
         },
+        // Nine first screens, each opened and dressed a different way because its work is.
+        {
+          label: "Example starts",
+          items: [
+            { to: "/gallery/starts/rental", label: "Machine hire", icon: Forklift },
+            { to: "/gallery/starts/hotel", label: "Hotel repairs", icon: Wrench },
+            { to: "/gallery/starts/studio", label: "Studio money", icon: ChartBar },
+            { to: "/gallery/starts/clinic", label: "Clinic desk", icon: CalendarDays },
+            { to: "/gallery/starts/payables", label: "Supplier payments", icon: Wallet },
+            { to: "/gallery/starts/glass", label: "Glass banks", icon: Truck },
+            { to: "/gallery/starts/tables", label: "Four restaurants", icon: BookOpen },
+            { to: "/gallery/starts/wedding", label: "Wedding day", icon: CalendarDays },
+            { to: "/gallery/starts/claims", label: "Storm claims", icon: ClipboardCheck },
+          ],
+        },
         // The shelf's whole-screen examples, each named as a product would name its place.
         {
           label: "Example screens",

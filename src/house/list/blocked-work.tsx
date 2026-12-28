@@ -91,7 +91,8 @@ export function BlockedWork<T extends StoppedWork>({
           {item.next && onNext && (
             <Button
               size="sm"
-              variant={index === 0 ? "primary" : "secondary"}
+              // On a screen of its own the oldest leads; beside other things the screen's own act does.
+              variant={page && index === 0 ? "primary" : "secondary"}
               disabled={busy}
               className="max-sm:min-h-11"
               onClick={() => void run(() => onNext(item), item.next, onUndo && (() => onUndo(item)))}
@@ -107,7 +108,7 @@ export function BlockedWork<T extends StoppedWork>({
   return (
     <section
       aria-label={label}
-      className={cn("@container min-w-0 space-y-5 text-body text-ink wrap-anywhere", !page && "rounded-(--r-card) bg-card p-4 shadow-(--shadow-surface) sm:p-5", className)}
+      className={cn("@container min-w-0 space-y-5 text-body text-ink wrap-anywhere", !page && "rounded-(--r-card) bg-card p-4 shadow-(--shadow-surface)", className)}
     >
       {!page && (
         <BlockHeader
@@ -134,7 +135,7 @@ export function BlockedWork<T extends StoppedWork>({
         </div>
       )}
       {shown.length ? (
-        <ol className={cn(page && "rounded-(--r-card) bg-card p-4 shadow-(--shadow-surface) sm:p-5")}>{shown.map(row)}</ol>
+        <ol className={cn(page && "rounded-(--r-card) bg-card p-4 shadow-(--shadow-surface)")}>{shown.map(row)}</ol>
       ) : (
         <p role="status" className="py-6 text-center text-ink-secondary">{say.empty}</p>
       )}

@@ -48,7 +48,7 @@ export default function PayrollScreen() {
   };
 
   return (
-    <PageFill>
+    <PageFill width="column">
       <PageState query={statements} skeleton="page" empty={{ title: "No statements in this run" }} isEmpty={(rows) => rows.length === 0}>
         {(rows) => {
           const total = rows.reduce((sum, row) => sum + netOf(row), 0);

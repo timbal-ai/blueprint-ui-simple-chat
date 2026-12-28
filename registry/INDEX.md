@@ -26,6 +26,9 @@ inferences as hypotheses, and never invent a source.
 
 ## 2. Sketch before naming components
 
+**The first screen has its own page, [starts.md](starts.md)**: seven ways to open, and the draw (`bun run design:direction`) that keeps two
+products apart in shape and in colour. What follows is for how that picture and the other decisive screens are led.
+
 For the entry and decisive steps only, sketch three different organisations in one line each:
 change what leads, what stays together, where the person acts. Walk the **same case** through
 all three, then change a fact that blocks it. What can disappear at 375 px?
@@ -40,7 +43,7 @@ says nothing about this one, and nothing leads. Write it down to rule it out. Th
 | Money a firm is owed | four figures over a list of late payers | the coming weeks, what enters and leaves each; press a week and see whose |
 | Supplier invoices to check | cards with four buttons each | one invoice beside its order, the differences marked; decide, and the next comes |
 
-They show the move, not three layouts to copy: find the axis (place, time, a pair to match, a limit to share) in *this* brief.
+They show the move, not three layouts to copy: find the axis in *this* brief.
 
 **The second default is a queue with one case open.** It is right when each case is judged on evidence that only it has
 (an invoice against its order). It is lazy when the cases compete for the same thing: hours, rooms, money or a week
@@ -66,8 +69,7 @@ work. *The thing being made* (a quote, a rota), when making it is the job. Recor
 
 Outside the sheets: `cover-grid` (people, rooms or posts by day), `operations-map`, `resource-timeline`, and `workspace` for a case of your own.
 
-At most two supporting blocks may share that screen, under it or beside it on the same grid, if they serve the same decision.
-A greeting over a question box and cards fits any product, so it says nothing.
+On a screen that is not the start, at most two supporting blocks share it, on the same grid, if they serve the same decision.
 
 ## 3. Compare real candidates before committing
 

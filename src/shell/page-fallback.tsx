@@ -26,7 +26,7 @@ export function PageFallback() {
     );
   }
   return (
-    <PageBody width={item?.width}>
+    <PageBody width={item?.width ?? "full"}>
       <PageSkeleton label={words.layout.loadingPage} page={item?.skeleton} />
     </PageBody>
   );

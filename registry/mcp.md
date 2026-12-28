@@ -10,7 +10,7 @@ key or download. Restart after editing catalogue metadata.
 
 Do not assume discovery of a nested `.cursor/mcp.json`. A host explicitly launches
 `node ui/scripts/design-mcp.mjs --no-browser` **inside its isolated project environment**.
-This advertises six tools, no `preview`. Never start arbitrary tenant code on a privileged host.
+This advertises seven tools, no `preview`. Never start arbitrary tenant code on a privileged host.
 To also serve saved samples add `--preview-dir /absolute/read-only/registry` at launch.
 Only approved `<kind>-<slug>-<width>-<theme>.png` files from the same blueprint revision
 belong there. Missing images fail without launching a live renderer. A directory by itself
@@ -18,9 +18,10 @@ also selects saved-only mode. `node ui/scripts/check-composer.mjs` tests browser
 The CLI below runs from `ui/`; skip `design:preview` and browser scripts when prohibited.
 Hand off product inspection separately. See `registry/composer.md`.
 
-Use the same index without an MCP host:
+Use the same index without an MCP host (`design:direction` first, for a new product):
 
 ```
+bun run design:direction "bookings of a climbing gym"
 bun run ux:find "catch up since last visit"
 bun run stacks:find "bienvenida copiloto acciones rápidas"
 bun run stacks:find --kind=block "approve expenses"

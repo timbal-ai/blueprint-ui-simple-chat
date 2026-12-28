@@ -24,6 +24,8 @@
     "design:compose": "node scripts/catalogue.mjs compose",
     "design:preview": "node scripts/catalogue/preview.mjs",
     "design:look": "node scripts/catalogue/look.mjs",
+    "design:direction": "node scripts/catalogue/direction.mjs",
+    "design:variety": "node scripts/catalogue/variety.mjs",
     "design:review": "node scripts/catalogue.mjs review",
     "ux:find": "node scripts/catalogue.mjs flows",
     "stacks:sync": "node scripts/stacks-sync.mjs",

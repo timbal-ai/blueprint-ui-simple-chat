@@ -35,7 +35,7 @@ export default function JoinersScreen() {
   useListReturn();
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader />
       <Toolbar>
         <FilterSelect label="Garage" value={state.depot} onValueChange={(depot) => setState({ depot })} options={DEPOTS} all={ALL} />

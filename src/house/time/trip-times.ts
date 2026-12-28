@@ -15,7 +15,7 @@ export interface TripLeg {
   to: TripStop;
 }
 
-export function localStop({ at, zone }: TripStop) {
+function localStop({ at, zone }: TripStop) {
   const instant = Date.parse(at);
   if (!Number.isFinite(instant) || !/(Z|[+-]\d\d:\d\d)$/i.test(at) || !zone) return null;
   try {

@@ -6,6 +6,7 @@ import "katex/dist/katex.min.css";
 
 import "./index.css";
 import { config } from "@/app/config";
+import { applyLook } from "@/house/look";
 import { AppBoundary } from "@/shell/error-boundary";
 import App from "./App.tsx";
 
@@ -28,8 +29,8 @@ window.addEventListener("message", (event) => {
   else if (event.data.direction === "forward") window.history.go(1);
 });
 
-// The rail's ground and the density are read by the stylesheets.
-document.documentElement.dataset.rail = config.rail;
+// The look and the density are read by the stylesheets.
+applyLook(config.look);
 // The page speaks the config's language (the build also writes it into index.html, `vite.page.ts`).
 document.documentElement.lang = config.locale;
 document.documentElement.dataset.density = config.density;

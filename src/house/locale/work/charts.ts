@@ -22,6 +22,7 @@ export const chartsEn = {
   actual: "Actual",
   compare: {
     target: "Target", below: "Below target", met: "At or above target",
+    limit: "Limit", within: "Within the limit", over: "Over the limit",
     bands: ["Low", "Fair", "High"],
     gap: "Gap", average: "Average",
   },
@@ -55,6 +56,7 @@ export const chartsEs: typeof chartsEn = {
   actual: "Real",
   compare: {
     target: "Objetivo", below: "Por debajo del objetivo", met: "Objetivo alcanzado",
+    limit: "Límite", within: "Dentro del límite", over: "Por encima del límite",
     bands: ["Bajo", "Medio", "Alto"],
     gap: "Diferencia", average: "Media",
   },
@@ -88,6 +90,7 @@ export const chartsCa: typeof chartsEn = {
   actual: "Real",
   compare: {
     target: "Objectiu", below: "Per sota de l’objectiu", met: "Objectiu assolit",
+    limit: "Límit", within: "Dins del límit", over: "Per sobre del límit",
     bands: ["Baix", "Mitjà", "Alt"],
     gap: "Diferència", average: "Mitjana",
   },

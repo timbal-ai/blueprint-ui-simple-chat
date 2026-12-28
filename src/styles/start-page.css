@@ -1,0 +1,243 @@
+/*
+ * The first screen of a product (`house/agent/start-page.tsx`): the greeting,
+ * the sentence of the day, the question and the picture of the work. Air is
+ * what makes it a start, so the opening takes more of it than any other frame.
+ */
+.start-opening {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-block: 1.5rem 1rem;
+}
+.start-words,
+.start-group {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+[data-opening="ask"] > .start-words {
+  align-items: center;
+}
+/* The scene of an `ask` is a backdrop, out of the way of the pointer: in the corner behind the words, or small above them where there is no corner to spare. */
+.start-scene {
+  width: min(60%, 15rem);
+  align-self: flex-end;
+  pointer-events: none;
+}
+@container page (width >= 64rem) {
+  [data-opening="ask"].start-opening {
+    padding-block: 5rem 4rem;
+  }
+  .start-scene {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(-1 * var(--sheet-pad));
+    width: calc(50% - 17rem);
+  }
+}
+@container page (width >= 56rem) {
+  [data-opening="split"].start-opening {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1rem 2rem;
+    padding-block: 1.5rem 0;
+  }
+  [data-opening="split"] > .start-words {
+    justify-content: center;
+  }
+  /* With something to do first, the words stand at the top and it ends level with the picture. */
+  .start-words > .start-group:not(:last-child) {
+    margin-block-end: auto;
+  }
+}
+
+.start-group + * {
+  max-width: none;
+}
+.start-picture {
+  display: grid;
+  min-width: 0;
+}
+
+/* `stage`: the picture runs to the sheet's edges and the words stand in a column beside it. On a narrow page the picture comes second, tall enough to work on. */
+.start-stage {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+  & > .start-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.25rem var(--sheet-pad) var(--page-end);
+  }
+  & > .start-picture {
+    height: 60dvh;
+    flex: none;
+    order: -1;
+  }
+}
+@container page (width >= 56rem) {
+  .start-stage {
+    flex-direction: row;
+    overflow: hidden;
+    & > .start-column {
+      width: 23rem;
+      flex: none;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      border-inline-end: 1px solid var(--hairline);
+    }
+    & > .start-picture {
+      height: auto;
+      flex: 1;
+      order: 0;
+    }
+  }
+}
+
+/* The picture is the ground here, not a card on it. */
+.start-stage > .start-picture > * {
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The column beside it already lists the places by name. */
+.start-stage [data-slot="route-map-choices"] {
+  display: none;
+}
+
+/* `brief`, `day` and `turn`: one column in the middle, read from top to bottom. */
+.start-told {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2rem;
+  margin-inline: auto;
+  padding-block: 1.5rem 2rem;
+  &[data-opening="brief"] { max-width: 50rem; }
+  &[data-opening="day"] { max-width: 46rem; }
+  &[data-opening="turn"] { max-width: 68rem; }
+}
+@container page (width >= 56rem) {
+  .start-told:is([data-opening="brief"], [data-opening="day"]) { padding-block-start: 3.5rem; }
+}
+
+.start-brief > li {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem 2.5rem;
+  padding-block: 1.5rem;
+  border-block-start: 1px solid var(--hairline);
+}
+.start-proof {
+  display: grid;
+  min-width: 0;
+  max-width: 14rem;
+}
+@container page (width >= 48rem) {
+  .start-brief > li:has(> .start-proof) { grid-template-columns: minmax(0, 1fr) 14rem; }
+}
+
+.start-day > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.75rem 1.25rem minmax(0, 1fr);
+  gap: 0 0.875rem;
+  padding-block-end: 1.75rem;
+}
+.start-day > li:last-child { padding-block-end: 0; }
+/* The line of the day, from one dot to the next. */
+.start-day > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-block: 1.25rem -0.25rem;
+  inset-inline-start: calc(3.75rem + 0.875rem + 0.625rem - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--track);
+}
+.start-dot {
+  display: grid;
+  place-items: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: 0.25rem;
+  border-radius: 50%;
+  background: var(--background);
+  box-shadow: inset 0 0 0 2px var(--track-strong);
+}
+[data-when="past"] > .start-dot {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  background: var(--surface-sunken);
+  box-shadow: none;
+  color: var(--icon);
+  & svg { width: 0.75rem; height: 0.75rem; }
+}
+[data-when="now"] > .start-dot {
+  background: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-tint);
+}
+
+.start-turn {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  gap: 1.5rem;
+}
+@container page (width >= 56rem) {
+  .start-turn:has(> nav) { grid-template-columns: minmax(0, 1fr) 17rem; }
+}
+
+/* What waits, as a link with its count: the secondary button's face, because it is pressed like one. */
+.start-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  padding-inline: 0.75rem 0.5rem;
+  border-radius: 999px;
+  background: var(--btn-face);
+  box-shadow: var(--btn-face-shadow);
+  color: var(--ink);
+  font-size: var(--btn-text);
+  font-weight: var(--btn-weight-quiet);
+  outline: none;
+  @media (pointer: coarse) {
+    height: 2.75rem;
+  }
+}
+.start-waiting:active {
+  box-shadow: var(--btn-face-pressed);
+}
+.start-waiting:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+.start-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One place to ask: the pill waits until the box has scrolled away, unless it has a call or an answer to tell. */
+[data-asking] [data-slot="copilot-pill"]:not([data-call], [data-raised], :has([data-slot="copilot-status"])) {
+  visibility: hidden;
+}

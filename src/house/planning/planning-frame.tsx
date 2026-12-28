@@ -29,8 +29,8 @@ export function PlanningFrame({
     <section
       aria-label={label}
       className={cn(
-        "@container grid min-w-0 grid-cols-1 gap-5 rounded-(--r-card) bg-card p-4 text-body text-ink shadow-(--shadow-surface) sm:p-5 max-sm:[&_button:not([role=switch],[data-counter]_button)]:min-h-11!",
-        page && "rounded-none bg-transparent p-0 shadow-none sm:p-0",
+        "@container grid min-w-0 grid-cols-1 gap-5 rounded-(--r-card) bg-card p-4 text-body text-ink shadow-(--shadow-surface) max-sm:[&_button:not([role=switch],[data-counter]_button)]:min-h-11!",
+        page && "rounded-none bg-transparent p-0 shadow-none",
         className,
       )}
     >
@@ -59,15 +59,5 @@ export function PlanningFrame({
       />
       {children}
     </section>
-  );
-}
-export function Meter({ value, max }: { value: number; max: number }) {
-  return (
-    <div aria-hidden className="mt-1.5 h-1 overflow-hidden rounded-full bg-fill">
-      <div
-        className="h-full rounded-full bg-ink-secondary motion-safe:transition-all"
-        style={{ width: `${max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0}%` }}
-      />
-    </div>
   );
 }

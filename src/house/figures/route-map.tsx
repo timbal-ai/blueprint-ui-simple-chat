@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 
 import { config } from "@/app/config";
 import { Locate, Minus, Plus } from "@/house/icons";
+import { SideScroll } from "@/house/layout/side-scroll";
 import { words } from "@/house/locale";
 import { safeHref } from "@/lib/safe-url";
 import { useTheme } from "@/lib/theme";
@@ -29,6 +30,8 @@ export type RouteMapProps = {
   destination?: boolean;
   /** Optional action beside a tyre warning. Use a confirmation for a real send. */
   driverAction?: (id: string) => ReactNode;
+  /** `false` when a list beside the map already names and picks the same places. */
+  legend?: boolean;
   /** The size of the whole figure, including the selectable legend. */
   className?: string;
 } & (
@@ -40,7 +43,7 @@ export type RouteMapProps = {
 const t = words.routeMap;
 
 /** Routes and independent markers. The same choices work before loading, by keyboard and without WebGL. */
-export function RouteMap({ label, routes, points, geography, focus, onPick, driverAction, className, destination }: RouteMapProps) {
+export function RouteMap({ label, routes, points, geography, focus, onPick, driverAction, legend = true, className, destination }: RouteMapProps) {
   const { mode } = useTheme();
   const [local, setLocal] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -85,9 +88,10 @@ export function RouteMap({ label, routes, points, geography, focus, onPick, driv
               {destination && <div aria-hidden className="route-destination-area" />}
             </MapViewport>
           )}
-          {(!tracking && !destination) || failed ? <ul className={cn("flex gap-1 overflow-y-auto border-t border-hairline p-2", failed ? "shrink-0 flex-col" : "max-h-32 flex-wrap")}>
+          {/* The key is one line that slides: a dozen names under a map are a second list. */}
+          {(legend && !tracking && !destination) || failed ? <SideScroll y={failed} className={cn("border-t border-hairline", failed && "shrink-0")}><ul data-slot={failed ? undefined : "route-map-choices"} className={cn("flex gap-1 p-2", failed && "flex-col")}>
             {items.map(({ id, label, hue, path }) => (
-              <li key={id} className="min-w-0">
+              <li key={id} className={failed ? "min-w-0" : "shrink-0"}>
                 <Button
                   variant={selected === id ? "secondary" : "ghost"}
                   size="sm"
@@ -106,7 +110,7 @@ export function RouteMap({ label, routes, points, geography, focus, onPick, driv
                 </Button>
               </li>
             ))}
-          </ul> : null}
+          </ul></SideScroll> : null}
           {failed && selectedItem?.trip ? (
             <div className="mx-auto w-full max-w-sm">
               <TripDetail key={selected} item={selectedItem} trip={selectedItem.trip} close={() => pick(null)} driverAction={driverAction} />

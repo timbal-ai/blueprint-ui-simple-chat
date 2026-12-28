@@ -41,7 +41,7 @@ export function CapacityTradeoff({ from, context, initialTask, tasks, candidates
     n < 0 ? `${hours(-n)} · ${say.over}` : n === 0 ? say.available : `${hours(n)} ${text.free}`;
   const over = people.filter((person) => person.hours > person.capacity).length;
   return (
-    <section className="@container min-w-0 space-y-5 rounded-(--r-card) bg-card p-4 text-body tabular-nums wrap-anywhere shadow-(--shadow-surface) sm:p-5 max-sm:[&_button]:min-h-11! max-sm:[&_label]:min-h-11">
+    <section className="@container min-w-0 space-y-5 rounded-(--r-card) bg-card p-4 text-body tabular-nums wrap-anywhere shadow-(--shadow-surface) max-sm:[&_button]:min-h-11! max-sm:[&_label]:min-h-11">
       <BlockHeader
         mark={<Scale />}
         title={text.capacity}

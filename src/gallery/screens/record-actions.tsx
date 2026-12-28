@@ -38,7 +38,7 @@ function RecordAction<T extends { name: string }>({
   const back = owner.data ? `${list}/${encodeURIComponent(id)}${search}` : `${list}${search}`;
   const label = owner.data?.name ?? (collection === "machines" ? "Fleet" : "People");
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader title={title} back={{ to: back, label }} />
       <RecordState
         key={pathname}

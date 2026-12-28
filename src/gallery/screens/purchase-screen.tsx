@@ -68,7 +68,7 @@ export default function PurchaseScreen() {
   };
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         back={{ to: way.back, label: "Approvals" }}
         title={purchase.data?.title}

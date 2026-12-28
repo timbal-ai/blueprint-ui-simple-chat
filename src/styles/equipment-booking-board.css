@@ -19,7 +19,8 @@
   flex-direction: column;
   overflow: hidden;
 }
-.equipment-hours :is(.timeline-label, .timeline-meta) { max-width: 100%; }
+/* Its rows are tall: the name and who has it are a line each, at any width. */
+.timeline.equipment-hours .timeline-bar > :is(.timeline-label, .timeline-meta) { display: block; flex: none; max-width: 100%; white-space: nowrap; }
 .equipment-hours .timeline-bar[data-look="outline"] {
   background-image: repeating-linear-gradient(-45deg, transparent 0 3px, var(--hairline) 3px 4px);
 }

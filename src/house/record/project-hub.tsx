@@ -1,3 +1,4 @@
+import { Meter } from "@/house/figures/marks";
 import { BlockHeader } from "@/house/layout/block-header";
 import { StatusBadge } from "@/house/state/status-badge";
 import { useState } from "react";
@@ -11,7 +12,6 @@ import {
 import {
   Blank,
   PeoplePanel,
-  Meter,
   CountTabs,
 } from "@/house/list/people-parts";
 import { filterCounts } from "@/house/list/people-model";
@@ -281,7 +281,7 @@ export function ProjectHub({
                 <h4 className="text-heading font-medium">
                   {w.subtasks} · {num(done(task))}/{num(task.steps.length)}
                 </h4>
-                <Meter value={done(task)} max={task.steps.length} />
+                <Meter className="h-1 w-full" value={done(task)} max={task.steps.length} />
               </div>
               <SortableList
                 className="people-checklist"

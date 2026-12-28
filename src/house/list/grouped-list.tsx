@@ -90,7 +90,7 @@ export function GroupedList({ groups, selected, onSelect, rowHref, folded, onFol
     refs.current.get(target.key)?.focus();
     if (target.row && !rowHref) onSelect?.(target.row.id);
   }
-  return <div className={cn("@container/rows min-w-0 space-y-0.5 text-body text-ink", className)}>
+  return <div data-slot="grouped-list" className={cn("@container/rows min-w-0 space-y-0.5 text-body text-ink", className)}>
     {!nodes.length && <div role="status" className="p-5 text-center text-ink-secondary">{empty}</div>}
     {nodes.map(({ key, group, row }, i) => {
       const hidden = closed.includes(group.id);

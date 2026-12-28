@@ -75,9 +75,9 @@ export function WaterfallChart({ title, steps, format }: WaterfallChartProps) {
   const { bars, sparse, barWidth } = layout;
   const stop = Math.min(cursor, bars.length - 1);
   return (
-    <section className="waterfall-chart w-full min-w-0 rounded-2xl bg-card p-5 text-ink">
+    <section className="waterfall-chart w-full min-w-0 rounded-2xl bg-card px-4 pt-3 pb-4 text-ink">
       <div className="flex items-start justify-between gap-4">
-        <h2 className="waterfall-title min-w-0 text-heading font-medium wrap-anywhere">{title}</h2>
+        <h2 className="waterfall-title min-w-0 text-heading font-semibold wrap-anywhere">{title}</h2>
         <div className="min-w-0 text-right tabular-nums">
           <p className="waterfall-total truncate font-medium">{layout.closing}</p>
           <p className="truncate text-xs text-ink-secondary">

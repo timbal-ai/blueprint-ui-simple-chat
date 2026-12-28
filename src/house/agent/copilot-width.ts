@@ -8,7 +8,7 @@ export const COPILOT_WIDTH = { min: 320, max: 760, page: 640 };
 /** The widest it can be in a window: never so wide that the page under it stops being readable. */
 export const widestIn = (viewport: number) => Math.max(COPILOT_WIDTH.min + 48, Math.min(COPILOT_WIDTH.max, viewport - COPILOT_WIDTH.page));
 
-export const clampCopilotWidth = (value: number, viewport: number) => Math.round(Math.min(widestIn(viewport), Math.max(COPILOT_WIDTH.min, value)));
+const clampCopilotWidth = (value: number, viewport: number) => Math.round(Math.min(widestIn(viewport), Math.max(COPILOT_WIDTH.min, value)));
 
 const KEY = storageKey("copilot-width");
 

@@ -36,7 +36,7 @@ export default function FleetScreen() {
   const address = useTableAddress();
   useListReturn();
   return (
-    <PageFill>
+    <PageFill width="column">
       <ScreenHeader />
       <PageState query={machines} empty={{ title: "No machines yet" }} isEmpty={(rows) => !rows.length}>
         {(rows) => (
@@ -67,7 +67,7 @@ export function PeopleScreen() {
   const address = useTableAddress();
   useListReturn();
   return (
-    <PageFill>
+    <PageFill width="column">
       <ScreenHeader />
       <PageState query={staff} empty={{ title: "No people yet" }} isEmpty={(rows) => !rows.length}>
         {(rows) => (

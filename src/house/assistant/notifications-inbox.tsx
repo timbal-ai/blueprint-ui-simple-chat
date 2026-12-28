@@ -1,3 +1,4 @@
+import { Meter } from "@/house/figures/marks";
 import { StatusBadge } from "@/house/state/status-badge";
 import { Bell, Clock, type IconComponent } from "@/house/icons";
 import { useState } from "react";
@@ -11,7 +12,6 @@ import { byDay, type Notice } from "./model";
 import {
   Blank,
   CountTabs,
-  Meter,
   PeoplePanel,
 } from "@/house/list/people-parts";
 import { cn } from "@/lib/utils";
@@ -80,7 +80,7 @@ export function NotificationsInbox({
         <div className="min-w-24 space-y-2 text-right">
           <span className="text-heading font-medium">{num(unread.length)}</span>{" "}
           <span className="text-xs text-ink-secondary">{w.unread}</span>
-          <Meter value={unread.length} max={all.length} />
+          <Meter className="h-1 w-full" value={unread.length} max={all.length} />
         </div>
       }
     >
@@ -230,7 +230,7 @@ export function NotificationsInbox({
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <Meter max={total} value={fresh} />
+                  <Meter className="h-1 w-full" max={total} value={fresh} />
                   <span className="shrink-0 tabular-nums">
                     {num(fresh)}/{num(total)}
                   </span>

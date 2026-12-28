@@ -3,7 +3,8 @@ import type { DottedMapOutline, LonLat } from "@/house/figures/dotted-map";
 /*
  * Spain as `[lng, lat]` rings for `DottedMap`, drawn by hand from public
  * geography at the precision of a dotted hint (a few kilometres): the mainland
- * along its coasts and its borders, and the Balearics. A product draws its own.
+ * along its coasts and its borders, and the Balearics. Another country is
+ * `WORLD_OUTLINE` with its own `frame`, or its rings in this same shape.
  */
 
 const MAINLAND: LonLat[] = [

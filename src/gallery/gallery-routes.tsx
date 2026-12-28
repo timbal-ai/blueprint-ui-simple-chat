@@ -31,6 +31,15 @@ import ShiftScreen from "@/gallery/screens/shift-screen";
 import VisitScreen from "@/gallery/screens/visit-screen";
 import TechnicianScreen from "@/gallery/screens/technician-screen";
 import VisitsScreen from "@/gallery/screens/visits-screen";
+import ClaimsStart from "@/gallery/starts/claims-start";
+import ClinicStart from "@/gallery/starts/clinic-start";
+import GlassStart from "@/gallery/starts/glass-start";
+import HotelStart from "@/gallery/starts/hotel-start";
+import PayablesStart from "@/gallery/starts/payables-start";
+import RentalStart from "@/gallery/starts/rental-start";
+import StudioStart from "@/gallery/starts/studio-start";
+import TablesStart from "@/gallery/starts/tables-start";
+import WeddingStart from "@/gallery/starts/wedding-start";
 
 /**
  * The library running, under `/gallery`: the house's own blocks
@@ -42,6 +51,15 @@ export default function GalleryRoutes() {
       <Route index element={<Navigate to="/gallery/house" replace />} />
       <Route path="house" element={<HouseShelfPage />} />
       <Route path="house/:slug" element={<HousePiecePage />} />
+      <Route path="starts/rental" element={<RentalStart />} />
+      <Route path="starts/hotel" element={<HotelStart />} />
+      <Route path="starts/studio" element={<StudioStart />} />
+      <Route path="starts/clinic" element={<ClinicStart />} />
+      <Route path="starts/payables" element={<PayablesStart />} />
+      <Route path="starts/glass" element={<GlassStart />} />
+      <Route path="starts/tables" element={<TablesStart />} />
+      <Route path="starts/wedding" element={<WeddingStart />} />
+      <Route path="starts/claims" element={<ClaimsStart />} />
       <Route path="screens/sales" element={<SalesScreen />} />
       <Route path="screens/sales/new" element={<NewDealScreen />} />
       <Route path="screens/sales/OP-584" element={<DealScreen />} />

@@ -32,7 +32,7 @@ const FADE = "after:pointer-events-none after:absolute after:inset-x-0 after:con
  * (`children`), and pinned at the foot the footer rows, the theme, and the
  * scope with the signed-in account (`ScopeMenu`).
  *
- * The rail is near-black with light ink, or the ground `config.rail` picks for
+ * The rail is near-black with light ink, or the ground `look.rail` picks for
  * the light theme. The rows scroll between the header and the footer, and
  * neither cuts them: a row that runs under one fades into the ground (`FADE`).
  */
@@ -135,7 +135,7 @@ function SearchField({ onClick }: { onClick: () => void }) {
 }
 
 /** What waits in a row: a 20px chip in the rail's badge fill, the count in 11px medium. Nothing while there is nothing. */
-function CountBadge({ useCount }: { useCount: () => number | undefined }) {
+export function CountBadge({ useCount }: { useCount: () => number | undefined }) {
   const count = useCount();
   if (!count) return null;
   return (

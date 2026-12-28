@@ -23,7 +23,12 @@ async function serve() {
   http.listen(0, "127.0.0.1", () => process.send(http.address().port));
 }
 
+/** A whole first screen (`registry/starts.md`), by the name of its file: `start:hotel`. */
+const START = /^start:([a-z]+)$/;
+
 function target(id, width, theme) {
+  const start = START.exec(id)?.[1];
+  if (start && existsSync(join(root, `src/gallery/starts/${start}-start.tsx`))) return { id, route: `/gallery/starts/${start}`, width, theme };
   const entry = resolveEntry(id);
   const route = galleryPath(entry);
   if (!route) throw new Error(`${entry.id} is a helper without a gallery sample. Use inspect for its contract.`);
@@ -32,7 +37,7 @@ function target(id, width, theme) {
 }
 
 export function previewName({ id, width, theme }) {
-  if (!/^(house|component|block):[a-z0-9-]+$/.test(id)) throw new Error("Invalid catalogue ID.");
+  if (!/^(house|component|block|start):[a-z0-9-]+$/.test(id)) throw new Error("Invalid catalogue ID.");
   return `${id.replace(":", "-")}-${width}-${theme}.png`;
 }
 
@@ -107,7 +112,8 @@ export async function preview(id, width = 1280, theme = "light", signal) {
     });
     const page = await context.newPage();
     await page.goto(origin + route, { waitUntil: "load", timeout: 20000 });
-    const frame = page.locator(`[data-stack-frame="${meta.id.split(":")[1]}"]:not([data-stack-state="loading"])`);
+    const whole = START.test(meta.id);
+    const frame = page.locator(whole ? '[data-slot="start-page"]' : `[data-stack-frame="${meta.id.split(":")[1]}"]:not([data-stack-state="loading"])`);
     await frame.waitFor({ state: "visible", timeout: 15000 });
     await frame.scrollIntoViewIfNeeded();
     await page.evaluate(() => document.fonts.ready);
@@ -115,7 +121,7 @@ export async function preview(id, width = 1280, theme = "light", signal) {
     // The gallery module can be mounted while the lazy WebGL renderer is
     // still loading. Capture the map or its accessible fallback, never a skeleton.
     await frame.locator('.route-map-viewport[data-ready="false"]').waitFor({ state: "hidden", timeout: 12000 });
-    if (await frame.getAttribute("data-stack-state") !== "ready" || await frame.locator("[data-stack-crash]").count()) {
+    if (!whole && await frame.getAttribute("data-stack-state") !== "ready" || await frame.locator("[data-stack-crash]").count()) {
       throw new Error(`The ${meta.id} sample failed to render. Inspect ${route} in the showcase.`);
     }
     // The page is an inner scroller. A locator screenshot alone clips the
@@ -132,7 +138,7 @@ export async function preview(id, width = 1280, theme = "light", signal) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     }
-    const image = await frame.screenshot({ animations: "disabled", timeout: 8000 });
+    const image = await (whole ? page : frame).screenshot({ animations: "disabled", timeout: 8000 });
     return { ...meta, image, source: "live" };
   } finally {
     stop.removeEventListener("abort", close);

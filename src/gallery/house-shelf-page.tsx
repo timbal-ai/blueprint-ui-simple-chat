@@ -29,7 +29,7 @@ export default function HouseShelfPage() {
   }, [query]);
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader description={groups.count === HOUSE.length ? `${HOUSE.length} pieces of the house` : `${groups.count} of ${HOUSE.length}`} />
       <SearchInput
         aria-label="Search the house"

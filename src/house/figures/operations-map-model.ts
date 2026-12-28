@@ -44,7 +44,7 @@ export const defaultLayers: OperationsLayers = {
   vehicles: true, routes: true, sites: true, assets: true, incidents: true, zones: true, density: false,
 };
 const named = (value: unknown): value is string => typeof value === "string" && Boolean(value.trim());
-export const validInstant = (value: number) => Number.isSafeInteger(value) && Math.abs(value) <= 8.64e15;
+const validInstant = (value: number) => Number.isSafeInteger(value) && Math.abs(value) <= 8.64e15;
 
 export function observations(snapshot: OperationsSnapshot, history: readonly OperationsSnapshot[]) {
   if (!validInstant(snapshot?.at)) return [];

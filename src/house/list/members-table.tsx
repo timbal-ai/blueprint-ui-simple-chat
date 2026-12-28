@@ -1,3 +1,4 @@
+import { Meter } from "@/house/figures/marks";
 import { BlockHeader } from "@/house/layout/block-header";
 import { StatusBadge } from "@/house/state/status-badge";
 import { useState } from "react";
@@ -16,7 +17,7 @@ import { TablePanel } from "./table-panel";
 import type { ListAddress } from "./use-table-address";
 import { RecordLink } from "@/lib/record-link";
 import { canInvite } from "./people-model";
-import { Meter, Person } from "./people-parts";
+import { Person } from "./people-parts";
 export interface WorkspaceMember {
   id: string;
   name?: string;
@@ -145,7 +146,7 @@ export function MembersTable({
         <div className="min-w-36 space-y-2 text-xs">
           {num(members.length)}/{num(seats)} {w.seats} ·{" "}
           {num(Math.max(0, free))} {w.free}
-          <Meter value={members.length} max={seats} />
+          <Meter className="h-1 w-full" value={members.length} max={seats} />
         </div>
         {!page && (onNew || onInvite) && <Button
           disabled={free <= 0 || !roles.length}
@@ -172,7 +173,7 @@ export function MembersTable({
                     {num(n)}
                   </span>
                 </span>
-                <Meter value={n} max={members.length} />
+                <Meter className="h-1 w-full" value={n} max={members.length} />
               </button>
             );
           })}

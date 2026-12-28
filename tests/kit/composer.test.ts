@@ -28,7 +28,7 @@ test("the hosted contract works from a parent workspace without editor settings 
     const run = check();
     expect(run.status, run.stderr).toBe(0);
     expect(run.stdout).toContain("ui-v4 / timbal-house");
-    expect(run.stdout).toContain("6 tools");
+    expect(run.stdout).toContain("7 tools");
     const file = join(ui, "package.json");
     const pkg = JSON.parse(readFileSync(file, "utf8"));
     pkg.timbal.blueprint = "ui-v3";

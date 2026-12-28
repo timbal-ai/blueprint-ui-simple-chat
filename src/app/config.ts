@@ -14,7 +14,7 @@ export const config: HouseConfig = {
   currency: "USD",
   timeZone: undefined,
   density: "compact",
-  rail: "dark",
+  look: { accent: "#0990ff", nav: "rail", rail: "dark", corners: "soft" },
   copilot: {
     agent: null,
     name: "Assistant",

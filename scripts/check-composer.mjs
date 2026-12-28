@@ -25,7 +25,7 @@ for (const file of [
 ]) {
   assert.ok(statSync(join(root, file), { throwIfNoEntry: false })?.isFile(), `Missing blueprint file: ${file}`);
 }
-for (const name of ["ux:find", "stacks:find", "stacks:show", "design:compose", "design:review", "lint", "build", "test"]) {
+for (const name of ["ux:find", "stacks:find", "stacks:show", "design:compose", "design:direction", "design:review", "lint", "build", "test"]) {
   assert.ok(scripts[name], `Missing script: ${name}`);
 }
 assert.equal(scripts["design:mcp"], `node ${mcp.entry}`);
@@ -38,6 +38,6 @@ if (existsSync(join(root, ".cursor/mcp.json"))) {
 const probe = execFileSync(process.execPath, [join(root, "scripts/check-design-mcp.mjs"), "--no-browser"], {
   cwd: dirname(root), encoding: "utf8", timeout: 30000,
 });
-assert.match(probe, /6 tools; stdio and validation passed/);
+assert.match(probe, /7 tools; stdio and validation passed/);
 console.log(`${timbal.blueprint} / ${timbal.designSystem} · ${mcp.name} · profile ${timbal.composer.schemaVersion}`);
 console.log(probe.trim());

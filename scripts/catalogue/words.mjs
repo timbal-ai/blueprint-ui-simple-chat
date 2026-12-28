@@ -139,8 +139,8 @@ export const QUIET = new Set([
 /** Lines `stacks:find` prints when a query asks for what the catalogue does not have, so a search answers it honestly. */
 export const NOTICES = [
   {
-    words: ["home", "homepage", "home page", "welcome", "greeting", "landing", "daily overview", "daily brief", "dashboard", "inicio", "portada", "saludo", "bienvenida", "resumen del dia", "resumen diario"],
-    text: "There is no home piece on purpose: `/` opens on the one object that decides the day, at full size (R1, registry/INDEX.md §2). Search for that decision instead.",
+    words: ["home", "homepage", "home page", "welcome", "greeting", "landing", "daily overview", "daily brief", "dashboard", "start page", "inicio", "portada", "saludo", "bienvenida", "resumen del dia", "resumen diario"],
+    text: "The first screen is house:start-page in the one of its seven openings that fits this work (registry/starts.md). A new product draws its direction first: bun run design:direction \"<product>\" (R1).",
   },
   {
     words: ["map", "maps", "street map", "route map", "mapa", "mapas", "callejero", "plano de calles"],

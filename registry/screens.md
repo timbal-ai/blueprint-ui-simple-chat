@@ -7,13 +7,13 @@ How a screen is put together once its job and pieces are picked (`INDEX.md`). Ve
 The shell fixes navigation, header and copilot. The body follows the decision in `DESIGN.md`.
 Choose who scrolls separately from how much space the work needs (`@/shell/page-body`).
 
-- **Scroll.** `PageBody` scrolls the page. `PageFill` lets the tool inside it manage scrolling. Both take `width`; `PageFill bleed` always means `full` with no gutter.
-- **Measure.** Centre short inputs (`form`), a decision or document (`reading`), or a task with nearby context (`column`). Leave the sides free. `full` (the API default) earns its space with simultaneous columns, time, position or manipulation. A short secondary table alone doesn't decide the page width.
+- **Scroll.** `PageBody` scrolls the page. `PageFill` lets the tool inside it manage scrolling. `PageFill bleed` runs to the edges of the sheet, with no gutter.
+- **Width: every page writes its own, the least that holds what is read together.** `form` (672 px): a few fields, one after another. `reading` (768): one decision, a document, a list of a name and one fact. `column` (896): a list of up to five columns with its search, a task with its context. `full`: what is wide by nature: hours or days, a map, a plan, a board, six or more columns that are compared, a list with its record open beside it. If more room only widens the gap between a name and its figure, it is too wide. A product moves between them: all `full` is nobody choosing.
 - **Mixed widths.** If a short decision precedes a wide comparison, constrain just the decision with `className="@container/page mx-auto w-full max-w-(--sheet-reading)"`. Never nest frames. Use `@…/page:` for the space left when docked, not window breakpoints.
 - **Header.** The title is the nav row's label (`src/app/nav.ts`). `description` is one live value ("3 overdue"). `full` gives the bar; a capped frame draws the single large title with its content and keeps Back and actions in the bar. A `RecordPage` goes straight in a full `PageBody`: it owns its cap and title (§3). `back.groupControls` groups compact navigation on phones.
 - **Actions.** Pass `HeaderActions` (`@/house/menu/header-actions`) to `ScreenHeader`'s `actions`. Two named actions by default, only the primary on a phone. The bar is one line at every width: what does not fit folds into «…», a menu with a search from eight items, or on a phone a drawer from the foot of the screen. Never pass loose buttons, which cannot fold. Give glyphs a label. Pass `step` only for a record reached from a list, taking previous and next from `shownRows` with the same search, filters and order. See `/gallery/house/header-actions` and `/gallery/screens/people`.
 - **Disclosures and footer.** Plain `<details>` gets the house chevron. Use `data-marker="custom"` for your own marker or `"native"` for the triangle. A page's sticky action row uses `data-slot="page-foot"` on the sheet ground, not `bg-card`; card actions and `setup-wizard` keep their own surface. See `/gallery/screens/brief`.
-- **The focus.** One clear priority can span several regions. A line of figures belongs only where it changes a decision (`MetricStrip`, with a `@why` on `/`).
+- **The focus.** One clear priority can span several regions. A line of figures belongs only where it changes a decision (`MetricStrip`, with a `@why` on `/`). The first screen is `starts.md`.
 - **Optional context.** `TablePanel.summary` folds figures or short content into the search bar; `Panel.searchBar` shares the title row when it fits. `MetricStrip size="compact"` fits the header's `status`. Keep the period picker as `lead` for totals that change with it.
 
 ## 2. A list, start to finish
@@ -32,7 +32,7 @@ export default function InvoicesPage() {
   useListReturn();
 
   return (
-    <PageFill>
+    <PageFill width="column">
       <ScreenHeader description={overdueLine(invoices.data)} actions={<HeaderActions acts={[{ id: "new", label: "New invoice", primary: true, onSelect: () => navigate("/invoices/new") }]} />} />
       <PageState query={invoices} skeleton="page" empty={{ title: "No invoices yet" }} isEmpty={(rows) => rows.length === 0}>
         {(rows) => (
@@ -74,7 +74,7 @@ export default function MachinePage() {
   const machine = useApiQuery<Machine>(`/api/machines/${encodeURIComponent(useParams().id ?? "")}`);
   const { back } = useRecordReturn("/fleet");
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader back={{ to: back, label: "Fleet" }} title={machine.data?.name} actions={<HeaderActions acts={[{ id: "hire", label: "Hire out", primary: true, onSelect: hireOut }]} />} />
       <RecordState query={machine} missing={{ title: "Not in the fleet", action: { label: "Back to the fleet", href: back } }}>
         {(m) => (
@@ -141,7 +141,7 @@ The focus opens on the dialog, not on its button, so a stray Enter commits nothi
 ## 8. The copilot on a screen
 
 - One copilot for the whole app (`copilot` in `src/app/config.ts`): the pill at the foot of the page, the docked panel, the full width at `/chat`. A screen mounts no chat of its own.
-- **Asking from a screen**: `useCopilot().ask("Why is 4812 late?")` opens it with the question and tells the agent which screen asked; put the record's facts in the question. No page draws a question box or suggested questions of its own. **What the agent asks back** (an approval, a question with options) arrives in the thread on its own.
+- **Asking from a screen**: `useCopilot().ask("Why is 4812 late?")` opens it with the question and tells the agent which screen asked; put the record's facts in the question. Only the start has a question box (`StartPage`'s `ask`, and the pill steps aside while it is in sight); no page suggests questions. **What the agent asks back** (an approval, a question with options) arrives in the thread on its own.
 - **What agents did elsewhere** (runs, a trace, what waits on a person) is page data in the agent blocks: `decision-queue`, `agents-overview`, `run-trace`.
 
 ## 9. Phone (375 px)

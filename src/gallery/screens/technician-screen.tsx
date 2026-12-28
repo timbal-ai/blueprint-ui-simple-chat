@@ -42,7 +42,7 @@ export default function TechnicianScreen() {
   };
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader title={technician.data?.name} />
       <RecordState query={technician} aside sections={1}>
         {(person) => {

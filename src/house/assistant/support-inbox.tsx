@@ -1,3 +1,4 @@
+import { Meter } from "@/house/figures/marks";
 import { GlyphButton } from "@/house/controls/glyph-button";
 import { useEffect, useState } from "react";
 import { SegmentedControl } from "@/house/controls/segmented-control";
@@ -28,7 +29,7 @@ import { Check, Copy, Mail, Phone, Building, Inbox, MapPin } from "@/house/icons
 import { toggle, useAction } from "./actions";
 import { GroupedList } from "@/house/list/grouped-list";
 import { Pane, PaneFacts, PaneSection, Workspace } from "@/house/layout/workspace";
-import { PeoplePanel, Blank, Meter, CountTabs } from "@/house/list/people-parts";
+import { PeoplePanel, Blank, CountTabs } from "@/house/list/people-parts";
 import { cn } from "@/lib/utils";
 import { safeHref } from "@/lib/safe-url";
 import { RecordLink } from "@/lib/record-link";
@@ -430,7 +431,7 @@ export function SupportInbox({
           </div>
           {(onAccept || triage) && !!all.length && (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Meter value={progress} max={all.length} />
+              <Meter className="h-1 w-full" value={progress} max={all.length} />
               <span className="text-xs">
                 {num(progress)}/{num(all.length)}
               </span>

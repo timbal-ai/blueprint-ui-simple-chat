@@ -10,7 +10,7 @@ const ids = (query: string) => search({ query }).items.map(({ id }: Result) => i
 
 test("the official MCP client negotiates stdio, rejects bad inputs and stays usable", () => {
   const stdout = execFileSync("node", ["scripts/check-design-mcp.mjs"], { cwd: root, encoding: "utf8", timeout: 30000 });
-  expect(stdout).toContain("7 tools; stdio and validation passed");
+  expect(stdout).toContain("8 tools; stdio and validation passed");
 }, 35000);
 
 test("every identity resolves, including collisions, and only three families exist", () => {

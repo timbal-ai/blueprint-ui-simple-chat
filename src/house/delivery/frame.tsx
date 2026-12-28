@@ -14,8 +14,8 @@ export function Frame({
   return (
     <section
       className={cn(
-        "@container min-w-0 rounded-(--r-card) bg-card p-4 text-body text-ink wrap-anywhere tabular-nums shadow-(--shadow-surface) sm:p-5 max-sm:[&_button:not([role=switch])]:min-h-11!",
-        header.page && "rounded-none bg-transparent p-0 shadow-none sm:p-0",
+        "@container min-w-0 rounded-(--r-card) bg-card p-4 text-body text-ink wrap-anywhere tabular-nums shadow-(--shadow-surface) max-sm:[&_button:not([role=switch])]:min-h-11!",
+        header.page && "rounded-none bg-transparent p-0 shadow-none",
         className,
       )}
     >

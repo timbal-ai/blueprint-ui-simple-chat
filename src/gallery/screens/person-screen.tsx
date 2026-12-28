@@ -90,7 +90,7 @@ function PersonRecord({ id }: { id: string }) {
   const mail = data ? safeHref(`mailto:${data.email}`) : null;
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         back={{ to: back, label: "People", groupControls: true }}
         title={data?.name}

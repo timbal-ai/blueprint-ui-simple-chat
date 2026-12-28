@@ -36,7 +36,7 @@ async function checked(name, args) {
 try {
   await client.connect(transport);
   const { tools } = await client.listTools();
-  const expected = ["compose", "explore_blocks", "find_flows", "inspect", "review", "search"];
+  const expected = ["compose", "direction", "explore_blocks", "find_flows", "inspect", "review", "search"];
   if (!hosted || saved) expected.push("preview");
   assert.deepEqual(tools.map(({ name }) => name).sort(), expected.sort());
   assert.equal(client.getServerVersion().name, "blueprint-design");
@@ -54,6 +54,9 @@ try {
     ["review", { route: "/../../.env" }],
   ]) assert.equal((await call(name, args)).isError, true, `Unexpected success: ${name} ${JSON.stringify(args)}`);
   const get = async (name, args) => (await checked(name, args)).structuredContent;
+  const drawn = await get("direction", { product: "a choir" });
+  assert.deepEqual(drawn, await get("direction", { product: "a choir" }));
+  assert.ok(drawn.opening.length > 5 && drawn.accent.every(({ hex }) => /^#[0-9a-f]{6}$/.test(hex)));
   const { analogies } = await get("find_flows", { query: "traspaso entre almacenes" });
   assert.ok(analogies.some((note) => note.includes("source balance")));
   assert.equal((await get("search", { query: "repartir un cobro entre facturas" })).items[0].id, "block:payment-allocation");

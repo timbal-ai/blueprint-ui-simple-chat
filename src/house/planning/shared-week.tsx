@@ -1,3 +1,4 @@
+import { Meter } from "@/house/figures/marks";
 import { RecordLink } from "@/lib/record-link";
 import { useBlockFilters } from "@/house/list/use-block-filters";
 import { useState } from "react";
@@ -16,7 +17,7 @@ import { Input } from "@/stacks/ui/input";
 import { Switch } from "@/stacks/ui/switch";
 import { cn } from "@/lib/utils";
 import { confirmWrite } from "./capacity";
-import { PlanningFrame, Meter } from "./planning-frame";
+import { PlanningFrame } from "./planning-frame";
 import { commonWindows } from "./schedule";
 
 export interface TeamMeeting {
@@ -145,7 +146,7 @@ export function SharedWeek({ rowHref, page, filters, onFiltersChange, onNew, lab
                 <span className="mt-1 block text-ink-secondary">
                   {num(w.free.length)} {t.free}
                 </span>
-                <Meter value={w.free.reduce((n, f) => n + f.to - f.from, 0)} max={end - start} />
+                <Meter className="mt-1.5 h-1 w-full" value={w.free.reduce((n, f) => n + f.to - f.from, 0)} max={end - start} />
               </button>
             ))}
           </div>
@@ -201,7 +202,7 @@ export function SharedWeek({ rowHref, page, filters, onFiltersChange, onNew, lab
                         <span className="text-sm font-medium">{rowHref ? <RecordLink to={rowHref(m)} className="hover:underline">{m.name.split(" ")[0]}</RecordLink> : m.name.split(" ")[0]}</span>
                       </div>
                       <span className="text-ink-secondary">{minutes(used)}</span>
-                      <Meter value={used} max={end - start} />
+                      <Meter className="mt-1.5 h-1 w-full" value={used} max={end - start} />
                     </div>
                   );
                 })}

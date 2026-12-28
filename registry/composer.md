@@ -15,7 +15,7 @@ a silent fallback or a new scaffold.
 ## 2. Brief and shared decision
 
 Capture people, main device, cadence, first decision, evidence, actions and outcomes.
-Preserve explicit user choices. Do not prescribe a layout, palette or component by industry.
+Preserve explicit user choices. No layout, palette or component by industry: the draw decides.
 Before parallel work, share one brief direction: focus, grouping, width, mobile priority
 and what changes after acting. Keep route names, exports, data contracts and ownership
 precise. Do not block other owners on a file a sibling has not written yet.
@@ -34,13 +34,16 @@ For a new product or a key decision:
    for relevant analogies. Label assumptions; don't invent user research.
 2. Sketch three distinct ways to focus or interact, on the same blocked case at 375px.
    Rule out the attention stack (boxes named "Urgent", "Today", "Next", rows with badges
-   and buttons): it fits every product, so every product looks the same. The entry takes the
-   shape of this work: a place, a stretch of time, a pair to match, a limit to share, a thing
-   being made. No greeting, question box or band of counts in front of it. Say in DESIGN.md
-   what leads, the runner-up and what left.
-3. Open the picture sheet of that shape in registry/look/ (plain JPEG files, no browser),
-   then the contract of the closest block, and mount it whole as the page. Compose pieces
-   only when no block decides the same thing, and write which came closest.
+   and buttons): it fits every product, so every product looks the same.
+   A NEW PRODUCT begins with the draw: `bun run design:direction "<product>"` (`direction` in the
+   MCP). Take the first opening, accent, menu, ground and corners of its lists that fit; set
+   `look` in src/app/config.ts. A colour the user named wins. THE ENTRY is StartPage
+   (registry/starts.md): a greeting, one computed sentence, the work in the opening that fits and
+   at most three things after it. An example lends one idea, never its page. DESIGN.md says why.
+3. For every other screen open the picture sheet of its shape in registry/look/ (plain JPEG
+   files, no browser), then the contract of the closest block, and mount it whole as the page.
+   Compose pieces only when no block decides the same thing, and write which came closest.
+   Search its 300 pieces before drawing one of your own; add none to fill.
 4. Build in the existing shell following registry/screens.md. Import @/stacks/ui/<slug>,
    @/house/<job>/<piece> and @/house/icons. Import the block that fits and
    give it typed product data, real callbacks and your routes (page, rowHref, onNew,
@@ -50,6 +53,8 @@ For a new product or a key decision:
    Records one after another are a TablePanel, never cards or rows of your own. Every filter
    of a list is a field of its bar, dates too (kind: "date"): no dropdown, From or To beside
    it. A cell says one state; a row offers one act; an amount never breaks (AmountCell).
+   Each page writes its `width`, the least that serves: column for a list of up to five columns,
+   reading for a decision, form for a form; full only for time, a map, a board, many columns.
    Yellow (warning, danger) only for what waits on this person now: new, planned and high
    priority are not states to colour.
    A form asks only what the product cannot know or propose. It is Fields, FieldRow and Field: pass `label` to each control, never write a label, a
@@ -58,7 +63,7 @@ For a new product or a key decision:
    and no `geography`; routes on real roads. Never draw, sketch or fake one; if a place has no
    coordinates yet, list it and say so.
    Keep records and editors on routes. Use useApiQuery and apiSend through @/lib/api.
-   One mounted copilot: useCopilot().ask. No question box, custom chat or login.
+   One mounted copilot: useCopilot().ask. The only question box is StartPage's; no custom chat or login.
 5. Take the last look (the skill's own section) on the finished screens, or leave it to the
    reviewer by name. Check your scope. Report the routes, first gesture, blocker, recovery, visible effect,
    block IDs used and remaining gaps. Static review is not a visual verdict.
@@ -78,7 +83,8 @@ For a new product or a key decision:
   forward host secrets, or auto-run project MCP settings.
 - In a prepared sandbox, `bun run composer:check` verifies the profile and browserless MCP.
   After integration run `bun run lint && bun run build && bun run test` from the UI directory.
-  The starter page is a placeholder, not a finished product.
+- A host that builds many products keeps each one's print (`design:variety --json`) and gives the last ten back to
+  the draw and to the check (`--recent=<file>`, a JSON list): what they used goes to the end, a twin leaves with 1.
 
 ## 5. Visual acceptance
 
@@ -87,9 +93,7 @@ The reviewer follows "the last look" in the skill, with `registry/avoid/` open, 
 the page; every line it returns is a fault to fix, with its way out). Then puts the product's
 screens in one row with the words hidden: if two decide different things and look alike, or the
 entry could open another product, it goes back to step 2, not to a retouch.
-Send back what fails with its picture; review the fixed screens again until a pass finds nothing.
-
-Ask what the person notices first, why it matters, where to act and what changes. Check
+Send back what fails with its picture, until a pass finds nothing. Ask what the person notices first, why it matters, where to act and what changes. Check
 the real product at 1280 and 375, light, dark and with the copilot docked where available.
 Use `registry/design.md` §1. Verify each material outcome and the effect of an irreversible
 action before and after confirming. Recheck affected states where permitted. Explicitly

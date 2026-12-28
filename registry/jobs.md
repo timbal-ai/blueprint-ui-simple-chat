@@ -99,8 +99,8 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 
 | Job | Take | Not when |
 |---|---|---|
-| Open the product on the work that decides the day | one of `resource-timeline` `list-detail` `deal-pipeline-board` `blocked-work`, alone and at full size | a greeting, a question box or a band of counts in front of it |
-| Ask the assistant about what is on screen | `useCopilot` | a question box on the page: the pill is already on every one |
+| Open the product: receive the person, show the day | `StartPage` in the opening that fits (`registry/starts.md`) | a tool that is one surface used all day: that surface, at full size |
+| Ask the assistant about what is on screen | `useCopilot` | a question box of the page's own: only the start has one, `StartPage`'s `ask` |
 | Talk to the agent by voice | `VoiceBar` (the copilot's call) | — |
 | Talk instead of typing to the agent | `VoiceBar`; dictation is `transcribe` in the copilot's config | — |
 

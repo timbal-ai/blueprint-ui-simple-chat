@@ -81,6 +81,14 @@ export function crowded() {
   const twice = [...homes].filter(([, places]) => places.size > 1 && [...places].every((place) => ![...places].some((other) => other !== place && other.contains(place))));
   if (twice.length > 1) found.push(`${twice.length} records are in two places at once (${twice.slice(0, 2).map(([path]) => path).join(", ")}): one list, one place`);
 
+  // On a start a list is a glance: what does not fit in it has its own page.
+  const MOST = 6;
+  const glance = main.querySelector('[data-slot="start-page"]');
+  for (const list of glance ? all('[data-slot="grouped-list"], ul, ol, tbody', glance).filter((list) => !list.closest(".timeline, .start-picture, .start-day")) : []) {
+    const rows = [...list.querySelectorAll(list.matches("tbody") ? ":scope > tr" : list.matches("ul, ol") ? ":scope > li" : "a, button:not([aria-expanded])")].filter((row) => seen(row) && row.offsetWidth > list.offsetWidth * 0.8);
+    if (rows.length > MOST) found.push(`a list of ${rows.length} rows on the start: ${MOST} at most, the rest behind its title`);
+  }
+
   // How much there is to read before the work, in the first viewport.
   const loose = [...main.querySelectorAll("*")].filter((element) => seen(element) && first(element) && !element.closest("table, [role=table], [role=grid], [data-board-column], [data-slot=message], svg, time") && [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim()));
   const count = loose.reduce((sum, element) => sum + [...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.data).join(" ").split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length, 0);

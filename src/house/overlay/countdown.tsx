@@ -37,9 +37,9 @@ export function Countdown({ until, label, done }: { until: string; label: string
   const units = remaining(deadline, now);
   const captions = [text.days, text.hours, text.minutes, text.seconds];
   return (
-    <section className="window-card mx-auto grid w-full max-w-md gap-4 p-4 text-center sm:p-6">
+    <section className="window-card @container/countdown mx-auto grid w-full max-w-md content-center gap-4 p-4 text-center sm:py-6">
       <h2 className="text-heading font-medium">{label}</h2>
-      {units ? <div role="timer" className="flex flex-wrap justify-evenly gap-2">
+      {units ? <div role="timer" className="grid grid-cols-2 gap-x-2 gap-y-4 @3xs/countdown:grid-cols-4">
         {units.map((n, i) => <div className="grid gap-2" key={captions[i]}>
           <div className="flex justify-center gap-0.5 text-2xl tabular-nums">
             <span className="sr-only">{num(n)}</span>

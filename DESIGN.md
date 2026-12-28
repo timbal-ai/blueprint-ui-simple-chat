@@ -11,7 +11,8 @@ Keep the record current when a decision changes; small edits need no new design 
 | Product | _Who works here, in what setting and rhythm?_ | Which constraint in the brief matters most? |
 | Device | _Where is the first decision made?_ | What must remain together on the other screen size and when the copilot opens? |
 | First job | _What just happened, what must someone decide or do, and what follows?_ | What evidence changes their move? What is at stake? |
-| Entry | _Which one object leads `/`, and its one primary act?_ | The runner-up, why it lost, and what left the first viewport so this could lead |
+| Entry | _Which opening and which scene does `/` have, and what is its one primary act?_ | Why that picture is this work's, the runner-up, and how it differs from the example you began from |
+| Look | _Accent, rail or bar, its ground and corners (`look` in `src/app/config.ts`)_ | Whose colour it is or why it suits this trade, and what the draw offered first (`bun run design:direction`) |
 | Left out | _What a product like this usually shows and this one does not_ | Less is more: say what you removed so the lead could lead |
 | Density | Compact by default | Match the volume and conditions of use |
 | Language | English (`locale: "en"` in `src/app/config.ts`) | |
@@ -40,9 +41,12 @@ After review (`registry/design.md` §1), update the decision if the screenshots 
 
 ## Decisions
 
+- 2026-12-26 · Every page writes its `width`, and there is no default. It was `full`, so nobody chose, and lists of three columns ran the whole window with a gap in the middle; ours too (fleet, people, payroll, approvals). A start puts at most three things after its opening.
+- 2026-12-26 · Each product has its own look (`look` in `src/app/config.ts`) and one of seven openings. Three trial products built from the same five examples came out as one page in one blue: a good example copied whole is a template. So the options come in an order drawn for each product (`design:direction`), an example lends one idea, and `design:variety` measures how close two products are.
 - 2026-12-26 · A list has one bar and it holds every filter, dates too (`kind: "date"`): a select or a From and To beside a table asked the person to learn a second place for the same act.
 - 2026-12-26 · Late is a state of its own (`late` in `src/app/states.ts`): the full yellow and an alert mark. The pale yellow is what waits on this person, and new, high or in progress wear none: when everything is yellow, nothing is.
 - 2026-12-26 · A row says its name and one grey line. What a table cannot say in that is a column, or the record. Figures are always grouped (3.331,13 €), so a column of amounts is read by its length.
+- 2026-12-26 · The first screen receives the person: `StartPage` greets, says what today holds and shows the work as a picture (`registry/starts.md`). A bare tool at full size was correct and cold, and left most of the kit unseen. What keeps two starts apart is the opening, the scene and what follows, not the absence of a greeting.
 - 2026-12-26 · The first screen takes the shape of the work (a place, a stretch of time, a pair to match), chosen from pictures (`registry/look/`). Boxes named "Urgent" and "Today" fit every product, and a queue with one case open is the next habit to question.
 - 2026-12-23 · `OperationsMap` (`/gallery/house/operations-map`) uses glass panels, a shared map camera and a time cursor. Select an incident from the feed or the map, inspect its location or vehicle, then replay the preceding snapshots without losing the selection. On a narrow surface only one panel opens at once. A trip-only view cannot compare nearby sites and incidents; a stand-alone incident queue loses their positions. The city extract and simulated events belong to the gallery.
 - 2026-12-23 · `RouteMap` (showcase: `/gallery/house/route-map`) reads a trip as the dispatcher does. The solid leg ends at the vehicle; explicit stops and the dashed leg lead to the ETA. Pick a trip, inspect its vehicle and close back onto the same area. A compact overlay leaves the route visible beside it, or above it on a phone. The shipment-tracking block's scan history cannot show that spatial relationship. Vehicle readings and driver actions are optional; the gallery alone simulates the exchange.
@@ -52,6 +56,6 @@ After review (`registry/design.md` §1), update the decision if the screenshots 
 - 2026-12-23 · Pages cross instead of cutting: the one left fades first, the next rises 6 px, and the rail, the sheet and the copilot hold still.
 - 2026-12-19 · In the chat, a run of tool calls is one quiet line (`ThinkingState`) with its steps one click away; `toolCalls="detail"` shows a `ToolCall` card each, for the people who build the agent.
 - 2026-12-21 · The house (`src/house`) is the base of every screen, over a small open-source base (`src/stacks/ui`); it holds what every product shares (the list, the record, the figures, the report, the confirmation, the states, the copilot), listed by job in `src/house/catalog.ts`.
-- 2026-12-21 · The house look is shared: neutral surfaces, quiet states with a word and mark, one attention yellow and a near-black rail (`rail` in `src/app/config.ts`). The arrangement of work is the product's.
+- 2026-12-21 · The house look is shared: neutral surfaces, quiet states with a word and mark, one attention yellow. The arrangement of work is the product's, and since 2026-12-26 so are the accent and the rail.
 - 2026-12-21 · One copilot replaces the chat page and the per-screen assistant panel; `/chat` is its full width.
 - 2026-12-21 · The HR and finance examples are removed until they are rebuilt on the house pieces; `/` is a placeholder until a product names its first job.

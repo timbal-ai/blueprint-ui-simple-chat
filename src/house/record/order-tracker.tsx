@@ -78,7 +78,7 @@ export function OrderTracker({ label, eta, steps, step, carrier, events, logLabe
   const finished = active === steps.length - 1;
   const say = words.tracking;
   return (
-    <div className={cn("order-tracker w-full min-w-0 rounded-2xl bg-card p-5 text-body text-ink shadow-(--shadow-surface)", className)}>
+    <div className={cn("order-tracker w-full min-w-0 rounded-2xl bg-card p-4 text-body text-ink shadow-(--shadow-surface)", className)}>
       <div className="tracking-heading flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-ink-secondary"><Truncated text={label} /></p>

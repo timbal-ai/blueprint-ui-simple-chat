@@ -83,15 +83,15 @@ function productRoutes() {
 
 /**
  * The showcase: the house shelf and each house piece that runs from a sample
- * (`sample: true` in src/house/catalog.ts), the whole-screen examples (the
- * static `screens/…` routes of src/gallery/gallery-routes.tsx), then 
- * the base's three shelves. One base component is `--routes /gallery/components/<slug>`.
+ * (`sample: true` in src/house/catalog.ts), the example starts and screens (the
+ * static routes of src/gallery/gallery-routes.tsx), then the base's three shelves. One base component is `--routes /gallery/components/<slug>`.
  */
 function showcaseRoutes() {
   const catalogue = readFileSync("src/house/catalog.ts", "utf8");
-  const pieces = [...catalogue.matchAll(/slug: "([\w-]+)"[^}]*?sample: true/g)].map((match) => `/gallery/house/${match[1]}`);
+  // A row runs to the next slug: it may hold braces of its own (`compare`).
+  const pieces = catalogue.split(/\bslug: "/).slice(1).filter((row) => /\bsample: true\b/.test(row)).map((row) => `/gallery/house/${row.slice(0, row.indexOf('"'))}`);
   const gallery = readFileSync("src/gallery/gallery-routes.tsx", "utf8");
-  const screens = [...gallery.matchAll(/<Route\s+path="(screens\/[^"*:]+)"/g)].map((match) => `/gallery/${match[1]}`);
+  const screens = [...gallery.matchAll(/<Route\s+path="((?:screens|starts)\/[^"*:]+)"/g)].map((match) => `/gallery/${match[1]}`);
   return ["/gallery/house", ...pieces, ...screens, "/gallery/components"];
 }
 
@@ -296,5 +296,6 @@ for (const route of ROUTES) {
   }
 }
 
-await browser.close();
+// Everything is said by now: a browser that does not close in time is no reason to wait for ever.
+await Promise.race([browser.close(), new Promise((done) => setTimeout(done, 5000))]);
 process.exit(failed ? 1 : 0);

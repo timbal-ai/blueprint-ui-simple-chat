@@ -1,13 +1,13 @@
 # The look
 
-`INDEX.md` chooses how the work fits together; `screens.md` describes the implementation. Share the house language: one menu face, a near-black rail (`rail` in `src/app/config.ts` also takes `navy`, `forest`, `white`, `light`, `sand` and `mist`: follow the brand, and keep near-black when it says nothing), quiet states with a word and a mark, one blue, the system typeface. A compact record table has one bar. That is not a page template.
+`INDEX.md` chooses how the work fits together; `screens.md` describes the implementation. Share the house language: one menu face, quiet states with a word and a mark, one accent on a neutral ground, the system typeface. The accent, the menu, its ground and the corners are the product's (§3). A compact record table has one bar. That is not a page template.
 
 ## 1. Check the decision, then subtract
 
 Challenge the first viewport and outcome against the strongest preview: did the skin lose a useful relationship? If everything has the same weight, change scale, grouping and space before colour.
 
 1. **Focus.** Where does the eye land? Which facts must stay together to decide? What can wait, disappear or lose emphasis? If an exception appears twice, keep it where it can be resolved.
-2. **Width.** What becomes easier to compare or manipulate with the extra room? If only the distance from a label to its value grows, bring them closer. If narrowing hides a necessary axis, open it up. Can the same choice be made at 375 and with the copilot docked?
+2. **Width.** Is it the least that serves (`screens.md` §1)? What becomes easier to compare or manipulate with the extra room? If only the distance from a label to its value grows, bring them closer. If narrowing hides a necessary axis, open it up. Can the same choice be made at 375 and with the copilot docked?
 3. **Consequence.** Change one decisive fact. What now becomes possible, blocked or unnecessary? Act, follow the next step and return. Look for a changed object or a precise blocker, not just a toast.
 4. **Swap.** Hide names and labels. Could a different job use the same grouping, order and actions unchanged? Restore the missing constraint or relationship, not decoration. Keep similar work consistent.
 
@@ -24,9 +24,9 @@ Fix the cause, replay with the same data and compare matching captures. Check th
 
 ## 2. The theme and the skin
 
-`src/styles/stacks.css` points the base components' token names at this theme's roles, so a component arrives on the house paper and inks, with `--brand` for its selection and first series, `--brand-solid` for its primary button, the house lifts for its shadows (never coloured), the house palette for success, warning and danger, and the system typeface. `.dark` flips the roles: nothing writes `dark:`.
+`src/styles/stacks.css` points the base components' token names at this theme's roles, so a component arrives on the house paper and inks, with the accent (`--brand`) for its selection and first series, `--brand-solid` for its primary button, the house lifts for its shadows (never coloured), the house palette for success, warning and danger, and the system typeface. `.dark` flips the roles: nothing writes `dark:`.
 
-Re-skinning is `src/styles/theme.css` (the roles, `--brand`, `--brand-solid`) and the shape tokens in `src/styles/stacks.css` (R14). `className` on a component is for layout only (`max-w-none!`, `min-w-0`, a span).
+Re-skinning is `look` in `src/app/config.ts`, below; no stylesheet is edited for a product. `className` on a component is for layout only (`max-w-none!`, `min-w-0`, a span).
 
 | | Here |
 |---|---|
@@ -36,11 +36,20 @@ Re-skinning is `src/styles/theme.css` (the roles, `--brand`, `--brand-solid`) an
 | A form field | `Input`, `Textarea`, `Select` and `Combobox` default to paper with a thin edge, a small lower shadow and 10 px corners (`src/styles/controls.css`). Searches (`SearchInput`, `type="search"`), explicit `filled` variants and compact `Select size="sm"` keep their own faces. |
 | Menus, popovers, pickers | one menu face; a chosen day in a strip a raised block |
 | The tooltip, a chart's hover card | one dark card with no arrow, drawn on the body so nothing cuts it |
-| Buttons | 13 px labels. Secondary is white and raised everywhere, never a grey fill. One blue primary at most, white with a faded word while disabled. A press darkens, never scales. `HeaderActions` folds extra acts into a searchable menu. |
+| Buttons | 13 px labels. Secondary is white and raised everywhere, never a grey fill. One accent primary at most, white with a faded word while disabled. A press darkens, never scales. `HeaderActions` folds extra acts into a searchable menu. |
 | Copilot and notes | The resting pill is 368 × 48 on desktop, round on a phone. The panel composer shares its fine ring and soft halo. `ActivityTimeline` with `onNote` adds a paper box, optional initials (`author`) and a sunken foot; Post waits for text. |
 | Templates and words | The house accent, rail and sheet; the project's `locale` and `currency` for words, numbers and dates. |
 
 ## 3. Colour
+
+**The product's own look is four choices in `src/app/config.ts`** (`look`), made once, from the draw (`bun run design:direction`) or the brand:
+
+| | |
+|---|---|
+| `accent` | one colour, `#rrggbb`. The button, the link, the focus ring, the first series and their dark versions are worked out from it, each held to its contrast; a very light one is drawn deeper. Not the red of what destroys. State colours never change with it. |
+| `nav` | `rail` at the left, or `top`: the places in one line, for a product with up to eight and none under another. |
+| `rail` | the ground of either: `dark`, `navy`, `forest` or `brand` (the accent, very deep); `white`, `light`, `sand`, `mist` or `tint` (a breath of the accent). |
+| `corners` | `soft`, or `tight` for a drier tool. |
 
 The little a page writes itself names a role, never a colour:
 
@@ -51,7 +60,7 @@ The little a page writes itself names a role, never a colour:
 | A line between rows, the edge of a frame | `border-hairline` |
 | Text, loudest to quietest | `text-ink`, `text-ink-secondary`, `text-ink-tertiary` |
 | A glyph; at rest | `text-icon`; `text-icon-muted` |
-| A link, the rare blue word | `text-brand-ink` |
+| A link, the rare accent word | `text-brand-ink` |
 | A figure that is the exception ("12 days late") | `data-tone="danger"` on it, then `text-tone-fg` |
 
 Type is a role: `text-xs` 12 (chips, badges, dates), `text-body` 13 (body, facts, actions and fields), `text-sm` 14 (what a row is about, longer prose), `text-heading` 16 (section titles), `text-title` 18 (a block's title, the name of what it is about), `text-figure` 20 (a figure among several), `text-2xl` 24 (the figure that matters), `text-display` 32 (a block's only figure). **Size follows what the eye needs first**: a block has one thing largest, its sections next, and the rest quiet; two neighbours never differ by one step only. Use 400 or 500 for ordinary text, 600 for a title (`BlockHeader`, `Panel`, section, facts group). Only `PageTitle` or the editable `TitleField` draws the title, 28 at 500. Tables use `text-table`; `design:check` fails other sizes.

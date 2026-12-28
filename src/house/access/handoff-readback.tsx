@@ -45,7 +45,7 @@ export function HandoffReadback({ title, context, shift, notes, owners, onAccept
         .join(" · ")
     : "";
   return (
-    <section className="@container min-w-0 space-y-5 rounded-(--r-card) bg-card p-4 text-body tabular-nums wrap-anywhere shadow-(--shadow-surface) sm:p-5 max-sm:[&_button]:min-h-11! max-sm:[&_label]:min-h-11">
+    <section className="@container min-w-0 space-y-5 rounded-(--r-card) bg-card p-4 text-body tabular-nums wrap-anywhere shadow-(--shadow-surface) max-sm:[&_button]:min-h-11! max-sm:[&_label]:min-h-11">
       <BlockHeader
         mark={<ClipboardCheck />}
         title={title}

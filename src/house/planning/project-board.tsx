@@ -1,3 +1,4 @@
+import { Meter } from "@/house/figures/marks";
 import { useBlockFilters } from "@/house/list/use-block-filters";
 import { RecordLink } from "@/lib/record-link";
 import { Fragment, useRef, useState } from "react";
@@ -11,7 +12,7 @@ import { words } from "@/house/locale";
 import { Button } from "@/stacks/ui/button";
 import { Avatar } from "@/stacks/ui/avatar";
 import { cn } from "@/lib/utils";
-import { Meter, PlanningFrame } from "./planning-frame";
+import { PlanningFrame } from "./planning-frame";
 import { durationOf, finish, projectFacts, reschedule } from "./project-plan";
 import type { ProjectTimelineProps, ProjectStep, ProjectFilters } from "./project-timeline";
 import { monday } from "./schedule";
@@ -120,7 +121,7 @@ export function ProjectBoard({
               {num(complete)}
               <span className="text-body font-normal text-ink-secondary">%</span>
             </p>
-            <Meter value={complete} max={100} />
+            <Meter className="mt-1.5 h-1 w-full" value={complete} max={100} />
           </div>
           <div>
             {d.late}
@@ -327,7 +328,7 @@ export function ProjectBoard({
           <div>
             {d.progress} {num(active.progress)}% · {d.target} {num(active.expected)}%
             <div className="relative">
-              <Meter value={active.progress} max={100} />
+              <Meter className="mt-1.5 h-1 w-full" value={active.progress} max={100} />
               <span className="absolute -top-1 h-3 w-px bg-ink" style={{ left: `${active.expected}%` }} />
             </div>
           </div>

@@ -145,6 +145,10 @@
 }
 
 .dark {
+  /* Said again here, so a dark piece on a light page (the bar of unsaved changes) has light words. */
+  --fg: var(--ink);
+  --fg-muted: var(--ink-secondary);
+  --fg-subtle: var(--ink-tertiary);
   /* The page, not a lighter well: a canvas sits under the paper. */
   --canvas: var(--background);
   --track: var(--sys-gray-4);
@@ -166,27 +170,6 @@
 .dark [data-popover-panel],
 [data-popover-panel].dark {
   --muted: var(--sys-gray-4);
-}
-
-/* A template's rail lies on the rail's field, as the house's does
-  : in the light theme it takes the rail's
-   ink, or the page's dark ink would vanish on the near-black field. */
-:root:not(.dark) :is(.rail-field, .rail-root > :is(aside, nav)) {
-  color: var(--rail-ink);
-  --bg: var(--sidebar);
-  --inverse: var(--rail-ink-active);
-  --inverse-fg: var(--sidebar);
-  --fg: var(--rail-ink-active);
-  --fg-muted: var(--rail-ink);
-  --fg-subtle: var(--rail-caption);
-  --surface: var(--rail-field);
-  --raised: var(--rail-field);
-  --field: var(--rail-field);
-  --field-hover: var(--rail-field-hover);
-  --muted: var(--rail-badge);
-  --subtle: var(--sidebar-accent);
-  --border: var(--sidebar-border);
-  --edge: var(--rail-edge);
 }
 
 /* Screen-reader copies must not widen the preview. A table's intrinsic

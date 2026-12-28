@@ -31,7 +31,8 @@ export function cluttered() {
 
   const texts = [...main.querySelectorAll("*")].filter((element) => seen(element) && [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim()));
   const sizes = [...new Set(texts.map((element) => Math.round(parseFloat(getComputedStyle(element).fontSize))))].sort((a, b) => a - b);
-  if (sizes.length > 6) found.push(`${sizes.length} sizes of type (${sizes.join(", ")} px): three or four say it`);
+  // A start has one more by design: the sentence under its greeting.
+  if (sizes.length > (main.querySelector('[data-slot="start-page"]') ? 7 : 6)) found.push(`${sizes.length} sizes of type (${sizes.join(", ")} px): three or four say it`);
 
   const long = texts.filter((element) => !element.closest("li, tr, textarea, [data-slot=message], blockquote") && /secondary|tertiary/.test(String(element.className)) && element.textContent.trim().length > 110);
   if (long.length) found.push(`a paragraph of explanation ("${long[0].textContent.trim().slice(0, 48)}…"): cut it, or an InfoTip`);

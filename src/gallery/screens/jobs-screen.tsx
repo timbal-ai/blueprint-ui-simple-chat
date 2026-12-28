@@ -84,7 +84,7 @@ function Jobs({ figures, list }: { figures?: "line" | "header"; list: string }) 
     });
 
   return (
-    <PageFill>
+    <PageFill width="full">
       <ScreenHeader status={figures === "header" && jobs.data ? <JobCounts jobs={jobs.data} /> : undefined} />
       <PageState query={jobs} skeleton="page" empty={{ title: "No jobs yet" }} isEmpty={(rows) => rows.length === 0}>
         {(rows) => (

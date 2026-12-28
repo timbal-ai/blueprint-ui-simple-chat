@@ -63,7 +63,7 @@ export default function JobScreen() {
     });
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         back={{ to: way.back, label: "Jobs" }}
         title={job.data?.name}

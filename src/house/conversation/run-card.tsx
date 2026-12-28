@@ -63,7 +63,7 @@ export function RunCard({ overline, title, icon, status, steps, defaultOpen = fa
   const summary = labels.runProgress(done, steps.length);
   const state = status === "running" ? labels.running : status === "done" ? words.confirm.done : words.chat.failed;
   return (
-    <section className={cn("@container min-w-0 rounded-2xl bg-card p-5 text-ink shadow-(--shadow-surface)", className)}>
+    <section className={cn("@container min-w-0 rounded-2xl bg-card p-4 text-ink shadow-(--shadow-surface)", className)}>
       <div className="flex items-start gap-3">
         {icon && <span className="grid size-10 shrink-0 place-items-center rounded-xl inset-ring inset-ring-ink/10">{icon}</span>}
         <div className="min-w-0 flex-1 pt-0.5 font-medium wrap-anywhere">

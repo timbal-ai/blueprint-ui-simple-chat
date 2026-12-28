@@ -44,7 +44,7 @@ export default function LibraryPage() {
   };
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader description={groups.count === onShelf.length ? `${onShelf.length} base components` : `${groups.count} of ${onShelf.length}`} />
       <div className="flex flex-col gap-3">
         <SearchInput

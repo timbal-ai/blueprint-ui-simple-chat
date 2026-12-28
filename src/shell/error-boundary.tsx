@@ -18,7 +18,7 @@ export function PageBoundary({ children }: { children: ReactNode }) {
       name="page"
       resetKey={pathname}
       fallback={(retry) => (
-        <PageBody>
+        <PageBody width="full">
           <EmptyState
             variant="error"
             title={words.layout.screenFailed}

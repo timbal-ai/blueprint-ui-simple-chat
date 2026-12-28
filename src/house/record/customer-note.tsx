@@ -41,7 +41,7 @@ export function CustomerNote({
   }
 
   return (
-    <section aria-label={say.noteFrom(author)} className={cn("customer-note min-w-0 rounded-2xl bg-card p-5 text-body text-ink shadow-(--shadow-surface)", className)}>
+    <section aria-label={say.noteFrom(author)} className={cn("customer-note min-w-0 rounded-2xl bg-card p-4 text-body text-ink shadow-(--shadow-surface)", className)}>
       <header className="flex items-center gap-3">
         <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-(--muted) text-sm leading-5 font-medium">
           {Array.from(first)[0]?.toLocaleUpperCase(words.intl)}

@@ -315,6 +315,8 @@ export const ca: Words = {
     closeLabel: (name: string) => `Tanca ${name}`,
     openLabel: (name: string) => `Obre ${name}`,
     askLabel: (name: string) => `Pregunta a ${name}`,
+    waitingForYou: "El que t'espera",
+    nextInLine: "Després",
     run: {
       working: "S’hi està treballant…",
       writing: "S’està redactant la resposta…",

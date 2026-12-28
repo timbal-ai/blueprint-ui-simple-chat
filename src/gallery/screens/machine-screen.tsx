@@ -48,7 +48,7 @@ export default function MachineScreen() {
   };
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         back={{ to: back, label: "Fleet" }}
         title={data?.name}

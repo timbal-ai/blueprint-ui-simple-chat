@@ -10,8 +10,8 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## Opening a product with several areas
 
-- Open on the work that decides the day, at full size; the other areas are one click away on the rail, with their count there. Two sellers' tools can open differently: on today's calls in order (`resource-timeline`, `list-detail`) when time rules, on the board (`deal-pipeline-board`) when stages do, on one stalled deal when a rescue does.
-- A list of what waits is an entry only if it is *the* work, and then it is alone. Give a comparison, a drawing or a route the space it uses. No module summary, no chat box first.
+- `start-page` in the opening that fits this work (`registry/starts.md`); the other areas are one click away on the rail, and what waits in them is a pill with its count. Two sellers' tools can open differently: on today's calls in order (`resource-timeline`) when time rules, on the board (`deal-pipeline-board`) when stages do, on one stalled deal when a rescue does.
+- A list of what waits goes beside the scene, never in its place. Give a comparison, a drawing or a route the space it uses. No summary of each module.
 
 ## People (HR)
 

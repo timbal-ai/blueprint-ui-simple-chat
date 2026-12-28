@@ -27,7 +27,7 @@ export default function RenewalScreen() {
   const technician = useApiQuery<Technician>(TECHNICIAN_API);
   const way = useRecordReturn(TECHNICIAN_PATH);
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader title="Renew certificate" back={{ to: way.back, label: technician.data?.name ?? "Technician" }} />
       <RecordState query={technician} sections={1}>
         {(person) => {

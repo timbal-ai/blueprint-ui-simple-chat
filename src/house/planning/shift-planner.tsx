@@ -1,3 +1,4 @@
+import { Meter } from "@/house/figures/marks";
 import { useBlockFilters } from "@/house/list/use-block-filters";
 import { useState } from "react";
 import { CalendarDays, UndoArrow, X } from "@/house/icons";
@@ -11,7 +12,7 @@ import { CoverGrid, type CoverCell } from "@/house/time/cover-grid";
 import { Button } from "@/stacks/ui/button";
 import { Avatar } from "@/stacks/ui/avatar";
 import { confirmWrite } from "./capacity";
-import { Meter, PlanningFrame } from "./planning-frame";
+import { PlanningFrame } from "./planning-frame";
 import { candidates, hours, openLanes, range, staffing, type Duty, type Worker } from "./roster";
 import { StatusBadge } from "@/house/state/status-badge";
 export type { Duty, Worker } from "./roster";
@@ -160,7 +161,7 @@ export function ShiftPlanner({ rowHref, page, filters, onFiltersChange, label, f
                   <span className="text-figure font-medium">{value}</span>
                   <span className="text-body text-ink-secondary">{unit}</span>
                 </div>
-                {!i && <Meter value={hours(assigned)} max={hours(plan)} />}
+                {!i && <Meter className="mt-1.5 h-1 w-full" value={hours(assigned)} max={hours(plan)} />}
                 {i === 1 && (
                   <p className="mt-1 text-xs text-ink-secondary">{open.map((s) => weekday(s.date)).join(", ")}</p>
                 )}

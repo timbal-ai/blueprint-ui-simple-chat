@@ -1,0 +1,70 @@
+/* A building drawn as it stands (`house/figures/place-plan.tsx`): floors down, rooms across, one width for all. */
+.place-plan {
+  container: place-plan / inline-size;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.place-level {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.place-level[data-wide],
+.place-plan > ul {
+  margin-block-start: 0.625rem;
+}
+.place-level-name {
+  flex: none;
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.place-row {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
+  gap: 0.25rem;
+}
+.place-level[data-wide] .place-row {
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+}
+.place-tile {
+  display: flex;
+  min-width: 0;
+  height: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1rem;
+}
+.place-tile > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.place-tile-wide {
+  height: auto;
+  min-height: 3.75rem;
+  align-items: flex-start;
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+}
+@container place-plan (width >= 40rem) {
+  .place-level {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .place-level-name {
+    width: 4rem;
+  }
+  .place-row,
+  .place-level[data-wide] .place-row {
+    grid-template-columns: repeat(var(--places), minmax(0, 1fr));
+  }
+}

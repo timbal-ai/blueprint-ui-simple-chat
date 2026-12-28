@@ -24,7 +24,7 @@ export function Desk({ label, className, children }: Account & { children: React
   );
 }
 export function Surface({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("min-w-0 rounded-(--r-card) bg-card p-4 shadow-(--shadow-surface) @md:p-5", className)}>{children}</div>;
+  return <div className={cn("min-w-0 rounded-(--r-card) bg-card p-4 shadow-(--shadow-surface)", className)}>{children}</div>;
 }
 export function Head({
   title,

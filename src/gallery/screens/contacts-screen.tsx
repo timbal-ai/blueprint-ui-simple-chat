@@ -72,7 +72,7 @@ export function ContactScreen() {
   const way = useRecordReturn(CONTACTS_PATH);
   const contact = useApiQuery<Contact>(`${PATH}/${encodeURIComponent(id)}`);
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader back={{ to: way.back, label: "Contacts" }} title={contact.data?.name} />
       <RecordState query={contact} aside sections={1} missing={{ title: "No such contact", description: "It may have been removed.", action: { label: "Back to contacts", onClick: () => navigate(way.back) } }}>
         {(row) => (

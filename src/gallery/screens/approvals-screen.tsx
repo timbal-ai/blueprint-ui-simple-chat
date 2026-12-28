@@ -31,7 +31,7 @@ export default function ApprovalsScreen() {
   useListReturn();
 
   return (
-    <PageBody>
+    <PageBody width="column">
       <ScreenHeader />
       <Toolbar>
         <FilterSelect label="Cost centre" value={state.centre} onValueChange={(centre) => setState({ centre })} options={CENTRES} all={ALL} />

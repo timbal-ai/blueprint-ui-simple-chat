@@ -2,7 +2,8 @@
 // Outer coastlines north of Antarctica, rounded to hundredths of a degree.
 import type { DottedMapOutline } from "@/house/figures/dotted-map";
 
-export const world: DottedMapOutline = {
+/** The coasts of the world. For a continent or a large country, the same rings in a smaller window: `{ ...WORLD_OUTLINE, frame }`. */
+export const WORLD_OUTLINE: DottedMapOutline = {
   frame: { west: -180, east: 180, south: -57, north: 84 },
   shapes: [
     [[-67.75,-53.85],[-66.45,-54.45],[-65.05,-54.7],[-65.5,-55.2],[-66.45,-55.25],[-66.96,-54.9],[-67.29,-55.3],[-68.15,-55.61],[-69.23,-55.5],[-69.96,-55.2],[-71.01,-55.05],[-72.26,-54.5],[-73.29,-53.96],[-74.66,-52.84],[-73.84,-53.05],[-72.43,-53.72],[-71.11,-54.07],[-70.59,-53.62],[-70.27,-52.93],[-69.35,-52.52],[-68.63,-52.64],[-68.63,-52.64],[-68.25,-53.1],[-67.75,-53.85]],

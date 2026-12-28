@@ -18,14 +18,14 @@ export function ToneMark({ tone, className }: { tone: Tone; className?: string }
   return <span aria-hidden data-tone={tone} className={cn("size-1.5 shrink-0 rounded-full bg-tone-mark", className)} />;
 }
 
-/** A share in a table cell: 64 px, no figure of its own (the figure is the cell's text). Grey unless a tone is given. */
-export function Meter({ value, tone, className }: { value: number; tone?: Tone; className?: string }) {
+/** A share in a table cell: 64 px, no figure of its own (the figure is the cell's text). Grey unless a tone is given. `value` out of `max`, a fraction without one. */
+export function Meter({ value, max = 1, tone, className }: { value: number; max?: number; tone?: Tone; className?: string }) {
   return (
     <span aria-hidden className={cn("relative block h-1.5 w-16 overflow-hidden rounded-full bg-fill", className)}>
       <span
         data-tone={tone}
         className={cn("absolute inset-y-0 left-0 rounded-full", tone ? "bg-tone-mark" : "bg-ink-secondary")}
-        style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }}
+        style={{ width: `${max > 0 ? Math.max(0, Math.min(1, value / max)) * 100 : 0}%` }}
       />
     </span>
   );

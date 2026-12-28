@@ -31,7 +31,7 @@ export function PeoplePanel({
     <section
       className={cn(
         page ? "people-work min-w-0 space-y-4 text-body text-ink" :
-          "people-work min-w-0 space-y-4 rounded-(--r-card) bg-card p-4 text-body text-ink shadow-(--shadow-surface) sm:p-5",
+          "people-work min-w-0 space-y-4 rounded-(--r-card) bg-card p-4 text-body text-ink shadow-(--shadow-surface)",
         className,
       )}
     >
@@ -121,21 +121,6 @@ export function CountTabs({
         </Button>
       ))}
     </div>
-  );
-}
-export function Meter({ value, max }: { value: number; max: number }) {
-  return (
-    <span
-      aria-hidden
-      className="block h-1 w-full overflow-hidden rounded-full bg-fill"
-    >
-      <span
-        className="block h-full rounded-full bg-ink-secondary"
-        style={{
-          width: `${max > 0 ? Math.max(0, Math.min(100, (value * 100) / max)) : 0}%`,
-        }}
-      />
-    </span>
   );
 }
 export function Blank() {

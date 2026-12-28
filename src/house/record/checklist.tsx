@@ -67,8 +67,8 @@ export function Checklist({ label, phases, tasks, onToggle, today = todayIso(), 
                   />
                   <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <span className="flex min-w-0 flex-1 basis-48 flex-col">
-                      <Truncated text={task.title} className={cn("text-sm", task.done ? "text-ink-tertiary line-through" : "text-ink")} />
-                      {task.detail ? <Truncated text={task.detail} className="text-xs text-ink-tertiary" /> : null}
+                      <span className={cn("text-sm wrap-anywhere", task.done ? "text-ink-tertiary line-through" : "text-ink")}>{task.title}</span>
+                      {task.detail ? <span className="text-xs wrap-anywhere text-ink-tertiary">{task.detail}</span> : null}
                     </span>
                     <span className="flex max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                       {task.owner ? (

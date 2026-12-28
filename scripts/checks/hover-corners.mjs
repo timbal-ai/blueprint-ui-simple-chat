@@ -31,7 +31,8 @@ export function cornerSuspects() {
       const r = radii(style);
       const clips = style.overflowX !== "visible" || style.clipPath !== "none";
       const rounded = r.some((value) => value > 2);
-      if (clips && rounded) break;
+      // `clip-path: inset(… round …)` cuts to the curve with no radius of its own (`Panel`).
+      if (clips && (rounded || style.clipPath.includes("round"))) break;
       if (!rounded || (clear(style.backgroundColor) && style.boxShadow === "none")) continue;
       const out = corners(up.getBoundingClientRect(), r).some((outer, i) => {
         if (outer.r <= 2) return false;

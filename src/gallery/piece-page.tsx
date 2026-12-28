@@ -54,7 +54,7 @@ export default function PiecePage() {
   const unsampled = item.needs && !hasSample(item.slug);
 
   return (
-    <PageBody className="gap-4">
+    <PageBody width="full" className="gap-4">
       <ScreenHeader
         title={item.name}
         back={{ to: "/gallery/components", label: "Base components" }}

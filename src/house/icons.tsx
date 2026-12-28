@@ -710,15 +710,3 @@ export function EnterKey(props: IconProps) {
 export function FilterLines(props: IconProps) {
   return <Stroked paths={["M2.75 4.75h12.5", "M5 9h8", "M7.25 13.25h3.5"]} {...props} />;
 }
-
-/** The Timbal mark (the platform's `TimbalMarkIcon`). Takes the text colour. */
-export function TimbalMark({ className }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 27.5 424 406" role="img" aria-label="Timbal" className={className}>
-      <polygon
-        fill="currentColor"
-        points="423.21 27.58 422.6 286.37 209.68 433.45 210.03 288.38 0 433.45 .61 174.66 213.53 27.58 213.18 172.65 423.21 27.58"
-      />
-    </svg>
-  );
-}

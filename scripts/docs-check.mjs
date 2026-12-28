@@ -24,12 +24,13 @@ const BUDGETS = {
   "AGENTS.md": 190,
   "README.md": 55,
   "registry/INDEX.md": 96,
+  "registry/starts.md": 80,
   "registry/mcp.md": 60,
   "registry/compositions.md": 50,
   "registry/jobs.md": 120,
   "registry/recipes.md": 230,
   "registry/screens.md": 150,
-  "registry/design.md": 120,
+  "registry/design.md": 130,
   "registry/composer.md": 100,
   ".claude/skills/blueprint-ui-design/SKILL.md": 70,
 };
@@ -92,7 +93,7 @@ for (const path of new Set(citing)) {
 }
 
 /* ── 3: the slugs ────────────────────────────────────────────────── */
-const SLUGGED = ["registry/INDEX.md", "registry/compositions.md", "registry/jobs.md", "registry/recipes.md"];
+const SLUGGED = ["registry/INDEX.md", "registry/starts.md", "registry/compositions.md", "registry/jobs.md", "registry/recipes.md"];
 const slugs = new Set([
   ...readdirSync(join(ROOT, "src/stacks/ui")).map((file) => file.replace(/\.tsx$/, "")),
   ...[...read("src/house/catalog.ts").matchAll(/slug:\s*"([^"]+)"/g)].map((match) => match[1]),

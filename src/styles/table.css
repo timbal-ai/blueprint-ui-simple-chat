@@ -294,6 +294,11 @@
 .house-table td > [data-cell]:has([data-cell-wrap]) {
   grid-template-columns: minmax(8rem, max-content);
 }
+/* In a column of figures both lines end at its edge, also when there is only one. */
+.house-table td.text-right [data-cell-wrap] {
+  align-items: flex-end;
+  margin-inline-start: auto;
+}
 /* A wide table has room: a long name need not take four lines beside an empty column. Narrower, the room goes to the other columns first. */
 @container (min-width: 60rem) {
   .house-table [data-cell-wrap] {

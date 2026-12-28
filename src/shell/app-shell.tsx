@@ -4,12 +4,14 @@ import { Outlet, useLocation } from "react-router-dom";
 import { config } from "@/app/config";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useIsMobile } from "@/lib/use-mobile";
+import { cn } from "@/lib/utils";
 import { CopilotDock } from "@/house/agent/copilot-dock";
 import { CopilotPill } from "@/house/agent/copilot-pill";
 import { CopilotProvider } from "@/house/agent/copilot-provider";
 import { useOptionalCopilot } from "@/house/agent/copilot-state";
 import { LiveProvider } from "@/house/live/live-provider";
 import { ScopeProvider } from "@/house/scope/scope-provider";
+import { useNavPlace } from "@/house/look";
 import { SearchProvider } from "@/house/search/search-palette";
 import { AppSidebar } from "@/shell/app-sidebar";
 import { PageBoundary } from "@/shell/error-boundary";
@@ -20,6 +22,7 @@ import { ScreenHeaderLead, ScreenHeaderProvider, ScreenHeaderStatus } from "@/sh
 import { useScreenHeaderState, useScreenTitle } from "@/shell/screen-header-state";
 import { ScrollbarLayer } from "@/shell/scrollbar-layer";
 import { useSheetFoot } from "@/shell/sheet-foot";
+import { TopBar } from "@/shell/top-bar";
 
 const APP_TITLE = config.name;
 /** What the search finds by name: every place of the rail. */
@@ -39,7 +42,9 @@ const describeScreen = (pathname: string) => {
  * soft shadow (`[data-slot="page-sheet"]` in `styles/theme.css`). The seam
  * between the rail and the sheet drags to resize the rail. Below `lg` there is
  * no inset: the sheet is the whole page and the rail is a drawer.
- * `rail` is what the app lists in the rail under its places.
+ * `rail` is what the app lists in the rail under its places. A product with few
+ * places can have them across the top instead (`look.nav`, `TopBar`): the sheet
+ * then hangs from the bar with the same gutter at its other three sides.
  *
  * The viewport never scrolls: each page scrolls inside the sheet, so the
  * header and the chat composer stay put.
@@ -73,13 +78,20 @@ function AppProviders({ children }: { children: ReactNode }) {
 }
 
 function Frame({ rail }: { rail?: ReactNode }) {
+  const nav = useNavPlace();
+  const isMobile = useIsMobile();
+  const top = nav === "top" && !isMobile;
   return (
     <ScreenHeaderProvider>
       <RailProvider>
-        <div className="flex h-dvh overflow-clip bg-sidebar">
-          <Rail>
-            <AppSidebar>{rail}</AppSidebar>
-          </Rail>
+        <div data-slot="shell" data-nav={top ? "top" : "rail"} className={cn("flex h-dvh overflow-clip bg-sidebar", top && "flex-col")}>
+          {top ? (
+            <TopBar />
+          ) : (
+            <Rail>
+              <AppSidebar>{rail}</AppSidebar>
+            </Rail>
+          )}
           <Stage>
             <Workspace />
           </Stage>
@@ -133,7 +145,7 @@ function Workspace() {
 function Stage({ children }: { children: ReactNode }) {
   const { drawerOpen } = useRail();
   return (
-    <div data-slot="stage" inert={drawerOpen} className="flex min-w-0 flex-1 flex-col">
+    <div data-slot="stage" inert={drawerOpen} className="flex min-h-0 min-w-0 flex-1 flex-col">
       {children}
     </div>
   );
@@ -160,7 +172,8 @@ function ShellHeader() {
   const title = useScreenTitle();
   // Below `lg` the rail's control opens the drawer. From `lg` it only exists
   // while the rail is folded: the rail's own header went with it.
-  const toggle = isMobile ? "lg" : open ? undefined : "md";
+  const top = useNavPlace() === "top";
+  const toggle = isMobile ? "lg" : open || top ? undefined : "md";
   const phone = useMediaQuery("(width < 40rem)");
   const grouped = phone && values?.back?.groupControls;
 

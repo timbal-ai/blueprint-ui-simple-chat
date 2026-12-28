@@ -49,7 +49,7 @@ export default function HousePiecePage() {
   const line = houseUsage(piece);
 
   return (
-    <PageBody className="gap-4">
+    <PageBody width="full" className="gap-4">
       <ScreenHeader
         title={piece.name}
         back={{ to: "/gallery/house", label: "House shelf" }}

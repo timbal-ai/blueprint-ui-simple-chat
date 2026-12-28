@@ -48,7 +48,7 @@ export default function VisitScreen() {
     });
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         back={{ to: way.back, label: "Visits" }}
         title={visit.data?.job}

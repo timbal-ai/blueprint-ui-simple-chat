@@ -12,6 +12,12 @@ export default function RankChartSample() {
         { label: "Ada Marin", value: 29100 },
         { label: "Leo Fox", value: 19400 },
       ]} />
+      <RankChart title="Bread thrown away" note="Last two weeks" format={(share) => `${num(share)}%`} target={8} aim="limit" rows={[
+        { label: "Harbour", value: 14 },
+        { label: "Station", value: 9 },
+        { label: "Market", value: 6 },
+        { label: "Mill Lane", value: 5 },
+      ]} />
       <RankChart title="Store visits" note="Yesterday" format={num} shape="bars" rows={[
         { label: "Station", value: 238 },
         { label: "Seafront", value: 641 },

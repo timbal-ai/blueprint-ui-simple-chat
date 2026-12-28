@@ -116,6 +116,8 @@ export function loadProblems(files, { entry = false } = {}) {
     const walked = new Set();
     const look = (node) => {
       const name = nameOf(node);
+      // A start is judged by its own check (`start-screen.mjs`): its cards are meant to be several.
+      if (name === "StartPage") return;
       if (name && BOX.has(name) && (/^h\d$/.test(name) || attr(node, "title"))) {
         names.push(attr(node, "title")?.initializer?.getText().replace(/^["'{]+|["'}]+$/g, "").slice(0, 28) ?? name);
         if (name === "Panel" || name === "RecordSection") return;
@@ -127,7 +129,7 @@ export function loadProblems(files, { entry = false } = {}) {
       ts.forEachChild(node, look);
     };
     if (page) look(page);
-    if (names.length > 2) say(page, `the entry stacks ${names.length} titled boxes (${names.slice(0, 5).join(", ")}): one object leads and fills the first viewport, in the shape of the work (registry/INDEX.md §2); what else matters is a place of its own in the rail (R1)`);
+    if (names.length > 2) say(page, `the entry stacks ${names.length} titled boxes (${names.slice(0, 5).join(", ")}): one object leads and fills the first viewport, in the shape of the work (registry/INDEX.md §2). To receive the person with several cards, use \`StartPage\` (registry/starts.md) (R1)`);
   }
 
   for (const source of sources) {

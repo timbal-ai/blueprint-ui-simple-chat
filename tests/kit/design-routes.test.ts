@@ -50,6 +50,7 @@ test("the design gate checks mounted paths and their own compositions, not every
   const design = `| Product | Fixture |
 | First job | Find items |
 | Entry | Items |
+| Look | The kit's own |
 | Route | Main object |
 |---|---|
 | \`/items\` | list |
@@ -60,7 +61,7 @@ test("the design gate checks mounted paths and their own compositions, not every
   const basics = `import { Button } from "@/stacks/ui/button";
 import { Input } from "@/stacks/ui/input";
 import { Badge } from "@/stacks/ui/badge";`;
-  const page = (body: string) => `/** @job Use the fixture. */\nexport default function Page() { return <>${body}</>; }`;
+  const page = (body: string) => `/** @job Use the fixture. @surface The fixture is one screen. */\nexport default function Page() { return <>${body}</>; }`;
   try {
     for (const path of ["scripts", "node_modules/typescript", "src/stacks", "registry/stacks.md", "src/app/config.ts", "src/house/catalog.ts", "src/chat/thread/slots.ts", "src/chat/thread/chat-thread-view.tsx"]) {
       cpSync(join(import.meta.dir, "../..", path), join(root, path), { recursive: true });
@@ -134,6 +135,7 @@ const app = <Routes>
     const record = `| Product | Fixture |
 | First job | Balance demand against supply |
 | Entry | Follow demand through the grid |
+| Look | The kit's own |
 | Route | Main object | Pieces |
 |---|---|---|
 | \`/\` | balance de energía | \`NodeFlow\`, no block: budget-pace, no flow between sources |

@@ -32,7 +32,7 @@ export default function VisitReportScreen() {
   const view = VISIT_REPORT_VIEWS.find((item) => isView(state, item.state));
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader hint="A visit counts on the day it ended. Hours are the engineer's time on site; travel is not counted." />
       <PageState query={log} skeleton="report" empty={{ title: "No visits logged yet" }} isEmpty={(rows) => rows.length === 0}>
         {(facts) => (

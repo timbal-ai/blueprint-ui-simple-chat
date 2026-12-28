@@ -1,3 +1,4 @@
+import { Meter } from "@/house/figures/marks";
 import { StatusBadge } from "@/house/state/status-badge";
 import { config } from "@/app/config";
 import { useState } from "react";
@@ -11,7 +12,7 @@ import { words } from "@/house/locale";
 import { num } from "@/house/format";
 import { ChevronRight, ChevronDown } from "@/house/icons";
 import { Avatar } from "@/stacks/ui/avatar";
-import { Blank, PeoplePanel, Meter } from "./people-parts";
+import { Blank, PeoplePanel } from "./people-parts";
 export interface AccessRole extends PermissionRole {
   people: readonly string[];
   description: string;
@@ -149,7 +150,7 @@ export function RolesPermissions({
             },
             summary: (g, r) => (
               <div className="mx-auto w-10 space-y-1 text-ink-secondary">
-                <Meter
+                <Meter className="h-1 w-full"
                   max={g.permissions.length}
                   value={allowed(r, g).length}
                 />

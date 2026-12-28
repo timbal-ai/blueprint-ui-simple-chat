@@ -8,7 +8,7 @@ import { EmptyState } from "@/stacks/ui/empty-state";
 export default function NotFoundPage() {
   const navigate = useNavigate();
   return (
-    <PageFill className="items-center justify-center">
+    <PageFill width="full" className="items-center justify-center">
       <ScreenHeader title={words.shell.notFound} />
       <EmptyState
         variant="no-results"

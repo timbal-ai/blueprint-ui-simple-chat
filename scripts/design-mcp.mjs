@@ -7,6 +7,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
+import { direction } from "./catalogue/direction.mjs";
 import { preview, savedPreview } from "./catalogue/preview.mjs";
 import { compose, inspect, root, search } from "./catalogue/registry.mjs";
 import { review } from "./catalogue/review.mjs";
@@ -24,7 +25,7 @@ const visualPolicy = {
   none: "No browser or preview. Inspect contracts and hand the implemented routes and outcome to the visual reviewer.",
 };
 const server = new McpServer({ name: "blueprint-design", version: "1.1.0" }, {
-  instructions: `Start with the user's decision, evidence and recovery. Use find_flows before choosing a composition. Search in English or Spanish. ${visualPolicy[visualMode]} Blocks, pieces and components are all this project's: import them with typed product data. Keep one shell and copilot.`,
+  instructions: `Start with the user's decision, evidence and recovery. For a new product call direction before sketching. Use find_flows before choosing a composition. Search in English or Spanish. ${visualPolicy[visualMode]} Blocks, pieces and components are all this project's: import them with typed product data. Keep one shell and copilot.`,
 });
 /** An error reaches a model and its log: it names the file, never where this machine keeps it. */
 const quiet = (error) => new Error(String(error?.message ?? error).replaceAll(root, ".").replaceAll(directory ?? root, "."));
@@ -50,6 +51,10 @@ function register(name, description, shape, handler) {
 
 register("find_flows", "Find interaction analogies without prescribing components or layouts. These are local patterns, not user research.",
   { query: intent }, ({ query }) => ({ analogies: flowNotes([query]) }));
+
+register("direction", "For a product with no design yet: its opening, accent, menu, ground and corners, each in an order drawn for this product, and two examples to borrow an idea from. Take the first of each list that fits the work. Call it once, before sketching the first screen.",
+  { product: intent.describe("The product and what it is for, in the brief's own words."), draw: z.number().int().min(1).max(20).optional().describe("Another order, when the person rejected where the first one led.") },
+  direction);
 
 register("search", "Search the hybrid registry or browse its categories. Three families: block (a whole piece of work), house (a piece to build with) and component (the small base).",
   { ...browse, kind: z.enum(["block", "component", "house"]).optional() }, search);

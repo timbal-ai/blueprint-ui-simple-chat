@@ -17,7 +17,7 @@ const MARK = { none: ProgressNone, partial: ProgressPartial, complete: ProgressC
  * tone's ink for the plain ground (the badge's fill would fade on the card),
  * and never alone: its words stand beside it.
  */
-export function StatusMark({ face, className }: { face: StatusFace; className?: string }) {
+function StatusMark({ face, className }: { face: StatusFace; className?: string }) {
   const Mark = MARK[face.progress];
   return <Mark aria-hidden data-tone={face.tone} className={cn("size-4 shrink-0 text-tone-fg", className)} />;
 }

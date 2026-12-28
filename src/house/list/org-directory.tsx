@@ -1,3 +1,4 @@
+import { Meter } from "@/house/figures/marks";
 import { GlyphButton } from "@/house/controls/glyph-button";
 import { Copy, Clock, Mail, MapPin, Calendar } from "@/house/icons";
 import { groupBoard } from "./board-model";
@@ -11,7 +12,7 @@ import { Input } from "@/stacks/ui/input";
 import { Avatar } from "@/stacks/ui/avatar";
 import { Button } from "@/stacks/ui/button";
 import { useAction } from "@/house/assistant/actions";
-import { Blank, Meter, PeoplePanel, Person } from "./people-parts";
+import { Blank, PeoplePanel, Person } from "./people-parts";
 import { reportPath } from "./people-model";
 import { PropertiesPanel } from "@/house/record/properties-panel";
 import { RecordLink } from "@/lib/record-link";
@@ -182,7 +183,7 @@ export function OrgDirectory({ people, initialId, now, page, rowHref, filters, o
                     {Array.from(teams, ([name, list]) => (
                       <div key={name} className="grow space-y-1 text-xs">
                         {name} · {num(list.length)}
-                        <Meter value={list.length} max={matched.length} />
+                        <Meter className="h-1 w-full" value={list.length} max={matched.length} />
                       </div>
                     ))}
                   </div>

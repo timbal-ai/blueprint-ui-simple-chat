@@ -50,7 +50,7 @@ export default function VisitsScreen() {
   const onSite = (visits.data ?? []).filter((visit) => visit.state === "on-site").length;
 
   return (
-    <PageFill>
+    <PageFill width="full">
       <ScreenHeader description={onSite ? `${num(onSite)} on site` : undefined} />
       <PageState query={visits} skeleton="page" empty={{ title: "No visits planned" }} isEmpty={(rows) => rows.length === 0}>
         {(rows) => (

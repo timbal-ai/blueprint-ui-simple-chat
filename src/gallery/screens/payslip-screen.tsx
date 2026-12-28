@@ -50,7 +50,7 @@ export default function PayslipScreen() {
   }, [run.data, way.search, id]);
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         back={{ to: way.back, label: "Payroll" }}
         title={statement.data?.name}

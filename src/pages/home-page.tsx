@@ -6,9 +6,9 @@ import { EmptyState } from "@/stacks/ui/empty-state";
 
 /**
  * The blueprint's placeholder, not a product screen. It holds the place of
- * the product's first job: what `/` opens on is decided in `DESIGN.md` (a verb
- * and its object: review the refunds, plan the week's shifts), and this file
- * is replaced by that job's screen. `design:check` says so while it is here.
+ * the product's start: a `StartPage` with the scene and the cards of this work,
+ * composed from the closest example in `src/gallery/starts`
+ * (`registry/starts.md`). `design:check` says so while it is here.
  *
  * @placeholder
  * @job Hold the place of the first job until it is decided in DESIGN.md.
@@ -18,11 +18,11 @@ import { EmptyState } from "@/stacks/ui/empty-state";
 export default function HomePage() {
   const navigate = useNavigate();
   return (
-    <PageFill className="items-center justify-center">
+    <PageFill width="full" className="items-center justify-center">
       <EmptyState
         variant="first-use"
         title="Blueprint placeholder"
-        description="Replace this page with the screen of the first job named in DESIGN.md."
+        description="Replace this page with the product's start: registry/starts.md."
         primaryAction={config.showcase ? { label: "Open the house shelf", onClick: () => navigate("/gallery/house") } : undefined}
       />
     </PageFill>

@@ -7,7 +7,8 @@
  * 4. styles/variants.css     the state variants the house's own pieces are written against.
  * 5. styles/transitions.css  the motion scale (transitions.dev) and its recipes.
  * 6. styles/palette.css      Apple's system colours, literal: the greys, the fills, the hues.
- * 7. styles/theme.css        colour roles, type, radius, depth, the shell. The file to edit to re-skin.
+ * 7. styles/theme.css        colour roles, type, radius, depth, the shell; styles/identity.css, what a product
+ *     changes of them with `look` in src/app/config.ts: the rail's ground, the corners.
  * 8. styles/controls.css     the sizes the house's controls share (the rail).
  * 9. styles/overlays.css     what floats in the shell.
  * 10. styles/surfaces.css    frames, status tones, keys.
@@ -28,6 +29,7 @@
 @import "./styles/transitions.css";
 @import "./styles/palette.css";
 @import "./styles/theme.css";
+@import "./styles/identity.css";
 @import "./styles/controls.css";
 @import "./styles/overlays.css";
 @import "./styles/surfaces.css";

@@ -16,7 +16,7 @@ test("both scrolling modes move the title and measure children inside a centred 
 });
 
 test("full and edge-to-edge surfaces leave the title and width to the shell", () => {
-  for (const frame of [<PageBody>Content</PageBody>, <PageFill>Content</PageFill>, <PageFill bleed width="form">Content</PageFill>]) {
+  for (const frame of [<PageBody width="full">Content</PageBody>, <PageFill width="full">Content</PageFill>, <PageFill bleed>Content</PageFill>]) {
     const html = render(frame);
     expect(html).toContain('data-width="full"');
     expect(html).not.toContain('data-slot="page-title"');

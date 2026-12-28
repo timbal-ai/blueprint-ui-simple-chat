@@ -28,7 +28,9 @@
  *           rows; one shadow carries the edge and the lift.
  *   Motion  one curve (styles/transitions.css); a press stays still.
  *
- * To re-skin: --brand (and --brand-ink, its text-safe shade), then --radius.
+ * To re-skin: `look` in src/app/config.ts. Its accent arrives here as
+ * --brand-base and every shade below is worked out from it; the rail's ground
+ * and the corners are in styles/identity.css.
  */
 
 :root {
@@ -38,6 +40,7 @@
      A board gives its cards a little more room: 10 + 8 = 18.
      The insets are also used for padding, never copied into the children. */
   --radius: 0.625rem;
+  --radius-wide: 0.875rem;
   --panel-inset: 0.375rem;
   --panel-radius: calc(var(--radius) + var(--panel-inset));
   --board-inset: 0.5rem;
@@ -68,14 +71,16 @@
   --dash: rgb(0 0 0 / 0.15);
   --table-border: var(--sys-gray-5);
 
-  /* Keep the accent for glyphs, focus and data. A fill behind small white
-     type needs a deeper shade (the accent itself gives only 3.26:1): that is
-     the button blue, --brand-solid, 4.7:1 under white. */
-  --brand: #0990ff;
-  --brand-solid: #0171e3;
+  /* The product's accent (`look.accent`, set by house/look.ts) and its shades.
+     Each one is held to the depth its use needs, whatever colour comes in:
+     --brand, a glyph, a focus ring, a series, 3:1 on paper; --brand-solid, a
+     fill behind small white type, 4.5:1; --brand-ink, a word, 4.5:1 on a well. */
+  --brand-base: #0990ff;
+  --brand: oklch(from var(--brand-base) min(l, 0.66) c h);
+  --brand-solid: oklch(from var(--brand-base) min(l, 0.548) c h);
   --brand-hover: color-mix(in srgb, var(--brand) 90%, #000);
   --brand-pressed: color-mix(in srgb, var(--brand) 80%, #000);
-  --brand-ink: #0065bd;
+  --brand-ink: oklch(from var(--brand-base) min(l, 0.5) c h);
   --brand-tint: color-mix(in srgb, var(--brand) 9%, transparent);
 
   /* Surfaces: the page is --background, a sheet inset in the shell's field
@@ -113,7 +118,7 @@
   --ring: var(--brand);
 
   /* The shell. The chrome is one field, --sidebar: near-black in both themes
-     unless `config.rail` picks another ground for the light one
+     unless `look.rail` picks another ground for the light one (styles/identity.css)
      (measured from the reference's admin: #0a0a0a): the rail sits on it and the page
      is a sheet inset in it, so the gap around the sheet is the rail's own
      ground. Hover on the field is white at 7%; --sidebar-selected is the
@@ -228,9 +233,9 @@
      --chart-context is the comparison series. */
   --chart-1: var(--brand);
   --chart-2: var(--sys-gray-2);
-  --chart-3: #7cc4ff;
+  --chart-3: oklch(from var(--brand) calc(l + 0.15) calc(c * 0.6) h);
   --chart-4: var(--sys-gray-3);
-  --chart-5: #0564c2;
+  --chart-5: oklch(from var(--brand) calc(l - 0.14) calc(c * 0.9) h);
   --chart-6: var(--sys-gray-4);
   --chart-context: var(--sys-gray-3);
 
@@ -317,71 +322,6 @@
   --shadow-card-elevated-value: var(--shadow-menu);
 }
 
-/* `config.rail`: the ground of the rail and the frame. The light ones share
-   dark ink and differ in their ground, their current row and their field; the
-   coloured dark ones keep the light ink. The dark theme keeps the near-black
-   field whatever is chosen. */
-:root:is([data-rail="light"], [data-rail="white"], [data-rail="sand"], [data-rail="mist"]):not(.dark) {
-  --sidebar: #ebebeb;
-  --sidebar-accent: rgb(0 0 0 / 0.05);
-  --sidebar-selected: #fafafa;
-  --sidebar-border: rgb(0 0 0 / 0.08);
-  --rail-scheme: light;
-  --rail-pressed: rgb(0 0 0 / 0.08);
-  --rail-thumb: rgb(0 0 0 / 0.24);
-  --rail-thumb-hover: rgb(0 0 0 / 0.4);
-  --rail-resizer: rgb(0 0 0 / 0.14);
-  --rail-resizer-held: rgb(0 0 0 / 0.28);
-  --rail-ink: #303030;
-  --rail-ink-active: #000000;
-  --rail-icon: #4a4a4a;
-  --rail-icon-active: #000000;
-  --rail-chevron: #7f7f7f;
-  --rail-caption: #616161;
-  --rail-field: #ffffff;
-  --rail-field-hover: #fafafa;
-  --rail-badge: #d4d4d4;
-  --rail-edge: rgb(0 0 0 / 0.08);
-}
-/* White on white: the current row and the field are the grey, and the sheet's own ring parts it from the frame. */
-:root[data-rail="white"]:not(.dark) {
-  --sidebar: #ffffff;
-  --sidebar-accent: rgb(0 0 0 / 0.04);
-  --sidebar-selected: #efeff1;
-  --rail-field: #f5f5f7;
-  --rail-field-hover: #efeff1;
-  --rail-badge: #e6e6e9;
-  --sheet-ring: rgb(0 0 0 / 0.1);
-}
-:root[data-rail="sand"]:not(.dark) {
-  --sidebar: #f1eee7;
-  --sidebar-selected: #fdfcfa;
-  --rail-badge: #ddd8cc;
-}
-:root[data-rail="mist"]:not(.dark) {
-  --sidebar: #e8eef5;
-  --sidebar-selected: #fbfcfe;
-  --rail-badge: #cfdae6;
-}
-:root[data-rail="navy"]:not(.dark) {
-  --sidebar: #111d33;
-  --rail-field: #2b3850;
-  --rail-field-hover: #334159;
-  --rail-badge: #3b4963;
-  --rail-icon: #8f9bb0;
-  --rail-chevron: #76839a;
-  --rail-caption: #b0bacb;
-}
-:root[data-rail="forest"]:not(.dark) {
-  --sidebar: #11261f;
-  --rail-field: #2a4037;
-  --rail-field-hover: #324940;
-  --rail-badge: #3a5248;
-  --rail-icon: #8fa59b;
-  --rail-chevron: #768d83;
-  --rail-caption: #b0c2ba;
-}
-
 /* Dark is its own ladder, not an inversion: a black field, a near-black page
    and every layer on it one step up. */
 .dark {
@@ -399,9 +339,12 @@
   --dash: rgb(255 255 255 / 0.2);
   --table-border: var(--sys-gray-4);
 
+  /* A deep accent is lifted, so its marks and its buttons still stand on a dark page. */
+  --brand: oklch(from var(--brand-base) clamp(0.64, l, 0.8) c h);
+  --brand-solid: oklch(from var(--brand-base) clamp(0.48, l, 0.548) c h);
   --brand-hover: color-mix(in srgb, var(--brand) 88%, #fff);
   --brand-pressed: color-mix(in srgb, var(--brand) 76%, #fff);
-  --brand-ink: #4db1ff;
+  --brand-ink: oklch(from var(--brand-base) max(l, 0.74) min(c, 0.15) h);
   --brand-tint: color-mix(in srgb, var(--brand) 15%, transparent);
 
   --background: #161617;
@@ -427,9 +370,9 @@
 
   /* The greys sit one step up the ladder, so they still read on black. */
   --chart-2: var(--sys-gray);
-  --chart-3: #0564c2;
+  --chart-3: oklch(from var(--brand) calc(l - 0.14) calc(c * 0.9) h);
   --chart-4: var(--sys-gray-2);
-  --chart-5: #7cc4ff;
+  --chart-5: oklch(from var(--brand) calc(l + 0.15) calc(c * 0.6) h);
   --chart-6: var(--sys-gray-3);
   --chart-context: var(--sys-gray-2);
 
@@ -508,7 +451,7 @@
 
   /* The same inner arc for fields, list rows and board cards. */
   --radius-lg: var(--radius);
-  --radius-xl: 0.875rem;
+  --radius-xl: var(--radius-wide);
   --radius-2xl: var(--panel-radius);
 }
 

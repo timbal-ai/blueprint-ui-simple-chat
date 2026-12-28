@@ -50,7 +50,7 @@ export default function CoverScreen() {
   const populated = shifts.data?.some((shift) => days.includes(shift.column));
 
   return (
-    <PageBody>
+    <PageBody width="full">
       <ScreenHeader
         description={published ? "Published" : undefined}
         actions={populated && published === false ? (
