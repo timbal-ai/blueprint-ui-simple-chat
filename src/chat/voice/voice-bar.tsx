@@ -15,7 +15,7 @@ const say = words.chat;
  * the buttons inside plus the inset around them, so one line reads as a pill
  * and two lines keep the same soft corner.
  */
-const FRAME = "flex min-h-12 w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl border border-hairline bg-card py-2 pr-2 pl-4 text-sm";
+const FRAME = "flex min-h-12 w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-(--float-radius) border border-hairline bg-card py-2 pr-2 pl-4 text-sm";
 /** What the row says. Below this width the controls drop to a line of their own instead of squeezing it. */
 const WORDS = "min-w-44 flex-1";
 const CONTROLS = "ml-auto flex shrink-0 items-center gap-1";

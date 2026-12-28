@@ -22,4 +22,13 @@ export const speech = [
   {id:"3",speaker:"Noa Hill",seconds:10,text:"Take the ramp beside gate C. We’ll scan both tickets there."},
   {id:"4",speaker:"Lena Vale",seconds:16,text:"Should we get there before eight?"},
   {id:"5",speaker:"Noa Hill",seconds:19,text:"Yes, please arrive by 07:50 so we can secure the bikes."},
+  {id:"6",speaker:"Noa Hill",seconds:25,text:"I’ll put both of you on the list for the early gate."},
+  {id:"7",speaker:"Lena Vale",seconds:30,text:"Perfect. And is the ticket still good if the boat is cancelled?"},
+  {id:"8",speaker:"Noa Hill",seconds:35,text:"I’d have to check that with the ticket office. I’ll write to you today."},
+];
+
+/** What happened in that call, each at its second. */
+export const moments = [
+  {id:"gate",seconds:10,label:"Gate C agreed"},
+  {id:"refund",seconds:30,label:"Refund question unanswered",open:true},
 ];

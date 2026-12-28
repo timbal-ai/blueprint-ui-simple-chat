@@ -79,7 +79,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   callbacks that do real work; leave out the slots that do not apply, put extras beside it. Only when none decides the same thing compose pieces, and say
   in `DESIGN.md` which came closest (`no block: <slug>, <what it lacks>`). **Records one after another are a `TablePanel`, always** (`@list <reason>` if none can).
 - **R4 Every screen is a route** in `src/App.tsx`, under the shell, with its row in
-  `src/app/nav.ts`. Never switch screens with state. The copilot's full width is `/chat`.
+  `src/app/nav.ts`. Never switch screens with state. The copilot's full width is `/chat`, which is no row of the menu.
 - **R5 The shell owns the header.** No `<h1>`, no second `PageHeader` or `Sidebar*`. A page
   passes `HeaderActions`, never loose buttons, to `<ScreenHeader actions />`: the bar is one line and what does
   not fit folds into «…», a bottom drawer on a phone. `description` is one live value ("3 overdue"), never a sentence.

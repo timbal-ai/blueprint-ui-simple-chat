@@ -29,6 +29,8 @@ const PHONE = "(max-width: 1023.98px)";
 interface View {
   open: boolean;
   layout: CopilotLayout;
+  /** `full` is for one address: where it was taken, and whether the panel was open before. */
+  full?: { at: string; wasOpen: boolean };
 }
 
 /** Open again after a reload, docked as always; never open under a phone's sheet. */
@@ -88,13 +90,26 @@ export function CopilotProvider({ copilot, describe, children }: { copilot: Copi
   }, [describe, pathname, scope.id, scope.label]);
 
   useEffect(() => {
-    if (!isMobile) storeCopilotOpen(view.open);
-  }, [view.open, isMobile]);
+    if (!isMobile) storeCopilotOpen(view.full?.wasOpen ?? view.open);
+  }, [view, isMobile]);
 
   // Opening is always docked, from the rail's row, ⌘J, the pill, a question or the mic; closing forgets how it was.
   const setOpen = useCallback((open: boolean) => setView((current) => (current.open === open ? current : { open, layout: "docked" })), []);
   const toggle = useCallback(() => setView((current) => ({ open: !current.open, layout: "docked" })), []);
-  const setLayout = useCallback((layout: CopilotLayout) => setView((current) => ({ ...current, layout })), []);
+  const setLayout = useCallback(
+    (layout: CopilotLayout) =>
+      setView((current) => {
+        if (layout === "docked") return { open: current.open, layout };
+        return current.full?.at === pathname ? current : { open: true, layout, full: { at: pathname, wasOpen: current.open } };
+      }),
+    [pathname],
+  );
+  // Going to another page is asking to see it: the full view gives way, and the panel is again as it was before.
+  if (view.full && view.full.at !== pathname) setView({ open: view.full.wasOpen, layout: "docked" });
+  // On a phone the panel covers the page, docked or not.
+  useEffect(() => {
+    if (isMobile) setView((current) => (current.open && !current.full ? { open: false, layout: "docked" } : current));
+  }, [pathname, isMobile]);
   const ask = useCallback((text: string, files: File[] = []) => {
     const prompt = text.trim();
     if (!prompt && files.length === 0) return;

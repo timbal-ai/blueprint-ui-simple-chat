@@ -4,12 +4,13 @@
  * first one of each list that fits the work. The same product always gets the same order; another gets another.
  *
  *   bun run design:direction "<product and what it is for>"
+ *     --places=7        how many places its menu will have: a bar across the top is only offered to a product with few
  *     --draw=2          the next order, when the person did not like where the first one led
  *     --recent=<file>   prints of what the host built last (`design:variety --json`): what they used goes to the end
  */
 import { fileURLToPath } from "node:url";
 
-import { hueApart } from "../checks/look.mjs";
+import { BAR_PLACES, hueApart } from "../checks/look.mjs";
 import { root } from "./registry.mjs";
 import { examplePrints, readPrints } from "./variety.mjs";
 
@@ -68,10 +69,13 @@ function shuffle(items, roll) {
   return list;
 }
 
+/** Few places can go either way. With more, or while nobody has said how many, it is a rail. */
+const menu = (drawn, places) => (places === undefined ? ["rail", "top"] : places > BAR_PLACES ? ["rail"] : drawn);
+
 /** What was used lately goes to the end, the latest last. */
 const stale = (items, times) => [...items].sort((a, b) => times(a) - times(b));
 
-export function direction({ product, draw = 1, recent = [] }) {
+export function direction({ product, places, draw = 1, recent = [] }) {
   const roll = dice(`${draw} ${product}`);
   const used = (key) => (item) => recent.filter((one) => one.look?.[key] === item || one[key] === item).length;
   const openings = stale(shuffle(Object.keys(OPENINGS), roll), used("opening"));
@@ -85,21 +89,21 @@ export function direction({ product, draw = 1, recent = [] }) {
     how: "Each list is in this product's own order. Take the first entry that fits the work, not the one you know best; when you pass one over, DESIGN.md says why in a few words. What the person asked for comes before all of this.",
     opening: openings.map((name) => ({ opening: name, when: OPENINGS[name] })),
     accent: accents.slice(0, 6).map((name) => ({ name, hex: ACCENTS[name] })),
-    menu: stale(shuffle(["rail", "top"], roll), used("nav")),
+    menu: menu(stale(shuffle(["rail", "top"], roll), used("nav")), places),
     ground: stale(shuffle(RAILS, roll), used("rail")).slice(0, 4),
-    corners: stale(shuffle(["soft", "tight"], roll), used("corners")),
+    corners: stale(shuffle(["soft", "medium", "tight"], roll), used("corners")),
     then: shuffle(Object.keys(VOICES), roll).slice(0, 5).map((says) => ({ says, pieces: stale(shuffle(VOICES[says], roll), (piece) => recent.filter((one) => one.cards?.includes(piece)).length).join(", ") })),
     borrow: [first, second].filter(Boolean).map(({ name }) => `src/gallery/starts/${name}.tsx`),
-    limits: "`top` holds up to eight places and none under another. The first opening that fits is a starting point to sketch, not a verdict: if the sketch does not show this trade, take the next.",
+    limits: `The menu is not a matter of taste: \`top\` is for ${BAR_PLACES} places or fewer, none under another and none that has to say a count; everything else is a rail${places === undefined ? " (say how many there are with --places)" : ""}. The first opening that fits is a starting point to sketch, not a verdict: if the sketch does not show this trade, take the next.`,
   };
 }
 
 function main(args) {
   const product = args.filter((arg) => !arg.startsWith("--")).join(" ").trim();
   const option = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
-  if (!product) return console.log('Usage: bun run design:direction "<product and what it is for>" [--draw=2] [--recent=prints.json]');
+  if (!product) return console.log('Usage: bun run design:direction "<product and what it is for>" [--places=7] [--draw=2] [--recent=prints.json]');
   const recent = option("recent");
-  const found = direction({ product, draw: Number(option("draw")) || 1, recent: recent ? readPrints(recent) : [] });
+  const found = direction({ product, places: Number(option("places")) || undefined, draw: Number(option("draw")) || 1, recent: recent ? readPrints(recent) : [] });
   if (args.includes("--json")) return console.log(JSON.stringify(found, null, 2));
   const list = (title, lines) => console.log(`\n${title}\n${lines.map((text, i) => `  ${i + 1}. ${text}`).join("\n")}`);
   console.log(found.how);

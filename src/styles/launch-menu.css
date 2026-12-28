@@ -14,7 +14,7 @@
   min-height: 36px;
   padding-inline: 14px;
   background: var(--card);
-  border-radius: 999px;
+  border-radius: var(--control-radius);
   box-shadow: var(--shadow-btn-secondary-face);
   justify-content: center;
 }
@@ -86,7 +86,7 @@
   width: 100%;
   height: auto;
   padding: .5rem .75rem;
-  border-radius: 999px;
+  border-radius: var(--float-radius);
   box-shadow: var(--shadow-surface);
   background: var(--card);
 }

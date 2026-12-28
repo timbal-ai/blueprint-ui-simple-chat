@@ -35,8 +35,8 @@ For a new product or a key decision:
 2. Sketch three distinct ways to focus or interact, on the same blocked case at 375px.
    Rule out the attention stack (boxes named "Urgent", "Today", "Next", rows with badges
    and buttons): it fits every product, so every product looks the same.
-   A NEW PRODUCT begins with the draw: `bun run design:direction "<product>"` (`direction` in the
-   MCP). Take the first opening, accent, menu, ground and corners of its lists that fit; set
+   A NEW PRODUCT begins with the draw: `bun run design:direction "<product>" --places=<menu rows>`
+   (`direction` in the MCP). Take the first opening, accent, menu, ground and corners of its lists that fit; set
    `look` in src/app/config.ts. A colour the user named wins. THE ENTRY is StartPage
    (registry/starts.md): a greeting, one computed sentence, the work in the opening that fits and
    at most three things after it. An example lends one idea, never its page. DESIGN.md says why.

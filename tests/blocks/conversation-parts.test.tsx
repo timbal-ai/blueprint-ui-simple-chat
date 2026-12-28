@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { words } from "@/house/locale";
+import { CallPanel } from "@/house/conversation/call-panel";
 import { CallTranscript } from "@/house/conversation/call-transcript";
 import { ConversationViewer, type Conversation } from "@/house/conversation/conversation-viewer";
 import { activeLine, matches, recordingPath, results } from "@/house/conversation/model";
@@ -44,6 +45,33 @@ test("recordings accept only root-relative paths, even with control characters",
   const html = renderToStaticMarkup(<CallTranscript label="Call" lines={[]} src="//host/audio" />);
   expect(html).not.toContain("host/audio");
   expect(html).toContain(words.parts.talk.transcript.unavailable);
+});
+const said = [
+  {id:"1",seconds:0,speaker:"Noa",text:"Pier office."},
+  {id:"2",seconds:4,speaker:"Lena",text:"Two bikes."},
+  {id:"3",seconds:7,speaker:"Lena",text:"Is it good if the boat is cancelled?"},
+];
+test("a call reads as one conversation: a name once a turn, what happened at its line, and nothing to press without audio",()=>{
+  const html = renderToStaticMarkup(<CallTranscript label="Call" lines={said} moments={[{id:"m",seconds:8,label:"Unanswered",open:true}]} summary="Asks about bikes." />);
+  expect(html.match(/>Lena</g)).toHaveLength(1);
+  expect(html.match(/Unanswered/g)).toHaveLength(2);
+  expect(html.indexOf("cancelled?")).toBeLessThan(html.lastIndexOf("Unanswered"));
+  expect(html).not.toContain("<button");
+  expect(html).not.toContain("searchbox");
+  expect(html).toContain("Asks about bikes.");
+});
+test("with a recording every line and moment takes the voice there; a long call can be searched",()=>{
+  const long = Array.from({length:13},(_,i)=>({id:String(i),seconds:i*3,speaker:i%2 ? "Lena" : "Noa",text:`Line ${i}`}));
+  const html = renderToStaticMarkup(<CallTranscript label="Call" lines={long} moments={[{id:"m",seconds:8,label:"Transfer"}]} player={() => <audio />} />);
+  expect(html.match(/<button type="button"/g)!.length).toBeGreaterThanOrEqual(14);
+  expect(html).toContain("searchbox");
+});
+test("a call followed from outside has no microphone and cannot be hung up",()=>{
+  const live = {name:"Lena",detail:"NP-482",elapsedMs:1000,lines:said};
+  expect(renderToStaticMarkup(<CallPanel {...live} />)).not.toContain("<footer");
+  const own = renderToStaticMarkup(<CallPanel {...live} onMute={() => {}} onHangUp={() => {}} />);
+  expect(own).toContain(words.parts.talk.call.mute);
+  expect(own).toContain(words.parts.talk.call.end);
 });
 test("the playhead respects leading silence, ties and the last line",()=>{
   const lines = [{seconds:2},{seconds:5},{seconds:5}];

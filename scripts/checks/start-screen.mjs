@@ -78,6 +78,12 @@ function read(files) {
   return { sources, pieces, start, cards, opening: word("opening") };
 }
 
+/** The same reading for the other checks: the page's sources, the kit's pieces under a node, and what a node is. */
+export function readPage(files) {
+  const { sources, pieces } = read(files);
+  return { sources, pieces, tagOf: (node) => opening(node)?.tagName.getText(), childrenOf: (node) => (ts.isJsxElement(node) ? node.children : []) };
+}
+
 const slugs = (found) => [...new Set(contentPieces(found.map((piece) => piece.from)).map((name) => name.split("/").at(-1)))];
 
 /** What a person would tell two starts apart by, read from the code: how it opens, its picture, what follows and how that is laid out. */

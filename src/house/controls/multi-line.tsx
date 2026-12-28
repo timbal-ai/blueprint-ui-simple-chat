@@ -150,7 +150,7 @@ export function MultiLine({
   }
 
   return (
-    <div className={cn("multi-line w-full max-w-2xl rounded-2xl bg-card p-5 text-body text-ink", className)}>
+    <div className={cn("multi-line w-full max-w-2xl rounded-(--r-card) bg-card p-4 text-body text-ink", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         {titleMark}
         {(title || description) && (

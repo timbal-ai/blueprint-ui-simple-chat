@@ -2388,12 +2388,12 @@ export const HOUSE: HousePiece[] = [
   },
   {
     slug: "call-panel", name: "CallPanel", from: "@/house/conversation/call-panel", job: "live", sample: true,
-    does: "Follow live speech and elapsed time, mute the microphone or end a voice call through callbacks.",
+    does: "Follow a call as it is spoken, with its elapsed time: your own, with the microphone and hanging up, or somebody else's, only to read it.",
     words: ["voice call", "live transcript", "mute", "hang up", "llamada", "transcripción en directo", "silenciar", "colgar"],
   },
   {
     slug: "call-transcript", name: "CallTranscript", from: "@/house/conversation/call-transcript", job: "record", sample: true,
-    does: "Search a recorded call by line, follow the current speaker and jump to their audio.",
+    does: "Listen to a call and read it as one conversation: the recording, what happened and when, and the lines, which follow the voice and take it to any of them. It reads just as well with no audio.",
     words: ["call transcript", "recording", "audio playback", "speaker", "transcripción", "grabación de llamada", "reproducir audio"],
   },
   // parts: talk

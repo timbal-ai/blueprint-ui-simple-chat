@@ -9,12 +9,14 @@ export interface TrendScale {
 
 /**
  * Rules from 0 to a round top, `intervals` steps apart: 831 in three steps is
- * 0, 300, 600, 900. A step is 1, 2, 2.5, 3 or 5 times a power of ten.
+ * 0, 300, 600, 900. A step is 1, 2, 2.5, 3 or 5 times a power of ten; for
+ * what is counted (`whole`), never a part of one.
  */
-export function niceScale(max: number, intervals = 3): TrendScale {
+export function niceScale(max: number, most = 3, whole = false): TrendScale {
+  const intervals = whole && max >= 1 ? Math.min(most, Math.ceil(max)) : most;
   const raw = max > 0 ? max / intervals : 1;
   const power = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 3, 5, 10].map((factor) => factor * power).find((candidate) => candidate >= raw - 1e-9) ?? 10 * power;
+  const step = [1, 2, 2.5, 3, 5, 10].map((factor) => factor * power).find((candidate) => candidate >= raw - 1e-9 && (!whole || Number.isInteger(candidate))) ?? 10 * power;
   return { top: step * intervals, ticks: Array.from({ length: intervals + 1 }, (_, index) => index * step) };
 }
 

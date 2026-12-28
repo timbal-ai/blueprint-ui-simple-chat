@@ -60,7 +60,7 @@
 }
 .people-inline-facts dl > div:first-child button {
   background: var(--color-fill);
-  border-radius: 999px;
+  border-radius: var(--control-radius);
   padding: 0.25rem 0.5rem;
 }
 .people-inline-facts dl > div:last-child {
@@ -86,7 +86,7 @@
   background: transparent;
 }
 .people-work .member-role button {
-  border-radius: 999px;
+  border-radius: var(--control-radius);
   background: var(--color-fill);
   box-shadow: none;
   border-color: transparent;

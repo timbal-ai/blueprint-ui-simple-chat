@@ -80,7 +80,9 @@ export function lineScale(groups: number[][], height: number) {
   if (!span) return { y, ticks: [low] };
 
   const unit = 10 ** Math.floor(Math.log10(span / 3));
-  const step = ([1, 2, 2.5, 5, 10].find((size) => size * unit >= span / 3) ?? 10) * unit;
+  // What is counted in units has no half on its axis: a rule at 0.5 would be written "1".
+  const whole = groups.every((values) => values.every((value) => !Number.isFinite(value) || Number.isInteger(value)));
+  const step = [1, 2, 2.5, 5, 10].map((size) => size * unit).find((size) => size >= span / 3 && (!whole || Number.isInteger(size))) ?? Math.max(whole ? 1 : 0, 10 * unit);
   const first = Math.ceil(low / step);
   const ticks = [];
   for (let i = 0; i <= 3 && (first + i) * step <= high; i++) ticks.push(i ? (first + i) * step : first * step);

@@ -95,7 +95,8 @@ export function TrendChart({
 
   const count = current.values.length;
   const earlier = comparison && comparison.values.length ? comparison.values.slice(0, Math.max(count, 1)) : null;
-  const scale = niceScale(Math.max(0, ...current.values.filter(hasValue), ...(earlier ?? []).filter(hasValue)));
+  const known = [...current.values, ...(earlier ?? [])].filter(hasValue);
+  const scale = niceScale(Math.max(0, ...known), 3, known.every(Number.isInteger));
   // The scale's longest label decides how far in the plot starts (about 6 px a character at 11 px).
   const labelWidth = Math.max(...scale.ticks.map((tick) => formatAxis(tick).length)) * 6.2;
   const left = Math.max(GUTTER, Math.ceil(labelWidth + LABEL_GAP + 2));

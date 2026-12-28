@@ -299,15 +299,24 @@
   align-items: flex-end;
   margin-inline-start: auto;
 }
+/* Up to five columns leave room at any width of a page: a name is not broken beside an empty column. */
+@container (min-width: 40rem) {
+  .house-table table:not(:has(thead th:nth-child(6))) [data-cell-wrap] {
+    max-width: 38cqi;
+  }
+}
 /* A wide table has room: a long name need not take four lines beside an empty column. Narrower, the room goes to the other columns first. */
 @container (min-width: 60rem) {
   .house-table [data-cell-wrap] {
     max-width: 26cqi;
   }
 }
-/* Covered by the docked copilot, the same two caps on the width the table is held at: 11rem, and past 60rem a 26 %. */
+/* Covered by the docked copilot, the same caps on the width the table is held at. */
 .house-table > [data-held] [data-cell-wrap] {
   max-width: calc(11rem + clamp(0px, (var(--held-width) - 60rem) * 9999 + 1px, var(--held-width) * 0.26 - 11rem));
+}
+.house-table > [data-held] table:not(:has(thead th:nth-child(6))) [data-cell-wrap] {
+  max-width: calc(11rem + clamp(0px, (var(--held-width) - 40rem) * 9999 + 1px, var(--held-width) * 0.38 - 11rem));
 }
 /* A glyph in a cell: the table's 16 px box, in the ink beside its words; a
    glyph of a set that is off is the quiet grey. */
@@ -423,7 +432,7 @@
   gap: 4px;
   padding-inline: 10px;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--control-radius);
   background-color: var(--table-bulk-act);
   box-shadow: var(--shadow-btn-secondary-face);
   font-size: var(--text-table);
@@ -455,7 +464,7 @@
   height: 24px;
   flex: none;
   place-items: center;
-  border-radius: 9999px;
+  border-radius: var(--control-radius);
   color: var(--table-glyph);
   outline: none;
   cursor: pointer;
@@ -578,7 +587,7 @@
   align-items: center;
   gap: 6px;
   padding: 0 6px;
-  border-radius: 9999px;
+  border-radius: var(--control-radius);
   background: var(--table-ground);
   box-shadow: var(--shadow-table-float);
 }
@@ -634,7 +643,7 @@
   height: 28px;
   flex: none;
   place-items: center;
-  border-radius: 9999px;
+  border-radius: var(--control-inner);
   color: var(--table-glyph);
   outline: none;
   transition: background-color 120ms ease-out, color 120ms ease-out;
@@ -669,7 +678,7 @@
   min-height: var(--table-bar-h);
   scroll-margin-block: 0.25rem;
   align-items: center;
-  border-radius: 9999px;
+  border-radius: var(--control-radius);
   background-color: var(--table-ground);
   box-shadow: var(--shadow-table-bar);
 }
@@ -763,7 +772,7 @@ button[data-slot="search-field"]:focus-visible {
   gap: 5px;
   margin-left: -4px;
   padding: 0 2px 0 4px;
-  border-radius: 9999px;
+  border-radius: var(--control-inner);
   font-size: var(--text-table);
   font-weight: 500;
   line-height: 20px;
@@ -814,7 +823,7 @@ button[data-slot="search-field"]:focus-visible {
   height: 28px;
   flex: none;
   place-items: center;
-  border-radius: 9999px;
+  border-radius: var(--control-inner);
   color: var(--table-glyph);
   outline: none;
   cursor: pointer;

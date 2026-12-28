@@ -82,8 +82,8 @@ export interface LookConfig {
    * for a light one. The dark theme is always near-black.
    */
   rail: "dark" | "navy" | "forest" | "brand" | "white" | "light" | "sand" | "mist" | "tint";
-  /** `soft` rounds the cards and makes capsules of the buttons; `tight` cuts them almost square. */
-  corners: "soft" | "tight";
+  /** One cut for every card and control: `soft` rounds the cards and makes capsules of what is pressed, `medium` rounds both a little, `tight` leaves them almost square. */
+  corners: "soft" | "medium" | "tight";
 }
 
 export interface HouseConfig {

@@ -38,7 +38,7 @@ describe("Line chart", () => {
 
   test("the line is defined for single observations, plateaus and missing data", () => {
     expect(lineScale([[4, 4]], 200).y(4)).toBe(103);
-    expect(lineScale([[NaN]], 200).ticks).toEqual([0, 0.5, 1]);
+    expect(lineScale([[NaN]], 200).ticks).toEqual([0, 1]);
     expect(lineCurve([], (i) => i)).toBe("");
     expect(lineCurve([1, 2, 2, 1], (i) => i)).not.toMatch(/NaN|Infinity/);
     expect(makePlot([], [], false, 600, 200, 0).x(0)).toBe(318);
@@ -49,5 +49,10 @@ describe("Line chart", () => {
     expect(lineChange(1)).toBeNull();
     expect(lineChange(12, 16)).toEqual({ up: false, text: "−25%" });
     expect(lineChange(102, 100)?.text).toMatch(/^\+2[.,]0%$/);
+  });
+
+  test("what is counted has whole marks: an axis never says 1 twice", () => {
+    for (const most of [1, 2, 3, 4, 7, 23]) expect(lineScale([[0, most]], 200).ticks.every(Number.isInteger), String(most)).toBe(true);
+    expect(lineScale([[0, 0.4]], 200).ticks.some((tick) => !Number.isInteger(tick))).toBe(true);
   });
 });

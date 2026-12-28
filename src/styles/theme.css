@@ -45,6 +45,12 @@
   --panel-radius: calc(var(--radius) + var(--panel-inset));
   --board-inset: 0.5rem;
   --board-radius: calc(var(--radius) + var(--board-inset));
+  /* One cut for everything pressed, picked or typed in outside a form: a button, a filter, a segmented control, a
+     search, a pager; what sits inside it, 4px in; and what floats over a page (the copilot's pill, a call, its
+     composer). `look.corners` moves the three together (styles/identity.css). */
+  --control-radius: 9999px;
+  --control-inner: 9999px;
+  --float-radius: 1.5rem;
 
   /* Text: four inks of our own, each 4.5:1 or better on paper and on the
      grey wells. Leave the deepest to headings. Glyphs take the palette's

@@ -34,7 +34,7 @@ export function PillCapsule({ grown = false, call = false, className, ...props }
       data-call={call ? "" : undefined}
       {...props}
       className={cn(
-        "flex min-h-(--copilot-pill-h) max-w-[calc(100vw-2rem)] items-center rounded-3xl bg-card pl-3.5 shadow-(--shadow-pill) transition-[width] duration-(--duration-medium) ease-(--ease-smooth-out) motion-reduce:transition-none",
+        "flex min-h-(--copilot-pill-h) max-w-[calc(100vw-2rem)] items-center rounded-(--float-radius) bg-card pl-3.5 shadow-(--shadow-pill) transition-[width] duration-(--duration-medium) ease-(--ease-smooth-out) motion-reduce:transition-none",
         call ? "relative isolate w-(--copilot-pill-call)" : grown ? "w-136" : "w-80 md:w-(--copilot-pill-rest)",
         className,
       )}

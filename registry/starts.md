@@ -3,7 +3,7 @@
 `/` receives a person: it greets them, says in one sentence what today holds, and shows their work before any list. It is the screen
 people judge the product by, and the one where two products must never look alike.
 
-**Begin with the draw, not with an example**: `bun run design:direction "<product and what it is for>"` (or `direction` in the MCP). It
+**Begin with the draw, not with an example**: `bun run design:direction "<product and what it is for>" --places=<how many rows its menu has>` (or `direction` in the MCP). It
 gives this product its own order of openings, accents, menus, grounds and corners. Go down each list and take the first that fits the
 work. Left to habit everyone builds the same page: words, a picture and three cards, in blue. When you pass one over, `DESIGN.md` says why.
 

@@ -47,9 +47,17 @@ describe("the draw", () => {
 
   test("what was built last goes to the end", () => {
     const [top] = direction({ product: "a choir" }).opening;
-    const again = direction({ product: "a choir", recent: [{ opening: top.opening, look: { accent: "#9c2f4b", nav: "rail", rail: "dark", corners: "soft" } }] });
+    const again = direction({ product: "a choir", places: 4, recent: [{ opening: top.opening, look: { accent: "#9c2f4b", nav: "rail", rail: "dark", corners: "soft" } }] });
     expect(again.opening.at(-1)?.opening).toBe(top.opening);
     expect(again.menu).toEqual(["top", "rail"]);
+  });
+
+  test("a menu across the top is offered only while its places fit", () => {
+    for (const product of trades) {
+      expect(direction({ product, places: 7 }).menu).toEqual(["rail"]);
+      expect(direction({ product }).menu[0]).toBe("rail");
+      expect([...direction({ product, places: 5 }).menu].sort()).toEqual(["rail", "top"]);
+    }
   });
 });
 
@@ -66,7 +74,9 @@ describe("the look", () => {
     expect(told(LOOK.replace("#9c2f4b", "#e5322d"))[0]).toContain("destroys");
     expect(told(LOOK.replace("#9c2f4b", "#ffe431"))[0]).toContain("so light");
     expect(told(LOOK.replace("#9c2f4b", "red"))[0]).toContain("#rrggbb");
-    expect(told(LOOK.replace(`nav: "rail"`, `nav: "top"`), `{ to: "/" },`.repeat(9))[0]).toContain("9 places");
+    expect(told(LOOK.replace(`nav: "rail"`, `nav: "top"`), `{ to: "/" },`.repeat(6))[0]).toContain("6 places");
+    expect(told(LOOK.replace(`nav: "rail"`, `nav: "top"`), `{ to: "/" },`.repeat(5))).toEqual([]);
+    expect(told(LOOK.replace(`nav: "rail"`, `nav: "top"`), `{ to: "/" },`.repeat(5) + `export const NAV_FOOTER = [{ to: "/settings" }];`)).toEqual([]);
     expect(lookProblems("export const config = {}", "")[0].message).toContain("no `look`");
   });
 });

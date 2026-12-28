@@ -39,11 +39,13 @@ import { pathToFileURL } from "node:url";
 import { hoverCornerProblems } from "./checks/hover-corners.mjs";
 import { alignmentProblems } from "./checks/alignment.mjs";
 import { cluttered } from "./checks/clean.mjs";
+import { mixedCorners } from "./checks/corners.mjs";
 import { crowded } from "./checks/crowded.mjs";
 import { clippedProblems } from "./checks/clipped.mjs";
 import { squeezedFrames, wideFrames } from "./checks/docked.mjs";
 import { mapOrigin } from "./checks/map-origin.mjs";
 import { headerLineProblems } from "./checks/header-line.mjs";
+import { hollowCards } from "./checks/hollow.mjs";
 import { floatLineProblems } from "./checks/sheet-foot.mjs";
 
 const args = process.argv.slice(2);
@@ -244,8 +246,9 @@ for (const route of ROUTES) {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (overflow > 0) problems.push(`${prefix}horizontal overflow ${overflow}px`);
         const issues = [...(await page.evaluate(sidewaysProblems)), ...(await page.evaluate(floatLineProblems)), ...(await page.evaluate(headerLineProblems)), ...(await page.evaluate(clippedProblems)), ...(width >= 1024 ? await hoverCornerProblems(page) : []),
+          ...(await page.evaluate(mixedCorners)),
           // Whole screens only: a sample on the shelf can show a miniature or a clock column on its own edges.
-          ...(width >= 1024 && !/^\/gallery\/(?:house|components)/.test(route) ? await page.evaluate(alignmentProblems) : [])];
+          ...(width >= 1024 && !/^\/gallery\/(?:house|components)/.test(route) ? [...(await page.evaluate(alignmentProblems)), ...(await page.evaluate(hollowCards))] : [])];
         problems.push(...issues.map((issue) => prefix + issue));
       };
       await inspect();

@@ -47,9 +47,9 @@ Re-skinning is `look` in `src/app/config.ts`, below; no stylesheet is edited for
 | | |
 |---|---|
 | `accent` | one colour, `#rrggbb`. The button, the link, the focus ring, the first series and their dark versions are worked out from it, each held to its contrast; a very light one is drawn deeper. Not the red of what destroys. State colours never change with it. |
-| `nav` | `rail` at the left, or `top`: the places in one line, for a product with up to eight and none under another. |
+| `nav` | `rail` at the left. `top`, the places in one line, only for a product with five or fewer, none under another and none on the way; `design:check` counts them. |
 | `rail` | the ground of either: `dark`, `navy`, `forest` or `brand` (the accent, very deep); `white`, `light`, `sand`, `mist` or `tint` (a breath of the accent). |
-| `corners` | `soft`, or `tight` for a drier tool. |
+| `corners` | `soft` (buttons are pills), `medium` (rounded) or `tight` (nearly square). One cut for everything: buttons, fields, dropdowns, tabs, chips, menus and cards follow it. A shape of your own takes `rounded-(--control-radius)`, `--float-radius` or `--r-card`, never a pill or a square by hand. |
 
 The little a page writes itself names a role, never a colour:
 

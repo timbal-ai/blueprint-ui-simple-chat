@@ -24,12 +24,12 @@ export interface CopilotValue {
   agent: CopilotAgent;
   /** The panel is showing (docked, full, or, below `lg`, as a sheet). */
   open: boolean;
-  /** How it sits now. It opens `docked`; `full` is what its own expand button (or `/chat`) makes it, while it stays open. */
+  /** How it sits now. It opens `docked`; `full` is what its own expand button (or `/chat`) makes it, until the person goes to another page. */
   layout: CopilotLayout;
   setOpen: (open: boolean) => void;
   /** The rail's row, ⌘J and the pill: open the panel docked, or close it when it is open. */
   toggle: () => void;
-  /** Expand or collapse. Not remembered: the next open is docked. */
+  /** Expand (opening it if it was closed) or collapse. `full` holds on this address only: leaving it brings the panel back as it was. */
   setLayout: (layout: CopilotLayout) => void;
   /**
    * Open the copilot and send it a question from any screen ("Why is this

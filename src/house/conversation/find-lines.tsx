@@ -14,6 +14,9 @@ export function Highlight({text, hits, current}: {text: string; hits: ReturnType
   </span>)}{text.slice(hits[hits.length-1].end)}</>;
 }
 
+/** Up to here the eye finds a line sooner than the hand types a word. */
+const READ_AT_ONCE = 12;
+
 export function FindLines<T extends {text: string; id: string}>({rows, label, children, initialQuery = "", initialId}: {
   rows: readonly T[]; label: string; initialQuery?: string; initialId?: string;
   children: (row:T, index:number, text:ReactNode) => ReactNode;
@@ -41,7 +44,7 @@ export function FindLines<T extends {text: string; id: string}>({rows, label, ch
     if (box && hit) box.scrollTop += hit.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2;
   },[query,current,total]);
   return <>
-    <div className="flex flex-wrap items-center gap-1">
+    {rows.length > READ_AT_ONCE || initialQuery ? <div className="flex flex-wrap items-center gap-1">
       <div className="min-w-32 flex-1">
         <Input role="searchbox" clearable leadingIcon={<FieldSearch />} placeholder={label} aria-label={label} value={query} onValueChange={change}
           onKeyDown={event => {
@@ -57,8 +60,8 @@ export function FindLines<T extends {text: string; id: string}>({rows, label, ch
         <span role="status" className="px-1 text-xs text-ink-secondary tabular-nums">{total ? `${num(current+1)}/${num(total)}` : say.missing}</span>
         {!!total && [ChevronUp,ChevronDown].map((Icon,i) => <Button key={i} variant="ghost" className="size-11! p-0! sm:size-8!" aria-label={i ? say.next : say.previous} onClick={() => move(i ? 1 : -1)}><Icon className="size-4" /></Button>)}
       </div>}
-    </div>
-    <div ref={viewport} className="max-h-128 space-y-1 overflow-y-auto overscroll-contain p-1">
+    </div> : null}
+    <div ref={viewport} data-lines className="max-h-128 space-y-1 overflow-y-auto overscroll-contain p-1">
       {lines.map(({row,hits,start},i) => children(row,i,<Highlight text={row.text} hits={hits} current={current-start} />))}
     </div>
   </>;

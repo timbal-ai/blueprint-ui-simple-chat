@@ -25,6 +25,9 @@ export function hueApart(one, two) {
   return Math.min(apart, 360 - apart);
 }
 
+/** What fits in a line across the top and is still read at a glance; with more, a rail names and groups them. */
+export const BAR_PLACES = 5;
+
 /** The kit's own blue: what a product has when nobody chose. */
 export const DEFAULT_ACCENT = "#0990ff";
 
@@ -41,9 +44,9 @@ export function lookProblems(config, nav) {
     if (l > 0.86) problems.push({ where: "config", warn: true, message: `${accent} is so light that its buttons and marks will be drawn much deeper than it. Give the deep companion of the brand's colour here and leave the light one to the logotype (R9)` });
   }
   if (/\bnav:\s*"top"/.test(look)) {
-    const places = [...nav.replace(/\.\.\.\(config\.showcase[\s\S]*?: \[\]\),/, "").matchAll(/\bto:\s*"/g)].length;
+    const places = [...nav.replace(/\.\.\.\(config\.showcase[\s\S]*?: \[\]\),/, "").replace(/export const NAV_FOOTER[\s\S]*/, "").matchAll(/\bto:\s*"/g)].length;
     if (/\bchildren:\s*\[/.test(nav)) problems.push({ where: "nav", message: "rows under a row, and the places are across the top, where they cannot be seen: `nav: \"rail\"` for these (R9)" });
-    else if (places > 8) problems.push({ where: "nav", message: `${places} places in a line across the top, and some fold into "More": \`nav: "rail"\` for a product this wide (R9)` });
+    else if (places > BAR_PLACES) problems.push({ where: "nav", message: `${places} places in a line across the top: \`nav: "rail"\` names, groups and counts them; the bar is for ${BAR_PLACES} at most (R9)` });
   }
   return problems;
 }

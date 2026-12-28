@@ -53,7 +53,7 @@ register("find_flows", "Find interaction analogies without prescribing component
   { query: intent }, ({ query }) => ({ analogies: flowNotes([query]) }));
 
 register("direction", "For a product with no design yet: its opening, accent, menu, ground and corners, each in an order drawn for this product, and two examples to borrow an idea from. Take the first of each list that fits the work. Call it once, before sketching the first screen.",
-  { product: intent.describe("The product and what it is for, in the brief's own words."), draw: z.number().int().min(1).max(20).optional().describe("Another order, when the person rejected where the first one led.") },
+  { product: intent.describe("The product and what it is for, in the brief's own words."), places: z.number().int().min(1).max(60).optional().describe("How many places its menu will have."), draw: z.number().int().min(1).max(20).optional().describe("Another order, when the person rejected where the first one led.") },
   direction);
 
 register("search", "Search the hybrid registry or browse its categories. Three families: block (a whole piece of work), house (a piece to build with) and component (the small base).",

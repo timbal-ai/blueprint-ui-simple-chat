@@ -57,6 +57,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { drawerProblems } from "./checks/drawer.mjs";
 import { loadProblems, toneProblems } from "./checks/screen-load.mjs";
 import { lookProblems } from "./checks/look.mjs";
+import { rowProblems } from "./checks/page-rows.mjs";
 import { frameWidth, widthProblems } from "./checks/page-width.mjs";
 import { contentPieces, startProblems } from "./checks/start-screen.mjs";
 import { closest, COPIED, examplePrints, productPrint } from "./catalogue/variety.mjs";
@@ -323,7 +324,7 @@ if (!placeholder && arrival) {
   const parts = [entry, ...[...arrival.files].filter((file) => file !== entry)].map((path) => ({ path, text: stripComments(readFileSync(path, "utf8")) }));
   // The reason for an entry with no `StartPage` is in its comment, so the page itself goes as it is.
   parts[0].text = readFileSync(entry, "utf8");
-  for (const { path, line, message, warn: soft } of startProblems(parts)) (soft ? warn : fail)(path, line, message);
+  for (const { path, line, message, warn: soft } of [...startProblems(parts), ...rowProblems(parts)]) (soft ? warn : fail)(path, line, message);
 }
 // A table's role comes from the page using it, including tables in page-local files.
 // A part shared with a primary list must still meet that list's rules.
@@ -341,6 +342,12 @@ const configPath = join(SRC, "app/config.ts");
 const navPath = join(SRC, "app/nav.ts");
 if (!placeholder && existsSync(configPath)) {
   for (const { where, message, warn: soft } of lookProblems(readFileSync(configPath, "utf8"), existsSync(navPath) ? readFileSync(navPath, "utf8") : "")) (soft ? warn : fail)(where === "nav" ? navPath : configPath, 0, message);
+  // The shell already has the copilot's row: with the assistant's name, its key and what it is doing.
+  const places = existsSync(navPath) ? stripComments(readFileSync(navPath, "utf8")) : "";
+  for (const [, path] of readFileSync(app, "utf8").matchAll(/<Route\s+path="([^"]+)"\s+element=\{<CopilotRoute\b/g)) {
+    const row = new RegExp(`\\bto:\\s*"/${path}"`).exec(places);
+    if (row) fail(navPath, lineOf(places, row.index), `a row for the copilot (/${path}): the shell already has its own, with ⌘J, so this one says it twice. Take it out of the nav; the address stays (R4)`);
+  }
   const own = productPrint(ROOT);
   // The page alone: a colour both happen to have is no copy.
   const near = own && closest(own, examplePrints(ROOT), { look: false });
@@ -799,7 +806,7 @@ for (const folder of ["pages", "gallery/screens"]) {
   // How wide each page is (R8): the reason is the work's, and a product where nobody chose is all `full`.
   if (!placeholder) {
     const widths = new Map([...screens].filter(([path]) => path !== entry && !/\/settings\//.test(path)).map(([path, { files }]) => [path, [...files].map(read)]));
-    for (const files of widths.values()) widthProblems(files).forEach(tell);
+    for (const files of widths.values()) [...widthProblems(files), ...rowProblems(files)].forEach(tell);
     const frames = [...widths.values()].map(frameWidth).filter((width) => width && width !== "record");
     if (frames.length > 4 && frames.every((width) => width === "full")) warn(designPath, 0, `${frames.length} pages and every one as wide as the window: a decision, a short list or a form reads better in \`column\`, \`reading\` or \`form\` (registry/screens.md §1, R8)`);
   }

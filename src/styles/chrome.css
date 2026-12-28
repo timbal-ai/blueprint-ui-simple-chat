@@ -76,7 +76,7 @@
      so a row of them is one height; under a finger, a button's 44. ── */
   --pill-h: 28px;
   --pill-px: 10px;
-  --pill-radius: 9999px;
+  --pill-radius: var(--control-radius);
   --pill-bg: var(--btn-raised-bg);
   --pill-hover: #f7f7f7;
   --pill-pressed: #f2f2f2;

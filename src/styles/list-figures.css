@@ -33,7 +33,7 @@
   align-items: center;
   gap: 5px;
   padding-inline: 6px;
-  border-radius: 9999px;
+  border-radius: var(--control-radius);
   font-size: var(--text-table);
   font-weight: 450;
   color: var(--table-ink-strong);

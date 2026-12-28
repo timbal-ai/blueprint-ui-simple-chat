@@ -69,6 +69,9 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 |---|---|---|
 | Move deals or candidates through stages | `pipeline-board` | evidence gates a transition: inspect that evidence first |
 | Schedule interviews around candidate availability | `interview-loop-builder` | extracting evidence from interviews: `call-transcript` |
+| Review a phone call: hear it, read it, find what went wrong | `call-transcript` with `src` (the recording), `moments` and `summary`, as the body of a `RecordPage` | the call is still going: `call-panel` |
+| Follow the calls going on now | a `TablePanel` or a short list with `Elapsed`, each opening its `call-panel` | they have ended: `call-transcript` |
+| Look through calls and what came of them | `TablePanel` with who, about what, how it ended and how long; the row opens its record | what they were about, counted: an analysis page (`recipes.md`) |
 | Link interview quotes to findings | `call-transcript` | cutting a clip for delivery: `recording-editor` |
 | Pick orders along a warehouse route | `warehouse-pick-path` | constrained by parcel weight instead of location: `parcel-packing-bench` |
 | Pack an order into boxes or parcels under a weight limit | `parcel-packing-bench` | the walk to collect it comes first: `warehouse-pick-path` |

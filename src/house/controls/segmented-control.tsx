@@ -35,14 +35,14 @@ export function SegmentedControl({ options, value, onValueChange, layout, size, 
 
   return (
     <div {...name} ref={group} role="radiogroup" data-slot="segmented-control"
-      className={cn("choice-segments relative inline-flex max-w-full items-center gap-0.5 rounded-full p-1", small ? "h-8" : "h-9", layout && "w-full", className)}>
-      {selected >= 0 && <span data-slot="segment-pill" className="pointer-events-none absolute inset-y-1 left-0 rounded-full" />}
+      className={cn("choice-segments relative inline-flex max-w-full items-center gap-0.5 rounded-(--control-radius) p-1", small ? "h-8" : "h-9", layout && "w-full", className)}>
+      {selected >= 0 && <span data-slot="segment-pill" className="pointer-events-none absolute inset-y-1 left-0 rounded-(--control-inner)" />}
       {options.map((item, index) => (
         <button type="button" key={item.value} role="radio" aria-checked={index === selected} disabled={item.disabled}
           aria-label={icon ? item.label : undefined} tabIndex={index === tabStop ? 0 : -1}
           onKeyDown={(event) => navigate(event, index)} onClick={() => { if (index !== selected) onValueChange(item.value); }}
           className={cn(
-            "relative flex min-w-0 items-center justify-center rounded-full font-medium outline-none disabled:opacity-50",
+            "relative flex min-w-0 items-center justify-center rounded-(--control-inner) font-medium outline-none disabled:opacity-50",
             small ? "h-6 gap-1.5 text-body" : "h-7 gap-2 text-sm leading-5",
             icon ? (small ? "w-7" : "w-8") : (small ? "px-2.5" : "px-3"),
             layout && "flex-1", selected === index ? "text-ink" : "text-ink-secondary hover:text-ink",

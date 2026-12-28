@@ -27,7 +27,7 @@ const BUDGETS = {
   "registry/starts.md": 80,
   "registry/mcp.md": 60,
   "registry/compositions.md": 50,
-  "registry/jobs.md": 120,
+  "registry/jobs.md": 124,
   "registry/recipes.md": 230,
   "registry/screens.md": 150,
   "registry/design.md": 130,

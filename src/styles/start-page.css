@@ -40,18 +40,21 @@
   }
 }
 @container page (width >= 56rem) {
+  /* The page's own twelve columns, five and seven: the edge between them is the one of a `Row` below. */
   [data-opening="split"].start-opening {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 1rem 2rem;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
     padding-block: 1.5rem 0;
   }
+  /* The words and what to do first are one group, level with the middle of the picture: no hole between them. */
   [data-opening="split"] > .start-words {
+    grid-column: span 5;
     justify-content: center;
+    padding-inline-end: 1rem;
   }
-  /* With something to do first, the words stand at the top and it ends level with the picture. */
-  .start-words > .start-group:not(:last-child) {
-    margin-block-end: auto;
+  [data-opening="split"] > .start-picture {
+    grid-column: span 7;
   }
 }
 
@@ -209,7 +212,7 @@
   gap: 0.5rem;
   height: 2rem;
   padding-inline: 0.75rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--control-radius);
   background: var(--btn-face);
   box-shadow: var(--btn-face-shadow);
   color: var(--ink);

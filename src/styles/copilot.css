@@ -332,7 +332,7 @@
    the slots the sync gives each control (`data-slot="prompt-*"`). */
 .prompt-card {
   --prompt-card-glyph: 2rem;
-  border-radius: 1.25rem;
+  border-radius: min(var(--float-radius), 1.25rem);
   padding: 0.75rem;
   /* The pill's own edge: the panel's composer is the pill opened up. */
   box-shadow: var(--shadow-pill);

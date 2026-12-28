@@ -21,7 +21,9 @@ export function chartScale(values: readonly TrendValue[], { zero = true, steps =
   if (low === high) high = low + (Math.abs(low) || 1);
   const raw = (high - low) / steps;
   const power = 10 ** Math.floor(Math.log10(raw));
-  const step = (STEPS.find((size) => size * power >= raw - 1e-9) ?? 10) * power;
+  // What is counted in units has no half on its axis.
+  const whole = known.every(Number.isInteger);
+  const step = STEPS.map((size) => size * power).find((size) => size >= raw - 1e-9 && (!whole || Number.isInteger(size))) ?? Math.max(whole ? 1 : 0, 10 * power);
   const first = Math.floor(low / step + 1e-9);
   const last = Math.ceil(high / step - 1e-9);
   const ticks = Array.from({ length: last - first + 1 }, (_, index) => Number(((first + index) * step).toPrecision(12)));
