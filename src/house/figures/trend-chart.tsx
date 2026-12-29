@@ -55,7 +55,7 @@ const TIP_WIDTH = 196;
  * A series over time, read as the reference reads one: quiet rules with the scale
  * at the left, the dates under the plot, the current period as a solid line
  * in the accent and the earlier one dotted in its lighter tint, and a
- * centred legend. Under the pointer (or the arrow keys) a hairline marks the
+ * legend under them. Under the pointer (or the arrow keys) a hairline marks the
  * point, a dot sits on each line and a dark card gives the date, the value
  * and, where there is an earlier period, the change against it. A point with
  * no value is a gap in its line and reads `missingLabel`, never a zero.
@@ -173,7 +173,7 @@ export function TrendChart({
               </g>
             ))}
             {shown.map((index) => (
-              <text key={index} x={x(index)} y={TOP + plotHeight + DATES} textAnchor="middle" dominantBaseline="central">
+              <text key={index} x={x(index)} y={TOP + plotHeight + DATES} textAnchor={count < 2 ? "middle" : index === 0 ? "start" : index === count - 1 ? "end" : "middle"} dominantBaseline="central">
                 {ticks[index]}
               </text>
             ))}
@@ -216,7 +216,7 @@ export function TrendChart({
         ) : null}
       </div>
 
-      <ul data-slot="trend-legend" className="flex flex-wrap items-center justify-center">
+      <ul data-slot="trend-legend" className="flex flex-wrap items-center">
         <li className="flex items-center">
           <span aria-hidden data-slot="trend-swatch" />
           {current.label}

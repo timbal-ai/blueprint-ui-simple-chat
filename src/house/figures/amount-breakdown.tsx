@@ -24,6 +24,7 @@ export function AmountBreakdown({
   totalLabel,
   currency,
   footer,
+  plain = false,
   className,
 }: {
   title: string;
@@ -32,6 +33,8 @@ export function AmountBreakdown({
   /** ISO 4217; defaults to the project's currency. */
   currency?: string;
   footer?: ReactNode;
+  /** Inside a card already: the lines alone, with no face of their own. */
+  plain?: boolean;
   className?: string;
 }) {
   const heading = useId();
@@ -44,8 +47,8 @@ export function AmountBreakdown({
   return (
     <section aria-labelledby={heading} className={cn("min-w-0", className)}>
       <h2 id={heading} className="mb-3 text-sm font-semibold leading-5 text-ink-strong">{title}</h2>
-      <div className="amount-card rounded-(--r-card) bg-card text-ink shadow-(--shadow-surface)">
-        <dl className="grid gap-2 p-4">
+      <div className={cn("amount-card text-ink", !plain && "rounded-(--r-card) bg-card shadow-(--shadow-surface)")}>
+        <dl className={cn("grid gap-2", !plain && "p-4")}>
           {lines.map(({ id, label, detail, hint, amountMinor, unavailable, onAction }) => (
             <div key={id} className="amount-line">
               <dt className={cn("flex min-w-0 items-start gap-1", unavailable && "text-ink-tertiary")}>

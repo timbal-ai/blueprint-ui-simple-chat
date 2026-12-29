@@ -318,7 +318,7 @@ export function RecordRows({ rows, columns = false, onOpen, href }: { rows: Reco
       {rows.map((row) => {
         const inner = (
           <>
-            <span className={cn("flex min-w-0 flex-col", columns ? "w-2/5 shrink-0" : "flex-1 basis-40")}>
+            <span className={cn("flex min-w-0 flex-col", columns ? "w-2/5 shrink-0" : "flex-1 basis-32")}>
               <span className="text-body wrap-break-word text-ink">{row.label}</span>
               {row.detail ? <span className="text-xs wrap-break-word text-ink-secondary">{row.detail}</span> : null}
             </span>

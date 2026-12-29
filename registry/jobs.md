@@ -35,7 +35,7 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 | Job | Take | Not when |
 |---|---|---|
 | Answer one question with a few figures | `MetricStrip`; over a list, with its period, `ListFigures` | the figures are the whole screen with no question: that is a report |
-| Explore a metric by period, split and filter | `ReportView` `PeriodPicker` | one fixed chart answers it: `multi-line` or `grouped-bar` in a `Panel` |
+| Explore a metric by period, split and filter | `ReportView` `PeriodPicker` | one fixed chart answers it: `multi-line` or `grouped-bar`, a card by itself |
 | Compare this period with the last | `ReportView` `multi-line` | — |
 | Pick a period to look at | `PeriodPicker` | a single day: `date-picker` |
 | Explain how a number is computed | `InfoTip` | the explanation is a paragraph: a `Popover` |
@@ -69,8 +69,8 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 |---|---|---|
 | Move deals or candidates through stages | `pipeline-board` | evidence gates a transition: inspect that evidence first |
 | Schedule interviews around candidate availability | `interview-loop-builder` | extracting evidence from interviews: `call-transcript` |
-| Review a phone call: hear it, read it, find what went wrong | `call-transcript` with `src` (the recording), `moments` and `summary`, as the body of a `RecordPage` | the call is still going: `call-panel` |
-| Follow the calls going on now | a `TablePanel` or a short list with `Elapsed`, each opening its `call-panel` | they have ended: `call-transcript` |
+| Review a phone call: hear it, read it, find what went wrong | `call-transcript` with `src` (the recording), `moments` and `summary`, as the body of a `RecordPage` | the call is still going: `call-panel`; there is only audio, a voicemail: `call-player` |
+| Follow the calls going on now | a `GroupedList` with `Elapsed` and the followed one beside it in a `call-panel` (`Workspace`) | they have ended: `call-transcript` |
 | Look through calls and what came of them | `TablePanel` with who, about what, how it ended and how long; the row opens its record | what they were about, counted: an analysis page (`recipes.md`) |
 | Link interview quotes to findings | `call-transcript` | cutting a clip for delivery: `recording-editor` |
 | Pick orders along a warehouse route | `warehouse-pick-path` | constrained by parcel weight instead of location: `parcel-packing-bench` |
@@ -104,7 +104,8 @@ Search leads, not page plans. Everything here is importable: PascalCase or a slu
 |---|---|---|
 | Open the product: receive the person, show the day | `StartPage` in the opening that fits (`registry/starts.md`) | a tool that is one surface used all day: that surface, at full size |
 | Ask the assistant about what is on screen | `useCopilot` | a question box of the page's own: only the start has one, `StartPage`'s `ask` |
-| Talk to the agent by voice | `VoiceBar` (the copilot's call) | — |
+| Talk to the copilot by voice | `VoiceBar` (its own call) | another agent, from a page: `agent-call` |
+| Try a phone agent, or practise with it | `agent-call` on a page of its own | — |
 | Talk instead of typing to the agent | `VoiceBar`; dictation is `transcribe` in the copilot's config | — |
 
 ## Layout, state and search

@@ -170,6 +170,7 @@
   --sheet-float-end: max(12px, env(safe-area-inset-bottom, 0px));
   /* Centred frames, including the two gutters. Leave room either side of
      a task with context even on a laptop with the rail open. */
+  --sheet-cards: 82rem;
   --sheet-column: 56rem;
   --sheet-reading: 48rem;
   --sheet-form: 42rem;
@@ -623,6 +624,11 @@
 }
 [data-slot="page-sheet"]:has(> div > [data-slot="page"][data-width="form"]) {
   --sheet-max: var(--sheet-form);
+}
+/* Cards side by side keep the proportions they have on a laptop: a wider window gives them air at the
+   sides, not a name at one end and its figure at the other. A `StartPage` with cards under its opening takes it by itself. */
+[data-slot="page-sheet"]:is(:has(> div > [data-slot="page"][data-width="wide"]), :has([data-slot="start-page"]:not([data-opening]))) {
+  --sheet-max: var(--sheet-cards);
 }
 [data-slot="page-sheet"]::after {
   content: "";

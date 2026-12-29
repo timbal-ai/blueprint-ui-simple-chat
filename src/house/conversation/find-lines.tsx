@@ -61,7 +61,7 @@ export function FindLines<T extends {text: string; id: string}>({rows, label, ch
         {!!total && [ChevronUp,ChevronDown].map((Icon,i) => <Button key={i} variant="ghost" className="size-11! p-0! sm:size-8!" aria-label={i ? say.next : say.previous} onClick={() => move(i ? 1 : -1)}><Icon className="size-4" /></Button>)}
       </div>}
     </div> : null}
-    <div ref={viewport} data-lines className="max-h-128 space-y-1 overflow-y-auto overscroll-contain p-1">
+    <div ref={viewport} data-lines className="-mx-2 max-h-128 space-y-1 overflow-y-auto overscroll-contain px-2 py-1">
       {lines.map(({row,hits,start},i) => children(row,i,<Highlight text={row.text} hits={hits} current={current-start} />))}
     </div>
   </>;

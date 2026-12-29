@@ -12,7 +12,8 @@ export interface Recording {
   retry: () => void;
 }
 
-const BARS = 80;
+/** Enough for a bar every few pixels on the widest page. */
+const BARS = 360;
 /** About twenty minutes at a call's bitrate: beyond it, working out the shape would cost more memory than it is worth. */
 const SHAPED = 5_000_000;
 const AGAIN_MS = 5_000;
@@ -21,15 +22,17 @@ async function shapeOf(audio: Blob): Promise<number[] | undefined> {
   if (audio.size > SHAPED) return undefined;
   try {
     const sound = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(await audio.arrayBuffer());
-    const samples = sound.getChannelData(0);
-    const slice = Math.max(1, Math.floor(samples.length / BARS));
-    const loud = Array.from({ length: BARS }, (_, bar) => {
+    // A call can be kept with each voice on a channel of its own: a bar is the louder of them.
+    const channels = Array.from({ length: sound.numberOfChannels }, (_, index) => sound.getChannelData(index));
+    const slice = Math.max(1, Math.floor(sound.length / BARS));
+    const loud = Array.from({ length: BARS }, (_, bar) => Math.max(...channels.map((samples) => {
       let sum = 0;
       for (let i = bar * slice; i < Math.min(samples.length, (bar + 1) * slice); i++) sum += samples[i] * samples[i];
       return Math.sqrt(sum / slice);
-    });
+    })));
     const most = Math.max(...loud);
-    return most > 0 ? loud.map((value) => value / most) : undefined;
+    // Said quietly is still said: the low voices are drawn taller than they measure.
+    return most > 0 ? loud.map((value) => Math.sqrt(value / most)) : undefined;
   } catch {
     return undefined;
   }

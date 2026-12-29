@@ -19,11 +19,11 @@
   -webkit-mask-image: radial-gradient(ellipse 140% 130% at 100% 0%, black 25%, rgb(0 0 0 / 0.5) 65%, transparent 100%);
   mask-image: radial-gradient(ellipse 140% 130% at 100% 0%, black 25%, rgb(0 0 0 / 0.5) 65%, transparent 100%);
 }
-/* A cropped map: gone at its left edge and its foot, full along the cut edges (the top and the right). */
+/* A cropped map: gone at its left edge and its foot, and softly at the right, where a wide page leaves the cut in the open. */
 .dotted-map-dots[data-fade="top-right"][data-crop] {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 35%), linear-gradient(to bottom, black 55%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 35%, black calc(100% - 3.5rem), transparent), linear-gradient(to bottom, black 55%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, black 35%), linear-gradient(to bottom, black 55%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 35%, black calc(100% - 3.5rem), transparent), linear-gradient(to bottom, black 55%, transparent);
   mask-composite: intersect;
 }
 

@@ -60,8 +60,12 @@ function load(path: string): Promise<void> {
  * Pass `null` to wait (an id that is not known yet). An error stays an error:
  * show it where the data would have been, with `refresh` as its retry;
  * `PageState` (`@/house/layout/page-state`) draws all three states.
+ *
+ * `every` reads it again each so many ms while the tab is in front, for what
+ * goes on while it is watched (a call, a job) and has no stream of its own
+ * (`config.live`). It stops when it is over: `{ every: (call) => call?.live ? 3000 : undefined }`.
  */
-export function useApiQuery<T>(path: string | null): ApiQuery<T> {
+export function useApiQuery<T>(path: string | null, { every }: { every?: number | ((data: T | undefined) => number | undefined) } = {}): ApiQuery<T> {
   const subscribe = useCallback(
     (listener: () => void) => {
       if (path === null) return () => {};
@@ -86,6 +90,13 @@ export function useApiQuery<T>(path: string | null): ApiQuery<T> {
   const refresh = useCallback(() => {
     if (path !== null) void load(path);
   }, [path]);
+
+  const wait = typeof every === "function" ? every(entry?.data as T | undefined) : every;
+  useEffect(() => {
+    if (!wait) return;
+    const timer = setInterval(() => document.hidden || refresh(), wait);
+    return () => clearInterval(timer);
+  }, [wait, refresh]);
 
   return {
     data: entry?.data as T | undefined,

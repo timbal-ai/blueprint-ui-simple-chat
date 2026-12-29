@@ -56,12 +56,12 @@ export default function StudioStart() {
         scene={<TimeChart title="In the bank" note="With what is due, eight weeks ahead" points={CASH} forecastFrom={CASH_FROM} format={money} formatAxis={moneyShort} height={280} />}
       >
         <Row>
-          <Cell span={7}>
+          <Cell span={5}>
             <Panel title="Ready to invoice" href="/gallery/screens/quote" aside={money(74_550)}>
               <GroupedList groups={TO_INVOICE} rowHref={() => "/gallery/screens/quote"} className="px-2 pb-2" />
             </Panel>
           </Cell>
-          <Cell span={5}><TargetBars title="Hours against budget" note="The four closest to it" format={num} rows={HOURS} /></Cell>
+          <Cell span={7}><TargetBars title="Hours against budget" note="The four closest to it" format={num} rows={HOURS} /></Cell>
         </Row>
         <SectionHeading title="Deliveries" />
         <SideScroll aria-label="Deliveries by project">

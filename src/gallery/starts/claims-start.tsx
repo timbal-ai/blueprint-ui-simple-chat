@@ -59,7 +59,7 @@ export default function ClaimsStart() {
               ))}
             </dl>
             <div className="grid min-w-0 gap-6 @3xl/page:grid-cols-2">
-              <AmountBreakdown title="What it comes to" lines={claim.lines} totalLabel="To pay" />
+              <AmountBreakdown plain title="What it comes to" lines={claim.lines} totalLabel="To pay" />
               <ActivityTimeline label="What happened" events={claim.history} />
             </div>
           </StartTurn>

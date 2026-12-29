@@ -421,6 +421,9 @@ export const en = {
     dismiss: "Dismiss",
     callWith: (name: string) => `Voice call with ${name}`,
     call: "Voice call",
+    /** Whoever is at this microphone, and the button that rings the agent. */
+    you: "You",
+    startCall: "Call",
     callTime: (time: string) => `Time on the call, ${time}`,
     enableAudio: "Enable audio",
     mute: "Mute",

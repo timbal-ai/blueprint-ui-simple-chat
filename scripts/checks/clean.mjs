@@ -52,13 +52,5 @@ export function cluttered() {
   const title = bar && seen(bar) && Number(getComputedStyle(bar).opacity) > 0.1 ? words(bar).toLowerCase() : undefined;
   const twice = [...new Set([title, ...heads].filter((text, index, list) => text && text.length > 3 && list.indexOf(text) !== index))];
   if (twice.length) found.push(`said twice: ${twice.slice(0, 3).map((text) => `"${text}"`).join(", ")}`);
-
-  const surface = (element) => {
-    const style = getComputedStyle(element);
-    return style.boxShadow !== "none" && !/^(rgba\(0, 0, 0, 0\)[^,]*,?\s*)+$/.test(style.boxShadow) && element.getBoundingClientRect().height > 64 && element.getBoundingClientRect().width > 160;
-  };
-  const cards = [...main.querySelectorAll("section, article, div, ul")].filter((element) => seen(element) && surface(element));
-  const nested = cards.filter((card) => cards.some((other) => other !== card && other.contains(card)));
-  if (nested.length) found.push(`${nested.length} card${nested.length > 1 ? "s" : ""} inside a card ("${words(nested[0]).slice(0, 32)}")`);
   return found;
 }

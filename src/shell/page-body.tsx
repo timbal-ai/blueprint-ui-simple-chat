@@ -9,15 +9,19 @@ import { useScreenHeaderState, useScreenTitle } from "@/shell/screen-header-stat
  * every page says its own: the least that holds what is read together.
  * `form` for a few fields, `reading` for one decision, a document or a short
  * list, `column` for a list of up to five columns or a task with its context,
- * and `full` only for what is wide by nature: time, a map, a board, many
- * columns side by side. `RecordPage` sets its own width inside a full
+ * `wide` for cards side by side or an analysis read downwards, which keep on
+ * a large monitor the proportions of a laptop, and `full` only for what is
+ * wide by nature: time, a map, a board, many columns side by side. `RecordPage` sets its own width inside a full
  * `PageBody`.
  *
- * The width also picks the header's form: `full` has the bar form (the
+ * The width also picks the header's form: `full` and `wide` have the bar form (the
  * place's name small in the bar), a capped column the title form (the title
  * large at the top of the column, `PageTitle`). A page never picks a size.
  */
-export type PageWidth = "full" | "column" | "reading" | "form";
+export type PageWidth = "full" | "wide" | "column" | "reading" | "form";
+
+/** The place's name stands in the bar, not at the top of the column. */
+const inBar = (width: PageWidth) => width === "full" || width === "wide";
 
 // In a capped column, @…/page must measure the room *inside* the cap.
 // The shell's outer page container still measures the sheet for the bar.
@@ -52,7 +56,7 @@ export function PageBody({
       {/* The frame starts a little above its first row (`--page-air`), so what cuts the page as it scrolls never cuts that row's edge or shadow. */}
       <div data-page-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain lg:-mt-(--page-air)">
         <div className={cn(column(width), "flex flex-col gap-6 pt-[calc(var(--page-air)+1px)] pb-(--page-end) max-lg:pt-4", className)}>
-          {width === "full" ? null : <FrameTitle />}
+          {inBar(width) ? null : <FrameTitle />}
           {children}
         </div>
       </div>
@@ -74,7 +78,7 @@ export function PageFill({
   className?: string;
   children: ReactNode;
 }) {
-  const titled = !bleed && width !== "full";
+  const titled = !bleed && !inBar(width);
   return (
     <div
       data-slot="page"

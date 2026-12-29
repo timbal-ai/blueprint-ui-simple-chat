@@ -86,7 +86,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   A record's page passes `title` and `back`; a report adds `hint` and `status`. The frame is `PageBody` (the page
   scrolls) or `PageFill` (the content scrolls inside), from `@/shell/page-body`; nothing pads around it. **Every page
   chooses its `width`**, the least that serves: `form`, `reading` or `column` (centred, large title) for a form, a decision, a short list;
-  `full` (title in the bar) only for time, a map, a board or many columns (`registry/screens.md` §1). `RecordPage` sets its own, inside a `full` one.
+  `wide` for cards side by side or an analysis, `full` (both, title in the bar) only for time, a map, a board or many columns (`registry/screens.md` §1). `RecordPage` sets its own, inside a `full` one.
 - **R6 States are part of the screen.** `PageState` takes the query and draws the skeleton, the
   error with its retry and the empty state; never a spinner. A notice that stays true is
   `AlertBanner`; the result of an act is `toast` from `@/house/controls/toast`.
@@ -94,7 +94,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   returns to the same list with filters, order, page, scroll and focus intact (`useListReturn`, `useRecordReturn`). How a figure is computed is an
   `InfoTip`; a cut cell is `Truncated`, never a native `title`; an empty group disappears. A list's
   count is in its pager only; a filter is not also a row of tabs. No paragraphs of explanation.
-- **R8 Everything lines up.** A block or a figure is a card of its own: never a card in a card;
+- **R8 Everything lines up.** A block or a figure is a card of its own: never a card in a card, so a chart goes beside the `Panel`s with its own `title`, never inside one;
   `className="max-w-none!"` lets it fill its column. A page never draws its own columns: working ones (who is next, the case, the answer)
   are `Workspace` (`@/house/layout/workspace`), cards are `Row` and `Cell` (`@/house/layout/grid`), so tops, bottoms and edges meet; but a record
   is never a `Row` of `Panel`s. A titled region is `Panel`; the controls over a view that is not a table are `Toolbar`.
@@ -129,7 +129,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
 
 - **Data goes through `/api`**: `const invoices = useApiQuery<Invoice[]>("/api/invoices")`
   (`@/lib/api/use-api-query`) into `PageState`, writes with `apiSend` (`@/lib/api/request`), which
-  carry the session to this origin's `/api/` and nowhere else (S1); a component never fetches. `useTableAddress` keeps a list in the URL, `useUrlState`
+  carry the session to this origin's `/api/` and nowhere else (S1); a component never fetches. What goes on while it is watched is read again (`{ every: 3000 }`). `useTableAddress` keeps a list in the URL, `useUrlState`
   (`@/lib/use-url-state`) any other state. Auth is the platform's (`AuthGuard`): never a login screen.
 - **One copilot** (`copilot` in `src/app/config.ts`; `null` removes it): a pill at the foot of
   every page, a panel docked at the right (its rail row, ⌘J), full width by its own button or at
@@ -146,7 +146,7 @@ Each rule has an id: `design:check` names it when it fails, and `docs:check` kee
   answer is fixed words with the request's id ("I approve request call_…"); the API checks it (S4).
 - **Voice** is the SDK's `LiveKitVoiceSession` through `useVoiceCall`, against
   `POST /api/workforce/:id/voice/session`: one quiet row above the composer, credentials server-side,
-  no SDP, no `livekit-client`; `VITE_VOICE=0` removes the mic. Closing the panel leaves the call on, in the pill (`PillCall`). **Dictation** records,
+  no SDP, no `livekit-client`; `VITE_VOICE=0` removes the mic. Closing the panel leaves the call on, in the pill (`PillCall`). Another agent is called from a page with `AgentCall`. **Dictation** records,
   hands the audio to `copilot.transcribe` (`postAudio` in `src/chat/dictation/post-audio.ts`, once
   the API calls the SDK's `transcribeAudio`) and puts the words in the composer. Nothing is sent.
 - **Search** (⌘K) finds places, and records once `search.path` answers `?q=`; **scope** narrows

@@ -97,8 +97,15 @@ export function crowded() {
   // On a phone, the controls leave the work in sight.
   // A record being read or edited is the work itself: its fields are not controls over it.
   if (!wide && !main.querySelector("[data-slot=record-page]")) {
-    const work = all("tbody tr, li, [data-board-column], article, svg, canvas").find((element) => element.getBoundingClientRect().height > (element.matches("svg, canvas") ? 90 : 28));
-    const top = work?.getBoundingClientRect().top ?? 0;
+    // A chart's drawing is hidden from a screen reader, which hears its figures, and is the first thing the eye finds.
+    const drawn = [...main.querySelectorAll("svg, canvas")].filter((element) => element.getBoundingClientRect().height > 90 && element.getBoundingClientRect().width > 120 && getComputedStyle(element).visibility !== "hidden" && !element.closest("[data-slot=copilot-pill], [role=menu], [role=dialog]"));
+    // Its title and its figure are part of it, so it starts where its card does.
+    const cards = drawn.map((element) => {
+      const card = element.closest('section, article, figure, [class*="rounded-(--r-card)"]');
+      return card && element.getBoundingClientRect().top - card.getBoundingClientRect().top < 200 ? card : element;
+    });
+    const work = [...all("tbody tr, li, [data-board-column], article").filter((element) => element.getBoundingClientRect().height > 28), ...cards];
+    const top = work.length ? Math.min(...work.map((element) => element.getBoundingClientRect().top)) : 0;
     if (top > fold * 0.5 && all("button, input, select, [role=combobox]").filter((element) => element.getBoundingClientRect().top < top).length > 5) {
       found.push(`the work starts ${Math.round((top / fold) * 100)}% down the phone, under its controls: one bar, or a fold`);
     }

@@ -3,7 +3,7 @@
  * choice (`PageBody`, `PageFill`), and `full` is earned by what is wide by nature: time, a map, a board, many columns.
  *
  *   widthProblems(files) → [{ path, line, message }]     files: [{ path, text }], the page first, then its local parts
- *   frameWidth(files) → "full" | "column" | "reading" | "form" | "record" | undefined
+ *   frameWidth(files) → "full" | "wide" | "column" | "reading" | "form" | "record" | undefined
  */
 import ts from "typescript";
 

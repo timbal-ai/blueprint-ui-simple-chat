@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-import { GlyphButton } from "@/house/controls/glyph-button";
 import { clock } from "@/house/format";
-import { Download } from "@/house/icons";
 import { words } from "@/house/locale";
 import { StateMark } from "@/house/state/state-mark";
 import { cn } from "@/lib/utils";
-import { AudioPlayer, type AudioPlayerHandle } from "@/stacks/ui/audio-player";
 import { Button } from "@/stacks/ui/button";
+import { CallPlayer, type CallMoment, type CallPlayerHandle } from "./call-player";
 import { FindLines } from "./find-lines";
 import { activeLine, recordingPath } from "./model";
 import { SpokenLine } from "./spoken-line";
@@ -15,16 +13,9 @@ import { useRecording } from "./use-recording";
 
 export interface TranscriptLine { id: string; seconds: number; speaker: string; text: string }
 
-/** Something that happened at a point of the call: a question nobody answered, a transfer, a promise. */
-export interface CallMoment {
-  id: string;
-  seconds: number;
-  label: string;
-  /** Somebody still has to act on it. */
-  open?: boolean;
-}
+export type { CallMoment };
 
-export type CallTranscriptProps = {
+export interface CallTranscriptProps {
   label: string;
   /** In playback order, `seconds` from the start of the recording. */
   lines: readonly TranscriptLine[];
@@ -33,12 +24,10 @@ export type CallTranscriptProps = {
   summary?: ReactNode;
   /** The file's name when it is kept: "llamada-1040.mp3". Without it there is no download. */
   download?: string;
-  className?: string;
-} & (
   /** The product's API: `/api/calls/:id/recording` (`useRecording`). Left out, the call is only read. */
-  { src?: string; player?: never } |
-  { src?: never; player: (props: {ref: Ref<AudioPlayerHandle>; onTimeUpdate: (seconds:number) => void}) => ReactNode }
-);
+  src?: string;
+  className?: string;
+}
 
 /**
  * A call, listened to and read in one place: its audio, what happened and when, and the conversation, which follows the
@@ -48,38 +37,35 @@ export function CallTranscript(props: CallTranscriptProps) {
   return <Recording key={props.src} {...props} />;
 }
 
-function Recording({label,lines,moments = [],summary,download,src,player,className}: CallTranscriptProps) {
+function Recording({label,lines,moments = [],summary,download,src,className}: CallTranscriptProps) {
   const say = words.parts.talk.transcript;
-  const ref = useRef<AudioPlayerHandle>(null);
+  const ref = useRef<CallPlayerHandle>(null);
   const box = useRef<HTMLElement>(null);
-  const [seconds,setSeconds] = useState(0);
+  const [playing,setPlaying] = useState(-1);
   const audio = useRecording(src);
-  const heard = Boolean(player) || audio.state === "ready";
-  const current = heard ? activeLine(lines,seconds) : -1;
+  const heard = audio.state === "ready";
+  const current = heard ? playing : -1;
   const at = (moment: CallMoment) => Math.max(0,activeLine(lines,moment.seconds));
 
   // The line being said stays in view.
   useEffect(() => {
     const line = box.current?.querySelector<HTMLElement>('[data-lines] [aria-current="true"]');
     const frame = line?.closest<HTMLElement>("[data-lines]");
-    if (!line || !frame || !seconds) return;
+    if (!line || !frame) return;
     const [inner,outer] = [line.getBoundingClientRect(),frame.getBoundingClientRect()];
     if (inner.top < outer.top || inner.bottom > outer.bottom) frame.scrollTop += inner.top-outer.top-outer.height/3;
-  },[current,seconds]);
+  },[current]);
 
-  const jump = (to:number) => { ref.current?.seek(to); setSeconds(to); };
-  // The player tells whole seconds: the one it is already in must not take the mark back to the line before.
-  const follow = (to:number) => setSeconds(now => Math.floor(now) === to ? now : to);
+  const jump = (to:number) => ref.current?.seek(to);
+  // Four times a second, but the page is drawn again only when somebody starts another line.
+  const follow = useCallback((to:number) => setPlaying(activeLine(lines,to+0.05)),[lines]);
   const note = { saving: say.saving, missing: say.missing, failed: say.unavailable, none: "", loading: "", ready: "" }[audio.state];
 
   return <section ref={box} aria-label={label} className={cn("min-w-0 space-y-3 rounded-(--r-card) bg-card p-4 text-body wrap-anywhere text-ink shadow-(--shadow-surface) max-sm:[&_.form-line]:min-h-11!",className)}>
     <h3 className="text-heading font-medium">{label}</h3>
     {summary ? <div className="text-sm">{summary}</div> : null}
-    {player ? player({ref,onTimeUpdate:follow}) : audio.state === "ready" || audio.state === "loading" ?
-      <div className="flex min-w-0 items-center gap-2">
-        <AudioPlayer layout="compact" src={audio.src} peaks={audio.peaks} loading={audio.state === "loading"} duration={lines.at(-1)?.seconds} aria-label={label} ref={ref} onTimeUpdate={follow} className="max-w-none!" />
-        {download && audio.src ? <GlyphButton label={say.download} variant="ghost" onClick={() => keep(audio.src!,download)}><Download aria-hidden /></GlyphButton> : null}
-      </div> :
+    {audio.state === "ready" || audio.state === "loading" ?
+      <CallPlayer ref={ref} label={label} src={audio.src} loading={audio.state === "loading"} peaks={audio.peaks} lines={lines} moments={moments} download={download} onTimeUpdate={follow} className="py-1" /> :
       note ? <p role="status" className="flex flex-wrap items-center gap-2 text-ink-secondary">{note}
         {audio.state === "failed" && src && recordingPath(src) && <Button variant="outline" size="xs" onClick={audio.retry}>{words.layout.retry}</Button>}
       </p> : null}
@@ -106,12 +92,4 @@ function Recording({label,lines,moments = [],summary,download,src,player,classNa
 function Mark({moment,quiet}: {moment: CallMoment; quiet?: boolean}) {
   if (moment.open) return <StateMark tone="warning" className={quiet ? "text-xs text-ink-secondary" : undefined}>{moment.label}</StateMark>;
   return <span className={quiet ? "text-xs text-ink-secondary" : "min-w-0 wrap-anywhere"}>{moment.label}</span>;
-}
-
-/** The audio is already in this tab: keeping it asks the server for nothing more. */
-function keep(src: string, name: string) {
-  const link = document.createElement("a");
-  link.href = src;
-  link.download = name;
-  link.click();
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ArrowDownRight, ArrowUpRight } from "@/house/icons";
+import { InfoTip } from "@/house/layout/info-tip";
 import { cn } from "@/lib/utils";
 import "@/styles/charts.css";
 
@@ -17,6 +18,8 @@ export interface ChartCardProps {
   page?: boolean;
   titleMark?: ReactNode;
   title: string;
+  /** How the numbers are computed. Behind the «i». */
+  hint?: ReactNode;
   /** The span or the unit, in a few words. */
   note?: ReactNode;
   /** The number the chart is about. It follows the pointer. */
@@ -35,17 +38,26 @@ export interface ChartCardProps {
 }
 
 /** The face every chart shares: what it is, its number, and then the drawing with room around it. */
-export function ChartCard({ page, title, titleMark, note, figure, change, caption, actions, selector, children, legend, className }: ChartCardProps) {
+export function ChartCard({ page, title, titleMark, hint, note, figure, change, caption, actions, selector, children, legend, className }: ChartCardProps) {
   const Arrow = change?.up ? ArrowUpRight : ArrowDownRight;
   return (
-    <section aria-label={title} className={cn(page ? "w-full min-w-0 text-body text-ink" : "chart-card w-full min-w-0 rounded-2xl bg-card px-4 pt-3 pb-4 text-body text-ink", className)}>
-      <div className="flex items-start justify-between gap-4">
+    <section aria-label={title} className={cn(page ? "w-full min-w-0 text-body text-ink" : "chart-card w-full min-w-0 rounded-2xl bg-card px-4 pt-3.25 pb-4 text-body text-ink", className)}>
+      {/* A control that leaves the title no room goes under it. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3.5">
         {!page && titleMark}
-        <div className={cn("min-w-0", titleMark && "flex-1")}>
-          {!page && <h2 className="truncate text-heading font-semibold">{title}</h2>}
+        <div className={cn("min-w-0", titleMark ? "flex-1" : actions && "flex-1 basis-40")}>
+          {page ? null : hint ? (
+            <div className="flex min-w-0 items-center gap-1.5">
+              <h2 className="truncate text-heading font-semibold">{title}</h2>
+              <InfoTip label={title}>{hint}</InfoTip>
+            </div>
+          ) : (
+            <h2 className="truncate text-heading font-semibold">{title}</h2>
+          )}
           {note ? <p className="truncate text-ink-secondary">{note}</p> : null}
         </div>
-        {actions ? <div className="shrink-0">{actions}</div> : null}
+        {/* As tall as the title's line, so a control of any height is level with it. */}
+        {actions ? <div className="flex h-5.5 shrink-0 items-center">{actions}</div> : null}
       </div>
       {selector ? <div className="mt-3">{selector}</div> : null}
       {figure !== undefined ? (

@@ -557,6 +557,15 @@ export const HOUSE: HousePiece[] = [
     sample: true,
   },
   {
+    slug: "agent-call",
+    name: "AgentCall",
+    from: "@/house/agent/agent-call",
+    job: "agent",
+    does: "Call an agent from a page: one line with its button, then both voices as they sound, whose turn it is and what is being said, with mute and end. For trying a phone agent, training against one or asking by voice.",
+    words: ["voice agent", "talk to the agent", "test the agent", "phone agent", "microphone", "agente de voz", "hablar con el agente", "probar el agente", "llamar"],
+    sample: true,
+  },
+  {
     slug: "use-search",
     name: "useSearch",
     from: "@/house/search/search-state",
@@ -2387,9 +2396,14 @@ export const HOUSE: HousePiece[] = [
     words: ["search conversations", "chat history", "inbox", "buscar conversaciones", "historial de chat", "bandeja"],
   },
   {
-    slug: "call-panel", name: "CallPanel", from: "@/house/conversation/call-panel", job: "live", sample: true,
-    does: "Follow a call as it is spoken, with its elapsed time: your own, with the microphone and hanging up, or somebody else's, only to read it.",
+    slug: "call-panel", name: "CallPanel", also: ["LiveLanes"], from: "@/house/conversation/call-panel", job: "live", sample: true,
+    does: "Follow a call as it is spoken: who, for how long, whose turn it is on a lane each, and what is being said. Your own, with its sound, the microphone and hanging up, or somebody else's, only to read it.",
     words: ["voice call", "live transcript", "mute", "hang up", "llamada", "transcripción en directo", "silenciar", "colgar"],
+  },
+  {
+    slug: "call-player", name: "CallPlayer", also: ["TalkTrack"], from: "@/house/conversation/call-player", job: "record", sample: true,
+    does: "Listen to a recording with each voice on its own lane and its moments marked on it: point anywhere and it says who spoke there and what they said, press and it plays from there. On its own for a voicemail or a list of calls; with the conversation it is `CallTranscript`.",
+    words: ["recording", "waveform", "audio player", "audio visualizer", "voicemail", "listen", "speed", "grabación", "forma de onda", "reproductor", "visualizador de audio", "buzón de voz", "escuchar"],
   },
   {
     slug: "call-transcript", name: "CallTranscript", from: "@/house/conversation/call-transcript", job: "record", sample: true,

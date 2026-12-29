@@ -39,17 +39,23 @@
     width: calc(50% - 17rem);
   }
 }
+/* One gap between cards, whether they stand side by side or one under the other. */
+[data-opening="split"].start-opening {
+  gap: 1rem;
+  padding-block-end: 0;
+}
 @container page (width >= 56rem) {
-  /* The page's own twelve columns, five and seven: the edge between them is the one of a `Row` below. */
+  /* The page's own twelve columns, five and seven: a `Row` below takes the same two, so one edge runs down the page. */
   [data-opening="split"].start-opening {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1rem;
-    padding-block: 1.5rem 0;
   }
-  /* The words and what to do first are one group, level with the middle of the picture: no hole between them. */
+  /* What to do first ends where the picture does, and the words sit in the middle of the room that leaves over it. */
   [data-opening="split"] > .start-words {
     grid-column: span 5;
+  }
+  [data-opening="split"] > .start-words > .start-group {
+    flex: 1;
     justify-content: center;
     padding-inline-end: 1rem;
   }

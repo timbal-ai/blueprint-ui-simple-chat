@@ -62,7 +62,8 @@ test("a call reads as one conversation: a name once a turn, what happened at its
 });
 test("with a recording every line and moment takes the voice there; a long call can be searched",()=>{
   const long = Array.from({length:13},(_,i)=>({id:String(i),seconds:i*3,speaker:i%2 ? "Lena" : "Noa",text:`Line ${i}`}));
-  const html = renderToStaticMarkup(<CallTranscript label="Call" lines={long} moments={[{id:"m",seconds:8,label:"Transfer"}]} player={() => <audio />} />);
+  // Not the API's: the browser plays it by itself, so it is ready at once.
+  const html = renderToStaticMarkup(<CallTranscript label="Call" lines={long} moments={[{id:"m",seconds:8,label:"Transfer"}]} src="/samples/call.mp3" />);
   expect(html.match(/<button type="button"/g)!.length).toBeGreaterThanOrEqual(14);
   expect(html).toContain("searchbox");
 });

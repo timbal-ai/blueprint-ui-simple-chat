@@ -23,3 +23,12 @@ test("full and edge-to-edge surfaces leave the title and width to the shell", ()
     expect(html).not.toContain("@container/page");
   }
 });
+
+test("a wide page keeps its name in the bar and measures its cards inside its own cap", () => {
+  for (const Frame of [PageBody, PageFill]) {
+    const html = render(<Frame width="wide">Content</Frame>);
+    expect(html).toContain('data-width="wide"');
+    expect(html).toContain("@container/page");
+    expect(html).not.toContain('data-slot="page-title"');
+  }
+});

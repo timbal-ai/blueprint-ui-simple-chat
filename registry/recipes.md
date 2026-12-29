@@ -37,8 +37,8 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## Call centre
 
-- An operator needs the next call and wait (`Elapsed`); a supervisor may need a threshold across all lines, live, and one of them open (`call-panel`, with no microphone).
-- **A call is heard.** Its record is `call-transcript`: the recording (`src="/api/calls/:id/recording"`, which carries the session; the server hands over the platform's audio), its `summary`, its `moments` (an unanswered question, a transfer, a promise) and the conversation as one piece, never a card or a box per line. Who called, the outcome and the follow-up are its facts at the side. Not recorded, still saving and failed are said as they are.
+- An operator needs the next call and wait (`Elapsed`); a supervisor needs who waits and since when, who is talking, and the conversation of the one they follow, together: a `Workspace` whose `Pane` holds a `call-panel` (`bare`, no microphone) read again while it lasts (`useApiQuery(path, { every: 3000 })`), never a table of events.
+- **A call is heard.** Its record is `call-transcript`: the recording (`src="/api/calls/:id/recording"`, which carries the session; the server hands over the platform's audio), its `summary`, its `moments` (an unanswered question, a transfer, a promise) and the conversation as one piece, never a card or a box per line. The voices are drawn a lane each by the kit, in a recording (`call-player`), in a followed call and in your own: draw no waveform, meter or orb. Who called, the outcome and the follow-up are its facts at the side. Not recorded, still saving and failed are said as they are.
 - From a figure to its proof in two steps: a topic or an unanswered question opens its calls, and a call opens at that moment.
 
 ## Bookings (studios, rooms, classes)
@@ -73,7 +73,7 @@ sample's. A match is worth using only if the behaviour fits the facts available.
 
 ## Analytics (reports)
 
-- **An analysis page reads downwards, in one column of full width**: the period, up to four figures with their change, one chart as wide as the page, and the table that breaks it down under it. A chart is never beside a table (`design:check`): the table sets the height and the chart's card ends half empty. Two charts share a row only if they answer one question together.
+- **An analysis page reads downwards, in one column** (`width="wide"`): the period, up to four figures with their change, one chart as wide as the page, and the table that breaks it down under it. A chart is never beside a table (`design:check`): the table sets the height and the chart's card ends half empty. Two charts share a row only if they answer one question together.
 - **A page of kinds** (topics, reasons, categories) is one table ordered by weight, with each kind's change; a kind opens a page of its own with its trend, its questions and its records. Not a list with the detail squeezed beside it, not a card per kind.
 - `ReportView` fits exploration by period and dimension. To investigate retention, connect a cohort cell to the people behind it (`retention-grid`); to diagnose abandonment, pair the drop with responses to that question (`funnel-chart`).
 

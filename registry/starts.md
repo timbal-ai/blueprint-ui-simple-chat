@@ -17,7 +17,7 @@ work. Left to habit everyone builds the same page: words, a picture and three ca
 | `turn` | cases settled one by one, the first matters more than the list | `start-turn`: the case with its evidence and its answers; the rest wait beside it |
 | `day` | a day lived in order: a round, a shift, an event | `start-day`: the hours down the page, the present one open with what it needs |
 | `brief` | one minute to be told what happened | `start-brief`: three to six sentences, each with its proof and its act |
-| `split` | one figure or one curve rules the rest | the words and the `first` act beside the `scene`; cards after |
+| `split` | one figure or one curve rules the rest | the words and the `first` act on five columns, the `scene` on seven; the cards after take the same five and seven |
 | `scene` | a place or a stretch of hours is read first | the `scene` under the words; cards after |
 | `ask` | several areas, and most questions have no screen | the question in the middle, the `scene` behind; cards after |
 

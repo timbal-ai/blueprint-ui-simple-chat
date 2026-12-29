@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * screenshots — shoot routes at 1280 and 375 px, light and dark, so a change
+ * screenshots — shoot routes at 1920 (whole screens), 1280 and 375 px, light and dark, so a change
  * can be looked at before it ships.
  *
  *   bun run screenshots                          # boots vite on the stand-in data, shoots every product route, exits
@@ -13,7 +13,7 @@
  *   bun run screenshots -- --base http://localhost:5173   # against a server that is already up
  *   bun run screenshots -- --widths 1280 --themes light   # fewer variants
  *   bun run screenshots -- --docked              # also check each wide shot with the copilot docked
- *   bun run smoke                                # every route at 1280 and 375, light, no pictures: the smoke test
+ *   bun run smoke                                # the same widths, light, no pictures: the smoke test
  *
  * Output: screenshots/<route>-<width>[-dark].png (git-ignored). The whole
  * scrolling page is in the picture, except in a walk (numbered frames at
@@ -46,6 +46,8 @@ import { squeezedFrames, wideFrames } from "./checks/docked.mjs";
 import { mapOrigin } from "./checks/map-origin.mjs";
 import { headerLineProblems } from "./checks/header-line.mjs";
 import { hollowCards } from "./checks/hollow.mjs";
+import { nestedCards } from "./checks/nested.mjs";
+import { seamProblems, stretchedRows } from "./checks/seams.mjs";
 import { floatLineProblems } from "./checks/sheet-foot.mjs";
 
 const args = process.argv.slice(2);
@@ -59,7 +61,9 @@ const smoke = flag("smoke");
 const compositions = flag("compositions");
 const showcase = flag("showcase") || compositions;
 const OUT = resolve(option("out", "screenshots"));
-const WIDTHS = option("widths", "1280,375").split(",").map(Number);
+/** A laptop and a phone; whole screens also on a large monitor, where what was composed for a laptop comes apart. */
+const WIDE = 1920;
+const WIDTHS = option("widths", `${WIDE},1280,375`).split(",").map(Number);
 const THEMES = option("themes", smoke ? "light" : "light,dark").split(",");
 
 // A walk can perform gestures. Keep it on an isolated stand-in and never
@@ -199,7 +203,9 @@ const fileName = (route) => (route === "/" ? "home" : route.replace(/^\//, "").r
 let failed = false;
 
 for (const route of ROUTES) {
+  const piece = /^\/gallery\/(?:house|components)/.test(route);
   for (const width of WIDTHS) {
+    if (piece && width === WIDE && !option("widths")) continue;
     for (const theme of THEMES) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 2 });
       await context.addInitScript((mode) => window.localStorage.setItem("timbal:theme", mode), theme);
@@ -247,8 +253,10 @@ for (const route of ROUTES) {
         if (overflow > 0) problems.push(`${prefix}horizontal overflow ${overflow}px`);
         const issues = [...(await page.evaluate(sidewaysProblems)), ...(await page.evaluate(floatLineProblems)), ...(await page.evaluate(headerLineProblems)), ...(await page.evaluate(clippedProblems)), ...(width >= 1024 ? await hoverCornerProblems(page) : []),
           ...(await page.evaluate(mixedCorners)),
+          ...(piece ? [] : await page.evaluate(nestedCards)),
           // Whole screens only: a sample on the shelf can show a miniature or a clock column on its own edges.
-          ...(width >= 1024 && !/^\/gallery\/(?:house|components)/.test(route) ? [...(await page.evaluate(alignmentProblems)), ...(await page.evaluate(hollowCards))] : [])];
+          ...(width >= 1024 && !piece ? [...(await page.evaluate(alignmentProblems)), ...(await page.evaluate(hollowCards)), ...(await page.evaluate(seamProblems))] : []),
+          ...(width >= WIDE && !piece ? await page.evaluate(stretchedRows) : [])];
         problems.push(...issues.map((issue) => prefix + issue));
       };
       await inspect();
@@ -261,7 +269,7 @@ for (const route of ROUTES) {
         await page.waitForTimeout(450);
       }
       // What makes the work hard to take in is a failure on a product's screen; on an example it is said.
-      if (!/^\/gallery\/(?:house|components)/.test(route)) {
+      if (!piece) {
         const heavy = await page.evaluate(crowded);
         (/^\/gallery/.test(route) ? notes : problems).push(...heavy);
       }

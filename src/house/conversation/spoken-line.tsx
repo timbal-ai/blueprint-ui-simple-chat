@@ -29,7 +29,8 @@ export function SpokenLine({ speaker, first, at, current, onOpen, children, afte
   return (
     <div className={cn("flex min-w-0 gap-2", first && "pt-3 first:pt-0")}>
       <span aria-hidden className="w-7 shrink-0">{first ? <Avatar name={speaker} size="sm" /> : null}</span>
-      <div className="min-w-0 flex-1">
+      {/* The line's own face runs past the column, so its hour ends where the rest of the column does. */}
+      <div className="-mr-2 min-w-0 flex-1">
         {first ? <p className="px-2 font-medium">{speaker}</p> : null}
         {onOpen ? (
           <button type="button" aria-current={current ? "true" : undefined} onClick={onOpen} className={cn(line, "outline-none hover:bg-fill-hover focus-visible:ring-1 focus-visible:ring-brand aria-current:bg-surface-sunken max-sm:min-h-11")}>{said}</button>

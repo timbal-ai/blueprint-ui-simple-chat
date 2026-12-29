@@ -54,9 +54,9 @@ For a new product or a key decision:
    of a list is a field of its bar, dates too (kind: "date"): no dropdown, From or To beside
    it. A cell says one state; a row offers one act; an amount never breaks (AmountCell).
    Each page writes its `width`, the least that serves: column for a list of up to five columns,
-   reading for a decision, form for a form; full only for time, a map, a board, many columns.
-   Yellow (warning, danger) only for what waits on this person now: new, planned and high
-   priority are not states to colour.
+   reading for a decision, form for a form, wide for cards side by side or an analysis; full only for
+   time, a map, a board, many columns. Two rows of as many cards take the same spans, 5+7 over 5+7.
+   Yellow (warning, danger) only for what waits on this person now, never for new, planned or high priority.
    A form asks only what the product cannot know or propose. It is Fields, FieldRow and Field: pass `label` to each control, never write a label, a
    grid of fields or a scroller of your own. More than five fields is a page, not a Dialog.
    A map is a real map, always, no exceptions: RouteMap or OperationsMap with real coordinates

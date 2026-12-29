@@ -57,6 +57,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { drawerProblems } from "./checks/drawer.mjs";
 import { loadProblems, toneProblems } from "./checks/screen-load.mjs";
 import { lookProblems } from "./checks/look.mjs";
+import { cardInPanel, ownCards } from "./checks/own-cards.mjs";
 import { rowProblems } from "./checks/page-rows.mjs";
 import { frameWidth, widthProblems } from "./checks/page-width.mjs";
 import { contentPieces, startProblems } from "./checks/start-screen.mjs";
@@ -114,7 +115,7 @@ const LAYERS = [
   {
     folder: "pages",
     deny: ["@/gallery/", "@/stacks/samples/"],
-    only: { "@/shell/": ["page-body", "screen-header"], "@/chat/": [], "@/house/agent/": ["copilot-state", "start-page", "start-brief", "start-day", "start-turn"] },
+    only: { "@/shell/": ["page-body", "screen-header"], "@/chat/": [], "@/house/agent/": ["copilot-state", "start-page", "start-brief", "start-day", "start-turn", "agent-call"] },
   },
   { folder: "gallery", deny: [] },
 ];
@@ -442,6 +443,7 @@ const railLabels = (() => {
   return byFile;
 })();
 
+const kitCards = ownCards([...walk(join(SRC, "house")), ...walk(join(SRC, "stacks", "ui"))].filter((path) => path.endsWith(".tsx")));
 for (const path of walk(join(SRC, "pages"))) {
   const code = stripComments(readFileSync(path, "utf8"));
   const header = /<ScreenHeader\b/.exec(code);
@@ -457,7 +459,8 @@ for (const path of walk(join(SRC, "pages"))) {
     const tag = tagAt(code, first.index);
     if (/\btitle=/.test(ownProps(tag))) fail(path, lineOf(code, first.index), "the screen's list has a `title`: the header already names it. A `title` is for a secondary list (R7, registry/screens.md §2)");
   }
-  if (first && openAt(code, first.index, "Panel")) fail(path, lineOf(code, first.index), "a TablePanel is framed in a `Panel`: let the table own its frame (R8, registry/screens.md §2)");
+  const framed = cardInPanel(code, kitCards);
+  if (framed) fail(path, lineOf(code, framed.index), `\`${framed.name}\` inside a \`${framed.frame}\`: it is a card by itself, so it draws a second box, narrower than the first. ${framed.frame === "Panel" ? `Take the panel away and give the piece its \`title\` and \`className="max-w-none!"\`` : "Use its `plain` form, or a piece with no card of its own"} (R8)`);
 
   // A region's title that says the page's own name again (on a record's page, its parent's name too).
   const backLabel = /\bback=\{\{[^}]*\blabel:\s*"([^"]+)"/.exec(headerTag)?.[1];

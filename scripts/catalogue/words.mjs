@@ -45,6 +45,8 @@ export const STACK_WORDS = {
   "customer-note": ["customer note", "instructions", "nota del cliente", "instrucciones"],
   "call-transcript": ["call", "transcript", "recording", "audio", "listen", "playback", "call centre", "call center", "contact centre", "call review", "quality", "llamada", "transcripción", "grabación", "escuchar", "centro de llamadas", "centralita", "calidad de llamadas", "meeting notes", "recap", "link interview quotes to findings", "acta", "resumen de reunión", "vincular evidencia entrevistas", "hallazgos", "extractos"],
   "call-panel": ["live call", "ongoing calls", "listen in", "call centre", "call center", "supervisor", "llamada en curso", "llamadas en directo", "centro de llamadas", "centralita"],
+  "call-player": ["listen to a recording", "waveform", "audio visualizer", "audio player", "who speaks", "talk time", "voicemail", "voice note", "escuchar una grabación", "visualizador de audio", "forma de onda", "quién habla", "reproductor", "buzón de voz", "nota de voz"],
+  "agent-call": ["voice agent", "test the agent", "talk to the agent", "phone agent", "speak", "practice call", "agente de voz", "probar el agente", "hablar con el agente", "llamada de prueba"],
   // The shape of a comparison matters more than an incidental "chart" in a description.
   "grouped-bar": ["bar chart", "compare groups", "gráfico de barras", "comparar categorías"],
   "multi-line": ["line chart", "time series", "compare trends", "gráfico de líneas", "serie temporal", "comparar tendencias"],
@@ -111,6 +113,8 @@ export const INTERACTIONS = {
   "resource-timeline": "Place visits or bookings on technicians, rooms or vehicles over the days and see clashes",
   "call-transcript": "Review a phone call or an interview: the conversation follows its recording, the transcript moments that matter are one press away, and a finding leads back to the words that prove it",
   "call-panel": "Follow a live call as it is spoken, and act on it without leaving the others",
+  "call-player": "Listen to a recording knowing who speaks where, and go straight to the moment that matters",
+  "agent-call": "Call a voice agent from the page to hear how it answers",
   "since-visit": "Compare the current reading with the user's last visit and let them mark individual changes as seen",
   "room-layout-capacity": "Inspect availability at a position, select it and update the occupancy count without losing the surrounding places",
   "document-review": "Attach an observation to a position in an image and keep that location when discussing or resolving it",

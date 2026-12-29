@@ -58,11 +58,13 @@ export function ComparisonPlot({ values, ranked, children, guide, ...props }: Co
             {scale.ticks.map((tick, index) => {
               if (index && (intervals - index) % stride !== 0) return null;
               if (index && index < stride && index !== intervals) return null;
-              const left = Math.max(0, Math.min(width - slot, x(tick) - slot / 2));
+              // As wide as its words, so the last one stays under its own rule.
+              const room = Math.min(width, format(tick).length * 8 + 4);
+              const left = Math.max(0, Math.min(width - room, x(tick) - room / 2));
               return (
                 <g key={index}>
                   <line x1={x(tick)} x2={x(tick)} y2={floor} stroke={tick === 0 ? "var(--border)" : "var(--chart-rule)"} />
-                  <PlotLabel x={left} y={floor + 14} width={Math.min(width, slot)} className="text-center text-ink-tertiary">{format(tick)}</PlotLabel>
+                  <PlotLabel x={left} y={floor + 14} width={room} className="text-center text-ink-tertiary">{format(tick)}</PlotLabel>
                 </g>
               );
             })}

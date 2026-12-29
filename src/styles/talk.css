@@ -1,0 +1,124 @@
+/* A call drawn: a lane a speaker, what was heard in the accent and what is to come in grey. */
+.talk-track {
+  --at: 0;
+  --talk-ahead: color-mix(in srgb, var(--ink) 26%, transparent);
+  container: talk / inline-size;
+  display: flex;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.talk-names {
+  display: grid;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  max-width: 7.5rem;
+}
+.talk-names > span {
+  overflow: hidden;
+  height: var(--lane);
+  color: var(--ink-tertiary);
+  font-size: var(--text-xs);
+  line-height: var(--lane);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.talk-names > span[data-speaking] { color: var(--ink); font-weight: 500; }
+.talk-lanes {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.talk-ahead, .talk-played, .talk-live { display: grid; gap: 0.5rem; }
+.talk-track svg { display: block; overflow: visible; }
+.talk-track svg { stroke-width: 2.25; }
+.talk-track path { fill: none; stroke: var(--talk-ahead); stroke-linecap: round; }
+.talk-played {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-4px calc(100% - var(--at) * 100%) -4px -4px);
+}
+.talk-played path { stroke: var(--brand); }
+.talk-track[data-heard] .talk-played { clip-path: none; }
+/* Live, a voice enters whole and what it said fades as it leaves. */
+.talk-live { overflow-x: clip; mask-image: linear-gradient(to right, transparent, #000 45%); }
+.talk-live path { stroke: var(--brand); }
+
+/* A moment crosses the lanes; one somebody still owes an answer to says so in its tone. */
+.talk-mark {
+  position: absolute;
+  inset-block: -0.25rem;
+  width: 0;
+  border-left: 1px dashed color-mix(in srgb, var(--ink) 34%, transparent);
+  pointer-events: none;
+}
+.talk-mark::before {
+  content: "";
+  position: absolute;
+  top: -0.375rem;
+  left: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ink-secondary);
+  box-shadow: 0 0 0 2px var(--card);
+}
+.talk-mark[data-open] { border-color: var(--tone-warning-mark); }
+.talk-mark[data-open]::before { background: var(--tone-warning-mark); }
+
+/* The head: where the voice is, and where the pointer would take it. */
+.talk-head, .talk-cursor {
+  position: absolute;
+  inset-block: -0.25rem;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  pointer-events: none;
+}
+.talk-head { left: calc(var(--at) * 100%); background: var(--ink); }
+.talk-cursor { left: calc(var(--x) * 100%); background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.talk-reader {
+  position: absolute;
+  inset: -0.5rem 0;
+  border-radius: 0.5rem;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.talk-reader:focus-visible { box-shadow: var(--shadow-focus); }
+.talk-tip {
+  position: absolute;
+  z-index: 2;
+  --wide: min(17rem, 100%);
+  bottom: calc(100% + 0.625rem);
+  left: clamp(0%, calc(var(--x) * 100% - var(--wide) / 2), calc(100% - var(--wide)));
+  width: var(--wide);
+  padding: var(--tip-py) var(--tip-px);
+  border-radius: var(--tip-radius);
+  background: var(--tip-bg);
+  color: var(--tip-fg);
+  box-shadow: var(--tip-shadow);
+  font-size: var(--text-xs);
+  line-height: 1.125rem;
+  pointer-events: none;
+}
+.talk-tip > :first-child { color: color-mix(in srgb, var(--tip-fg) 72%, transparent); }
+
+/* The call is on: a dot that breathes beside its clock. */
+.talk-on { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--brand); }
+@media (prefers-reduced-motion: no-preference) {
+  .talk-on { animation: talk-breathe 2s ease-in-out infinite; }
+  @keyframes talk-breathe { 50% { box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--brand) 18%, transparent); } }
+}
+
+/* Under a phone's width the name goes over its lane, which keeps the whole width for the voice. */
+@container talk (width < 26rem) {
+  .talk-names {
+    position: absolute;
+    gap: calc(var(--lane) + 0.25rem);
+    max-width: 100%;
+  }
+  .talk-names > span { height: 1rem; line-height: 1rem; }
+  .talk-names + .talk-lanes { margin-top: 1.125rem; }
+  .talk-names + .talk-lanes > :is(.talk-ahead, .talk-played, .talk-live) { gap: 1.25rem; }
+}
