@@ -149,13 +149,16 @@
   z-index: 10;
 }
 .ops-message { top: auto; bottom: calc(var(--ops-floor) + 2.5rem); padding: 0.5rem; font-size: var(--text-xs); }
-.ops-fallback > :is(.ops-directory, .ops-feed, .ops-detail, .ops-playback) {
+/* No map: the same lists, flat on the card. The directory reads as a column, not as wide as the page. */
+.ops-fallback { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 24rem)); align-content: start; column-gap: 1rem; }
+.ops-fallback > :is(.ops-fallback-line, .ops-playback, .ops-message) { grid-column: 1 / -1; }
+.ops-fallback > :is(.ops-directory, .ops-feed, .ops-detail, .ops-playback, .ops-message) {
   position: static;
   width: 100%;
   max-height: none;
-  flex-shrink: 0;
+  transform: none;
 }
-.ops-fallback .ops-detail { max-width: 24rem; margin-inline: auto; }
+.ops-fallback .glass-panel { background: none; box-shadow: none; border-radius: 0; }
 @container route-map (min-width: 900px) {
   .ops-detail { max-height: calc(100% - var(--ops-floor) - 0.5rem); }
 }
@@ -178,7 +181,7 @@
   .ops-board[data-panel="none"] .ops-directory-body, .ops-board[data-panel="feed"] .ops-directory-body,
   .ops-board:not([data-panel="feed"]) .ops-feed, .ops-board:not([data-panel="none"]) .ops-detail { display: none; }
   .ops-feed { width: min(100% - 1.5rem, 22rem); top: 4.875rem; left: 0.75rem; }
-  .ops-work-area { inset: 6rem 2.625rem calc(var(--ops-floor) + 6rem); }
+  .ops-work-area { inset: 6rem 3.75rem calc(var(--ops-floor) + 6rem); }
   .ops-board[data-selected] .ops-work-area { inset: 6rem 2.625rem calc(var(--ops-floor) + 18rem); }
   .ops-zoom { top: 4.75rem; left: 0.75rem; bottom: auto; flex-direction: column; z-index: 8; }
   .ops-detail {

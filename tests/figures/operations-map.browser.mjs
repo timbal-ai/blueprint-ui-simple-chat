@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const origin = `http://127.0.0.1:${Number(process.argv[2] ?? 5173)}`;
+const origin = `http://localhost:${Number(process.argv[2] ?? 5173)}`;
 const options = { args: ["--enable-unsafe-swiftshader"] };
 const browser = await chromium.launch(options).catch(() => chromium.launch({ ...options, channel: "chrome" }));
 
@@ -48,7 +48,7 @@ async function check(width, theme, fallback = false) {
     assert.equal(await board.locator(".route-vehicle").count(), 3);
     assert.equal(await board.locator("canvas").count(), 1);
     assert.equal(await board.locator(".maplibregl-ctrl-scale").count(), 0);
-    const credit = board.getByRole("link", { name: "© OpenStreetMap contributors" });
+    const credit = board.getByRole("link", { name: /OpenStreetMap/ });
     assert.equal(await credit.getAttribute("href"), "https://www.openstreetmap.org/copyright");
     const viewport = await board.locator(".route-map-viewport").boundingBox();
     assert.ok((await credit.boundingBox()).y >= viewport.y + viewport.height);

@@ -5,6 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { config } from "@/app/config";
 import { num } from "@/house/format";
 import { words } from "@/house/locale";
+import { mapPaint } from "./map-paint";
 import { addOperations } from "./operations-map-gl";
 import type { OperationsScene } from "./operations-map-model";
 import { STREETS, streetLayers } from "./map-streets";
@@ -145,12 +146,7 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
   const context = probe.getContext("webgl2") ?? probe.getContext("webgl");
   if (!context) throw new Error("WebGL");
   context.getExtension("WEBGL_lose_context")?.loseContext();
-  const styles = getComputedStyle(container);
-  const colors = new Map<string, string>();
-  const token = (name: string) => {
-    if (!colors.has(name)) colors.set(name, styles.getPropertyValue(`--${name}`).trim());
-    return colors.get(name)!;
-  };
+  const token = mapPaint(container);
   const tiles = initial.geography.features.length ? undefined : config.map?.tiles;
   const map = new maplibregl.Map({
     container,
@@ -285,6 +281,8 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
       const paths = board ? board.layers.routes ? board.routes : [] : scene.items;
       const data = mapFeatures(paths, scene.focus, (hue) => token(`hue-${hue}`), Boolean(board));
       map.getSource<GeoJSONSource>("tracks")?.setData(data);
+    }
+    if (previous.items !== scene.items || !frame) {
       map.getSource<GeoJSONSource>("taken")?.setData({ type: "FeatureCollection", features: scene.items.flatMap((item) => {
         const at = item.trip ? item.split?.at : item.path.length === 1 ? item.path[0] : undefined;
         return at ? [{ type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: at } }] : [];
@@ -298,13 +296,18 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
   };
   const hit = ({ x, y }: { x: number; y: number }) => {
     const [first] = map.queryRenderedFeatures([[x - 7, y - 7], [x + 7, y + 7]], {
-      layers: ["routes", "ahead", "stops", "names", ...(operations?.layerIds ?? [])],
+      layers: ["routes", "ahead", "stops", "names", ...(operations?.layerIds ?? [])].filter((id) => map.getLayer(id)),
     });
     return first;
   };
   const subscriptions = [
     map.on("error", (event) => {
-      if (!("sourceId" in event) || event.sourceId !== STREETS) return failed();
+      if (!("sourceId" in event) || event.sourceId !== STREETS) {
+        // A layer that is refused is missing, and said; the map stays. Only without its style is there no map.
+        console.error("Map:", event.error);
+        if (!loaded) failed();
+        return;
+      }
       // One tile that does not arrive leaves a hole; the map's own description missing leaves no map.
       if (streets && !arrived) { streets = false; guides(); }
     }),
@@ -315,8 +318,8 @@ export function mountRouteMap(container: HTMLElement, initial: RouteScene, pick:
     }),
     map.on("webglcontextlost", failed),
     map.on("style.load", () => {
-      if (scene.operations) operations = addOperations(map, token);
       loaded = true;
+      if (scene.operations) operations = addOperations(map, token);
       update(scene);
       // Slow tiles arrive on a map that can already be used.
       if (tiles) window.setTimeout(ready, 1500);

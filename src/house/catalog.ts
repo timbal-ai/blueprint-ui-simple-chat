@@ -360,7 +360,7 @@ export const HOUSE: HousePiece[] = [
     name: "OperationsMap",
     from: "@/house/figures/operations-map",
     job: "figures",
-    does: "An operations centre on a real street map, in both themes and with no key. Switch layers for vehicles, sites, clustered assets, incidents, zones and density. Follow activity into contextual details or replay earlier snapshots.",
+    does: "An operations centre on a real street map, in both themes and with no key. Switch layers for vehicles, sites, clustered assets, incidents, zones and density. Follow activity into contextual details or replay earlier snapshots. It is the whole page and lists its own places: no list beside it.",
     words: ["operations map", "operations center", "operations centre", "control room", "dispatch", "map layers", "heatmap", "density", "clusters", "geofences", "replay", "incidents", "centro de operaciones", "mapa de operaciones", "capas", "mapa de calor", "agrupaciones", "zonas", "incidencias", "reproducción", "historial de rutas"],
     sample: true,
   },

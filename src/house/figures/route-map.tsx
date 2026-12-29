@@ -65,6 +65,7 @@ export function RouteMap({ label, routes, points, geography, focus, onPick, driv
       data-slot="route-map"
       data-destination={destination || undefined}
       data-tracking={tracking}
+      data-failed={failed}
       aria-label={label}
       onKeyDown={(event) => {
         if (event.key === "Escape" && selected) {
@@ -174,7 +175,10 @@ export function MapViewport(props: ViewportProps) {
     };
     import("./route-map-gl").then(({ mountRouteMap }) => {
       if (active) map.current = mountRouteMap(container, latest.current.scene, (id) => latest.current.pick(id), loaded, fail);
-    }).catch(fail);
+    }).catch((error: unknown) => {
+      console.warn("Map:", error);
+      fail();
+    });
     return () => {
       active = false;
       window.clearTimeout(timeout);

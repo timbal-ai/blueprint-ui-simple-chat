@@ -11,6 +11,7 @@ export function addOperations(map: GLMap, token: (name: string) => string) {
   const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
   map.addSource("areas", { type: "geojson", data: empty });
   map.addSource("density", { type: "geojson", data: empty });
+  map.addSource("sites", { type: "geojson", data: empty });
   map.addSource("assets", { type: "geojson", data: empty, cluster: true, clusterRadius: 28, clusterMaxZoom: 15 });
   map.addLayer({
     id: "ops-zones", type: "fill", source: "areas",
@@ -46,6 +47,12 @@ export function addOperations(map: GLMap, token: (name: string) => string) {
     layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["system-ui"], "text-size": 12, "text-allow-overlap": true },
     paint: { "text-color": token("card") },
   });
+  // A place says its name beside its pin, unless another name or pin is there: then the pointer says it.
+  map.addLayer({
+    id: "ops-names", type: "symbol", source: "sites",
+    layout: { "text-field": ["get", "label"], "text-font": ["system-ui", "Inter"], "text-size": 12, "text-variable-anchor": ["top", "bottom", "left", "right"], "text-radial-offset": 1.6, "text-padding": 4 },
+    paint: { "text-color": token("ink"), "text-halo-color": token("card"), "text-halo-width": 1.75 },
+  }, "taken");
   let previous: OperationsScene | undefined;
   let focus: string | null = null;
   function update(scene: OperationsScene, selected: string | null) {
@@ -56,6 +63,10 @@ export function addOperations(map: GLMap, token: (name: string) => string) {
         properties: { id: point.id, label: point.label, layer: point.layer, color: token(`hue-${point.hue}`) },
       })) };
       map.getSource<GeoJSONSource>("density")!.setData(layers.density ? data : empty);
+      // The picked one already says its name in full over its pin.
+      map.getSource<GeoJSONSource>("sites")!.setData(layers.sites ? {
+        ...data, features: data.features.filter(({ properties }) => properties?.layer === "sites" && properties.id !== selected),
+      } : empty);
       map.getSource<GeoJSONSource>("assets")!.setData(layers.assets ? {
         ...data, features: data.features.filter(({ properties }) => properties?.layer === "assets" && properties.id !== selected),
       } : empty);

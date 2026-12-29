@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readdirSync, readFileSync } from "node:fs";
 import { renderToStaticMarkup as render } from "react-dom/server";
 
 import { OperationsMap, type OperationsSnapshot, type OperationsZone } from "@/house/figures/operations-map";
@@ -65,6 +66,25 @@ describe("OperationsMap", () => {
     const { features } = mapGeography({ parks: [area.ring], buildings: [area.ring, [[1, 99], [2, 1], [2, 2]]] });
     expect(features.map((feature) => feature.properties?.kind)).toEqual(["parks", "buildings"]);
     expect(features[0].geometry).toEqual({ type: "Polygon", coordinates: [[...area.ring, area.ring[0]]] });
+  });
+
+  test("a map of one kind of thing lists it at once; several are counted first, each opening its own list", () => {
+    const sites = [{ id: "a", kind: "site" as const, label: "Yard", lng: 2, lat: 3, note: "4 orders" }, { id: "b", kind: "site" as const, label: "Quay", lng: 3, lat: 3 }];
+    const directory = (points: typeof current.points) => render(<OperationsMap title="Network" snapshot={{ at: 1, points }} />).split("ops-directory-body")[1];
+    const one = directory(sites);
+    expect(one).toContain("4 orders");
+    expect(one).toContain("Quay");
+    expect(one).not.toContain(words.operations.sites);
+    const several = directory(current.points);
+    expect(several).toContain(words.operations.sites);
+    expect(several).not.toContain("Low pressure");
+  });
+
+  test("a token reaches the map worked out by the browser: MapLibre refuses the layer of any other colour", () => {
+    // The product's own colour is an `oklch(from …)`. Read raw, it took the whole map down in every new product.
+    for (const file of readdirSync("src/house/figures").filter((name) => /map/.test(name) && /\.tsx?$/.test(name))) {
+      expect(readFileSync(`src/house/figures/${file}`, "utf8"), file).not.toContain("getPropertyValue");
+    }
   });
 
   test("ordinary site data needs neither a vehicle nor a timeline, an empty board mounts no renderer", () => {

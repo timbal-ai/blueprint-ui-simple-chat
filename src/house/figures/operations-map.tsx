@@ -142,9 +142,9 @@ export function OperationsMap({
           {clock.timeline && <Playback clock={clock} events={[]} />}
         </>
       ) : failed ? (
-        <div className="ops-fallback flex min-h-0 flex-col gap-3 overflow-y-auto p-3">
-          <div className="flex items-center justify-between gap-2 text-body">
-            <p role="status">{t.unavailable}</p>
+        <div className="ops-fallback min-h-0 overflow-y-auto">
+          <div className="ops-fallback-line flex items-center justify-between gap-2 border-b border-hairline px-4 py-2 text-body">
+            <p role="status" className="text-ink-secondary">{t.unavailable}</p>
             <Button variant="secondary" size="sm" onClick={() => setFailed(false)}>{words.layout.retry}</Button>
           </div>
           {tools}

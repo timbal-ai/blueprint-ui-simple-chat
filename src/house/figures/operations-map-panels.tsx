@@ -43,7 +43,9 @@ export function OperationsDirectory({ title, items, selected, panel, change, lay
   const reduced = useReducedMotion();
   const counts = new Map<OperationItem["layer"], number>();
   for (const { layer } of items) counts.set(layer, (counts.get(layer) ?? 0) + 1);
-  const content = panel ?? "summary";
+  // One kind of thing on the map: its list is the summary, not a row that opens it.
+  const only = counts.size === 1 ? [...counts.keys()][0] : null;
+  const content = only && (panel === null || panel === "summary" || panel === "feed") ? only : panel ?? "summary";
   const list = items.filter((item) => content === "search"
     ? [item.label, item.trip?.driver, item.trip?.reference, item.from, item.to, item.note].join(" ").toLowerCase().includes(term.toLowerCase().trim())
     : item.layer === content);
@@ -53,7 +55,7 @@ export function OperationsDirectory({ title, items, selected, panel, change, lay
   };
   const heading = (
     <span className="min-w-0 text-left">
-      <span className="block truncate text-heading font-semibold">{title}</span>
+      <span className="line-clamp-2 text-heading font-semibold">{title}</span>
       <span className="flex items-center gap-1.5 text-xs font-normal text-ink-secondary tabular-nums">
         <span data-hue={clock.latest ? "green" : "blue"} className="size-2 shrink-0 rounded-full bg-(--hue)" />
         <span className="truncate">{clock.latest ? t.updated : t.replay} {format(clock.now)}</span>
@@ -108,7 +110,7 @@ export function OperationsDirectory({ title, items, selected, panel, change, lay
                   event.preventDefault();
                   if (list.length) choose(list[0].id);
                 }} />
-            ) : (
+            ) : content === only ? null : (
               <div className="flex items-center gap-1 px-1.5 py-1 text-body font-medium">
                 <IconButton aria-label={t.overview} size="sm" onClick={() => change("summary")}><ArrowLeft /></IconButton>{t[content]}
               </div>
@@ -116,10 +118,10 @@ export function OperationsDirectory({ title, items, selected, panel, change, lay
             {list.length === 0 && <p className="p-4 text-body text-ink-secondary" role="status">{t.noMatch}</p>}
             {list.map((item) => (
               <Button key={item.id} aria-pressed={item.id === selected} className="ops-row" variant="ghost" shape="rounded" onClick={() => choose(item.id)}>
-                {item.trip ? <span className="route-thumbnail size-9 shrink-0 rounded-lg" /> : <span data-hue={item.hue} className="size-2.5 shrink-0 rounded-full bg-(--hue)" />}
+                {item.trip ? <span className="route-thumbnail size-9 shrink-0 rounded-lg" /> : <ItemMark item={item} />}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{item.label}</span>
-                  <span className="block truncate text-xs text-ink-secondary">{item.trip?.driver ?? item.note ?? t[item.layer]}</span>
+                  <Second>{item.trip?.driver ?? item.note ?? (content === only ? null : t[item.layer])}</Second>
                 </span>
                 {item.trip && <span className="text-xs tabular-nums">{item.trip.arrival}</span>}
               </Button>
@@ -129,6 +131,17 @@ export function OperationsDirectory({ title, items, selected, panel, change, lay
       </motion.div>
     </div>
   );
+}
+
+/** The mark it has on the map: a pin's glyph for a place or an incident, its colour for the rest. */
+function ItemMark({ item }: { item: OperationItem }) {
+  if (item.layer === "sites") return <Building className="size-4 shrink-0 text-ink-secondary" />;
+  if (item.layer === "incidents") return <TriangleAlert className="size-4 shrink-0 text-destructive" />;
+  return <span data-hue={item.hue} className="size-2.5 shrink-0 rounded-full bg-(--hue)" />;
+}
+
+function Second({ children }: { children: string | null }) {
+  return children ? <span className="block truncate text-xs text-ink-secondary">{children}</span> : null;
 }
 
 export function OperationsFeed({ events, items, alerts, setAlerts, choose, close }: {

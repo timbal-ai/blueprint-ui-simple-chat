@@ -19,8 +19,8 @@
  * scrolling page is in the picture, except in a walk (numbered frames at
  * viewport height in one continuous session per width and theme).
  * Console errors, page errors, a piece that
- * crashed and horizontal overflow are printed per shot, and the process exits
- * 1 if a page threw, logged an error, crashed or overflowed: the page or a
+ * crashed, a map that did not draw and horizontal overflow are printed per shot, and the process exits
+ * 1 if a page threw, logged an error, crashed, lost its map or overflowed: the page or a
  * frame of the shell that moves sideways, a house table (`TablePanel`) that
  * does at all, or another frame inside that does so without the fade or with
  * a bar (R13), or a piece that floats at the bottom of the sheet (the
@@ -44,6 +44,7 @@ import { crowded } from "./checks/crowded.mjs";
 import { clippedProblems } from "./checks/clipped.mjs";
 import { squeezedFrames, wideFrames } from "./checks/docked.mjs";
 import { mapOrigin } from "./checks/map-origin.mjs";
+import { blankMaps } from "./checks/maps.mjs";
 import { headerLineProblems } from "./checks/header-line.mjs";
 import { hollowCards } from "./checks/hollow.mjs";
 import { nestedCards } from "./checks/nested.mjs";
@@ -248,6 +249,9 @@ for (const route of ROUTES) {
         await page.waitForTimeout(300);
       }
       if (await page.locator("[data-stack-crash], [data-stack-state=error]").count()) problems.push("a piece crashed or failed to load");
+      // A map draws after the page has loaded: waited for, so it is in the picture, and missed if it never comes.
+      await page.waitForFunction(() => !document.querySelector('.route-map-viewport[data-ready="false"]'), null, { timeout: 12_000 }).catch(() => {});
+      problems.push(...(await page.evaluate(blankMaps)));
       const inspect = async (prefix = "") => {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (overflow > 0) problems.push(`${prefix}horizontal overflow ${overflow}px`);

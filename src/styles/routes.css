@@ -6,8 +6,8 @@
   --route-place: #737f90;
   --route-park: #cedfd8;
   --route-building: #cbd3dc;
-  --route-density-fade: rgb(9 144 255 / 0);
-  --route-density-low: rgb(9 144 255 / 0.45);
+  --route-density-fade: color-mix(in srgb, var(--brand) 0%, transparent);
+  --route-density-low: color-mix(in srgb, var(--brand) 45%, transparent);
   --route-live: #10cf86;
   --hue-green: var(--route-live);
 }
