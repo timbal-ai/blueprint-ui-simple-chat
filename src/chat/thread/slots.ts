@@ -13,7 +13,7 @@ const NoSuggestions = () => null;
 /**
  * Every part of the runtime's `Thread` this app draws itself, with the base
  * components: the welcome, the composer (`PromptInput`
- * with the voice bar), the person's bubble (`Message`), and an answer with
+ * or the call in its place), the person's bubble (`Message`), and an answer with
  * its reasoning, the tools it used (`ThinkingState`, `ToolCall`) and its text
  * (`markdown.tsx`). The runtime keeps what it is there for: the stream, the
  * conversation, uploads.

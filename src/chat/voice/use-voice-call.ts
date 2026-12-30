@@ -32,6 +32,8 @@ export interface VoiceTurn {
   text: string;
   /** False while it is still being said. */
   final: boolean;
+  /** The run behind an agent's turn, once it is whole: a typed message carries on from it. A greeting has none. */
+  runId?: string;
 }
 
 export interface VoiceCallState {
@@ -187,13 +189,20 @@ export function useVoiceCall({ agentId, connect }: UseVoiceCallOptions): VoiceCa
               return [...(rewrite ? previous.slice(0, -1) : previous), turn].slice(-MAX_TURNS);
             });
           },
-          onAgentText: ({ delta, done }) => {
+          onAgentText: ({ delta, done, runId }) => {
             if (!live()) return;
             setTurns((previous) => {
               const last = previous[previous.length - 1];
               const open = last?.role === "agent" && !last.final;
-              if (!open && !delta) return previous;
-              const turn: VoiceTurn = { id: open ? last.id : ++turnId.current, role: "agent", text: `${open ? last.text : ""}${delta ?? ""}`, final: Boolean(done) };
+              // The end of a turn the person cut short comes after the cut: it only brings its run.
+              if (!open && !delta) return done && runId && last?.role === "agent" ? [...previous.slice(0, -1), { ...last, runId }] : previous;
+              const turn: VoiceTurn = {
+                id: open ? last.id : ++turnId.current,
+                role: "agent",
+                text: `${open ? last.text : ""}${delta ?? ""}`,
+                final: Boolean(done),
+                ...(runId && { runId }),
+              };
               return [...(open ? previous.slice(0, -1) : previous), turn].slice(-MAX_TURNS);
             });
           },

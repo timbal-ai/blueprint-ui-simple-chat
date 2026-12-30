@@ -3,6 +3,7 @@ import { Thread } from "@timbal-ai/timbal-react";
 
 import { chatArtifactRenderers, chatComponents } from "@/chat/thread/slots";
 import { ThreadContext, type ThreadContextValue } from "@/chat/thread/thread-context";
+import { onLine } from "@/chat/voice/call-status";
 import { cn } from "@/lib/utils";
 
 export interface ChatThreadViewProps extends ThreadContextValue {
@@ -33,7 +34,7 @@ export function ChatThreadView({ welcome, maxWidth, composerPlaceholder, voice, 
         composerPlaceholder={composerPlaceholder}
         components={chatComponents}
         artifacts={{ renderers: chatArtifactRenderers, override: true }}
-        className={cn("min-h-0 flex-1", className)}
+        className={cn("min-h-0 flex-1", onLine(voice) && "thread-on-call", className)}
       />
     </ThreadContext.Provider>
   );

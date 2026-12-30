@@ -9,6 +9,9 @@ const HELP: Partial<Record<VoiceCallErrorKind, string>> = say.callHelp;
 /** A call is starting, up or has just failed: there is something to show, wherever the person is. */
 export const inCall = (call: VoiceCallState | null | undefined): call is VoiceCallState => Boolean(call) && call!.status !== "idle";
 
+/** One is starting or up: the microphone is, or is about to be, open. */
+export const onLine = (call: VoiceCallState | null | undefined): call is VoiceCallState => inCall(call) && call.status !== "error";
+
 /** What the call is doing, in the words the bar and the pill show. Empty with no call, and for one that failed (`callFailure`). */
 export function callStatusText(call: VoiceCallState, agentName?: string) {
   if (call.status === "connecting") return say.connecting;

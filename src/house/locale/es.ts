@@ -416,6 +416,7 @@ export const es: Words = {
     call: "Llamada de voz",
     /** Whoever is at this microphone, and the button that rings the agent. */
     you: "Tú",
+    agent: "Agente",
     startCall: "Llamar",
     callTime: (time: string) => `Tiempo de llamada, ${time}`,
     enableAudio: "Activar el audio",

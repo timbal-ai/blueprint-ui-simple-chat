@@ -51,7 +51,7 @@ export interface PillCallProps {
  * The pill while a voice call goes on behind the closed panel: the voice's
  * level, what is happening with the last words said under it, the time on the
  * call, and mute, the panel and hang up at the right. The whole line opens the
- * panel on the conversation. It says the same as the panel's row
+ * panel on the conversation. It says the same as the panel's card
  * (`VoiceBar`), from the same call, so a microphone is never open out of
  * sight. Where a list's pager leaves no room (a phone), it keeps the level,
  * mute and hang up. A call that failed says why, with a retry when one helps.

@@ -423,8 +423,9 @@ export const en = {
     dismiss: "Dismiss",
     callWith: (name: string) => `Voice call with ${name}`,
     call: "Voice call",
-    /** Whoever is at this microphone, and the button that rings the agent. */
+    /** Whoever is at this microphone, who answers when it has no name, and the button that rings it. */
     you: "You",
+    agent: "Agent",
     startCall: "Call",
     callTime: (time: string) => `Time on the call, ${time}`,
     enableAudio: "Enable audio",

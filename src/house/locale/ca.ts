@@ -417,6 +417,7 @@ export const ca: Words = {
     call: "Trucada de veu",
     /** Whoever is at this microphone, and the button that rings the agent. */
     you: "Tu",
+    agent: "Agent",
     startCall: "Truca",
     callTime: (time: string) => `Temps de trucada, ${time}`,
     enableAudio: "Activa l’àudio",

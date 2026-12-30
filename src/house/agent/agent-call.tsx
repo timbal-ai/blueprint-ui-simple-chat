@@ -1,9 +1,7 @@
-import { useMemo } from "react";
-
 import { callFailure, callStatusText, inCall } from "@/chat/voice/call-status";
+import { useLiveVoice } from "@/chat/voice/use-live-voice";
 import { useVoiceCall, type VoiceCallState } from "@/chat/voice/use-voice-call";
 import { CallPanel } from "@/house/conversation/call-panel";
-import type { LiveVoice } from "@/house/conversation/live-lanes";
 import { Phone } from "@/house/icons";
 import { useNow } from "@/house/live/use-now";
 import { words } from "@/house/locale";
@@ -33,13 +31,9 @@ export function AgentCall({ agentId, ...props }: AgentCallProps) {
 
 export function AgentCallView({ call, name, detail, className }: Omit<AgentCallProps, "agentId"> & { call: VoiceCallState }) {
   const now = useNow();
-  const { level, mode, muted, status, turns } = call;
+  const { muted, status, turns } = call;
   const live = status === "ready";
-  const voice = useMemo<LiveVoice>(() => ({
-    speakers: [say.you, name],
-    speaking: !live || mode === "thinking" ? undefined : mode === "speaking" ? name : muted ? undefined : say.you,
-    level,
-  }), [level, live, mode, muted, name]);
+  const voice = useLiveVoice(call, name);
 
   if (!inCall(call) || status === "error") {
     const failure = status === "error" ? callFailure(call) : undefined;

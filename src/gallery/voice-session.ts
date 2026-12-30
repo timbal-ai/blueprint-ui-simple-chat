@@ -70,9 +70,11 @@ export class LiveKitVoiceSession implements Pick<Session, "status" | "mode" | "m
       this.take("speaking");
       const words = says.split(" ");
       for (const [index, word] of words.entries()) {
-        this.options.onAgentText?.({ delta: index ? ` ${word}` : word, done: index === words.length - 1 });
+        this.options.onAgentText?.({ delta: index ? ` ${word}` : word });
         await pause(230, signal);
       }
+      // The end of a turn comes on its own and brings its run, as the SDK's does.
+      this.options.onAgentText?.({ done: true, text: says, runId: `call-${round + 1}` });
     }
   }
 

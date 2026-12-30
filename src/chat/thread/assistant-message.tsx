@@ -3,6 +3,7 @@ import { ErrorPrimitive, useAuiState, type ToolCallMessagePartProps } from "@ass
 import { ActionBarPrimitive, ArtifactView, MessagePrimitive, parseArtifactFromToolResult, useToolRunning } from "@timbal-ai/timbal-react";
 
 import { ArtifactCallContext } from "@/chat/thread/approval-answer";
+import { CallMark } from "@/chat/thread/call-mark";
 import { MarkdownText } from "@/chat/thread/markdown";
 import { toolLabel } from "@/chat/thread/tool-labels";
 import { ThreadContext } from "@/chat/thread/thread-context";
@@ -63,6 +64,7 @@ const PARTS = {
 export function AssistantMessage() {
   return (
     <MessagePrimitive.Root data-role="assistant" className="aui-assistant-message-root relative mx-auto w-full max-w-(--thread-max-width) py-3 in-[.aui-thread-root--panel]:py-2">
+      <CallMark />
       <div className="aui-assistant-message-content flex flex-col gap-2 px-2 wrap-break-word text-ink in-[.aui-thread-root--panel]:px-1">
         <ErrorBoundary
           name="answer"
@@ -83,7 +85,7 @@ export function AssistantMessage() {
   );
 }
 
-/** Copy and retry, once the answer is whole. */
+/** Copy and retry, once the answer is whole. On a call the thread is what is being said, and nothing in it is asked again. */
 function Actions() {
   const text = useAuiState((state) =>
     state.message.parts
@@ -92,7 +94,7 @@ function Actions() {
       .trim(),
   );
   return (
-    <ActionBarPrimitive.Root hideWhenRunning autohide="never" className="mt-1 ml-1 flex items-center gap-0.5 in-[.aui-thread-root--panel]:ml-0">
+    <ActionBarPrimitive.Root hideWhenRunning autohide="never" className="mt-1 ml-1 flex items-center gap-0.5 in-[.aui-thread-root--panel]:ml-0 in-[.thread-on-call]:hidden">
       {text ? <CopyButton value={text} size="sm" aria-label={say.chat.copyAnswer} /> : null}
       <Tooltip content={say.chat.retry} placement="bottom">
         <ActionBarPrimitive.Reload asChild>

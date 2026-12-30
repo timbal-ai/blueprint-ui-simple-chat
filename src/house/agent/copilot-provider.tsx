@@ -4,6 +4,8 @@ import { useLocation } from "react-router-dom";
 
 import { FirstMessage } from "@/chat/thread/first-message";
 import { inCall } from "@/chat/voice/call-status";
+import { isSpoken } from "@/chat/voice/spoken";
+import { SpokenTurns } from "@/chat/voice/spoken-turns";
 import { useVoiceCall } from "@/chat/voice/use-voice-call";
 import { useIsMobile } from "@/lib/use-mobile";
 import { useCopilotCapabilities } from "@/house/agent/copilot-capabilities";
@@ -82,6 +84,7 @@ export function CopilotProvider({ copilot, describe, children }: { copilot: Copi
   // One that is up is never taken out of sight, whatever the API answers meanwhile.
   const voice = agentId && (capabilities.voice || inCall(call)) ? call : null;
   const callStart = call.start;
+  const callEnd = call.end;
 
   // The request reads the screen at the time a message goes out, not at the time the runtime was mounted.
   const screen = useRef("");
@@ -122,6 +125,15 @@ export function CopilotProvider({ copilot, describe, children }: { copilot: Copi
     callStart();
   }, [callStart]);
 
+  // A call is part of the conversation it is in: going to another one, or to a new one, ends it.
+  const openConversation = useCallback(
+    (id: string | null) => {
+      callEnd();
+      setConversationId(id);
+    },
+    [callEnd],
+  );
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.repeat || event.key.toLowerCase() !== "j" || !(event.metaKey || event.ctrlKey)) return;
@@ -154,10 +166,10 @@ export function CopilotProvider({ copilot, describe, children }: { copilot: Copi
       ask,
       startVoice: voice ? startVoice : undefined,
       conversationId,
-      openConversation: setConversationId,
+      openConversation,
       adoptConversation: setConversationId,
     }),
-    [agent, view, setOpen, toggle, setLayout, ask, voice, startVoice, conversationId],
+    [agent, view, setOpen, toggle, setLayout, ask, voice, startVoice, conversationId, openConversation],
   );
 
   return (
@@ -165,6 +177,7 @@ export function CopilotProvider({ copilot, describe, children }: { copilot: Copi
       <CopilotVoiceContext.Provider value={voice}>
         <TimbalRuntimeProvider workforceId={agentId ?? ""} fetch={send} attachments={capabilities.files ? true : null} debug={false}>
           {question && agentId ? <FirstMessage key={question.id} text={question.text} files={question.files} onSent={() => setQuestion(null)} /> : null}
+          <SpokenTurns call={call} />
           <RunStatusProvider open={view.open}>{children}</RunStatusProvider>
         </TimbalRuntimeProvider>
       </CopilotVoiceContext.Provider>
@@ -185,7 +198,8 @@ function RunStatusProvider({ open, children }: { open: boolean; children: ReactN
   const answer = readAnswer(messages);
   const [ranHere, setRanHere] = useState<string | null>(null);
   const [seen, setSeen] = useState<string | null>(null);
-  const id = answer?.id ?? null;
+  // What was said on a call was heard: it is not news behind the closed panel.
+  const id = answer && !isSpoken(answer.id) ? answer.id : null;
   // An answer ran here when it streamed while running, or when it came in as the next message after the person's own:
   // a request that fails before anything streams writes its one line after the run has stopped, sometimes within one render.
   const before = useRef({ count: messages.length, role: messages.at(-1)?.role });

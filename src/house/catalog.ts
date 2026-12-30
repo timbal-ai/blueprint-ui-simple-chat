@@ -552,7 +552,7 @@ export const HOUSE: HousePiece[] = [
     name: "VoiceBar",
     from: "@/chat/voice/voice-bar",
     job: "agent",
-    does: "The call's one quiet row above the composer: the level, what is happening in words, the time, mute and end.",
+    does: "The copilot's call at the foot of its conversation, in the composer's place: both voices as they sound, whose turn it is, the time, mute and end. What is said goes into the thread as messages, and stays.",
     words: ["voice", "call", "microphone", "speak", "voz", "llamada", "micrófono"],
     sample: true,
   },

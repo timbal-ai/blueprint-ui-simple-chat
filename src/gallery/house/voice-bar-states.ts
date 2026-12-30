@@ -47,10 +47,10 @@ export const CALL_SAMPLES: VoiceSample[] = [
   { id: "connecting", caption: "Connecting: the call is being set up", call: simulated({ status: "connecting", startedAt: null }) },
   { id: "initializing", caption: "Waiting for the agent to join", call: simulated({ status: "initializing", startedAt: null }) },
   { id: "ready", caption: "Ready: both sides up, nothing said yet", call: simulated({}) },
-  { id: "speaking", caption: "The agent speaking, with what it says", call: simulated({ mode: "speaking", turns: [ASKED, ANSWER] }) },
-  { id: "listening", caption: "Listening, with what the person says", call: simulated({ turns: [ASKED, { ...ANSWER, final: true }, ASKING] }) },
+  { id: "speaking", caption: "The agent speaking", call: simulated({ mode: "speaking", turns: [ASKED, ANSWER] }) },
+  { id: "listening", caption: "Listening to the person", call: simulated({ turns: [ASKED, { ...ANSWER, final: true }, ASKING] }) },
   { id: "thinking", caption: "Thinking, after the person stopped", call: simulated({ mode: "thinking", turns: [ASKED] }) },
-  { id: "muted", caption: "Muted: the meter rests", call: simulated({ muted: true, turns: [ASKED] }) },
+  { id: "muted", caption: "Muted: the person's lane rests", call: simulated({ muted: true, turns: [ASKED] }) },
   { id: "blocked", caption: "Audio blocked until a click", call: simulated({ audioBlocked: true }) },
   { id: "reconnecting", caption: "Reconnecting after a drop", call: simulated({ status: "reconnecting", turns: [ASKED] }) },
 ];

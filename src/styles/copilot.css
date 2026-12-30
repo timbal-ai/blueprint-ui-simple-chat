@@ -337,6 +337,13 @@
   /* The pill's own edge: the panel's composer is the pill opened up. */
   box-shadow: var(--shadow-pill);
 }
+/* A call stands where the composer was, on the same card. */
+.voice-card {
+  border-radius: min(var(--float-radius), 1.25rem);
+  padding: 0.75rem;
+  padding-left: 0.875rem;
+  box-shadow: var(--shadow-pill);
+}
 .prompt-card > div:has([data-slot="prompt-send"]) {
   margin-top: 0;
   justify-content: flex-end;
