@@ -28,7 +28,7 @@ Without one write `no block: <closest slug>, <what it lacks>`. For entry and key
 
 | Route | Job | Main object | Pieces |
 |---|---|---|---|
-| `/` | Hold the place of the first job | empty | Timbal's mark on a blank page, no shell |
+| `/` | Hold the place of the first job | empty | Timbal's mark and one line on a blank page, no shell |
 | `/chat` | Ask the agent and act on what it answers | conversation | the copilot at full width: `message`, `thinking-state`, `approval-request`, `clarifying-question` |
 | `/settings` | Change how the app looks and who can use it | form | `tabs`, `settings-row`, `data-table`, `ConfirmDialog` |
 | `/settings/:section` | Open that same form at a specific section | form | `tabs`, `settings-row` |
