@@ -4,7 +4,8 @@
 export function floatLineProblems() {
   const errors = [];
   const sheet = document.querySelector('[data-slot="page-sheet"]');
-  if (!sheet) return errors;
+  // The blank page of an empty project has nothing around it, on purpose.
+  if (!sheet || sheet.querySelector('[data-slot="blank-page"]')) return errors;
   const inset = CSSNumericValue.parse(getComputedStyle(sheet).getPropertyValue("--sheet-float-end")).to("px").value;
   const line = sheet.getBoundingClientRect().bottom - inset;
   const entry = sheet.querySelector('[data-slot="copilot-pill"][data-shown]');

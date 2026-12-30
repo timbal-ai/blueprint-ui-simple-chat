@@ -655,6 +655,24 @@
   }
 }
 
+/* A project nobody has asked for anything yet (`src/pages/home-page.tsx`): the
+   page takes the window and what the shell draws around it is not there. */
+[data-slot="shell"]:has([data-slot="blank-page"]) {
+  > :not([data-slot="stage"]),
+  [data-slot="stage-row"] > :not([data-slot="page-column"]),
+  [data-slot="page-sheet"] > :not([data-slot="page-view"]) {
+    display: none;
+  }
+  [data-slot="page-sheet"] {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    &::after {
+      content: none;
+    }
+  }
+}
+
 /* The rail's control belongs to the sheet, not to the page's column: it stays
    in the sheet's corner, where the rail went, however narrow the column under
    it is (a record's page). The bar only makes room for it when its own margin

@@ -509,7 +509,8 @@ const OBJECTS = {
 };
 for (const { route, path } of mounted) {
   const screen = screens.get(path);
-  if (!screen) continue;
+  // The blank page of a project nobody has asked for anything yet draws no piece.
+  if (!screen || (placeholder && path === entry)) continue;
   const row = declared.get(route);
   const object = row?.object.toLowerCase();
   if (!object || /^(?:—|-|_.*_)$/.test(object)) {
