@@ -69,7 +69,7 @@ const COMPONENTS = memoizeComponents({
   hr: ({ className, ...props }: ComponentPropsWithoutRef<"hr">) => <hr className={cn("my-4 border-hairline", className)} {...props} />,
   table: ({ className, ...props }: ComponentPropsWithoutRef<"table">) => (
     <div className="my-3 w-full rounded-lg border border-hairline">
-      <table className={cn("w-full border-collapse text-sm", className)} {...props} />
+      <table className={cn("w-full border-collapse text-body", className)} {...props} />
     </div>
   ),
   th: ({ className, ...props }: ComponentPropsWithoutRef<"th">) => (
@@ -83,5 +83,5 @@ const COMPONENTS = memoizeComponents({
 
 /** The `Text` part of an answer. */
 export const MarkdownText = memo(function MarkdownText() {
-  return <MarkdownTextPrimitive remarkPlugins={REMARK} rehypePlugins={REHYPE} components={COMPONENTS} className="aui-md min-w-0 text-ink" />;
+  return <MarkdownTextPrimitive remarkPlugins={REMARK} rehypePlugins={REHYPE} components={COMPONENTS} className="aui-md min-w-0 text-sm text-ink" />;
 });

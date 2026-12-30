@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useConversations, type RunPreview } from "@timbal-ai/timbal-react";
 
+import { isConversation } from "@/chat/thread/conversations";
 import { historyAgo, runDate } from "@/chat/thread/history-when";
 import { useRunTitle } from "@/chat/thread/use-run-title";
 import { useThreadTitle } from "@/chat/thread/use-thread-title";
@@ -74,8 +75,10 @@ export function CopilotChats({
   };
   // A host without the runs route answers 404: a different thing to say than a dropped connection.
   const missing = unserved || Boolean(error && /\(404\)/.test(error.message));
-  const earlier = conversations.filter((run) => String(run.id) !== conversationId);
-  const mine = conversations.find((run) => String(run.id) === conversationId);
+  // Nobody can be told apart (sign-in is off), or this account may not read its runs: asking again changes nothing.
+  const closed = Boolean(error && /\(403\)/.test(error.message));
+  const mine = conversations.find((run) => isConversation(run, conversationId));
+  const earlier = conversations.filter((run) => run !== mine);
   const mineSince = runDate(mine?.created_at) ?? startedAt;
 
   return (
@@ -99,9 +102,9 @@ export function CopilotChats({
             size="sm"
             align="start"
             className="px-4 pt-5"
-            title={missing ? say.historyMissing : say.historyFailed}
-            description={missing ? say.historyMissingText : say.connectionText}
-            primaryAction={unserved ? undefined : { label: say.retry, onClick: retry }}
+            title={missing ? say.historyMissing : closed ? say.historyClosed : say.historyFailed}
+            description={missing ? say.historyMissingText : closed ? say.historyClosedText : say.connectionText}
+            primaryAction={unserved || closed ? undefined : { label: say.retry, onClick: retry }}
           />
         ) : (isLoading || history === null) && earlier.length === 0 ? (
           <SkeletonGroup label={say.loadingChats} className="flex flex-col gap-4 px-4 pt-5">

@@ -354,6 +354,8 @@ export const en = {
     now: "now",
     historyMissing: "History isn't available yet",
     historyMissingText: "The API does not serve earlier conversations yet. New ones are still kept.",
+    historyClosed: "History isn't open to this account",
+    historyClosedText: "It is kept per person: it needs your own sign-in and access to the project.",
     historyFailed: "History could not be loaded",
     loadingChats: "Loading conversations",
     noChats: "No earlier conversations yet",

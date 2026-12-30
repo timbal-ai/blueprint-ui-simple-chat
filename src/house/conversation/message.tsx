@@ -22,7 +22,7 @@ export function Message({ content, attachments }: MessageProps) {
           ))}
         </ul>
       ) : null}
-      {content ? <p className="max-w-4/5 rounded-2xl bg-muted px-4 py-2.5 text-sm leading-6.5 wrap-anywhere">{content}</p> : null}
+      {content ? <p className="max-w-4/5 rounded-2xl bg-muted px-4 py-2.5 text-sm leading-relaxed wrap-anywhere">{content}</p> : null}
     </div>
   );
 }

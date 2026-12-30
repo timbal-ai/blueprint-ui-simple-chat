@@ -32,11 +32,11 @@ function pretty(value: unknown): string | undefined {
   }
 }
 
-/** What a tool was asked, in a few words: the first thing it was given that reads as text. */
+/** What a tool was asked: the first thing it was given that reads as text. The row cuts it to its one line. */
 function hintOf(args: unknown) {
   if (!args || typeof args !== "object") return "";
   const first = Object.values(args).find((value) => typeof value === "string" && value.trim());
-  return typeof first === "string" ? first.trim().replace(/\s+/g, " ").slice(0, 48) : "";
+  return typeof first === "string" ? first.trim().replace(/\s+/g, " ").slice(0, 240) : "";
 }
 
 /**
@@ -141,10 +141,12 @@ function ToolGroup({ startIndex, endIndex, children }: PropsWithChildren<{ start
   );
 }
 
-type StepState = "running" | "done" | "failed";
+type StepState = "pending" | "done" | "failed" | "stopped";
 
 function ToolSummary({ startIndex, endIndex }: { startIndex: number; endIndex: number }) {
   const live = useAuiState((state) => state.message.status?.type === "running");
+  // A stream may close without a tool's result in it: once the answer is whole its steps are done, and cut short they are not.
+  const unanswered = useAuiState((state): StepState => (state.message.status?.type === "running" ? "pending" : state.message.status?.type === "incomplete" ? "stopped" : "done"));
   // One string, so the selector's result is stable between renders.
   const encoded = useAuiState((state) =>
     state.message.parts
@@ -154,7 +156,7 @@ function ToolSummary({ startIndex, endIndex }: { startIndex: number; endIndex: n
         const artifact = part.result === undefined ? null : parseArtifactFromToolResult(part.result);
         // What a tool made for the reader is on the page as itself: it is not a step to list.
         if (artifact) return "";
-        const state: StepState = part.isError ? "failed" : part.result === undefined ? "running" : "done";
+        const state: StepState = part.isError ? "failed" : part.result === undefined ? unanswered : "done";
         return [toolLabel(part.toolName), hintOf(part.args), state].join("\t");
       })
       .filter(Boolean)
@@ -172,12 +174,12 @@ function ToolSummary({ startIndex, endIndex }: { startIndex: number; endIndex: n
   );
   if (steps.length === 0) return null;
 
-  const active = live ? steps.find((step) => step.state === "running") : undefined;
+  const active = live ? steps.find((step) => step.state === "pending") : undefined;
   return (
     <ThinkingState
       state={active ? "searching" : "done"}
       label={active ? `${active.label}…` : steps.length === 1 ? steps[0].label : say.chat.steps(steps.length)}
-      steps={steps.map((step) => ({ label: step.label, meta: step.state === "failed" ? say.chat.failed : step.hint || undefined, done: step.state === "done" }))}
+      steps={steps.map((step) => ({ label: step.label, meta: step.state === "failed" ? say.chat.failed : step.hint || undefined, state: step.state }))}
     />
   );
 }

@@ -74,7 +74,7 @@ export function QuestionArtifactView({ artifact }: ArtifactRendererProps<Questio
         allowAlways={false}
         onApprove={() => answer(approvalAnswer.approved(request))}
         onDeny={() => answer(approvalAnswer.denied(request))}
-        className="my-1"
+        className="thread-approval my-1"
       />
     );
   }

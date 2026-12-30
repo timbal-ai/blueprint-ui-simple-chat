@@ -347,6 +347,8 @@ export const ca: Words = {
     now: "ara",
     historyMissing: "L’historial encara no està disponible",
     historyMissingText: "L’API encara no ofereix les converses anteriors. Les noves es continuen desant.",
+    historyClosed: "L’historial no està obert a aquest compte",
+    historyClosedText: "Es desa per persona: cal iniciar sessió i tenir accés al projecte.",
     historyFailed: "No s’ha pogut carregar l’historial",
     loadingChats: "S’estan carregant les converses",
     noChats: "Encara no hi ha converses anteriors",

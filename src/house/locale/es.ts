@@ -346,6 +346,8 @@ export const es: Words = {
     now: "ahora",
     historyMissing: "El historial aún no está disponible",
     historyMissingText: "La API todavía no ofrece las conversaciones anteriores. Las nuevas se siguen guardando.",
+    historyClosed: "El historial no está abierto a esta cuenta",
+    historyClosedText: "Se guarda por persona: hace falta iniciar sesión y tener acceso al proyecto.",
     historyFailed: "No se ha podido cargar el historial",
     loadingChats: "Cargando conversaciones",
     noChats: "Aún no hay conversaciones anteriores",

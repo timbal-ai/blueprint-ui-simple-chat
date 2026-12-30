@@ -49,7 +49,7 @@ export function ClarifyingQuestion({ question, options, allowOther, value, onVal
         </>
       ) : (
         <>
-          <p className="conversation-choice text-heading leading-5.5 font-medium">{question}</p>
+          <p className="conversation-choice text-sm font-medium">{question}</p>
           <div role="group" aria-label={labels.answers} className="flex flex-col gap-1.5"
             onKeyDown={(event) => {
               if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing || !/^[1-9]$/.test(event.key)) return;

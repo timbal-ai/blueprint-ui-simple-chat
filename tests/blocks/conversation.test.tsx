@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { renderToStaticMarkup as render } from "react-dom/server";
 
 import { approvalAnswer, approvalGiven } from "@/chat/thread/approval-answer";
+import { isConversation } from "@/chat/thread/conversations";
 import { canSend, submitsDraft } from "@/house/conversation/draft";
 import { labels } from "@/house/conversation/labels";
 import { Message } from "@/house/conversation/message";
@@ -62,4 +63,27 @@ test("approval responses keep their exact language and request id", () => {
   expect(es.chat.denied("call_17")).toBe("Deniego la solicitud call_17.");
   expect(approvalGiven(approvalAnswer.approved("call_17"), "call_18")).toBeNull();
   expect(approvalGiven(approvalAnswer.denied("call_17"), "call_17")).toBe("denied");
+});
+
+test("a step says how it ended: done, failed and stopped are not the ring of one still to come", () => {
+  const step = (state: "pending" | "done" | "failed" | "stopped") =>
+    render(<ThinkingState state="done" label="1 step" steps={[{ label: "Reading records", meta: "SELECT * FROM alerts", state }]} />);
+  expect(step("pending")).toContain("conversation-pending");
+  for (const state of ["done", "failed", "stopped"] as const) expect(step(state)).not.toContain("conversation-pending");
+});
+
+test("what the agent does is set a size under what it says", () => {
+  const steps = render(<ThinkingState state="done" text={["Checked"]} />);
+  expect(steps).toContain("text-body");
+  expect(steps).not.toContain("text-heading");
+  expect(render(<Message role="user" content="Hi" />)).toContain("text-sm");
+});
+
+test("the history knows the open conversation by either of its ids", () => {
+  const run = { id: "9001", idempotency_key: "0abc" };
+  expect(isConversation(run, "9001")).toBe(true);
+  expect(isConversation(run, "0abc")).toBe(true);
+  expect(isConversation(run, "9002")).toBe(false);
+  expect(isConversation(run, null)).toBe(false);
+  expect(isConversation({ id: "9001" }, null)).toBe(false);
 });

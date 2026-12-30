@@ -139,6 +139,16 @@ button.conversation-send:enabled {
   background-image: var(--grad-primary);
 }
 
+/* An approval in the thread speaks at the thread's size: the title by its weight, the rest as what was said, who asks a size under. */
+.thread-approval :is(p, dl, dd, div:has(> svg)) {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+.thread-approval p:has(+ p) {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
 form button.conversation-attach:focus-visible,
 form.prompt-card button:focus-visible {
   outline: 2px solid var(--brand);

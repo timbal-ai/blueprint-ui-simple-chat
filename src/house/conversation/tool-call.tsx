@@ -47,11 +47,11 @@ export function ToolCall({ title, status, tool, input, output, className }: Tool
               <dt className="flex items-center justify-between gap-2 text-body leading-normal text-ink-secondary">
                 {labels.input}<code className="truncate text-xs leading-normal">{tool}</code>
               </dt>
-              <dd className="mt-2 font-mono text-sm leading-6 wrap-anywhere whitespace-pre-wrap">{input}</dd>
+              <dd className="mt-2 font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap">{input}</dd>
             </div>}
             {output && <div>
               <dt className="text-body leading-normal text-ink-secondary">{labels.output}</dt>
-              <dd className="mt-2 font-mono text-sm leading-6 wrap-anywhere whitespace-pre-wrap">{output}</dd>
+              <dd className="mt-2 font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap">{output}</dd>
             </div>}
           </dl>
         </div>
